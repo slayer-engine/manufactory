@@ -3,16 +3,32 @@ name: xlr11-display
 title: "Reaction Motors XLR11 exhibit"
 sources:
   - "https://airandspace.si.edu/collection-objects/bell-x-1-glamorous-glennis/nasm_A19510007000"
-geometry-notes: "Inert museum-style casing and bell silhouettes. Authored display proportions."
+geometry-notes: "Inert museum engine: four small chambers in a diamond, each with its own nozzle, fed from one ring main, on a tube frame. Authored display proportions. The exhaust faces +z; the nozzles are the parts chambers-N/nozzle."
 drives:
   museum: {hz: 0.2}
 parts:
-  - {id: stand, at: [0, -0.495, 0], solid: {kind: box, finish: dark, size: [1.341, 0.126, 0.6075]}}
-  - {id: outer-manifold, at: [0, 0, -0.234], solid: {kind: box, finish: casting, size: [1.008, 1.0125, 0.162]}}
-  - id: display-bells
-    at: [0, 0.378, 0]
+  - id: stand
+    at: [0, 0, 0]
+    parts:
+      - {id: base, at: [0, -0.53, 0], solid: {kind: box, finish: dark, size: [1.0, 0.07, 0.6]}}
+      - {id: post, at: [0, -0.42, -0.2], solid: {kind: box, finish: dark, size: [0.09, 0.16, 0.06]}}
+  - id: chambers
+    at: [0, 0, 0]
     repeat: {count: 4, turn-deg: 90}
     parts:
-      - {id: lip, at: [0, 0, 0.27], solid: {kind: ring, finish: hot, radius: 0.234, bore: 0.2025, length: 0.0855}}
-      - {id: shell, at: [0, 0, 0.135], solid: {kind: ring, finish: casting, radius: 0.20475, bore: 0.1665, length: 0.2025}}
-      - {id: inert-plug, at: [0, 0, 0.018], solid: {kind: cylinder, finish: dark, radius: 0.1755, length: 0.063}}
+      - {id: nozzle, at: [0, 0.27, 0.24], solid: {kind: bell, finish: hot, radius: 0.175, bore: 0.052, length: 0.34}}
+      - {id: cooling-jacket, at: [0, 0.27, 0.24], solid: {kind: bell-jacket, finish: steel, radius: 0.175, bore: 0.052, length: 0.34, taper: 0.2}}
+      - {id: stiffener, at: [0, 0.27, 0.27], solid: {kind: ring, finish: steel, radius: 0.156, bore: 0.13, length: 0.018}}
+      - {id: chamber, at: [0, 0.27, 0], solid: {kind: turned, finish: casting, profile: [[0, 0.07], [0.062, 0.07], [0.068, 0.058], [0.08, 0.046], [0.094, 0.035], [0.102, 0.025], [0.105, 0.012], [0.105, -0.19], [0.103, -0.202], [0.097, -0.214], [0.086, -0.224], [0.07, -0.231], [0.045, -0.235], [0, -0.237]]}}
+      - {id: throat-band, at: [0, 0.27, 0.055], solid: {kind: ring, finish: copper, radius: 0.084, bore: 0.05, length: 0.025}}
+      - {id: flange, at: [0, 0.27, -0.17], solid: {kind: ring, finish: steel, radius: 0.122, bore: 0.09, length: 0.024}}
+      - {id: igniter, at: [0, 0.27, -0.26], solid: {kind: cylinder, finish: brass, radius: 0.035, length: 0.06}}
+      - {id: feed, at: [0, 0, 0], solid: {kind: tube, finish: steel, radius: 0.022, path: [[0, 0.1, -0.33], [0, 0.14, -0.315], [0, 0.18, -0.296], [0, 0.22, -0.286], [0, 0.25, -0.28], [0, 0.27, -0.265]]}}
+      - {id: coolant-line, at: [0, 0, 0], solid: {kind: tube, finish: copper, radius: 0.016, path: [[0.02, 0.11, -0.3], [0.06, 0.14, -0.22], [0.095, 0.17, -0.12], [0.1, 0.19, -0.03], [0.09, 0.19, 0.05], [0.07, 0.19, 0.1]]}}
+      - {id: strut, at: [0, 0, 0], solid: {kind: tube, finish: paint, radius: 0.018, path: [[0.07, 0.2, -0.15], [0.19, 0.19, -0.35]]}}
+  - id: frame
+    at: [0, 0, 0]
+    parts:
+      - {id: ring-main, at: [0, 0, -0.33], solid: {kind: ring, finish: casting, radius: 0.14, bore: 0.065, length: 0.06}}
+      - {id: mount-ring, at: [0, 0, -0.37], solid: {kind: ring, finish: paint, radius: 0.3, bore: 0.26, length: 0.04}}
+      - {id: valve, at: [0, 0, -0.4], solid: {kind: cylinder, finish: steel, radius: 0.07, length: 0.14}}

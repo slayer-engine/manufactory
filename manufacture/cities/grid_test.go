@@ -24,13 +24,13 @@ func sanFrancisco(t *testing.T) Item {
 // TestAGridLaysTwoFacingRowsOnEveryBlock
 //
 //	tests: grid
-//	behaviour: a grid lays two facing rows on every block
+//	behaviour: a grid lays an even number of rows, alternately turned half round from each other
 //	ft:id=manufacture.grid.a_grid_lays_two_facing_rows_on_every_block
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGridLaysTwoFacingRowsOnEveryBlock(t *testing.T) {
 	item := sanFrancisco(t)
 	box := Quarter{West: 0, South: 0, East: 2040, North: 760}
@@ -54,13 +54,13 @@ func TestAGridLaysTwoFacingRowsOnEveryBlock(t *testing.T) {
 // TestNeighbouringQuartersLayEveryBlockOnceAndNoneTwice
 //
 //	tests: grid
-//	behaviour: neighbouring quarters lay every block once and none twice
+//	behaviour: two adjoining quarters lay as many rows as their union, and share none
 //	ft:id=manufacture.grid.neighbouring_quarters_lay_every_block_once_and_none_twice
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNeighbouringQuartersLayEveryBlockOnceAndNoneTwice(t *testing.T) {
 	item := sanFrancisco(t)
 	whole := Quarter{West: 0, South: 0, East: 2040, North: 1100}
@@ -89,13 +89,13 @@ func TestNeighbouringQuartersLayEveryBlockOnceAndNoneTwice(t *testing.T) {
 // TestAGridTakesFewerBySeedAndIsTheSameEachTime
 //
 //	tests: grid
-//	behaviour: a grid takes fewer by seed and is the same each time
+//	behaviour: a grid asked for ten rows lays the same ten each time from one seed
 //	ft:id=manufacture.grid.a_grid_takes_fewer_by_seed_and_is_the_same_each_time
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGridTakesFewerBySeedAndIsTheSameEachTime(t *testing.T) {
 	item := sanFrancisco(t)
 	box := Quarter{West: 0, South: 0, East: 2040, North: 760}
@@ -110,13 +110,13 @@ func TestAGridTakesFewerBySeedAndIsTheSameEachTime(t *testing.T) {
 // TestAGridRefusesWhatItCannotLay
 //
 //	tests: grid
-//	behaviour: a grid refuses what it cannot lay
+//	behaviour: a grid is refused with no box, no blocks, rows too deep or a pitched item
 //	ft:id=manufacture.grid.a_grid_refuses_what_it_cannot_lay
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGridRefusesWhatItCannotLay(t *testing.T) {
 	item := sanFrancisco(t)
 	box := Quarter{West: 0, South: 0, East: 500, North: 500}
@@ -141,14 +141,14 @@ func TestAGridRefusesWhatItCannotLay(t *testing.T) {
 
 // TestEveryLotOfASanFranciscoRowHasAnEraAndNeighboursDiffer
 //
-//	tests: grid
-//	behaviour: every lot of a san francisco row has an era and neighbours differ
+//	tests: newDrawer, drawer.eraAt, Terrace
+//	behaviour: fifteen San Francisco lots draw more than one era, and Portofino has none
 //	ft:id=manufacture.grid.every_lot_of_a_san_francisco_row_has_an_era_and_neighbours_differ
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryLotOfASanFranciscoRowHasAnEraAndNeighboursDiffer(t *testing.T) {
 	drawing, err := newDrawer("san-francisco", 1000)
 	if err != nil {

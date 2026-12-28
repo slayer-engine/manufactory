@@ -10,14 +10,14 @@ import (
 
 // TestMariner10RegisteredDetailedAndBounded
 //
-//	tests: mariner
-//	behaviour: mariner10 registered detailed and bounded
+//	tests: kindNamed, makeOf
+//	behaviour: mariner-10 has 600 parts, 6000 faces and a 6.8 m span, with every part corner inside its bounds
 //	ft:id=manufacture.mariner.mariner10_registered_detailed_and_bounded
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestMariner10RegisteredDetailedAndBounded(t *testing.T) {
 	row, err := kindNamed("mariner-10")
 	if err != nil {

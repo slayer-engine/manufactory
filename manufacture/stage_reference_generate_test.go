@@ -17,14 +17,13 @@ import (
 // are an authored record: regenerate them only when the stage lights'
 // authored geometry deliberately changes, and say so in the change.
 //
-//	tests: stage_reference_generate
-//	behaviour: write stage reference
+//	tests: stageRows, MakeWithComplexity, referenceDigest
+//	behaviour: when STAGE_REFERENCE_OUT names a file, stage kind digests and refusals are written to it
 //	ft:id=manufacture.stage_reference_generate.write_stage_reference
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;env-gated
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestWriteStageReference(t *testing.T) {
 	path := os.Getenv("STAGE_REFERENCE_OUT")
 	if path == "" {

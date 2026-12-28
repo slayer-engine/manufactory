@@ -23,14 +23,13 @@ type hexRingContract struct {
 
 // TestHexRingInverseAgreesWithCountingSuccessiveRings
 //
-//	tests: spacecraft_math
-//	behaviour: hex ring inverse agrees with counting successive rings
+//	tests: hexRings
+//	behaviour: hexRings gives back the ring count from the cells counted ring by ring
 //	ft:id=manufacture.spacecraft_math.hex_ring_inverse_agrees_with_counting_successive_rings
 //	ft:role=property
 //	ft:inputs=fixture:yaml
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestHexRingInverseAgreesWithCountingSuccessiveRings(test *testing.T) {
 	var data hexRingContract
 	if err := yamlfile.Read("hex-rings.yaml", hexRingContractRaw, &data); err != nil {

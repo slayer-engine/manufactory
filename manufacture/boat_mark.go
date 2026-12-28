@@ -63,6 +63,33 @@ func widthOf(face *typography.Font, words string) (float64, error) {
 // A face or a letter it cannot make is the assembly's trouble.
 func (craft *boat) paint(face string, words string, wide, tall float64,
 	at maths.Vec, facing maths.Orientation) {
+	lift := facing.Out(maths.V(0, 0, boatLetterDepth*spaceHalf))
+	craft.letters(face, words, wide, tall, func(x, y float64) maths.Subspace {
+		return maths.Subspace{Origin: at.Add(facing.Out(maths.V(x, y, 0))).
+			Add(lift), Orientation: facing, Scale: spaceOne}
+	})
+}
+
+// paintBow is a line of words painted round the curve of a side of the hull,
+// each letter lying on the hull where it is.
+func (craft *boat) paintBow(words string, tall, turn, along, up float64) {
+	hull := craft.hull
+	middle := hull.beside(turn, along, up)
+	square := math.Abs(middle.Orientation.X.Z) // of a metre of side, along
+	half := tall * boatLetterHalf
+	craft.letters(boatRead.Lettering.Face, words, boatNumberWide, tall,
+		func(x, y float64) maths.Subspace {
+			side := hull.beside(turn, along-turn*(x+half)*square, up)
+			side.Origin = side.Origin.Add(side.Orientation.Out(maths.V(-half, y,
+				boatPlateThick+boatLetterDepth*spaceHalf)))
+			return side
+		})
+}
+
+// letters makes a line of words in a face, to fit a width and a height, and puts
+// each letter where set says: so far along the line from its middle, and up.
+func (craft *boat) letters(face, words string, wide, tall float64,
+	set func(x, y float64) maths.Subspace) {
 	font, err := typography.Named(face, "")
 	if err != nil {
 		craft.assembly.trouble = err
@@ -80,15 +107,12 @@ func (craft *boat) paint(face string, words string, wide, tall float64,
 		craft.assembly.trouble = err
 		return
 	}
-	lift := facing.Out(maths.V(0, 0, boatLetterDepth*spaceHalf))
 	for _, letter := range letters {
 		if letter.Mesh == nil {
 			continue
 		}
-		origin := at.Add(facing.Out(maths.V(letter.At.X, letter.At.Y-
-			size*boatLetterTall*spaceHalf, 0))).Add(lift)
-		craft.assembly.add(boatGlyph{letter.Mesh}, maths.Subspace{
-			Origin: origin, Orientation: facing, Scale: spaceOne}, boatLetter)
+		craft.assembly.add(boatGlyph{letter.Mesh}, set(letter.At.X,
+			letter.At.Y-size*boatLetterTall*spaceHalf), boatLetter)
 	}
 }
 
@@ -124,12 +148,8 @@ func (craft *boat) bowNumbers(tall float64) {
 	if hull.rail <= 0 {
 		up = hull.sheer(at) * boatNumberLow
 	}
-	for index, facing := range []maths.Orientation{boatStarboardFace,
-		boatPortFace} {
-		turn := boatSide(index)
-		out := turn * (hull.skin(at, up) + boatPlateThick)
-		craft.paint(boatRead.Lettering.Face, craft.number(), boatNumberWide,
-			tall, maths.V(out, up, along), facing)
+	for index := range 2 {
+		craft.paintBow(craft.number(), tall, boatSide(index), along, up)
 	}
 }
 
@@ -139,6 +159,7 @@ const (
 	boatNumberAt   = 0.2
 	boatNumberWide = 1.6
 	boatNumberLow  = 0.6 // chosen: how high up a hull with no bulwark its number stands, as a share of the deck's edge
+	boatLetterHalf = 0.3 // chosen: half a digit's width, as a share of its height, near enough to turn it by
 )
 
 // sternName paints the boat's name on its transom, across the middle of it.

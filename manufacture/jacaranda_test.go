@@ -47,14 +47,14 @@ const scaffoldGap = .2
 // and thinner than it; at every fork the children's summed cross-section
 // is the parent's, within the tolerance; and no limb is straight.
 //
-//	tests: jacaranda
-//	behaviour: the jacarandas limbs fork and none is straight
+//	tests: jacarandaSkeleton
+//	behaviour: jacaranda limbs fork two or three ways by the pipe rule, and no limb is straight
 //	ft:id=manufacture.jacaranda.the_jacarandas_limbs_fork_and_none_is_straight
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestTheJacarandasLimbsForkAndNoneIsStraight(t *testing.T) {
 	for number := range uint64(jacarandaSeeds) {
 		limbs := jacarandaSkeleton(Sow(number + 1))
@@ -137,14 +137,14 @@ func checkForking(t *testing.T, limb jacarandaLimb, forks []jacarandaLimb) {
 // A straight limb strays none from its line, and is caught as straight:
 // the measure the forking test holds every limb to can fail.
 //
-//	tests: jacaranda
-//	behaviour: a straight limb is caught
+//	tests: straying
+//	behaviour: the straying measure puts a straight limb under the threshold
 //	ft:id=manufacture.jacaranda.a_straight_limb_is_caught
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestAStraightLimbIsCaught(t *testing.T) {
 	straight := []woodJoint{{maths.V(0, 0, 0), .1}, {maths.V(.5, 1, 0), .1},
 		{maths.V(1, 2, 0), .1}}
@@ -156,14 +156,14 @@ func TestAStraightLimbIsCaught(t *testing.T) {
 // The same seed grows the same jacaranda, limb for limb, and another
 // seed another.
 //
-//	tests: jacaranda
-//	behaviour: the jacaranda is the same from the same seed
+//	tests: jacarandaSkeleton, Sow
+//	behaviour: seed 23 grows one jacaranda skeleton twice, and seed 24 another
 //	ft:id=manufacture.jacaranda.the_jacaranda_is_the_same_from_the_same_seed
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestTheJacarandaIsTheSameFromTheSameSeed(t *testing.T) {
 	first := jacarandaSkeleton(Sow(23))
 	if !reflect.DeepEqual(first, jacarandaSkeleton(Sow(23))) {
@@ -179,14 +179,14 @@ func TestTheJacarandaIsTheSameFromTheSameSeed(t *testing.T) {
 // sprays along every twig and every limb twigs fork from, its panicles at
 // and near every twig's end, and everything it makes inside its box.
 //
-//	tests: jacaranda
-//	behaviour: the jacaranda has a broad crown of leaves and panicles
+//	tests: jacarandaSkeleton, Make
+//	behaviour: the crown is 3.5 out and 6 up at least, inside its box, with its count of sprays
 //	ft:id=manufacture.jacaranda.the_jacaranda_has_a_broad_crown_of_leaves_and_panicles
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestTheJacarandaHasABroadCrownOfLeavesAndPanicles(t *testing.T) {
 	const reach, high = 3.5, 6.0
 	row, err := KindNamed("jacaranda")

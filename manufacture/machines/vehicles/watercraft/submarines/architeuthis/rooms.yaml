@@ -1,0 +1,60 @@
+# Where each of the ship's rooms sits in her, in metres: the ship's own place of
+# the room's nought. x is to starboard, y up from the middle of the hull, and z
+# aft from amidships. A room's ports go through the hull at the same places, and
+# a test holds the two together: move a room, or a port, and move the hull's too.
+# `fittings` are the gadget assemblies of manufacture/interiors that stand at the
+# same nought as the room: what is cut to a circle, printed, or a numbered tube.
+# `machinery` is the same for a machine of hers, by its file under machines.
+# The bow glass has two decks. The lower is more parts than one file may hold, so
+# it is seven, all at one place; the upper is one, and a settee it has three of,
+# each turned about y by `turn-deg`, from z toward x.
+- {room: architeuthis-forward-deck, at: [0, 1.96, -31.957]}
+- {room: architeuthis-forward-settee, at: [3.72, 1.96, -28.937], turn-deg: 90}
+- {room: architeuthis-forward-settee, at: [3.72, 1.96, -30.637], turn-deg: 90}
+- {room: architeuthis-forward-settee, at: [3.68, 1.96, -32.317], turn-deg: 96}
+- {room: architeuthis-command-deck-shell, at: [0, -1.79, -31.957], fittings: [architeuthis-command-deck-ribs, architeuthis-command-deck-cheeks, architeuthis-command-deck-faces, architeuthis-command-deck-tubes, architeuthis-command-deck-reckoner]}
+- {room: architeuthis-command-deck-sole, at: [0, -1.79, -31.957]}
+- {room: architeuthis-command-deck-station, at: [0, -1.79, -31.957]}
+- {room: architeuthis-command-deck-boards, at: [0, -1.79, -31.957]}
+- {room: architeuthis-command-deck-nixies, at: [0, -1.79, -31.957]}
+- {room: architeuthis-command-deck-wings, at: [0, -1.79, -31.957]}
+- {room: architeuthis-command-deck-lamps, at: [0, -1.79, -31.957]}
+# the gas along the ribs and under the rails, which lights both decks
+- {room: architeuthis-bow-gas, at: [0, -1.79, -31.957]}
+# the small dogs' lift, from the lower of the two to the upper
+- {room: architeuthis-dog-lift, at: [-3.25, -1.79, -31.957]}
+- {room: architeuthis-owners-cabin, at: [-2.75, 1.96, -24.30]}
+- {room: architeuthis-library, at: [0, 1.96, -16.80]}
+# on top of the sail, over the library: the captain's place is 0.5 m before its nought
+- {room: architeuthis-observation-deck, at: [0, 10.56, -12.50]}
+# from the library aft to the engine, with a door to each of the four after it
+- {room: architeuthis-upper-passage, at: [0, 1.96, -6.00]}
+- {room: architeuthis-cabin, at: [-2.75, 1.96, -9.35]}
+- {room: architeuthis-sick-bay, at: [2.75, 1.96, -5.25]}
+- {room: architeuthis-workshop, at: [-2.75, 1.96, -0.90]}
+- {room: architeuthis-wireless-room, at: [2.75, 1.96, -0.90]}
+- {room: architeuthis-captains-cabin, at: [-2.80, -1.79, -23.60]}
+- {room: architeuthis-chart-room, at: [2.85, -1.79, -23.60]}
+- {room: architeuthis-passage, at: [0, -1.79, -23.47]}
+- {room: architeuthis-saloon, at: [0, -1.79, -16.80]}
+- {room: architeuthis-spiral-stair, at: [2.35, -1.79, -14.55]}
+- {room: architeuthis-after-passage, at: [0, -1.79, -10.175]}
+- {room: architeuthis-dive-room, at: [-2.80, -1.79, -9.10]}
+- {room: architeuthis-bath, at: [2.80, -1.79, -9.10]}
+- {room: architeuthis-hold-wine, at: [0, -4.35, -24.70]}
+- {room: architeuthis-hold-cheese, at: [0, -4.35, -22.20]}
+- {room: architeuthis-hold-rye, at: [0, -4.35, -19.60]}
+- {room: architeuthis-hold-stores, at: [0, -4.35, -16.40]}
+- {room: architeuthis-hold-water, at: [0, -4.35, -11.15]}
+# The gallery at the end of the after passage, and the engine it looks at. Both
+# have their nought on the shaft. The engine is asked for `aboard`: without the
+# lining she is shown in alone, and with her shaft gone on to the screw's.
+- {room: architeuthis-engine-gallery, at: [0, 0, 1.80], machinery: [{file: propulsion-plants/nuclear/architeuthis-engine, component: aboard}]}
+# a chair in it, to look at her from
+- {room: architeuthis-lounge-chair, at: [1.30, -1.79, -0.95]}
+# and over the engine, the way aft from the upper passage to the garage's stair
+- {room: architeuthis-engine-gangway, at: [0, 0, 1.80]}
+# over the turbine hall, abaft the sensor bay; what is in it is in cars.yaml
+- {room: architeuthis-garage, at: [0, 5.55, 17.75]}
+# on the garage's roof, over the girder at its fore end
+- {room: architeuthis-crane, at: [0, 9.10, 14.85]}

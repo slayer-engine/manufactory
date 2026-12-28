@@ -45,14 +45,14 @@ func partNames(drawn []Rendered) []string {
 // part: cage bars, air conditioners with drip pipes, clothes poles, water
 // tanks, and a lamp over a stair door.
 //
-//	tests: village
-//	behaviour: village houses carry their parts
+//	tests: VillageHouseAt, Design.Rendered
+//	behaviour: among eight village houses are cage bars, air conditioners, water tanks and door lamps
 //	ft:id=manufacture.village.village_houses_carry_their_parts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestVillageHousesCarryTheirParts(t *testing.T) {
 	var names []string
 	for _, seed := range villageSeeds {
@@ -70,14 +70,14 @@ func TestVillageHousesCarryTheirParts(t *testing.T) {
 // TestVillageHousesDiffer checks that the eight houses are not one house
 // eight times: their heights are at least four different heights.
 //
-//	tests: village
-//	behaviour: village houses differ
+//	tests: villageDrawer, drawer.villageHouse
+//	behaviour: eight village houses have at least four different heights
 //	ft:id=manufacture.village.village_houses_differ
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestVillageHousesDiffer(t *testing.T) {
 	var heights []float64
 	for _, seed := range villageSeeds {
@@ -104,14 +104,14 @@ func TestVillageHousesDiffer(t *testing.T) {
 // a few meshes placed many times: far fewer distinct sets of triangles
 // than parts.
 //
-//	tests: village
-//	behaviour: village house shares meshes
+//	tests: VillageHouseAt, Design.Rendered
+//	behaviour: a village house places each distinct mesh at least four times on average
 //	ft:id=manufacture.village.village_house_shares_meshes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestVillageHouseSharesMeshes(t *testing.T) {
 	drawn := drawnHouse(t, 3, quickLevel)
 	var distinct [][]Triangle
@@ -132,14 +132,14 @@ func TestVillageHouseSharesMeshes(t *testing.T) {
 // TestVillageHullIsCoarser checks that a house drawn at the hull has no
 // cage, no sign and fewer parts than at the quick level.
 //
-//	tests: village
-//	behaviour: village hull is coarser
+//	tests: VillageHouseAt, Design.Rendered
+//	behaviour: a house at the hull has fewer parts than at quick, and no cage bars
 //	ft:id=manufacture.village.village_hull_is_coarser
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestVillageHullIsCoarser(t *testing.T) {
 	hull, near := drawnHouse(t, 5, hullLevel), drawnHouse(t, 5, quickLevel)
 	if len(hull) >= len(near) {
@@ -154,14 +154,14 @@ func TestVillageHullIsCoarser(t *testing.T) {
 // TestVillagePacksHousesApart checks that a village's houses stand on
 // lots that do not meet, each a gap from every other.
 //
-//	tests: village
-//	behaviour: village packs houses apart
+//	tests: NewVillage
+//	behaviour: a village of default size has at least 12 houses and no two lots overlap
 //	ft:id=manufacture.village.village_packs_houses_apart
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestVillagePacksHousesApart(t *testing.T) {
 	village, err := NewVillage(VillageAsk{}, 7, nil)
 	if err != nil {
@@ -185,14 +185,14 @@ func TestVillagePacksHousesApart(t *testing.T) {
 // TestVillageEdgesAreLanes checks that every house at the parcel's edge
 // has that wall on a lane, where its shops and signs are.
 //
-//	tests: village
-//	behaviour: village edges are lanes
+//	tests: NewVillage
+//	behaviour: every house at the west edge of a village has a lane on its west side
 //	ft:id=manufacture.village.village_edges_are_lanes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestVillageEdgesAreLanes(t *testing.T) {
 	village, err := NewVillage(VillageAsk{Width: 60, Depth: 40}, 9, nil)
 	if err != nil {
@@ -214,14 +214,14 @@ func TestVillageEdgesAreLanes(t *testing.T) {
 // TestVillageOnSlopeStandsEachHouse checks that on a slope each house
 // stands on its own footing, with a plinth under it.
 //
-//	tests: village
-//	behaviour: village on slope stands each house
+//	tests: NewVillage, groundFooting.drop, Design.Rendered, Village.Design
+//	behaviour: on a slope every house has a drop to its footing and the village draws plinths
 //	ft:id=manufacture.village.village_on_slope_stands_each_house
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestVillageOnSlopeStandsEachHouse(t *testing.T) {
 	const fall = 0.1
 	slope := func(x, z float64) float64 { return fall * x }
@@ -246,14 +246,14 @@ func TestVillageOnSlopeStandsEachHouse(t *testing.T) {
 // TestVillageHangsCables checks that a village hangs cables over its
 // lanes and its alleys.
 //
-//	tests: village
-//	behaviour: village hangs cables
+//	tests: NewVillage
+//	behaviour: a village of default size hangs at least one cable
 //	ft:id=manufacture.village.village_hangs_cables
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestVillageHangsCables(t *testing.T) {
 	village, err := NewVillage(VillageAsk{}, 11, nil)
 	if err != nil {
@@ -268,14 +268,14 @@ func TestVillageHangsCables(t *testing.T) {
 // that holds no plot, and a level a building is not drawn at are each
 // refused, and not drawn as nothing.
 //
-//	tests: village
-//	behaviour: village refuses no parcel
+//	tests: NewVillage, VillageHouseAt
+//	behaviour: a negative or 3 m parcel, or the clumps level, is refused for village and house
 //	ft:id=manufacture.village.village_refuses_no_parcel
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestVillageRefusesNoParcel(t *testing.T) {
 	for _, ask := range []VillageAsk{{Width: -1}, {Width: 3, Depth: 3},
 		{Level: "clumps"}} {
@@ -291,14 +291,14 @@ func TestVillageRefusesNoParcel(t *testing.T) {
 // TestCultureRefusesMeasuredKind is an anti-test: a number a culture
 // says was measured is refused, for nothing in a culture is.
 //
-//	tests: village
-//	behaviour: culture refuses measured kind
+//	tests: element.check
+//	behaviour: a culture element of kind measured is refused and one of kind recalled passes
 //	ft:id=manufacture.village.culture_refuses_measured_kind
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestCultureRefusesMeasuredKind(t *testing.T) {
 	one := element{Name: "x", Says: "x", Unit: "m", By: "x",
 		Kind: "measured", Scope: scopeDistrict, Draw: drawRange}
@@ -315,14 +315,14 @@ func TestCultureRefusesMeasuredKind(t *testing.T) {
 // lashings with their own gaps: the lantern colours are the lashings',
 // and the least gap is the alley's.
 //
-//	tests: village
-//	behaviour: alley starts from lashings
+//	tests: drawer.options, drawer.fixed
+//	behaviour: the alley has as many lantern colours as the lashings and a smaller least span
 //	ft:id=manufacture.village.alley_starts_from_lashings
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAlleyStartsFromLashings(t *testing.T) {
 	alley := drawerOf(t, alleyCulture, 1)
 	lashings := drawerOf(t, lashingsCulture, 1)

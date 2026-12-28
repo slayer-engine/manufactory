@@ -129,8 +129,22 @@ func (made good) Descriptions() []AttachedLight {
 	return slices.Clone(made.lights)
 }
 
+// PlaceLightsAt is PlaceLights at a time: a light fixed to something that
+// moves is where that has it at the moment given. A light that stays is
+// placed by PlaceLights' own sums, and is the same at every moment.
+func PlaceLightsAt(local []AttachedLight, at maths.Subspace,
+	moment time.Duration,
+) ([]AttachedLight, error) {
+	lights := slices.Clone(local)
+	for i := range lights {
+		lights[i] = lights[i].when(moment)
+	}
+	return PlaceLights(lights, at)
+}
+
 // PlaceLights transforms retained descriptions without their source specimen.
-// Even an empty list checks placement, as Lights does.
+// Even an empty list checks placement, as Lights does. A light that moves is
+// placed where it is at nought, and a placed light stays where it is put.
 func PlaceLights(local []AttachedLight,
 	at maths.Subspace,
 ) ([]AttachedLight, error) {
@@ -142,6 +156,7 @@ func PlaceLights(local []AttachedLight,
 		one.at = at.Out(one.at)
 		one.toward = at.Orientation.Out(one.toward)
 		one.beyond = one.beyond.Times(scaleOf(at))
+		one.moves = nil
 		lights = append(lights, one)
 	}
 	return lights, nil

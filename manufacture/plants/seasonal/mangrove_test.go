@@ -43,14 +43,14 @@ func mangroveRoots(t *testing.T, change func(*Roots)) Profile {
 
 // TestMangroveProfilesCarryRoots
 //
-//	tests: mangrove
-//	behaviour: mangrove profiles carry roots
+//	tests: Profile
+//	behaviour: every mangrove profile has a roots block
 //	ft:id=manufacture.mangrove.mangrove_profiles_carry_roots
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestMangroveProfilesCarryRoots(t *testing.T) {
 	for _, name := range mangroveKinds {
 		if plantProfiles[name].Roots == nil {
@@ -61,14 +61,14 @@ func TestMangroveProfilesCarryRoots(t *testing.T) {
 
 // TestMangroveRootsDifferBySeed
 //
-//	tests: mangrove
-//	behaviour: mangrove roots differ by seed
+//	tests: Profile.Plan
+//	behaviour: each mangrove grows a different root system from each of mangroveSeeds seeds
 //	ft:id=manufacture.mangrove.mangrove_roots_differ_by_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestMangroveRootsDifferBySeed(t *testing.T) {
 	for _, name := range mangroveKinds {
 		profile := plantProfiles[name]
@@ -89,14 +89,14 @@ func TestMangroveRootsDifferBySeed(t *testing.T) {
 
 // TestMangroveRootsAreTheSameForTheSameSeed
 //
-//	tests: mangrove
-//	behaviour: mangrove roots are the same for the same seed
+//	tests: Profile.Plan
+//	behaviour: one seed grows the same mangrove roots twice
 //	ft:id=manufacture.mangrove.mangrove_roots_are_the_same_for_the_same_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestMangroveRootsAreTheSameForTheSameSeed(t *testing.T) {
 	for _, name := range mangroveKinds {
 		profile := plantProfiles[name]
@@ -116,14 +116,14 @@ func TestMangroveRootsAreTheSameForTheSameSeed(t *testing.T) {
 
 // TestMangroveRootsStandInTheGroundAndRiseOutOfIt
 //
-//	tests: mangrove
-//	behaviour: mangrove roots stand in the ground and rise out of it
+//	tests: Profile.Plan
+//	behaviour: every mangrove root reaches above ground, and at least one of each plant's goes below it
 //	ft:id=manufacture.mangrove.mangrove_roots_stand_in_the_ground_and_rise_out_of_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestMangroveRootsStandInTheGroundAndRiseOutOfIt(t *testing.T) {
 	for _, name := range mangroveKinds {
 		profile := plantProfiles[name]
@@ -154,14 +154,14 @@ func TestMangroveRootsStandInTheGroundAndRiseOutOfIt(t *testing.T) {
 
 // TestMangroveRootCountsStayInTheirRange
 //
-//	tests: mangrove
-//	behaviour: mangrove root counts stay in their range
+//	tests: Profile.Plan
+//	behaviour: each mangrove's root count stays within its profile's range, prop roots counted in pairs
 //	ft:id=manufacture.mangrove.mangrove_root_counts_stay_in_their_range
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestMangroveRootCountsStayInTheirRange(t *testing.T) {
 	for _, name := range mangroveKinds {
 		profile := plantProfiles[name]
@@ -187,14 +187,14 @@ func TestMangroveRootCountsStayInTheirRange(t *testing.T) {
 
 // TestMangroveBoundsEncloseEveryRoot
 //
-//	tests: mangrove
-//	behaviour: mangrove bounds enclose every root
+//	tests: Profile.Plan, Plan.Bounds
+//	behaviour: a mangrove plan's bounds hold both ends of every root in x and z
 //	ft:id=manufacture.mangrove.mangrove_bounds_enclose_every_root
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestMangroveBoundsEncloseEveryRoot(t *testing.T) {
 	for _, name := range mangroveKinds {
 		plan, err := plantProfiles[name].Plan(sow(3))
@@ -223,14 +223,14 @@ const mangroveManySeeds = 2000
 
 // TestMangroveFoliageStaysInItsCellBudgetForManySeeds
 //
-//	tests: mangrove
-//	behaviour: mangrove foliage stays in its cell budget for many seeds
+//	tests: Profile.Plan, Profile.Attachments
+//	behaviour: over many seeds no mangrove passes maximum-cells foliage cells
 //	ft:id=manufacture.mangrove.mangrove_foliage_stays_in_its_cell_budget_for_many_seeds
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestMangroveFoliageStaysInItsCellBudgetForManySeeds(t *testing.T) {
 	budget := int(plantValue("maximum-cells"))
 	for _, name := range mangroveKinds {
@@ -255,14 +255,14 @@ func TestMangroveFoliageStaysInItsCellBudgetForManySeeds(t *testing.T) {
 
 // TestPlantsWithoutARootsBlockGrowNoRoots
 //
-//	tests: mangrove
-//	behaviour: plants without a roots block grow no roots
+//	tests: Profile.Plan
+//	behaviour: oak, alder, poplar, manzanita, brush and joshua tree plan no exposed roots
 //	ft:id=manufacture.mangrove.plants_without_a_roots_block_grow_no_roots
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestPlantsWithoutARootsBlockGrowNoRoots(t *testing.T) {
 	for _, name := range []string{"valley-oak", "alder", "poplar", "manzanita",
 		"chaparral-brush", "joshua-tree"} {
@@ -278,14 +278,14 @@ func TestPlantsWithoutARootsBlockGrowNoRoots(t *testing.T) {
 
 // TestPencilRootsStandApartFromTheTrunk
 //
-//	tests: mangrove
-//	behaviour: pencil roots stand apart from the trunk
+//	tests: Profile.Plan
+//	behaviour: every avicennia pencil root stands at least root-clearance from the trunk
 //	ft:id=manufacture.mangrove.pencil_roots_stand_apart_from_the_trunk
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestPencilRootsStandApartFromTheTrunk(t *testing.T) {
 	clearance := plantValue("root-clearance")
 	profile := plantProfiles["avicennia-marina"]
@@ -305,14 +305,14 @@ func TestPencilRootsStandApartFromTheTrunk(t *testing.T) {
 
 // TestMangroveRootsValidateTheirOwnBlock
 //
-//	tests: mangrove
-//	behaviour: mangrove roots validate their own block
+//	tests: Profile.validRoots
+//	behaviour: a mangrove's roots block and a profile without one are both accepted
 //	ft:id=manufacture.mangrove.mangrove_roots_validate_their_own_block
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestMangroveRootsValidateTheirOwnBlock(t *testing.T) {
 	if err := plantProfiles["avicennia-marina"].validRoots(); err != nil {
 		t.Fatal(err)
@@ -324,14 +324,14 @@ func TestMangroveRootsValidateTheirOwnBlock(t *testing.T) {
 
 // TestMangroveRootsRefuseWhatCannotBeRoots
 //
-//	tests: mangrove
-//	behaviour: mangrove roots refuse what cannot be roots
+//	tests: Profile.validRoots
+//	behaviour: an unknown habit or a count, height, radius, tip or spread out of range is refused
 //	ft:id=manufacture.mangrove.mangrove_roots_refuse_what_cannot_be_roots
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestMangroveRootsRefuseWhatCannotBeRoots(t *testing.T) {
 	for name, change := range map[string]func(*Roots){
 		"an unknown habit":       func(roots *Roots) { roots.Habit = "stilt" },
@@ -361,14 +361,14 @@ func TestMangroveRootsRefuseWhatCannotBeRoots(t *testing.T) {
 
 // TestPropRootsMayReachNearerTheTrunkThanPencilRootsMay
 //
-//	tests: mangrove
-//	behaviour: prop roots may reach nearer the trunk than pencil roots may
+//	tests: Profile.validRoots
+//	behaviour: a prop root spread inside the trunk clearance is accepted
 //	ft:id=manufacture.mangrove.prop_roots_may_reach_nearer_the_trunk_than_pencil_roots_may
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestPropRootsMayReachNearerTheTrunkThanPencilRootsMay(t *testing.T) {
 	// a field inside the clearance is nonsense for upright roots, which
 	// must stand clear of the trunk, but a prop starts at the trunk
@@ -383,14 +383,14 @@ func TestPropRootsMayReachNearerTheTrunkThanPencilRootsMay(t *testing.T) {
 
 // TestMangroveProfilesAreNamedAsRecalledOrPicked
 //
-//	tests: mangrove
-//	behaviour: mangrove profiles are named as recalled or picked
+//	tests: Profile
+//	behaviour: every mangrove profile is marked picked, recalled and not looked up
 //	ft:id=manufacture.mangrove.mangrove_profiles_are_named_as_recalled_or_picked
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestMangroveProfilesAreNamedAsRecalledOrPicked(t *testing.T) {
 	for _, name := range mangroveKinds {
 		profile := plantProfiles[name]

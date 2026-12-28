@@ -43,20 +43,21 @@ parts:
     size: [0.028,0.028,0.92]
     finish: metal
   - name: airframe/irst-ball
-    shape: box
-    at: [0.18,1.98,-6.05]
-    size: [0.18,0.18,0.24]
-    finish: dark
-  - name: airframe/canopy
     shape: body
-    panels: {along: 5, around: 18}
-    finish: glass
+    on: {part: airframe/fuselage, z: -6.22, out: 0.17}
+    finish: gunmetal
+    ends: [round, round]
     sections:
-      - [-6.062,0.056,1.76,1.92]
-      - [-5.28606,0.4032,1.86,2.56]
-      - [-4.27735,0.56,1.98,2.78]
-      - [-3.26863,0.4816,2.06,2.52]
-      - [-2.18232,0.0672,2.12,2.30]
+      - [-0.17,0.06,-0.04,0.12]
+      - [-0.05,0.105,-0.05,0.19]
+      - [0.17,0.06,-0.04,0.12]
+  - name: airframe/canopy
+    shape: canopy
+    finish: clear-glass
+    canopy: {body: airframe/fuselage, from: -6.10, peak: -4.35, to: -2.15, top: 2.74, wide: 0.55}
+  - name: airframe/cockpit
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/fuselage, sight: head-up, throttles: 2, bows: [-5.38,-3.10], colour: [0.10,0.27,0.27]}
   - name: airframe/dorsal-spine
     shape: foil
     panels: {along: 5, around: 12}

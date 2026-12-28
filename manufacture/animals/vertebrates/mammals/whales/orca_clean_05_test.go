@@ -29,14 +29,14 @@ func orcaTestColourGap(one, two maths.Light) float64 {
 
 // TestOrcaClean05SkinRestPaintAndMotion
 //
-//	tests: orca_clean_05
-//	behaviour: orca clean05 skin rest paint and motion
+//	tests: orcaModel.swimming
+//	behaviour: the swimming orca stays closed and connected, loops in one cycle and carries its paint
 //	ft:id=manufacture.orca_clean_05.orca_clean05_skin_rest_paint_and_motion
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestOrcaClean05SkinRestPaintAndMotion(t *testing.T) {
 	at := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
 	var skins []*mesh.Mesh

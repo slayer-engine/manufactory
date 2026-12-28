@@ -1,0 +1,58 @@
+says: a close sports top to the waist, with wide shoulders and a scooped neck
+cloth: stretch-230
+let:
+  close: 0.90
+  half: chest * close / 4
+  under: chest-up - 0.012
+  hem: 0.030
+  waisted: waist * 0.96 / 4
+  neck-x: neck-width / 2 + 0.030
+  neck-y: nape-up - 0.010
+  tip-x: shoulder-width / 2 - 0.034
+  tip-y: shoulder-up + 0.006
+  deep: tip-y - under
+pieces:
+  front:
+    fold: middle
+    lay: {on: trunk, side: front}
+    points:
+      throat: [0, neck-y - 0.125]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [half, under]
+      side: [waisted, hem]
+      middle: [0, hem]
+    from: throat
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.72, neck-y - 0.125], [neck-x, neck-y - 0.060]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.012, under + deep * 0.50], [tip-x - 0.004, under + 0.004]]}
+      - {edge: side, to: side, by: [[half - 0.002, under * 0.65]]}
+      - {edge: hem, to: middle}
+      - {edge: middle, to: throat}
+  back:
+    fold: middle
+    lay: {on: trunk, side: back}
+    points:
+      nape: [0, neck-y - 0.075]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [half, under]
+      side: [waisted, hem]
+      middle: [0, hem]
+    from: nape
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.80, neck-y - 0.075], [neck-x, neck-y - 0.040]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.018, under + deep * 0.50], [tip-x - 0.012, under + 0.004]]}
+      - {edge: side, to: side, by: [[half - 0.002, under * 0.65]]}
+      - {edge: hem, to: middle}
+      - {edge: middle, to: nape}
+seams:
+  - [front.shoulder, back.shoulder]
+  - [front.side, back.side]
+held: {front.neck: 0.94, back.neck: 0.94, front.armhole: 0.95, back.armhole: 0.95, front.hem: 0.96, back.hem: 0.96}
+trim:
+  - {hem: [front.hem, back.hem], wide: 0.022}
+  - {rib: [front.neck, back.neck, front.armhole, back.armhole], wide: 0.010, proud: 0.002, cloth: stretch-230}
+  - {topstitch: [front.hem, back.hem], rows: 2, in: 0.018, apart: 0.004, colour: [0.030, 0.036, 0.050]}

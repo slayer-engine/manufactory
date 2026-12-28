@@ -12,14 +12,14 @@ import (
 
 // TestAProfileEasesBetweenItsStations
 //
-//	tests: profile
-//	behaviour: a profile eases between its stations
+//	tests: NewProfile, Profile.Size
+//	behaviour: a profile is 0.3 wide and 0.1 deep a quarter along, and 0.2 wide at its end
 //	ft:id=bioforms.skeleton.profile.a_profile_eases_between_its_stations
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAProfileEasesBetweenItsStations(test *testing.T) {
 	profile := NewProfile(maths.V(0, 0, 0), maths.V(1, 0, 0),
 		maths.V(0, 1, 0), []float64{.2, .4, .2}, []float64{.1, .1})
@@ -34,14 +34,14 @@ func TestAProfileEasesBetweenItsStations(test *testing.T) {
 
 // TestAProfileIsDrawnClosed
 //
-//	tests: profile
-//	behaviour: a profile is drawn closed
+//	tests: NewProfile, Profile.Build
+//	behaviour: the mesh built from a three-station profile is closed
 //	ft:id=bioforms.skeleton.profile.a_profile_is_drawn_closed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAProfileIsDrawnClosed(test *testing.T) {
 	profile := NewProfile(maths.V(0, 0, 0), maths.V(1, 0, 0),
 		maths.V(0, 1, 0), []float64{.2, .3, .1}, []float64{.1, .15, .05})
@@ -60,14 +60,14 @@ func TestAProfileIsDrawnClosed(test *testing.T) {
 
 // TestAProfileOutsideItsLengthKeepsItsEnds
 //
-//	tests: profile
-//	behaviour: a profile outside its length keeps its ends
+//	tests: NewProfile, Profile.Size
+//	behaviour: before its start and past its end a profile keeps the first and last sizes
 //	ft:id=bioforms.skeleton.profile.a_profile_outside_its_length_keeps_its_ends
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAProfileOutsideItsLengthKeepsItsEnds(test *testing.T) {
 	profile := NewProfile(maths.V(0, 0, 0), maths.V(1, 0, 0),
 		maths.V(0, 1, 0), []float64{.2, .4}, []float64{.1, .3})
@@ -81,14 +81,14 @@ func TestAProfileOutsideItsLengthKeepsItsEnds(test *testing.T) {
 
 // TestAProfileWithNoStationsHasNoSize
 //
-//	tests: profile
-//	behaviour: a profile with no stations has no size
+//	tests: stationAt
+//	behaviour: a size read from no stations is 0
 //	ft:id=bioforms.skeleton.profile.a_profile_with_no_stations_has_no_size
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAProfileWithNoStationsHasNoSize(test *testing.T) {
 	if got := stationAt(nil, .5); got != 0 {
 		test.Fatalf("no stations gave %v", got)

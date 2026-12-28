@@ -1,0 +1,138 @@
+version: 1
+name: architeuthis-bath
+pictures: architeuthis
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The heads and the bath, lower deck, starboard side, 4.7 m long: a round
+# copper tub under a port, so one lies in hot water and looks at cold. Minus z
+# is forward, plus x the sea; the sole is at y = 0, and the hull's own middle
+# runs along x = -2.8, y = 1.79.
+lamps:
+  - {name: sea, at: [4.3,3.0,-0.6], tint: [0.03,0.36,0.62], strength: 16, beyond: 0.1}
+  - {name: sea-on-the-bath, at: [2.10,1.42,0], aim: [-0.5,-1,0], arc: 70, soft: 45, tint: [0.05,0.42,0.62], strength: 1.1, beyond: 0.02}
+  - {name: basin, at: [-0.35,2.02,-1.62], kelvin: 2800, strength: 1.9, beyond: 0.03}
+  - {name: over-the-tub, at: [0.95,1.98,0.55], aim: [0.1,-1,-0.35], arc: 150, soft: 40, kelvin: 2700, strength: 2.2, beyond: 0.03}
+  - {name: off-the-tiles, at: [-0.4,0.9,-0.2], kelvin: 2700, strength: 0.6, beyond: 0.05}
+  - {name: from-the-passage, at: [-1.70,1.85,1.95], aim: [0.75,-0.35,-1], arc: 120, soft: 40, kelvin: 2600, strength: 1.7, beyond: 0.05}
+parts:
+  # The sole: white tile, with black ones let in chequerwise.
+  - {name: sole/white, shape: box, finish: lacquer, colour: [0.56,0.55,0.49], at: [0.1,-0.031,0], size: [4.7,0.06,4.8]}
+  - {name: sole/black, shape: box, finish: lacquer, colour: [0.016,0.018,0.022], at: [0,-0.029,-2.10], size: [0.296,0.06,0.296], repeat: 8, step: [0,0,0.60]}
+  - {name: sole/black-1, shape: box, finish: lacquer, colour: [0.016,0.018,0.022], at: [0.30,-0.029,-1.80], size: [0.296,0.06,0.296], repeat: 7, step: [0,0,0.60], mirror: true}
+  - {name: sole/black-2, shape: box, finish: lacquer, colour: [0.016,0.018,0.022], at: [0.60,-0.029,-2.10], size: [0.296,0.06,0.296], repeat: 8, step: [0,0,0.60], mirror: true}
+  - {name: sole/black-3, shape: box, finish: lacquer, colour: [0.016,0.018,0.022], at: [0.90,-0.029,-1.80], size: [0.296,0.06,0.296], repeat: 7, step: [0,0,0.60], mirror: true}
+  - {name: sole/black-4, shape: box, finish: lacquer, colour: [0.016,0.018,0.022], at: [1.20,-0.029,-2.10], size: [0.296,0.06,0.296], repeat: 8, step: [0,0,0.60], mirror: true}
+  - {name: sole/black-5, shape: box, finish: lacquer, colour: [0.016,0.018,0.022], at: [1.50,-0.029,-1.80], size: [0.296,0.06,0.296], repeat: 7, step: [0,0,0.60], mirror: true}
+  - {name: sole/black-6, shape: box, finish: lacquer, colour: [0.016,0.018,0.022], at: [1.80,-0.029,-2.10], size: [0.296,0.06,0.296], repeat: 8, step: [0,0,0.60], mirror: true}
+  # The hull, bare plate and frames, round a big port.
+  - {name: hull/skin-fore, shape: turned, finish: rubber, colour: [0.24,0.27,0.25], at: [-2.8,1.79,0], turn-deg: [90,0,0], outline: [[5.30,-2.4],[5.30,-0.40],[5.36,-0.40],[5.36,-2.4]], worn: {wear: 0.4, seed: 721, plates: true}}
+  - {name: hull/skin-aft, shape: turned, finish: rubber, colour: [0.24,0.27,0.25], at: [-2.8,1.79,0], turn-deg: [90,0,0], outline: [[5.30,0.40],[5.30,2.4],[5.36,2.4],[5.36,0.40]], worn: {wear: 0.4, seed: 722, plates: true}}
+  - {name: hull/over-the-port, shape: box, finish: rubber, colour: [0.24,0.27,0.25], at: [2.520,2.00,0], size: [0.05,0.62,0.82], worn: {wear: 0.4, seed: 723}}
+  - {name: hull/under-the-port, shape: box, finish: rubber, colour: [0.24,0.27,0.25], at: [2.365,0.56,0], turn-deg: [0,0,-13.5], size: [0.05,1.18,0.82], worn: {wear: 0.4, seed: 724}}
+  - {name: hull/frame, shape: turned, finish: rubber, colour: [0.18,0.20,0.19], at: [-2.8,1.79,-1.725], turn-deg: [90,0,0], outline: [[5.32,-0.035],[5.17,-0.035],[5.17,-0.075],[5.145,-0.075],[5.145,0.075],[5.17,0.075],[5.17,0.035],[5.32,0.035]], repeat: 4, step: [0,0,1.15], worn: {wear: 0.4, seed: 725}}
+  - {name: hull/frame-rivets, shape: stud, finish: rubber, colour: [0.18,0.20,0.19], radius: 0.018, at: [2.345,1.79,-1.675], turn-deg: [0,-90,0], around: {count: 17, axis: z, centre: [-2.8,1.79,0], from-deg: -20, to-deg: 6}, repeat: 4, step: [0,0,1.15]}
+  - {name: port/doubler, shape: turned, finish: rubber, colour: [0.18,0.20,0.19], at: [2.480,1.42,0], turn-deg: [90,-90,0], outline: [[0.26,-0.08],[0.49,-0.08],[0.49,0.028],[0.478,0.040],[0.26,0.040]], worn: {wear: 0.4, seed: 726}}
+  - {name: port/rivets, shape: stud, finish: rubber, colour: [0.18,0.20,0.19], radius: 0.015, at: [2.440,1.865,0], turn-deg: [0,-90,0], around: {count: 26, axis: x, centre: [0,1.42,0]}}
+  - {name: port/ring, shape: turned, finish: polished-brass, at: [2.480,1.42,0], turn-deg: [90,-90,0], outline: [[0.255,-0.05],[0.285,-0.05],[0.385,0.04],[0.392,0.060],[0.375,0.085],[0.325,0.095],[0.280,0.090],[0.255,0.055]]}
+  - {name: port/pane, shape: turned, finish: clear-glass, at: [2.480,1.42,0], turn-deg: [90,-90,0], outline: [[0,0],[0.260,0],[0.260,0.020],[0,0.020]]}
+  - {name: port/dogs, shape: turned, finish: old-brass, at: [2.390,1.765,0], turn-deg: [90,-90,0], outline: [[0,0],[0.024,0],[0.024,0.016],[0.014,0.022],[0.014,0.034],[0,0.038]], around: {count: 8, axis: x, centre: [0,1.42,0], from-deg: 22.5, to-deg: 337.5}}
+  - {name: sea/water, shape: box, finish: rubber, colour: [0.05,0.42,0.50], at: [6.6,0.5,-1.0], size: [0.1,10,16]}
+  # Bulkheads: white tile to the shoulder, a blue band, cream above.
+  - {name: fore/bed, shape: box, finish: rubber, colour: [0.16,0.15,0.13], at: [0.225,0.70,-2.38], size: [4.75,1.42,0.05]}
+  - {name: fore/tile, shape: box, finish: lacquer, colour: [0.60,0.60,0.55], at: [-2.00,0.10,-2.348], size: [0.196,0.196,0.020], repeat: 23, step: [0.20,0,0]}
+  - {name: fore/tile-2, shape: box, finish: lacquer, colour: [0.60,0.60,0.55], at: [-2.00,0.30,-2.348], size: [0.196,0.196,0.020], repeat: 23, step: [0.20,0,0]}
+  - {name: fore/tile-3, shape: box, finish: lacquer, colour: [0.60,0.60,0.55], at: [-2.00,0.50,-2.348], size: [0.196,0.196,0.020], repeat: 23, step: [0.20,0,0]}
+  - {name: fore/tile-4, shape: box, finish: lacquer, colour: [0.60,0.60,0.55], at: [-2.00,0.70,-2.348], size: [0.196,0.196,0.020], repeat: 23, step: [0.20,0,0]}
+  - {name: fore/tile-5, shape: box, finish: lacquer, colour: [0.60,0.60,0.55], at: [-2.00,0.90,-2.348], size: [0.196,0.196,0.020], repeat: 23, step: [0.20,0,0]}
+  - {name: fore/tile-6, shape: box, finish: lacquer, colour: [0.60,0.60,0.55], at: [-2.00,1.10,-2.348], size: [0.196,0.196,0.020], repeat: 23, step: [0.20,0,0]}
+  - {name: fore/tile-blue, shape: box, finish: lacquer, colour: [0.015,0.045,0.26], at: [-2.00,1.255,-2.346], size: [0.196,0.096,0.024], repeat: 23, step: [0.20,0,0]}
+  - {name: fore/cap, shape: box, finish: varnish, at: [0.225,1.325,-2.338], size: [4.75,0.035,0.045], seed: 731}
+  - {name: fore/high, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [0.225,1.81,-2.38], size: [4.75,0.98,0.05], worn: {wear: 0.25, seed: 732}}
+  # the passage's side, with the doorway in it
+  - {name: passage/wall, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [-2.125,1.15,-0.700], size: [0.05,2.3,3.4], worn: {wear: 0.25, seed: 733}}
+  - {name: passage/wall-aft, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [-2.125,1.15,2.150], size: [0.05,2.3,0.5], worn: {wear: 0.25, seed: 734}}
+  - {name: passage/over-the-door, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [-2.125,2.15,1.450], size: [0.05,0.3,0.9], worn: {wear: 0.25, seed: 735}}
+  - {name: passage/dado, shape: box, finish: lacquer, colour: [0.60,0.60,0.55], at: [-2.095,0.60,-0.675], size: [0.020,1.20,3.35]}
+  - {name: passage/dado-aft, shape: box, finish: lacquer, colour: [0.60,0.60,0.55], at: [-2.095,0.60,2.125], size: [0.020,1.20,0.45]}
+  - {name: aft/wall, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [0.225,1.15,2.40], size: [4.75,2.3,0.05]}
+  - {name: ceiling/boards, shape: box, finish: painted-boards, at: [0.225,2.27,0], size: [4.75,0.04,4.8], seed: 741}
+  - {name: ceiling/beam, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [0.225,2.20,-1.725], size: [4.75,0.11,0.07], repeat: 4, step: [0,0,1.15]}
+  - {name: steam/pipe, shape: beam, finish: copper, radius: 0.034, points: [[2.17,2.05,-2.35],[2.17,2.05,2.35]], repeat: 2, step: [-0.085,0.045,0]}
+  # The tub: hammered copper on a round teak step.
+  - {name: tub/step, shape: turned, finish: varnish, at: [1.42,0,0], outline: [[0,0],[0.92,0],[0.92,0.125],[0.94,0.130],[0.94,0.152],[0.93,0.160],[0,0.160]]}
+  - {name: tub/copper, shape: turned, finish: copper, at: [1.42,0.160,0], outline: [[0,0],[0.50,0],[0.555,0.025],[0.595,0.25],[0.650,0.52],[0.668,0.565],[0.660,0.590],[0.640,0.585],[0.622,0.52],[0.568,0.25],[0.525,0.06],[0,0.05]]}
+  - {name: tub/rim, shape: turned, finish: polished-brass, at: [1.42,0.735,0], outline: [[0.645,0],[0.676,-0.006],[0.690,0.008],[0.690,0.024],[0.676,0.038],[0.655,0.038],[0.643,0.024]]}
+  - {name: tub/band, shape: turned, finish: old-brass, at: [1.42,0.280,0], outline: [[0.560,0],[0.592,0],[0.606,0.055],[0.570,0.055]]}
+  - {name: tub/band-rivets, shape: stud, finish: polished-brass, radius: 0.011, at: [1.42,0.308,0.600], around: {count: 30, axis: y, centre: [1.42,0,0]}}
+  - {name: tub/water, shape: turned, finish: water, at: [1.42,0.160,0], outline: [[0,0.055],[0.518,0.065],[0.563,0.25],[0.605,0.450],[0,0.450]]}
+  # its taps, on two pipes up through the step
+  - {name: tap/pipe, shape: turned, finish: polished-brass, at: [1.33,0.160,-0.765], outline: [[0,0],[0.045,0],[0.045,0.012],[0.018,0.020],[0.018,0.72],[0.026,0.725],[0.026,0.77],[0,0.775]], repeat: 2, step: [0.20,0,0]}
+  - {name: tap/bar, shape: beam, finish: polished-brass, radius: 0.024, points: [[1.33,0.905,-0.765],[1.53,0.905,-0.765]]}
+  - {name: tap/spout, shape: beam, finish: polished-brass, radius: 0.021, points: [[1.43,0.905,-0.765],[1.43,1.00,-0.755],[1.43,1.055,-0.715],[1.43,1.065,-0.655],[1.43,1.045,-0.595],[1.43,1.00,-0.565],[1.43,0.955,-0.560]]}
+  - {name: tap/hot, shape: turned, finish: rubber, colour: [0.40,0.022,0.014], at: [1.33,0.935,-0.765], outline: [[0,0],[0.012,0],[0.012,0.026],[0.052,0.026],[0.056,0.034],[0.052,0.044],[0,0.046]]}
+  - {name: tap/cold, shape: turned, finish: rubber, colour: [0.015,0.045,0.26], at: [1.53,0.935,-0.765], outline: [[0,0],[0.012,0],[0.012,0.026],[0.052,0.026],[0.056,0.034],[0.052,0.044],[0,0.046]]}
+  # a board across, with what a long bath wants; a toy boat in the water
+  - {name: board/plank, shape: box, finish: varnish, at: [1.03,0.785,0], size: [0.21,0.022,1.18], seed: 751}
+  - {name: board/dish, shape: turned, finish: old-brass, at: [1.03,0.796,0.38], outline: [[0,0],[0.050,0],[0.070,0.014],[0.073,0.018],[0.068,0.018],[0.048,0.005],[0,0.005]]}
+  - {name: board/soap, shape: limb, finish: lacquer, colour: [0.50,0.42,0.24], limb: [[1.03,0.817,0.343,0.018,0.008],[1.03,0.817,0.355,0.028,0.014],[1.03,0.817,0.38,0.031,0.016],[1.03,0.817,0.405,0.028,0.014],[1.03,0.817,0.417,0.018,0.008]]}
+  - {name: board/tumbler, shape: turned, finish: clear-glass, at: [1.03,0.796,-0.40], outline: [[0,0],[0.035,0],[0.039,0.086],[0.0375,0.086],[0.0345,0.050],[0.0335,0.010],[0,0.010]]}
+  - {name: board/rye, shape: turned, finish: amber, colour: [0.34,0.085,0.006], at: [1.03,0.8065,-0.40], outline: [[0,0],[0.0330,0],[0.0340,0.032],[0,0.032]]}
+  - {name: board/book-cover, shape: box, finish: leather, colour: [0.120,0.012,0.020], at: [1.03,0.7995,-0.12], turn-deg: [0,6,0], size: [0.165,0.007,0.245], seed: 752}
+  - {name: board/book-page, shape: box, finish: paper, at: [1.03,0.808,-0.178], turn-deg: [0,6,0], size: [0.150,0.012,0.112]}
+  - {name: board/book-page-aft, shape: box, finish: paper, at: [1.03,0.807,-0.062], turn-deg: [0,6,0], size: [0.150,0.010,0.112]}
+  - {name: toy/hull, shape: limb, finish: polished-brass, limb: [[1.52,0.618,0.235,0.004,0.004],[1.535,0.618,0.215,0.018,0.017],[1.565,0.618,0.170,0.029,0.028],[1.60,0.618,0.115,0.029,0.028],[1.635,0.618,0.060,0.018,0.017],[1.655,0.618,0.030,0.004,0.004]]}
+  - {name: toy/tower, shape: turned, finish: rubber, colour: [0.40,0.022,0.014], at: [1.585,0.640,0.140], outline: [[0,0],[0.015,0],[0.013,0.030],[0.004,0.032],[0.004,0.052],[0,0.053]]}
+  # The needle shower: a brass cage, open on one side to step in.
+  - {name: shower/tray, shape: turned, finish: copper, at: [-1.35,0,-1.66], outline: [[0,0],[0.50,0],[0.52,0.015],[0.52,0.090],[0.50,0.100],[0.485,0.090],[0.470,0.035],[0,0.028]]}
+  - {name: shower/ring, shape: beam, finish: polished-brass, radius: 0.011, points: [[-1.044,0.45,-1.403],[-0.974,0.45,-1.523],[-0.950,0.45,-1.660],[-0.974,0.45,-1.797],[-1.044,0.45,-1.917],[-1.150,0.45,-2.006],[-1.281,0.45,-2.054],[-1.419,0.45,-2.054],[-1.550,0.45,-2.006],[-1.656,0.45,-1.917],[-1.726,0.45,-1.797],[-1.750,0.45,-1.660],[-1.726,0.45,-1.523],[-1.656,0.45,-1.403]], repeat: 8, step: [0,0.20,0]}
+  - {name: shower/upright, shape: beam, finish: polished-brass, radius: 0.017, points: [[-1.044,0.08,-1.403],[-1.044,1.93,-1.403]]}
+  - {name: shower/upright-2, shape: beam, finish: polished-brass, radius: 0.017, points: [[-1.044,0.08,-1.917],[-1.044,1.93,-1.917]]}
+  - {name: shower/upright-3, shape: beam, finish: polished-brass, radius: 0.017, points: [[-1.656,0.08,-1.917],[-1.656,1.93,-1.917]]}
+  - {name: shower/upright-4, shape: beam, finish: polished-brass, radius: 0.017, points: [[-1.656,0.08,-1.403],[-1.656,1.93,-1.403]]}
+  - {name: shower/knob, shape: turned, finish: polished-brass, at: [-1.656,1.92,-1.403], outline: [[0,0],[0.022,0],[0.026,0.016],[0.018,0.034],[0,0.040]], repeat: 2, step: [0.612,0,0]}
+  - {name: shower/jet, shape: stud, finish: old-brass, radius: 0.012, at: [-1.35,0.45,-2.045], around: {count: 13, axis: y, centre: [-1.35,0,-1.66], from-deg: -120, to-deg: 120}, repeat: 8, step: [0,0.20,0]}
+  - {name: shower/arm, shape: beam, finish: polished-brass, radius: 0.017, points: [[-1.35,1.85,-2.054],[-1.35,2.02,-2.03],[-1.35,2.085,-1.95],[-1.35,2.10,-1.80],[-1.35,2.10,-1.66]]}
+  - {name: shower/rose, shape: turned, finish: polished-brass, at: [-1.35,2.015,-1.66], outline: [[0,0],[0.165,0],[0.172,0.008],[0.165,0.020],[0.060,0.050],[0.026,0.085],[0,0.090]]}
+  - {name: shower/mixer, shape: turned, finish: polished-brass, at: [-1.044,1.05,-1.440], turn-deg: [90,0,0], outline: [[0,0],[0.075,0],[0.080,0.010],[0.080,0.060],[0.072,0.070],[0.068,0.062],[0,0.062]]}
+  - {name: shower/mixer-face, shape: turned, finish: paper, at: [-1.044,1.05,-1.377], turn-deg: [90,0,0], outline: [[0,0],[0.066,0],[0.066,0.002],[0,0.002]]}
+  - {name: shower/mixer-hand, shape: box, finish: rubber, colour: [0.40,0.022,0.014], at: [-1.033,1.066,-1.373], turn-deg: [0,0,-34], size: [0.007,0.062,0.003]}
+  - {name: shower/lever, shape: beam, finish: varnish, radius: 0.012, points: [[-1.044,0.965,-1.405],[-1.044,0.87,-1.360]]}
+  # The basin: a white bowl on a marble slab and two brass legs.
+  - {name: basin/slab, shape: box, finish: lacquer, colour: [0.62,0.61,0.57], at: [-0.35,0.825,-2.09], size: [0.84,0.035,0.50]}
+  - {name: basin/apron, shape: box, finish: varnish, at: [-0.35,0.765,-2.10], size: [0.78,0.085,0.45], seed: 761}
+  - {name: basin/leg, shape: turned, finish: polished-brass, at: [-0.70,0,-1.92], outline: [[0,0],[0.032,0],[0.034,0.014],[0.018,0.030],[0.016,0.36],[0.026,0.375],[0.026,0.395],[0.016,0.41],[0.018,0.70],[0.030,0.722],[0,0.723]], repeat: 2, step: [0.70,0,0]}
+  - {name: basin/bowl, shape: turned, finish: lacquer, colour: [0.66,0.65,0.60], at: [-0.35,0.843,-2.05], outline: [[0,0],[0.100,0],[0.110,0.012],[0.165,0.060],[0.195,0.115],[0.204,0.120],[0.202,0.130],[0.186,0.128],[0.150,0.065],[0.090,0.022],[0,0.018]]}
+  - {name: basin/line, shape: turned, finish: lacquer, colour: [0.015,0.045,0.26], at: [-0.35,0.843,-2.05], outline: [[0.176,0.076],[0.183,0.088],[0.186,0.088],[0.179,0.076]]}
+  - {name: basin/tap, shape: beam, finish: polished-brass, radius: 0.012, points: [[-0.44,0.843,-2.27],[-0.44,1.03,-2.27],[-0.435,1.075,-2.25],[-0.425,1.085,-2.21],[-0.415,1.065,-2.175],[-0.412,1.035,-2.168]]}
+  - {name: basin/tap-stbd, shape: beam, finish: polished-brass, radius: 0.012, points: [[-0.26,0.843,-2.27],[-0.26,1.03,-2.27],[-0.265,1.075,-2.25],[-0.275,1.085,-2.21],[-0.285,1.065,-2.175],[-0.288,1.035,-2.168]]}
+  - {name: basin/tap-top, shape: turned, finish: polished-brass, at: [-0.44,1.070,-2.27], outline: [[0,0],[0.010,0],[0.010,0.022],[0.032,0.026],[0.032,0.036],[0,0.038]], repeat: 2, step: [0.18,0,0]}
+  - {name: basin/waste, shape: beam, finish: copper, radius: 0.020, points: [[-0.35,0.73,-2.05],[-0.35,0.46,-2.05],[-0.35,0.40,-2.09],[-0.35,0.40,-2.16],[-0.35,0.46,-2.20],[-0.35,0.47,-2.34]]}
+  # the looking glass over it, and a lamp to each side
+  - {name: glass/ring, shape: turned, finish: varnish, at: [-0.35,1.70,-2.352], turn-deg: [90,0,0], outline: [[0.262,0],[0.325,0],[0.330,0.014],[0.310,0.034],[0.280,0.036],[0.262,0.022]]}
+  - {name: glass/face, shape: turned, finish: gunmetal, at: [-0.35,1.70,-2.335], turn-deg: [97,0,0], outline: [[0,0],[0.268,0],[0.268,0.006],[0,0.006]]}
+  - {name: sconce/plate, shape: turned, finish: old-brass, at: [-0.80,1.64,-2.352], turn-deg: [90,0,0], outline: [[0,0],[0.046,0],[0.046,0.010],[0.020,0.018],[0,0.020]], repeat: 2, step: [0.90,0,0]}
+  - {name: sconce/arm, shape: beam, finish: polished-brass, radius: 0.008, points: [[-0.80,1.64,-2.34],[-0.80,1.625,-2.27],[-0.80,1.645,-2.225],[-0.80,1.690,-2.215]], repeat: 2, step: [0.90,0,0]}
+  - {name: sconce/cup, shape: turned, finish: polished-brass, at: [-0.80,1.690,-2.215], outline: [[0,0],[0.022,0],[0.036,0.018],[0.034,0.022],[0,0.022]], repeat: 2, step: [0.90,0,0]}
+  - {name: sconce/globe, shape: turned, finish: lamp, at: [-0.80,1.710,-2.215], outline: [[0,0],[0.028,0.004],[0.050,0.032],[0.056,0.064],[0.046,0.096],[0.024,0.114],[0,0.118]], repeat: 2, step: [0.90,0,0]}
+  # The seat: a mahogany bench, with its cistern up under the deckhead.
+  - {name: seat/box, shape: box, finish: varnish, at: [0.62,0.215,-2.08], size: [0.92,0.43,0.52], seed: 771}
+  - {name: seat/panel, shape: raised-panel, finish: varnish, at: [0.62,0.22,-1.812], size: [0.74,0.30,0.022], seed: 772}
+  - {name: seat/top, shape: box, finish: varnish, at: [0.62,0.440,-2.07], size: [0.97,0.030,0.57], seed: 773}
+  - {name: seat/ring, shape: turned, finish: varnish, at: [0.62,0.455,-2.06], outline: [[0.115,0.004],[0.125,0.016],[0.185,0.020],[0.200,0.010],[0.202,0],[0.115,0]]}
+  - {name: seat/dark, shape: turned, finish: dark, at: [0.62,0.4555,-2.06], outline: [[0,0],[0.116,0],[0.116,0.002],[0,0.002]]}
+  - {name: seat/lid, shape: turned, finish: varnish, at: [0.62,0.672,-2.300], turn-deg: [83,0,0], outline: [[0,0],[0.196,0],[0.203,0.008],[0.196,0.020],[0.150,0.022],[0.142,0.017],[0,0.017]]}
+  - {name: cistern/tank, shape: box, finish: copper, at: [0.62,1.88,-2.235], size: [0.56,0.30,0.20]}
+  - {name: cistern/lip, shape: box, finish: old-brass, at: [0.62,2.035,-2.235], size: [0.59,0.022,0.23], repeat: 2, step: [0,-0.31,0]}
+  - {name: cistern/rivets, shape: stud, finish: old-brass, radius: 0.010, at: [0.38,2.00,-2.133], repeat: 9, step: [0.06,0,0]}
+  - {name: cistern/pipe, shape: beam, finish: polished-brass, radius: 0.021, points: [[0.62,1.72,-2.285],[0.62,0.455,-2.285]]}
+  - {name: cistern/chain, shape: beam, finish: old-brass, radius: 0.004, points: [[0.86,1.95,-2.12],[0.94,1.95,-2.12],[0.94,1.18,-2.12]]}
+  - {name: cistern/pull, shape: turned, finish: lacquer, colour: [0.66,0.65,0.60], at: [0.94,1.09,-2.12], outline: [[0,0],[0.014,0.004],[0.021,0.030],[0.016,0.066],[0.008,0.088],[0,0.092]]}
+  # A ladder of hot pipe on the hull, with one towel on it.
+  - {name: hot/rung, shape: beam, finish: copper, radius: 0.017, points: [[2.07,0.55,-1.60],[2.07,0.55,-0.72]], repeat: 5, step: [0,0.20,0]}
+  - {name: hot/post, shape: beam, finish: copper, radius: 0.024, points: [[2.07,0.10,-1.60],[2.07,1.42,-1.60]], repeat: 2, step: [0,0,0.88]}
+  - {name: hot/towel, shape: cushion, finish: paper, colour: [0.60,0.56,0.48], at: [2.035,0.98,-1.16], turn-deg: [0,-90,0], size: [0.56,0.76,0.035], seed: 781}  # a mat to step out on, and the lamp over the tub
+  - {name: mat/cloth, shape: box, finish: paper, colour: [0.50,0.46,0.38], at: [0.12,0.010,0.35], turn-deg: [0,8,0], size: [0.55,0.016,0.85]}
+  - {name: mat/line, shape: box, finish: rubber, colour: [0.030,0.060,0.18], at: [0.12,0.012,0.35], turn-deg: [0,8,0], size: [0.43,0.015,0.73]}
+  - {name: mat/middle, shape: box, finish: paper, colour: [0.50,0.46,0.38], at: [0.12,0.014,0.35], turn-deg: [0,8,0], size: [0.40,0.014,0.70]}
+  - {name: bulb/base, shape: turned, finish: old-brass, at: [0.95,2.12,0.55], outline: [[0,0],[0.060,0],[0.075,0.014],[0.075,0.13],[0,0.13]]}
+  - {name: bulb/globe, shape: turned, finish: lamp, at: [0.95,2.03,0.55], outline: [[0,0],[0.034,0.008],[0.054,0.036],[0.056,0.066],[0.046,0.092],[0,0.094]]}

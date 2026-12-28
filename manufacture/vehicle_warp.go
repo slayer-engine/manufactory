@@ -446,12 +446,13 @@ func (b *showcaseBuild) warpWheel(role slot, radius, width, dish, rate float64,
 	if out == 0 {
 		out = 1
 	}
-	// Tyre profile revolves around local Z in rotor, then maps onto X axis via Y-rotation.
+	// The tyre turns about local Z in its rotor, then onto the X axis. Its
+	// shoulders are round, as a road tyre's are.
 	tyreFrame := maths.NewSubspace(maths.Vec{}, maths.Rotation(maths.YAxis, math.Pi/2), 1)
 	b.moving(tyreFrame, rate, func(rotor *showcaseBuild) {
+		rotor.round = true
 		rotor.axialAt(maths.Vec{}, showcaseRubber,
-			[2]float64{bore, -w}, [2]float64{r * .93, -w}, [2]float64{r, -w * .66},
-			[2]float64{r, w * .66}, [2]float64{r * .93, w}, [2]float64{bore, w})
+			tyreProfile(bore, r, w, true)...)
 	})
 
 	// All turned alloy, brake, hub, and spoke parts live in wheel-local space
@@ -631,10 +632,10 @@ func (b *showcaseBuild) warpWheel(role slot, radius, width, dish, rate float64,
 	}
 }
 
-// VehicleWarpAssembly builds a checked scrooge.Node warp.Assembly from every
+// VehicleWarpAssembly builds a checked scrooge.Node warp.SolidGroup from every
 // Warp solid part declared in a vehicle profile, preserving named mount frames
 // for view-dependent Scrooge LOD selection.
-func VehicleWarpAssembly(row Kind) (*warp.Assembly, error) {
+func VehicleWarpAssembly(row Kind) (*warp.SolidGroup, error) {
 	profile, err := vehicleProfileOf(row)
 	if err != nil {
 		return nil, err
@@ -664,23 +665,16 @@ func VehicleWarpAssembly(row Kind) (*warp.Assembly, error) {
 			Emission: mat.Glow,
 		})
 	}
-	return warp.NewAssembly(warp.AssemblySpec{
+	return warp.NewSolidGroup(warp.SolidGroupSpec{
 		Name:  profile.model,
 		Parts: parts,
 	})
 }
 
-// AssessVehicleWarp runs the shared VehicleCoachworkSuite against every Warp
-// assembly part in row, returning an immutable scrith/assess.Report so agents
-// can inspect problem areas via asm.PartsIn(f.Region.Area) and refine recursively.
-func AssessVehicleWarp(ctx context.Context, row Kind, opts massess.VehicleOptions) (sassess.Report, error) {
-	asm, err := VehicleWarpAssembly(row)
-	if err != nil {
-		return sassess.Report{}, err
-	}
-	suite, err := massess.VehicleCoachworkSuite(opts)
-	if err != nil {
-		return sassess.Report{}, err
-	}
-	return asm.Assess(ctx, suite)
+// AssessVehicleWarp is AssessVehicle, under the name it had when only a
+// vehicle's Warp parts were assessed. Inspect a finding on one with
+// VehicleWarpAssembly's PartsIn(f.Region.Area) and refine.
+func AssessVehicleWarp(ctx context.Context, row Kind,
+	opts massess.VehicleOptions) (sassess.Report, error) {
+	return AssessVehicle(ctx, row, opts)
 }

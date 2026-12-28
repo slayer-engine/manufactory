@@ -1,0 +1,19 @@
+like: quarter-zip
+says: a close cycling jersey, a full zip, a low collar and three pockets across the back
+cloth: stretch-230
+let:
+  ease: -0.040
+  hem: -hip-down + 0.015
+  arm: (upper-arm + 0.006) / 2
+  cuff: arm * 0.94
+  long: 0.190
+  collar: 0.030
+held: {front.neck: 1, back.neck: 1, front.hem: 0.95, back.hem: 0.95, sleeve.hem: 0.95}
+trim:
+  - {hem: [front.hem, back.hem, sleeve.hem], wide: 0.020}
+  - {hem: [collar-front.top, collar-back.top], wide: 0.006}
+  - {topstitch: [front.hem, back.hem, sleeve.hem], rows: 1, in: 0.018, colour: [0.34, 0.33, 0.31]}
+  - {topstitch: [front.armhole, back.armhole, front.side], rows: 2, in: 0.002, apart: 0.004}
+  - {zip: steel, on: front, at: [[0, hem + 0.004]], end: [0, neck-y - 0.092], colour: [0.10, 0.10, 0.11]}
+  - {zip: steel, on: collar-front, at: [[0, 0.002]], end: [0, collar - 0.005], colour: [0.10, 0.10, 0.11]}
+  - {patch: back-pockets, on: back, open: true, at: [[0, hem + 0.095]], divide: [half * 0.27, -half * 0.27], outline: [[-half * 0.80, 0.070], [-half * 0.80, -0.072], [half * 0.80, -0.072], [half * 0.80, 0.070]]}

@@ -9,14 +9,14 @@ import (
 
 // TestLivingLightSpectrumAndFlash
 //
-//	tests: living_light
-//	behaviour: living light spectrum and flash
+//	tests: NewLivingLight, LivingLight.Colour, LivingLight.Flash, LivingLight.Spec, livingLightSpectrum
+//	behaviour: the flash peaks blue at its luminance midway, dark outside, half at half width
 //	ft:id=manufacture.living_light.living_light_spectrum_and_flash
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestLivingLightSpectrumAndFlash(t *testing.T) {
 	spec := DinoflagellateLight()
 	blue, err := NewLivingLight(spec)
@@ -44,14 +44,14 @@ func TestLivingLightSpectrumAndFlash(t *testing.T) {
 
 // TestLivingLightRejectsInvalidSpec
 //
-//	tests: living_light
-//	behaviour: living light rejects invalid spec
+//	tests: DinoflagellateLight, NewLivingLight
+//	behaviour: a NaN or zero peak, zero width, negative luminance or zero flash time is refused
 //	ft:id=manufacture.living_light.living_light_rejects_invalid_spec
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestLivingLightRejectsInvalidSpec(t *testing.T) {
 	for _, change := range []func(*LivingLightSpec){
 		func(s *LivingLightSpec) { s.PeakNanometres = math.NaN() },

@@ -3,9 +3,11 @@ package manufacture
 import (
 	"fmt"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/slayer-engine/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/bioforms/visage"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
 )
@@ -31,7 +33,12 @@ type poseRigMaker interface {
 
 type poseRig struct {
 	bones *skeleton.Skeleton
-	pose  func(skeleton.Pose) (good, skeleton.BoneFrames, error)
+	// pose is the figure in a pose, its lips closed round what it holds, if
+	// anything.
+	pose func(skeleton.Pose, *visage.Held) (good, skeleton.BoneFrames, error)
+	// comb lays the figure's hair past what it holds, for that to be noted, or is
+	// nil where the figure has no hair.
+	comb func(skeleton.Pose, *visage.Held) error
 }
 
 // WithBioformClip adds authored posing to a kind that supplies a native rig.
@@ -102,15 +109,38 @@ func (row authoredBioformClip) prepareDeformation(from seed, detail string) (fun
 	if err != nil {
 		return nil, err
 	}
+	var combed sync.Once
+	var hairs *visage.Hairs
+	kept := &keptParts{}
 	return func(at time.Duration) (good, error) {
-		made, frames, err := rig.pose(clip.At(at))
+		var held *visage.Held
+		var hung maths.Subspace
+		for _, prop := range props {
+			if !prop.hangs {
+				continue
+			}
+			combed.Do(func() {
+				last := row.spec.Keys[len(row.spec.Keys)-1].At
+				hairs, err = pipeCombed(rig, clip, last, prop.rest, from.number)
+			})
+			if err != nil {
+				return good{}, err
+			}
+			hung, held = pipeHeld(rig.bones, clip, at, prop.rest, from.number)
+			held.Hairs = hairs
+		}
+		made, frames, err := rig.pose(clip.At(at), held)
 		if err != nil {
 			return good{}, err
 		}
+		made.native = kept.again(made.native, frames)
 		for _, prop := range props {
 			placement, err := prop.socket.Place(frames)
 			if err != nil {
 				return good{}, fmt.Errorf("attachment %q: %w", prop.name, err)
+			}
+			if prop.hangs {
+				placement = hung
 			}
 			for _, part := range prop.parts {
 				part.Motion = thing.Still(part.At(0).Within(placement))
@@ -125,6 +155,10 @@ type boundBoneProp struct {
 	name   string
 	socket skeleton.Socket
 	parts  []thing.Thing
+	// hangs is for a pipe held in the mouth: see pipeHeld, in film_captain.go. A
+	// mouth holds one. Rest is its placement from the bone's head.
+	hangs bool
+	rest  maths.Subspace
 }
 
 // prepareBoneProps resolves each attached prop and its named bone before sampling.
@@ -150,7 +184,9 @@ func prepareBoneProps(bones *skeleton.Skeleton, from seed, specs []BoneProp) ([]
 		if err != nil {
 			return nil, fmt.Errorf("attachment %q: %w", spec.Name, err)
 		}
-		props = append(props, boundBoneProp{name: spec.Name, socket: socket, parts: parts})
+		props = append(props, boundBoneProp{name: spec.Name, socket: socket, parts: parts,
+			hangs: spec.Kind == BriarPipeKind && spec.Bone == hungFrom,
+			rest:  spec.Placement})
 	}
 	return props, nil
 }

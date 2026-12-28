@@ -130,6 +130,7 @@ func table() map[string]maker {
 	rows := map[string]maker{"log": logRow(), "can": canRow(), "campfire": fireRow(),
 		"bonfire": pyreRow(), "spotlight": spotRow(), "maser": maserRow(),
 		"home": homeRow()}
+	rows[BriarPipeKind] = briarPipe{}
 	rows["guide-star-launcher"] = guideLauncher{}
 	rows["hatz-gargoyle"] = hatzGargoyleKind{}
 	rows["soho"] = soho{}
@@ -140,7 +141,12 @@ func table() map[string]maker {
 	rows["new-horizons-vtad"] = newHorizonsVTAD{}
 	rows["human-scale-2m"] = scaleHuman{}
 	maps.Copy(rows, adultHumanRows())
+	maps.Copy(rows, clothedRows())
+	maps.Copy(rows, peopleRows())
+	maps.Copy(rows, droppedRows())
+	maps.Copy(rows, furRows())
 	maps.Copy(rows, tissueStudyRows())
+	maps.Copy(rows, citrusRows())
 	rows["yurt"] = yurtRow{}
 	rows["winnebago"] = winnebagoRow{}
 	rows["bivouac"] = bivouacRow{}
@@ -391,10 +397,16 @@ func (row stone) made(from seed) (good, error) {
 // row's rock with dust lying on it in patches, as much as the seed draws,
 // the patches the seed's own.
 func (row stone) dressing(from seed) looks {
-	if row.dust.most == 0 {
-		return row.dressed
-	}
 	rock := *row.dressed[body]
+	if row.dust.most == 0 {
+		grain := .004
+		if row.platy {
+			grain = .0008
+		}
+		rock.Texture = stoneGrain{rock.Colour, from.number, grain}
+		rock.Gloss, rock.Satin = .11, .79
+		return looks{body: &rock}
+	}
 	rock.Texture = texture.Dusted{Rock: rock.Colour,
 		Dust:  rock.Colour.Scale(dustShare),
 		Share: row.dust.pick(from.draw(picking, dusting, 0)),
@@ -623,26 +635,42 @@ type can struct {
 func canRow() can {
 	const inch = 0.0254
 	tin := &thing.Material{Name: "aluminium", Colour: maths.Grey(0.8),
-		Gloss: 0.6}
+		Gloss: 0.6, Satin: .31}
 	return can{tall: measure.Metres((4 + 13.0/16) * inch),
 		across:  measure.Metres((2 + 11.0/16) * inch),
-		upright: 0.3, around: 16, dressed: looks{body: tin}}
+		upright: 0.3, around: 64, dressed: looks{body: tin}}
 }
 
 // made is a can from a seed. every can is the same can; the seed says
 // whether somebody stood it up or it rolled, and how far.
 func (row can) made(from seed) (good, error) {
 	radius := row.across.Times(midway)
-	shape, err := newTube(row.tall, radius, radius)
-	if err != nil {
-		return good{}, err
-	}
+	shape := canShell(radius.InMetres(), row.tall.InMetres())
 	made, err := shaped(shape, row.around, row.dressed)
 	if err != nil || from.draw(picking, 0, 0) < row.upright {
 		return made, err
 	}
 	return made.placed(lying(row.tall, radius,
 		from.draw(picking, 1, 0)))
+}
+
+// canShell turns the punt, foot ring, tapered neck, rolled rim and
+// recessed lid as a single closed surface. The fractions are picked
+// from the silhouette, relative to the original radius and height.
+func canShell(radius, height float64) roundProfile {
+	points := [][2]float64{
+		{0, .039}, {.42, .035}, {.65, .023}, {.72, .005}, {.74, 0}, {.79, 0},
+		{.81, .004}, {.84, .018}, {.965, .041}, {.995, .058}, {1, .071},
+		{1, .882}, {.995, .899}, {.975, .918}, {.914, .943}, {.877, .965},
+		{.87, .977}, {.908, .981}, {.915, .992}, {.895, 1}, {.845, 1},
+		{.826, .993}, {.815, .969}, {.79, .963}, {.746, .963}, {.72, .971},
+		{.65, .971}, {.63, .967}, {0, .967},
+	}
+	for i := range points {
+		points[i][0] *= radius
+		points[i][1] *= height
+	}
+	return roundProfile{turnedProfile{points: points}}
 }
 
 // log is the row of a fallen log: how long, in metres, its radius as

@@ -1,0 +1,100 @@
+says: a velvet jacket to the hip, peaked lapels, the fronts linked edge to edge by a pair of buttons
+cloth: velvet-300
+let:
+  half: (chest + 0.13) / 4
+  waisted: (waist + 0.13) / 4
+  hipped: max ((hip + 0.11) / 4, half - 0.010)
+  hem: -hip-down - 0.020
+  under: chest-up - 0.030
+  neck-x: neck-width / 2 + 0.026
+  neck-y: nape-up + 0.004
+  tip-x: shoulder-width / 2 + 0.018
+  tip-y: shoulder-up + 0.006
+  deep: tip-y - under
+  # where the two fronts are linked, and how the neck runs up from there
+  link: 0.045
+  up: neck-y - link
+  gorge-x: neck-x * 0.74
+  gorge-y: link + up * 0.74
+  # how high the shoulder seam is, four centimetres out from the neck
+  fall: neck-y + (tip-y - neck-y) * 0.040 / (tip-x - neck-x)
+  arm: (upper-arm + 0.135) / 2
+  cuff: (wrist + 0.120) / 2
+  head: {from: 0.01, to: 0.32, edge: sleeve.head-front, as: (front.armhole + back.armhole) / 2 * 1.03}
+  long: arm-length - head + 0.030
+pieces:
+  front:
+    pair: true
+    lay: {on: trunk, side: front}
+    points:
+      link: [0, link]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [half, under]
+      waist: [waisted, 0]
+      side: [hipped, hem]
+      hem: [0.058, hem - 0.006]
+      foot: [0, link - 0.030]
+    from: link
+    edges:
+      - {edge: roll, to: neck}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.016, under + deep * 0.50], [tip-x - 0.004, under + 0.004]]}
+      - {edge: side, to: waist, by: [[half - 0.006, under * 0.60], [waisted, under * 0.28]]}
+      - {edge: skirt, to: side, by: [[waisted, hem * 0.35], [hipped - 0.004, hem * 0.70]]}
+      - {edge: hem, to: hem}
+      - {edge: away, to: foot, by: [[0.012, hem], [0, hem * 0.45]]}
+      - {edge: link, to: link}
+  back:
+    fold: middle
+    lay: {on: trunk, side: back}
+    points:
+      nape: [0, neck-y - 0.018]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [half, under]
+      waist: [waisted, 0]
+      side: [hipped, hem]
+      middle: [0, hem - 0.004]
+    from: nape
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.75, neck-y - 0.018]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.008, under + deep * 0.45], [tip-x + 0.004, under + 0.004]]}
+      - {edge: side, to: waist, by: [[half - 0.006, under * 0.60], [waisted, under * 0.28]]}
+      - {edge: skirt, to: side, by: [[waisted, hem * 0.35], [hipped - 0.004, hem * 0.70]]}
+      - {edge: hem, to: middle}
+      - {edge: middle, to: nape}
+  sleeve:
+    pair: true
+    lay: {on: arm}
+    points:
+      head: [0, head]
+      front: [arm, 0]
+      back: [-arm, 0]
+      hem-front: [cuff, -long]
+      hem-back: [-cuff, -long]
+    from: head
+    edges:
+      - {edge: head-front, to: front, by: [[arm * 0.42, head], [arm * 0.58, 0]]}
+      - {edge: under-front, to: hem-front}
+      - {edge: hem, to: hem-back}
+      - {edge: under-back, to: back}
+      - {edge: head-back, to: head, by: [[-arm * 0.58, 0], [-arm * 0.42, head]]}
+seams:
+  - [front.shoulder, back.shoulder]
+  - [front.side, back.side]
+  - [front.skirt, back.skirt]
+  - [front.link, front.link]
+  - [front.armhole, sleeve.head-front]
+  - [back.armhole, sleeve.head-back]
+  - [sleeve.under-front, sleeve.under-back]
+trim:
+  - {hem: [front.hem, back.hem, sleeve.hem], wide: 0.030}
+  - {hem: [front.roll, front.away, back.neck], wide: 0.012}
+  # the lapel, free along its outer edge, and the collar over it
+  - {patch: lapel, on: front, blind: true, open: true, at: [[0, 0]], outline: [[0.006, link + 0.014], [gorge-x + 0.004, gorge-y - 0.006], [gorge-x + 0.082, gorge-y + 0.004]]}
+  - {patch: collar, on: front, blind: true, open: true, at: [[0, 0]], outline: [[gorge-x + 0.058, gorge-y + 0.008], [gorge-x + 0.005, gorge-y + 0.000], [neck-x + 0.002, neck-y - 0.004], [neck-x + 0.040, fall - 0.002]]}
+  - {patch: collar-back, on: back, blind: true, at: [[0, 0]], outline: [[neck-x + 0.040, fall - 0.002], [neck-x + 0.002, neck-y - 0.004], [neck-x * 0.55, neck-y - 0.018], [0, neck-y - 0.021], [-neck-x * 0.55, neck-y - 0.018], [-neck-x - 0.002, neck-y - 0.004], [-neck-x - 0.040, fall - 0.002], [-neck-x * 0.75, neck-y - 0.058], [0, neck-y - 0.064], [neck-x * 0.75, neck-y - 0.058]]}
+  - {patch: flap, on: front, blind: true, open: true, at: [[waisted * 0.60, hem * 0.42]], outline: [[0.068, -0.026], [0.066, 0.026], [-0.066, 0.024], [-0.068, -0.028]]}
+  - {button: shell, on: front, at: [[0.013, link - 0.015]], size: [0.018], colour: [0.020, 0.014, 0.012]}

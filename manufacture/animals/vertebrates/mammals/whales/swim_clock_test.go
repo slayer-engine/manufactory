@@ -22,14 +22,14 @@ func orcaProfile(t *testing.T) Profile {
 // TestSwimAtTimeIsTheSwimAtItsPhase checks that time zero is phase zero and
 // that a whole cycle later the model has the same number of parts.
 //
-//	tests: swim_clock
-//	behaviour: swim at time is the swim at its phase
+//	tests: Profile.Swim, Profile.SwimAtTime
+//	behaviour: swimming at time zero and a cycle on gives as many parts as phase zero
 //	ft:id=manufacture.swim_clock.swim_at_time_is_the_swim_at_its_phase
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestSwimAtTimeIsTheSwimAtItsPhase(t *testing.T) {
 	profile := orcaProfile(t)
 	rest, err := profile.Swim(0, maths.Local())
@@ -53,14 +53,14 @@ func TestSwimAtTimeIsTheSwimAtItsPhase(t *testing.T) {
 // TestSwimAtTimeMovesTheAnimal is the anti-test: a quarter cycle in is not
 // the pose at time zero.
 //
-//	tests: swim_clock
-//	behaviour: swim at time moves the animal
+//	tests: Profile.SwimAtTime
+//	behaviour: a quarter cycle on, some part of the orca has moved or changed its bounds
 //	ft:id=manufacture.swim_clock.swim_at_time_moves_the_animal
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestSwimAtTimeMovesTheAnimal(t *testing.T) {
 	profile := orcaProfile(t)
 	start, err := profile.SwimAtTime(0, maths.Local())

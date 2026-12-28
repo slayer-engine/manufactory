@@ -1,0 +1,188 @@
+version: 1
+name: shelby-daytona-coupe
+paint: [0.008,0.045,0.20]
+trim: [0.80,0.80,0.78]
+# Shelby Cobra Daytona coupe of 1964, the first shape: blue, two white stripes.
+# facts (published): length 4.150, width 1.720, height 1.180, wheelbase 2.286,
+#   track 1.354 front and 1.341 rear; wheels 15 inch, 6 and 8 inches wide;
+#   tyres 6.70 and 8.20 inches, 80 profile, so 0.653 and 0.714 across.
+#   Covered lamps, a spot lamp each side of a small mouth, a vent cut in the
+#   bonnet, slots behind the front wheels, two side pipes, a Kamm tail.
+# estimated: overhangs 0.917 and 0.947, and every line of the silhouette and
+#   the plan; no drawing seen.
+# Ground y 0, centre x 0, forward -z, z 0 midway between the axles.
+# departures on purpose: the lip is grown out of the tail, where the car had
+#   an upright strip riveted on; one mirror; no race numbers, no interior.
+parts:
+  - name: body/shell
+    shape: body
+    finish: lacquer
+    rails:
+      # the middle: bonnet, screen, roof, the long fall to the tail, its lip
+      - {name: top, points: [[-2.06,0,0.526],[-2.04,0,0.553],[-2.01,0,0.574],[-1.95,0,0.600],[-1.80,0,0.648],[-1.55,0,0.708],[-1.143,0,0.775],[-0.75,0,0.825],[-0.55,0,0.848],[-0.43,0,0.868],[-0.30,0,0.945],[-0.10,0,1.055],[0.10,0,1.135],[0.42,0,1.18],[0.80,0,1.145],[1.143,0,1.068],[1.50,0,0.968],[1.80,0,0.880],[1.93,0,0.848],[2.0,0,0.848],[2.05,0,0.872],[2.08,0,0.893],[2.09,0,0.892]]}
+      # crown of the bonnet and the roof
+      - {name: mid, points: [[-2.06,0.18,0.522],[-2.04,0.195,0.549],[-2.01,0.21,0.570],[-1.95,0.225,0.596],[-1.80,0.24,0.645],[-1.55,0.24,0.705],[-1.143,0.24,0.772],[-0.75,0.25,0.821],[-0.55,0.26,0.844],[-0.43,0.26,0.862],[-0.30,0.25,0.930],[-0.10,0.235,1.042],[0.10,0.23,1.123],[0.42,0.23,1.168],[0.80,0.23,1.133],[1.143,0.23,1.056],[1.50,0.25,0.957],[1.80,0.275,0.870],[1.93,0.28,0.840],[2.0,0.28,0.840],[2.05,0.277,0.864],[2.08,0.27,0.885],[2.09,0.267,0.884]]}
+      # bonnet side in front, the bend from screen and roof to the side
+      - {name: roof-edge, points: [[-2.06,0.285,0.509],[-2.04,0.315,0.536],[-2.01,0.35,0.557],[-1.95,0.395,0.583],[-1.80,0.44,0.634],[-1.55,0.45,0.697],[-1.143,0.45,0.770],[-0.75,0.46,0.817],[-0.50,0.47,0.843],[-0.34,0.47,0.868],[-0.20,0.455,0.945],[0.0,0.42,1.040],[0.20,0.405,1.105],[0.42,0.40,1.128],[0.80,0.385,1.095],[1.143,0.38,1.020],[1.50,0.42,0.925],[1.80,0.475,0.850],[1.93,0.485,0.822],[2.0,0.487,0.820],[2.05,0.483,0.842],[2.08,0.473,0.862],[2.09,0.468,0.861]]}
+      # inside the wing's crown, over the side glass, foot of the fastback
+      - {name: gutter, points: [[-2.06,0.345,0.489],[-2.04,0.385,0.516],[-2.01,0.43,0.537],[-1.95,0.49,0.566],[-1.80,0.565,0.628],[-1.55,0.595,0.700],[-1.143,0.60,0.781],[-0.75,0.59,0.818],[-0.50,0.585,0.838],[-0.25,0.58,0.862],[-0.10,0.565,0.925],[0.05,0.53,0.990],[0.20,0.50,1.040],[0.42,0.485,1.068],[0.80,0.475,1.030],[1.143,0.49,0.950],[1.50,0.55,0.872],[1.80,0.595,0.828],[1.93,0.602,0.803],[2.0,0.602,0.796],[2.05,0.596,0.807],[2.08,0.585,0.820],[2.09,0.580,0.819]]}
+      # crown of the front wing, belt under the glass, crown of the haunch
+      - {name: crest, points: [[-2.06,0.378,0.472],[-2.04,0.43,0.489],[-2.01,0.485,0.507],[-1.95,0.56,0.537],[-1.80,0.665,0.604],[-1.55,0.72,0.690],[-1.143,0.72,0.782],[-0.75,0.70,0.815],[-0.50,0.685,0.822],[-0.25,0.675,0.828],[0.05,0.665,0.835],[0.42,0.665,0.838],[0.80,0.685,0.845],[1.143,0.70,0.850],[1.50,0.70,0.838],[1.80,0.70,0.805],[1.93,0.693,0.782],[2.0,0.687,0.768],[2.05,0.675,0.762],[2.08,0.66,0.757],[2.09,0.655,0.752]]}
+      # where the side rolls over into the top
+      - {name: shoulder, points: [[-2.06,0.396,0.446],[-2.04,0.455,0.455],[-2.01,0.515,0.467],[-1.95,0.60,0.490],[-1.80,0.72,0.547],[-1.55,0.80,0.630],[-1.143,0.81,0.720],[-0.75,0.785,0.750],[-0.40,0.765,0.755],[0.05,0.76,0.760],[0.42,0.77,0.765],[0.80,0.805,0.775],[1.143,0.825,0.780],[1.50,0.81,0.770],[1.85,0.775,0.735],[2.03,0.745,0.705],[2.075,0.725,0.695],[2.09,0.715,0.685]]}
+      # widest: the plan is this line, drawn in at the door
+      - {name: waist, points: [[-2.06,0.40,0.420],[-2.04,0.462,0.422],[-2.01,0.525,0.425],[-1.95,0.615,0.432],[-1.80,0.742,0.460],[-1.55,0.82,0.520],[-1.143,0.845,0.590],[-0.75,0.815,0.600],[-0.40,0.795,0.600],[0.05,0.79,0.600],[0.42,0.80,0.600],[0.80,0.84,0.610],[1.143,0.86,0.620],[1.50,0.845,0.610],[1.85,0.805,0.580],[2.03,0.77,0.565],[2.075,0.75,0.560],[2.09,0.74,0.555]]}
+      # the side turning under, over the pipes
+      - {name: flank, points: [[-2.06,0.39,0.375],[-2.04,0.45,0.367],[-2.01,0.512,0.360],[-1.95,0.60,0.353],[-1.80,0.725,0.347],[-1.55,0.79,0.350],[-1.143,0.802,0.380],[-0.75,0.78,0.360],[-0.40,0.765,0.350],[0.05,0.76,0.350],[0.42,0.77,0.360],[0.80,0.80,0.380],[1.143,0.815,0.410],[1.50,0.803,0.420],[1.85,0.775,0.420],[2.03,0.735,0.420],[2.075,0.715,0.420],[2.09,0.705,0.420]]}
+      # soft lower corner: a chin in front, the sill, the tail's lower edge
+      - {name: turn-under, points: [[-2.06,0.365,0.339],[-2.04,0.42,0.315],[-2.01,0.48,0.297],[-1.95,0.565,0.275],[-1.80,0.69,0.245],[-1.55,0.742,0.225],[-1.143,0.752,0.220],[-0.75,0.732,0.205],[0.05,0.720,0.200],[0.42,0.726,0.205],[1.143,0.762,0.240],[1.50,0.752,0.285],[1.85,0.735,0.335],[2.03,0.70,0.355],[2.075,0.68,0.360],[2.09,0.67,0.365]]}
+      - {name: keel-side, points: [[-2.06,0.29,0.320],[-2.04,0.335,0.291],[-2.01,0.385,0.270],[-1.95,0.465,0.246],[-1.80,0.595,0.212],[-1.55,0.67,0.185],[-1.143,0.69,0.172],[-0.75,0.66,0.158],[0.42,0.65,0.158],[1.143,0.70,0.190],[1.50,0.69,0.232],[1.85,0.655,0.290],[2.03,0.625,0.323],[2.075,0.58,0.338],[2.09,0.56,0.351]]}
+      # level with the belly, so that the floor is flat across
+      - {name: floor, points: [[-2.06,0.15,0.315],[-2.04,0.17,0.285],[-2.01,0.20,0.264],[-1.95,0.25,0.241],[-1.80,0.33,0.207],[-1.55,0.40,0.181],[-1.143,0.42,0.169],[-0.75,0.42,0.1555],[0.42,0.42,0.1555],[1.143,0.44,0.186],[1.50,0.43,0.227],[1.85,0.40,0.286],[2.03,0.37,0.3205],[2.075,0.35,0.3355],[2.09,0.34,0.3485]]}
+      - {name: belly, points: [[-2.06,0,0.314],[-2.04,0,0.284],[-2.01,0,0.263],[-1.95,0,0.240],[-1.80,0,0.206],[-1.55,0,0.180],[-1.143,0,0.168],[-0.75,0,0.155],[0.42,0,0.155],[1.143,0,0.185],[1.50,0,0.225],[1.85,0,0.285],[2.03,0,0.320],[2.075,0,0.335],[2.09,0,0.348]]}
+    openings:
+      # wheel arches, 4 cm past the tyre
+      - {view: side, oval: [-1.143,0.327,0.367,0.367], beyond: 0.52, mirror: true, lip: 0.05}
+      - {view: side, oval: [1.143,0.357,0.395,0.392], beyond: 0.52, mirror: true, lip: 0.05}
+      # the mouth, and a spot lamp each side of it
+      - {view: front, oval: [0,0.4203,0.362,0.0891], lip: 0.06}
+      - {view: front, oval: [0.497,0.4237,0.046,0.045], mirror: true, lip: 0.03}
+      # headlamp wells
+      - {view: top, oval: [0.585,-1.7453,0.085,0.145], mirror: true, lip: 0.08}
+      # the radiator's way out, through the bonnet
+      - {view: top, outline: [[-0.27,-1.66],[-0.135,-1.672],[0,-1.676],[0.135,-1.672],[0.27,-1.66],[0.295,-1.55],[0.31,-1.43],[0.155,-1.423],[0,-1.421],[-0.155,-1.423],[-0.31,-1.43],[-0.295,-1.55]], round: 0.23, lip: 0.035}
+      # slots behind the front wheels
+      - {view: side, outline: [[-0.715,0.37],[-0.585,0.37],[-0.585,0.50],[-0.60,0.655],[-0.775,0.655],[-0.735,0.50]], round: 0.03, beyond: 0.52, mirror: true, lip: 0.03}
+      # the tail panel, let in
+      - {view: rear, outline: [[0,0.832],[0.23,0.823],[0.43,0.789],[0.57,0.737],[0.65,0.660],[0.692,0.555],[0.667,0.45],[0.60,0.386],[0.30,0.381],[0,0.379],[-0.30,0.381],[-0.60,0.386],[-0.667,0.45],[-0.692,0.555],[-0.65,0.660],[-0.57,0.737],[-0.43,0.789],[-0.23,0.823]], round: 0.25, lip: 0.025}
+
+  # behind the openings
+  - {name: arch/front-wall, shape: body, finish: dark, mirror: true, at: [0.50,0,0], ends: [flat, flat], sections: [[-1.55,0.012,0.185,0.61],[-1.35,0.012,0.176,0.71],[-1.143,0.012,0.170,0.738],[-0.94,0.012,0.166,0.71],[-0.74,0.012,0.162,0.61]]}
+  - {name: arch/rear-wall, shape: body, finish: dark, mirror: true, at: [0.50,0,0], ends: [flat, flat], sections: [[0.71,0.012,0.170,0.64],[0.93,0.012,0.178,0.752],[1.143,0.012,0.188,0.785],[1.36,0.012,0.212,0.752],[1.57,0.012,0.238,0.64]]}
+  # ahead of the front wheel, so that no lamp's back shows in the arch
+  - {name: arch/front-bulkhead, shape: box, finish: dark, mirror: true, at: [0.62,0.43,-1.535], size: [0.25,0.35,0.012]}
+  - {name: intake/radiator, shape: box, finish: dark, at: [0,0.425,-1.93], size: [0.90,0.26,0.02]}
+  - {name: body/tail-panel, shape: trace, finish: lacquer, trace: {part: body/shell, view: rear, outline: [[0,0.842],[0.23,0.833],[0.435,0.799],[0.578,0.746],[0.66,0.666],[0.701,0.555],[0.675,0.444],[0.603,0.377],[0.30,0.372],[0,0.370],[-0.30,0.372],[-0.603,0.377],[-0.675,0.444],[-0.701,0.555],[-0.66,0.666],[-0.578,0.746],[-0.435,0.799],[-0.23,0.833]], round: 0.25, out: -0.023, deep: 0.004}}
+
+  # glass: the screen's foot runs back at its sides, so it wraps
+  - {name: glass/screen, shape: trace, finish: window-glass, trace: {part: body/shell, view: front, outline: [[-0.385,1.067],[-0.29,1.095],[-0.19,1.111],[-0.095,1.119],[0,1.122],[0.095,1.119],[0.19,1.111],[0.29,1.095],[0.385,1.067],[0.432,1.022],[0.472,0.975],[0.515,0.925],[0.560,0.8853],[0.46,0.8806],[0.35,0.8816],[0.23,0.8843],[0.115,0.8861],[0,0.8867],[-0.115,0.8861],[-0.23,0.8843],[-0.35,0.8816],[-0.46,0.8806],[-0.560,0.8853],[-0.515,0.925],[-0.472,0.975],[-0.432,1.022]], round: 0.23, out: 0.002, deep: 0.01}}
+  - {name: glass/door, shape: trace, finish: window-glass, mirror: true, trace: {part: body/shell, view: side, outline: [[-0.150,0.862],[-0.075,0.905],[0.0,0.945],[0.08,0.982],[0.16,1.008],[0.25,1.027],[0.35,1.037],[0.46,1.040],[0.56,1.036],[0.65,1.027],[0.66,0.945],[0.665,0.862],[0.50,0.858],[0.34,0.857],[0.17,0.857],[0.01,0.859]], round: 0.225, beyond: 0.40, out: 0.002, deep: 0.01}}
+  - {name: glass/quarter, shape: trace, finish: window-glass, mirror: true, trace: {part: body/shell, view: side, outline: [[0.735,0.866],[0.735,0.94],[0.735,1.010],[0.82,0.994],[0.90,0.969],[0.98,0.936],[1.06,0.893],[0.95,0.875],[0.84,0.867]], round: 0.22, beyond: 0.40, out: 0.002, deep: 0.01}}
+  - {name: glass/rear, shape: trace, finish: window-glass, trace: {part: body/shell, view: top, outline: [[-0.31,0.965],[-0.16,0.953],[0,0.949],[0.16,0.953],[0.31,0.965],[0.317,1.12],[0.33,1.28],[0.35,1.44],[0.37,1.59],[0.19,1.612],[0,1.619],[-0.19,1.612],[-0.37,1.59],[-0.35,1.44],[-0.33,1.28],[-0.317,1.12]], round: 0.25, out: 0.002, deep: 0.01}}
+
+  # rubber round the glass
+  - {name: trim/screen-edge, shape: trace, finish: rubber, trace: {part: body/shell, view: front, line: [[-0.385,1.067],[-0.29,1.095],[-0.19,1.111],[-0.095,1.119],[0,1.122],[0.095,1.119],[0.19,1.111],[0.29,1.095],[0.385,1.067],[0.432,1.022],[0.472,0.975],[0.515,0.925],[0.560,0.8853],[0.46,0.8806],[0.35,0.8816],[0.23,0.8843],[0.115,0.8861],[0,0.8867],[-0.115,0.8861],[-0.23,0.8843],[-0.35,0.8816],[-0.46,0.8806],[-0.560,0.8853],[-0.515,0.925],[-0.472,0.975],[-0.432,1.022]], loop: true, round: 0.23, wide: 0.012, out: 0.004, deep: 0.008}}
+  - {name: trim/door-glass-edge, shape: trace, finish: rubber, mirror: true, trace: {part: body/shell, view: side, line: [[-0.150,0.862],[-0.075,0.905],[0.0,0.945],[0.08,0.982],[0.16,1.008],[0.25,1.027],[0.35,1.037],[0.46,1.040],[0.56,1.036],[0.65,1.027],[0.66,0.945],[0.665,0.862],[0.50,0.858],[0.34,0.857],[0.17,0.857],[0.01,0.859]], loop: true, round: 0.225, wide: 0.012, beyond: 0.40, out: 0.004, deep: 0.008}}
+  - {name: trim/quarter-edge, shape: trace, finish: rubber, mirror: true, trace: {part: body/shell, view: side, line: [[0.735,0.866],[0.735,0.94],[0.735,1.010],[0.82,0.994],[0.90,0.969],[0.98,0.936],[1.06,0.893],[0.95,0.875],[0.84,0.867]], loop: true, round: 0.22, wide: 0.012, beyond: 0.40, out: 0.004, deep: 0.008}}
+  - {name: trim/rear-glass-edge, shape: trace, finish: rubber, trace: {part: body/shell, view: top, line: [[-0.31,0.965],[-0.16,0.953],[0,0.949],[0.16,0.953],[0.31,0.965],[0.317,1.12],[0.33,1.28],[0.35,1.44],[0.37,1.59],[0.19,1.612],[0,1.619],[-0.19,1.612],[-0.37,1.59],[-0.35,1.44],[-0.33,1.28],[-0.317,1.12]], loop: true, round: 0.25, wide: 0.012, out: 0.004, deep: 0.008}}
+
+  # dark floors and painted vanes in the vents
+  - {name: vent/bonnet-floor, shape: trace, finish: dark, trace: {part: body/shell, view: top, outline: [[-0.29,-1.69],[0.29,-1.69],[0.33,-1.405],[-0.33,-1.405]], out: -0.034, deep: 0.004}}
+  - {name: vent/bonnet-vane-1, shape: trace, finish: lacquer, trace: {part: body/shell, view: top, line: [[-0.292,-1.585],[-0.15,-1.592],[0,-1.594],[0.15,-1.592],[0.292,-1.585]], wide: 0.012, out: -0.010, deep: 0.018}}
+  - {name: vent/bonnet-vane-2, shape: trace, finish: lacquer, trace: {part: body/shell, view: top, line: [[-0.302,-1.505],[-0.15,-1.511],[0,-1.513],[0.15,-1.511],[0.302,-1.505]], wide: 0.012, out: -0.010, deep: 0.018}}
+  - {name: vent/wing-back, shape: trace, finish: dark, mirror: true, trace: {part: body/shell, view: side, outline: [[-0.75,0.355],[-0.57,0.355],[-0.57,0.50],[-0.585,0.67],[-0.80,0.67],[-0.755,0.50]], beyond: 0.52, out: -0.030, deep: 0.004}}
+  - {name: vent/wing-vane-1, shape: trace, finish: lacquer, mirror: true, trace: {part: body/shell, view: side, line: [[-0.735,0.463],[-0.578,0.445]], wide: 0.012, beyond: 0.52, out: -0.004, deep: 0.022}}
+  - {name: vent/wing-vane-2, shape: trace, finish: lacquer, mirror: true, trace: {part: body/shell, view: side, line: [[-0.757,0.563],[-0.584,0.545]], wide: 0.012, beyond: 0.52, out: -0.004, deep: 0.022}}
+
+  # two white stripes, stopped at the vent and at the glass
+  - {name: stripe/nose, shape: trace, finish: trim, mirror: true, trace: {part: body/shell, view: top, outline: [[0.035,-2.058],[0.215,-2.054],[0.215,-1.686],[0.035,-1.692]], out: 0.0006, deep: 0.003}}
+  - {name: stripe/bonnet, shape: trace, finish: trim, mirror: true, trace: {part: body/shell, view: top, outline: [[0.035,-1.406],[0.215,-1.408],[0.215,-0.408],[0.035,-0.412]], out: 0.0006, deep: 0.003}}
+  - {name: stripe/roof, shape: trace, finish: trim, mirror: true, trace: {part: body/shell, view: top, outline: [[0.035,0.085],[0.215,0.092],[0.215,0.944],[0.035,0.936]], out: 0.0006, deep: 0.003}}
+  - {name: stripe/deck, shape: trace, finish: trim, mirror: true, trace: {part: body/shell, view: top, outline: [[0.035,1.632],[0.215,1.624],[0.215,2.084],[0.035,2.084]], out: 0.0006, deep: 0.003}}
+  - {name: stripe/tail, shape: trace, finish: trim, mirror: true, trace: {part: body/shell, view: rear, outline: [[0.035,0.384],[0.215,0.385],[0.215,0.819],[0.035,0.826]], out: -0.0222, deep: 0.003}}
+
+  # headlamps: a painted well, a round lamp laid back in it, a clear cover
+  - {name: lamp/head-well, shape: trace, finish: lacquer, mirror: true, trace: {part: body/shell, view: top, oval: [0.585,-1.7453,0.096,0.158], out: -0.090, deep: 0.004}}
+  - {name: lamp/head-ring, shape: warp-sweep, finish: plate, mirror: true, radius: 0.056, inner-start-radius: 0.049, open-ends: true, knots: [{at: [0.585,0.5795,-1.6436], tangent: [0,0.0205,-0.0564]}, {at: [0.585,0.600,-1.700], tangent: [0,0.0205,-0.0564]}]}
+  - {name: lamp/head-bowl, shape: warp-tube, finish: metal, mirror: true, start: [0.585,0.5795,-1.6436], end: [0.585,0.593,-1.681], start-radius: 0.0495}
+  - {name: lamp/head-lens, shape: warp-tube, finish: clear-glass, mirror: true, start: [0.585,0.5952,-1.6868], end: [0.585,0.599,-1.6972], start-radius: 0.0495}
+  - {name: lamp/head-cover, shape: trace, finish: clear-glass, mirror: true, trace: {part: body/shell, view: top, oval: [0.585,-1.7453,0.085,0.145], out: 0.0005, deep: 0.003}}
+  - {name: trim/head-line, shape: trace, finish: dark, mirror: true, trace: {part: body/shell, view: top, line: [[0.670,-1.7453],[0.6586,-1.6728],[0.6275,-1.6197],[0.585,-1.6003],[0.5425,-1.6197],[0.5114,-1.6728],[0.500,-1.7453],[0.5114,-1.8178],[0.5425,-1.8709],[0.585,-1.8903],[0.6275,-1.8709],[0.6586,-1.8178]], loop: true, curve: true, wide: 0.005, out: 0.0015, deep: 0.004}}
+  # spot lamps, let into the nose
+  - {name: lamp/spot-bowl, shape: trace, finish: plate, mirror: true, trace: {part: body/shell, view: front, oval: [0.497,0.4237,0.052,0.051], out: -0.020, deep: 0.004}}
+  - {name: lamp/spot-lens, shape: trace, finish: clear-glass, mirror: true, trace: {part: body/shell, view: front, oval: [0.497,0.4237,0.045,0.044], out: -0.006, deep: 0.004}}
+  # tail lamps: a red one and an amber one a side, in chrome rings
+  - {name: lamp/tail-ring, shape: trace, finish: plate, mirror: true, trace: {part: body/shell, view: rear, oval: [0.555,0.6007,0.050,0.050], out: -0.012, deep: 0.014}}
+  - {name: lamp/tail-red, shape: trace, finish: ruby, mirror: true, trace: {part: body/shell, view: rear, oval: [0.555,0.6007,0.043,0.043], out: -0.004, deep: 0.012}}
+  - {name: lamp/turn-ring, shape: trace, finish: plate, mirror: true, trace: {part: body/shell, view: rear, oval: [0.430,0.6007,0.036,0.036], out: -0.014, deep: 0.012}}
+  - {name: lamp/turn-amber, shape: trace, finish: amber, mirror: true, trace: {part: body/shell, view: rear, oval: [0.430,0.6007,0.030,0.030], out: -0.007, deep: 0.010}}
+
+  # side pipes: they turn out of the sill behind the front wheel, run along
+  # it, and end open ahead of the rear wheel
+  - {name: exhaust/pipe, shape: warp-sweep, finish: plate, mirror: true, radius: 0.045, inner-start-radius: 0.037, open-ends: true, knots: [{at: [0.670,0.232,-0.740], tangent: [0.13,0,0.25]}, {at: [0.790,0.230,-0.440], tangent: [0.04,0,0.30]}, {at: [0.823,0.228,0.670], tangent: [0.033,-0.002,1.10]}]}
+  - {name: exhaust/dark, shape: warp-tube, finish: dark, mirror: true, start: [0.8210,0.228,0.603], end: [0.8215,0.228,0.620], start-radius: 0.040}
+
+  # shut lines: bonnet and door
+  - {name: line/bonnet, shape: trace, finish: dark, trace: {part: body/shell, view: top, line: [[-0.40,-1.36],[-0.20,-1.372],[0,-1.376],[0.20,-1.372],[0.40,-1.36],[0.415,-1.14],[0.43,-0.93],[0.445,-0.72],[0.455,-0.53],[0.23,-0.535],[0,-0.537],[-0.23,-0.535],[-0.455,-0.53],[-0.445,-0.72],[-0.43,-0.93],[-0.415,-1.14]], loop: true, round: 0.05, out: 0.0016, deep: 0.0045}}
+  - {name: line/door, shape: trace, finish: dark, mirror: true, trace: {part: body/shell, view: side, line: [[-0.29,0.80],[-0.30,0.60],[-0.29,0.33],[0.20,0.325],[0.705,0.33],[0.700,0.60],[0.700,0.845]], round: 0.05, beyond: 0.40, out: 0.001, deep: 0.004}}
+  - {name: trim/handle, shape: trace, finish: plate, mirror: true, trace: {part: body/shell, view: side, line: [[0.575,0.735],[0.665,0.735]], wide: 0.016, beyond: 0.40, out: 0.005, deep: 0.007}}
+
+  # quick filler on the starboard deck, one mirror to port, one wiper
+  - {name: trim/filler, shape: warp-tube, finish: plate, on: {part: body/shell, z: 1.66, out: 0.52}, start: [0,-0.030,0], end: [0,0.016,0], start-radius: 0.055, end-radius: 0.049}
+  - {name: mirror/stalk, shape: beam, finish: plate, points: [[-0.690,0.795,-0.36],[-0.700,0.892,-0.35]], radius: 0.007}
+  - {name: mirror/shell, shape: warp-tube, finish: lacquer, start: [-0.700,0.915,-0.41], end: [-0.700,0.915,-0.335], start-radius: 0.018, end-radius: 0.048}
+  - {name: mirror/glass, shape: warp-tube, finish: glass, start: [-0.700,0.915,-0.340], end: [-0.700,0.915,-0.332], start-radius: 0.044}
+  - {name: trim/wiper-arm, shape: beam, finish: dark, points: [[0.10,0.840,-0.480],[-0.06,0.900,-0.398]], radius: 0.005}
+  - {name: trim/wiper-blade, shape: beam, finish: dark, points: [[-0.27,0.891,-0.383],[0.13,0.902,-0.397]], radius: 0.006}
+
+  # wheels: warp-wheel for the tyre, its spokes pushed back out of sight; the
+  # tyre's tall wall is a ring of rubber over the rim warp-wheel gives; a
+  # cast face of six windows; a nut with three ears
+  - {name: wheel/front, shape: warp-wheel, finish: metal, at: [0.677,0.327,-1.143], size: [0.327,0.170,0.05], count: 6, mirror: true, rate-hz: 0}
+  - {name: wheel/rear, shape: warp-wheel, finish: metal, at: [0.6705,0.357,1.143], size: [0.357,0.208,0.06], count: 6, mirror: true, rate-hz: 0}
+  - {name: wheel/front-wall, shape: warp-sweep, finish: rubber, mirror: true, radius: 0.250, inner-start-radius: 0.200, open-ends: true, knots: [{at: [0.730,0.327,-1.143], tangent: [0.0335,0,0]}, {at: [0.7635,0.327,-1.143], tangent: [0.0335,0,0]}]}
+  - {name: wheel/rear-wall, shape: warp-sweep, finish: rubber, mirror: true, radius: 0.272, inner-start-radius: 0.200, open-ends: true, knots: [{at: [0.735,0.357,1.143], tangent: [0.0405,0,0]}, {at: [0.7755,0.357,1.143], tangent: [0.0405,0,0]}]}
+  - {name: wheel/front-lip, shape: warp-sweep, finish: metal, mirror: true, radius: 0.204, inner-start-radius: 0.192, open-ends: true, knots: [{at: [0.720,0.327,-1.143], tangent: [0.046,0,0]}, {at: [0.766,0.327,-1.143], tangent: [0.046,0,0]}]}
+  - {name: wheel/rear-lip, shape: warp-sweep, finish: metal, mirror: true, radius: 0.204, inner-start-radius: 0.192, open-ends: true, knots: [{at: [0.726,0.357,1.143], tangent: [0.052,0,0]}, {at: [0.778,0.357,1.143], tangent: [0.052,0,0]}]}
+  - name: wheel/front-face
+    shape: body
+    finish: metal
+    mirror: true
+    at: [0.738,0.327,-1.143]
+    turn-deg: [0,-90,0]
+    ends: [flat, flat]
+    sections: [[-0.016,0.196,-0.196,0.196],[0.012,0.196,-0.196,0.196]]
+    openings:
+      - {view: front, outline: [[0.018,0.078],[0.039,0.1135],[0.055,0.152],[0,0.168],[-0.055,0.152],[-0.039,0.1135],[-0.018,0.078]], round: 0.014, lip: 0.02}
+      - {view: front, outline: [[0.018,-0.078],[0.039,-0.1135],[0.055,-0.152],[0,-0.168],[-0.055,-0.152],[-0.039,-0.1135],[-0.018,-0.078]], round: 0.014, lip: 0.02}
+      - {view: front, outline: [[0.0585,0.0546],[0.0788,0.0906],[0.1041,0.1236],[0.1455,0.084],[0.1591,0.0284],[0.1178,0.0230],[0.0765,0.0234]], round: 0.014, lip: 0.02}
+      - {view: front, outline: [[-0.0585,0.0546],[-0.0788,0.0906],[-0.1041,0.1236],[-0.1455,0.084],[-0.1591,0.0284],[-0.1178,0.0230],[-0.0765,0.0234]], round: 0.014, lip: 0.02}
+      - {view: front, outline: [[0.0585,-0.0546],[0.0788,-0.0906],[0.1041,-0.1236],[0.1455,-0.084],[0.1591,-0.0284],[0.1178,-0.0230],[0.0765,-0.0234]], round: 0.014, lip: 0.02}
+      - {view: front, outline: [[-0.0585,-0.0546],[-0.0788,-0.0906],[-0.1041,-0.1236],[-0.1455,-0.084],[-0.1591,-0.0284],[-0.1178,-0.0230],[-0.0765,-0.0234]], round: 0.014, lip: 0.02}
+      - {view: rear, outline: [[0.018,0.078],[0.039,0.1135],[0.055,0.152],[0,0.168],[-0.055,0.152],[-0.039,0.1135],[-0.018,0.078]], round: 0.014}
+      - {view: rear, outline: [[0.018,-0.078],[0.039,-0.1135],[0.055,-0.152],[0,-0.168],[-0.055,-0.152],[-0.039,-0.1135],[-0.018,-0.078]], round: 0.014}
+      - {view: rear, outline: [[0.0585,0.0546],[0.0788,0.0906],[0.1041,0.1236],[0.1455,0.084],[0.1591,0.0284],[0.1178,0.0230],[0.0765,0.0234]], round: 0.014}
+      - {view: rear, outline: [[-0.0585,0.0546],[-0.0788,0.0906],[-0.1041,0.1236],[-0.1455,0.084],[-0.1591,0.0284],[-0.1178,0.0230],[-0.0765,0.0234]], round: 0.014}
+      - {view: rear, outline: [[0.0585,-0.0546],[0.0788,-0.0906],[0.1041,-0.1236],[0.1455,-0.084],[0.1591,-0.0284],[0.1178,-0.0230],[0.0765,-0.0234]], round: 0.014}
+      - {view: rear, outline: [[-0.0585,-0.0546],[-0.0788,-0.0906],[-0.1041,-0.1236],[-0.1455,-0.084],[-0.1591,-0.0284],[-0.1178,-0.0230],[-0.0765,-0.0234]], round: 0.014}
+  - name: wheel/rear-face
+    shape: body
+    finish: metal
+    mirror: true
+    at: [0.744,0.357,1.143]
+    turn-deg: [0,-90,0]
+    ends: [flat, flat]
+    sections: [[-0.016,0.196,-0.196,0.196],[0.012,0.196,-0.196,0.196]]
+    openings:
+      - {view: front, outline: [[0.018,0.078],[0.039,0.1135],[0.055,0.152],[0,0.168],[-0.055,0.152],[-0.039,0.1135],[-0.018,0.078]], round: 0.014, lip: 0.02}
+      - {view: front, outline: [[0.018,-0.078],[0.039,-0.1135],[0.055,-0.152],[0,-0.168],[-0.055,-0.152],[-0.039,-0.1135],[-0.018,-0.078]], round: 0.014, lip: 0.02}
+      - {view: front, outline: [[0.0585,0.0546],[0.0788,0.0906],[0.1041,0.1236],[0.1455,0.084],[0.1591,0.0284],[0.1178,0.0230],[0.0765,0.0234]], round: 0.014, lip: 0.02}
+      - {view: front, outline: [[-0.0585,0.0546],[-0.0788,0.0906],[-0.1041,0.1236],[-0.1455,0.084],[-0.1591,0.0284],[-0.1178,0.0230],[-0.0765,0.0234]], round: 0.014, lip: 0.02}
+      - {view: front, outline: [[0.0585,-0.0546],[0.0788,-0.0906],[0.1041,-0.1236],[0.1455,-0.084],[0.1591,-0.0284],[0.1178,-0.0230],[0.0765,-0.0234]], round: 0.014, lip: 0.02}
+      - {view: front, outline: [[-0.0585,-0.0546],[-0.0788,-0.0906],[-0.1041,-0.1236],[-0.1455,-0.084],[-0.1591,-0.0284],[-0.1178,-0.0230],[-0.0765,-0.0234]], round: 0.014, lip: 0.02}
+      - {view: rear, outline: [[0.018,0.078],[0.039,0.1135],[0.055,0.152],[0,0.168],[-0.055,0.152],[-0.039,0.1135],[-0.018,0.078]], round: 0.014}
+      - {view: rear, outline: [[0.018,-0.078],[0.039,-0.1135],[0.055,-0.152],[0,-0.168],[-0.055,-0.152],[-0.039,-0.1135],[-0.018,-0.078]], round: 0.014}
+      - {view: rear, outline: [[0.0585,0.0546],[0.0788,0.0906],[0.1041,0.1236],[0.1455,0.084],[0.1591,0.0284],[0.1178,0.0230],[0.0765,0.0234]], round: 0.014}
+      - {view: rear, outline: [[-0.0585,0.0546],[-0.0788,0.0906],[-0.1041,0.1236],[-0.1455,0.084],[-0.1591,0.0284],[-0.1178,0.0230],[-0.0765,0.0234]], round: 0.014}
+      - {view: rear, outline: [[0.0585,-0.0546],[0.0788,-0.0906],[0.1041,-0.1236],[0.1455,-0.084],[0.1591,-0.0284],[0.1178,-0.0230],[0.0765,-0.0234]], round: 0.014}
+      - {view: rear, outline: [[-0.0585,-0.0546],[-0.0788,-0.0906],[-0.1041,-0.1236],[-0.1455,-0.084],[-0.1591,-0.0284],[-0.1178,-0.0230],[-0.0765,-0.0234]], round: 0.014}
+  - {name: wheel/front-disc, shape: warp-tube, finish: gunmetal, mirror: true, start: [0.700,0.327,-1.143], end: [0.714,0.327,-1.143], start-radius: 0.180}
+  - {name: wheel/rear-disc, shape: warp-tube, finish: gunmetal, mirror: true, start: [0.705,0.357,1.143], end: [0.719,0.357,1.143], start-radius: 0.180}
+  - {name: wheel/front-nut, shape: warp-tube, finish: plate, mirror: true, start: [0.750,0.327,-1.143], end: [0.792,0.327,-1.143], start-radius: 0.044, end-radius: 0.028}
+  - {name: wheel/rear-nut, shape: warp-tube, finish: plate, mirror: true, start: [0.756,0.357,1.143], end: [0.798,0.357,1.143], start-radius: 0.044, end-radius: 0.028}
+  - {name: wheel/front-ear-1, shape: body, finish: plate, mirror: true, at: [0.776,0.327,-1.143], turn-deg: [90,0,0], ends: [flat, round], sections: [[0.015,0.012,-0.012,0.012],[0.05,0.011,-0.008,0.008],[0.082,0.009,-0.006,0.006]]}
+  - {name: wheel/front-ear-2, shape: body, finish: plate, mirror: true, at: [0.776,0.327,-1.143], turn-deg: [210,0,0], ends: [flat, round], sections: [[0.015,0.012,-0.012,0.012],[0.05,0.011,-0.008,0.008],[0.082,0.009,-0.006,0.006]]}
+  - {name: wheel/front-ear-3, shape: body, finish: plate, mirror: true, at: [0.776,0.327,-1.143], turn-deg: [330,0,0], ends: [flat, round], sections: [[0.015,0.012,-0.012,0.012],[0.05,0.011,-0.008,0.008],[0.082,0.009,-0.006,0.006]]}
+  - {name: wheel/rear-ear-1, shape: body, finish: plate, mirror: true, at: [0.782,0.357,1.143], turn-deg: [90,0,0], ends: [flat, round], sections: [[0.015,0.012,-0.012,0.012],[0.05,0.011,-0.008,0.008],[0.082,0.009,-0.006,0.006]]}
+  - {name: wheel/rear-ear-2, shape: body, finish: plate, mirror: true, at: [0.782,0.357,1.143], turn-deg: [210,0,0], ends: [flat, round], sections: [[0.015,0.012,-0.012,0.012],[0.05,0.011,-0.008,0.008],[0.082,0.009,-0.006,0.006]]}
+  - {name: wheel/rear-ear-3, shape: body, finish: plate, mirror: true, at: [0.782,0.357,1.143], turn-deg: [330,0,0], ends: [flat, round], sections: [[0.015,0.012,-0.012,0.012],[0.05,0.011,-0.008,0.008],[0.082,0.009,-0.006,0.006]]}

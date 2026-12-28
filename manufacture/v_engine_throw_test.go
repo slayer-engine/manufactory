@@ -13,14 +13,14 @@ import (
 
 // TestRotatingThrowKinematicClosureAndBounds
 //
-//	tests: v_engine_throw
-//	behaviour: rotating throw kinematic closure and bounds
+//	tests: NewVEngineThrow, VEngineThrow.madeAt, VEngineThrow.MountsAndBounds, VEngineThrow.PoseAt
+//	behaviour: a crank throw's rods stay joined and in bounds over a second, repeating backwards in time
 //	ft:id=manufacture.v_engine_throw.rotating_throw_kinematic_closure_and_bounds
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestRotatingThrowKinematicClosureAndBounds(t *testing.T) {
 	one, err := NewVEngineThrow(wideV12Spec)
 	if err != nil {

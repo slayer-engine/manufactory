@@ -1,174 +1,547 @@
 version: 1
 name: f-14
+# Facts, from the references in critique/round-1. z is metres aft, the
+# radome tip at -10.15; y is up, the nose axis at 1.53.
+# - length 19.9 to the tail boom, span 19.55 spread and 11.65 swept
+#   (multiview-drawing.jpg; its plan and front views show the sweep).
+# - radome: a fat ogive, 0.9 deep a metre back (side view).
+# - intakes: lips at z -4, the top lip forward; a box 0.8 wide (plan view) and
+#   1.1 deep each side of the forward fuselage (front view).
+# - nacelles: centres 3 apart, one skin from lip to nozzle at z 9.1;
+#   between them a flat deck, a tunnel under it (below-aft.jpg).
+# - glove: a straight edge at 68 degrees, from the intake lip at 1.7 from the
+#   centre to the pivot at 3.4 (plan view).
+# - wings: 9.77 out spread, tip chord about 1.6; 5.87 out swept (plan view).
+# - canopy: long, two seats, from z -6.7 to -1.6, top at 3.3 (side view).
+# - fins: about 2.85 high, tops at 5.1, root 3.7, tip 0.95, leaning a little
+#   out (side views). Tailplanes reach past the nozzles (below-aft.jpg).
+# - ventral strakes under each nacelle, z 4.5 to 7.2 (rear.jpg).
+# The parts below are the wings spread; the swept pose, at 68 degrees, is
+# laid over them.
+# features: what a person names, how many, where, and which image says so.
+# md is multiview-drawing.jpg, fq front-quarter-landing.jpg, ba below-aft,
+# bp below-prototype, rc rear-close.
+# - canopy frames, 3 bows and 2 sills (md, fq).
+# - radome joint, one dark band round the nose (md, bp).
+# - gun port, one, port only, and 4 gas louvres aft of it (md port side).
+# - refuelling probe door, one, starboard ahead of the windscreen (md).
+# - formation light strips, nose 2 and rear shoulder 2 (md side views).
+# - inlet bleed exits, 2 dark slots on the deck beside the spine (md plan).
+# - deck access panels, 4 oval, 2 a side (md plan).
+# - speed brake, 2 halves on the beaver tail (md plan).
+# - weapon wells under the tunnel, 4 long (md underside, ba).
+# - nose gear doors, 2, under the cockpit (md underside, fq).
+# - camera pod lens, one, on the chin pod's face (md front view).
+# - blade aerial, one, on the spine aft of the canopy (md side).
+# - arrestor hook, one, under the tail (rc, side-silhouette).
+# - fuel dump nozzle, a red ring at the boom's end (rc).
+# - slat and flap lines, 2 a wing, both poses (md plan).
+# - rudder lines, 2 faces on each fin (md side).
+# - fin tip aerial fairings, 2 (md side).
+# - wingtip lights, 2 (md plan): red to port, bright metal to starboard,
+#   since there is no green finish.
+# - main gear doors, 2, under the intake trunks (md underside).
+# - nacelle panels, 2 doors under the engines and 2 on the intake sides
+#   (md underside and side).
+# Left out: the intake ramp doors, which the glove lies over.
+# The wing, deck and engines sit as high as the side views have them; the
+# front view has them some 0.3 lower, and the two do not agree.
+# Left out: glove vanes (on a foil), insignia and lettering (no decals),
+#   nozzle petals (no shape repeats round an axis), rivets (not seen at
+#   any size in these images), missiles and pallets (stores), and the
+#   seats and crew (the glass is drawn solid).
+base-pose: spread
+poses:
+  swept:
+    parts:
+      - name: surfaces/extended-wings
+        shape: foil
+        panels: {along: 5, around: 16}
+        mirror: true
+        crease: [1,2]
+        sections:
+          - [2.00,2.38,-0.60,5.20,0.30]
+          - [3.60,2.38,0.95,5.53,0.25]
+          - [5.25,2.38,5.45,2.98,0.12]
+          - [5.85,2.38,7.09,0.25,0.05]
+      - name: surfaces/wing-slat-line
+        shape: beam
+        radius: 0.018
+        mirror: true
+        finish: dark
+        points:
+          - [3.60,2.47,1.61]
+          - [5.25,2.43,5.81]
+      - name: surfaces/wing-flap-line
+        shape: beam
+        radius: 0.018
+        mirror: true
+        finish: dark
+        points:
+          - [3.60,2.46,5.10]
+          - [5.25,2.42,7.68]
+      - name: fittings/navigation-port
+        shape: body
+        at: [-5.80,0,0]
+        finish: ruby
+        ends: [round, round]
+        sections: [[7.00,0.02,2.36,2.40],[7.20,0.05,2.34,2.42],[7.45,0.02,2.36,2.40]]
+      - name: fittings/navigation-starboard
+        shape: body
+        at: [5.80,0,0]
+        finish: chrome
+        ends: [round, round]
+        sections: [[7.00,0.02,2.36,2.40],[7.20,0.05,2.34,2.42],[7.45,0.02,2.36,2.40]]
 paint: [0.64,0.66,0.68]
 trim: [0.48,0.51,0.54]
 mounts:
-  installation/engine-tunnels-left: {at: [-1.4,1.12,5.96]}
-  installation/engine-tunnels-right: {at: [1.4,1.12,5.96]}
-  propulsion/intake-left: {"at":[-1.61,1.22,-4.02]}
-  propulsion/intake-right: {"at":[1.61,1.22,-4.02]}
-  propulsion/engine-tunnels-left: {"at":[-1.40,1.12,5.96]}
-  propulsion/engine-tunnels-right: {"at":[1.40,1.12,5.96]}
-  propulsion/exhaust-left: {"at":[-1.4,1.1,9.1489]}
-  propulsion/exhaust-right: {"at":[1.4,1.1,9.1489]}
+  installation/engine-tunnels-left: {at: [-1.4,1.57,5.96]}
+  installation/engine-tunnels-right: {at: [1.4,1.57,5.96]}
+  propulsion/intake-left: {"at":[-1.61,1.67,-4.02]}
+  propulsion/intake-right: {"at":[1.61,1.67,-4.02]}
+  propulsion/engine-tunnels-left: {"at":[-1.40,1.57,5.96]}
+  propulsion/engine-tunnels-right: {"at":[1.40,1.57,5.96]}
+  propulsion/exhaust-left: {"at":[-1.4,1.55,9.1489]}
+  propulsion/exhaust-right: {"at":[1.4,1.55,9.1489]}
 power-units:
   - {kind: pwa-tf30-tomcat-display, count: 2}
 bays:
   - {name: engine-tunnels-left, host-mount: installation/engine-tunnels-left, guest: pwa-tf30-tomcat-display, guest-mount: case-datum, min: [-0.47,-0.46,-1.49], max: [0.47,0.46,1.49], wall: 0.035, clearance: 0.012, display-scale: 0.54}
   - {name: engine-tunnels-right, host-mount: installation/engine-tunnels-right, guest: pwa-tf30-tomcat-display, guest-mount: case-datum, min: [-0.47,-0.46,-1.49], max: [0.47,0.46,1.49], wall: 0.035, clearance: 0.012, display-scale: 0.54}
 parts:
+  # The radome, the cockpit and, aft of it, the spine that runs down the
+  # middle of the deck.
   - name: airframe/fuselage
     shape: body
     panels: {along: 2, around: 20}
     fit-opening: [4,7]
+    cross-section:
+      - {at: 0}
+      - {at: 3}
+      - {at: 5, bottom: 3, side: 2.6, waist: 0.45}
+      - {at: 7, bottom: 3.5, side: 2.6}
+      - {at: 9, bottom: 3.5}
     sections:
-      - [-10.15,0.018,1.522,1.540]
-      - [-9.55,0.095,1.485,1.585]
-      - [-8.786,0.28,1.3982,1.6487]
-      - [-7.82,0.52,1.24,1.76]
-      - [-6.876,0.7168,1.0976,1.8825]
-      - [-5.55,0.82,0.89,2.08]
-      - [-4.202,0.864,0.756,2.2165]
-      - [-2.85,0.97,0.70,2.28]
-      - [-1.528,1.03,0.682,2.30]
-      - [1.40,1.08,0.69,2.22]
-      - [4.202,1.0416,0.7135,2.133]
-      - [5.80,0.95,0.76,2.03]
-      - [7.258,0.8624,0.8137,1.9326]
-      - [8.65,0.56,0.98,1.74]
-      - [9.55,0.2688,1.1143,1.5819]
+      - [-10.15,0.02,1.51,1.55]
+      - [-9.65,0.22,1.33,1.74]
+      - [-9.00,0.42,1.10,1.95]
+      - [-8.00,0.62,0.90,2.13]
+      - [-6.80,0.74,0.78,2.33]
+      - [-5.40,0.83,0.72,2.45]
+      - [-3.90,0.86,0.95,2.52]
+      - [-2.30,0.88,1.35,2.56]
+      - [-0.50,0.76,1.70,2.76]
+      - [2.00,0.55,1.90,2.72]
+      - [4.60,0.36,1.98,2.64]
+      - [7.00,0.10,2.20,2.45]
   - name: airframe/nose-pitot
     shape: box
     at: [0,1.53,-10.35]
     size: [0.028,0.028,0.48]
     finish: metal
-  - name: airframe/canopy
+  - name: airframe/chin-pod
     shape: body
-    panels: {along: 5, around: 18}
+    panels: {along: 2, around: 12}
+    finish: trim
+    ends: [flat, round]    # the camera looks out of a flat face
+    sections:
+      - [-8.62,0.14,0.68,0.97]
+      - [-8.35,0.20,0.62,1.00]
+      - [-7.45,0.19,0.62,1.02]
+      - [-6.90,0.06,0.76,0.92]
+  - name: sensors/camera-lens
+    shape: body
     finish: glass
+    ends: [round, flat]
     sections:
-      - [-6.56,0.084,1.82,2.06]
-      - [-6.16,0.313,1.86,2.39]
-      - [-5.57,0.471,1.92,2.69]
-      - [-4.82,0.529,2.00,2.82]
-      - [-3.82,0.515,2.08,2.78]
-      - [-3.02,0.419,2.14,2.62]
-      - [-2.385,0.135,2.18,2.38]
-  - name: airframe/canopy-bow
-    shape: box
-    at: [0,2.32,-5.45]
-    size: [0.78,0.09,0.09]
-    finish: dark
-  - name: airframe/cockpit-tub
-    shape: box
-    at: [0,1.95,-4.45]
-    size: [0.84,0.34,2.85]
-    finish: dark
+      - [-8.70,0.06,0.76,0.89]
+      - [-8.60,0.11,0.71,0.94]
+  - name: airframe/canopy
+    shape: canopy
+    finish: clear-glass
+    canopy: {body: airframe/fuselage, from: -6.80, peak: -4.35, to: -1.40, top: 3.20, wide: 0.57}
+  # Bands laid round the glass: the windscreen's bow, the one between the
+  # seats and the aft one, then the sill the glass shuts on.
+  # The pancake: a thin flat slab over both nacelles.
+  - name: airframe/deck
+    shape: body
+    panels: {along: 2, around: 16}
+    ends: [round, flat]
+    cross-section:
+      - {at: 0, top: 6, bottom: 6, side: 1.4}
+    sections:
+      - [-3.60,1.00,2.27,2.50]
+      - [-2.40,1.80,2.25,2.55]
+      - [-0.40,2.10,2.25,2.57]
+      - [2.00,2.28,2.25,2.57]
+      - [5.20,2.33,2.23,2.53]
+      - [6.80,2.26,2.17,2.43]
+      - [7.50,2.12,2.13,2.33]
+  # The shoulder outside each engine, which carries the tailplane.
+  - name: airframe/shoulder
+    shape: body
+    panels: {along: 2, around: 16}
+    at: [1.72,0,0]
+    mirror: true
+    ends: [round, flat]
+    cross-section:
+      - {at: 0, top: 4, bottom: 2.2, side: 3, waist: 0.6}
+    sections:
+      - [0.60,0.20,1.85,2.40]
+      - [2.60,0.60,1.50,2.50]
+      - [5.20,0.67,1.37,2.49]
+      - [6.80,0.60,1.35,2.43]
+      - [7.55,0.42,1.40,2.27]
+  # The roof of the tunnel between the nacelles.
+  - name: airframe/tunnel-roof
+    shape: body
+    panels: {along: 2, around: 16}
+    cross-section:
+      - {at: 0, top: 4, bottom: 6, side: 3}
+    sections:
+      - [-3.00,0.80,1.65,2.45]
+      - [-1.00,0.86,1.81,2.47]
+      - [3.00,0.86,1.83,2.47]
+      - [6.80,0.86,1.85,2.37]
+      - [7.90,0.80,1.89,2.25]
+  # The seats are 1.5 apart, and the deck and the tunnel's roof, which begin
+  # under the glass, are opened with the skin.
+  - name: airframe/cockpit
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/fuselage, through: [airframe/deck, airframe/tunnel-roof], panel: mixed, seats: [-5.25,-3.72], throttles: 2, bows: [-5.98,-4.30,-2.35]}
   - name: airframe/beaver-tail
-    shape: foil
-    panels: {along: 4, around: 12}
+    shape: body
+    panels: {along: 2, around: 16}
+    ends: [flat, flat]
+    cross-section:
+      - {at: 0, top: 5, bottom: 5, side: 2}
     sections:
-      - [-0.95,1.38,6.65,2.85,0.22]
-      - [0,1.42,6.40,3.65,0.24]
-      - [0.95,1.38,6.65,2.85,0.22]
+      - [6.40,0.82,1.87,2.43]
+      - [7.60,0.82,1.89,2.29]
+      - [8.30,0.80,1.95,2.13]
+      - [8.36,0.34,1.95,2.17]
+      - [9.05,0.30,1.98,2.11]
+  # The fuel dump boom, past the tail.
+  - name: airframe/tail-boom
+    shape: body
+    finish: trim
+    sections:
+      - [7.60,0.16,2.00,2.28]
+      - [9.30,0.14,1.95,2.19]
+      - [9.75,0.04,2.02,2.10]
+  # One strake under each nacelle, its root sunk a little into the skin.
+  # A guess of 80 degrees, to lean them out as rear.jpg has them.
   - name: airframe/ventral-strake
     shape: foil
     panels: {along: 3, around: 10}
-    at: [1.46,0.82,0]
-    turn-deg: [0,0,-82]
+    at: [1.78,1.05,0]
+    turn-deg: [0,0,-78]
     mirror: true
     finish: trim
     sections:
-      - [0,0,4.85,3.25,0.12]
-      - [0.58,0,5.65,1.75,0.08]
+      - [0,0,4.30,3.20,0.11]
+      - [0.65,0,5.20,2.10,0.07]
+  # The fixed glove: a straight edge from the intake lip to the pivot.
   - name: surfaces/glove
     shape: foil
     panels: {along: 5, around: 14}
     mirror: true
+    crease: [4]
     sections:
-      - [0.68425,1.99,-3.83,9.942,0.274]
-      - [1.75,1.89,-2.72,8.42,0.264]
-      - [2.83475,1.79,-1.6044,6.876,0.253]
-      - [3.65,1.74,-0.42,5.48,0.215]
-      - [4.301,1.71,0.764,4.202,0.185]
+      - [1.10,2.39,-3.70,7.40,0.30]
+      - [1.74,2.39,-3.53,6.85,0.30]
+      - [2.20,2.39,-2.36,5.15,0.29]
+      - [2.77,2.39,-0.92,3.05,0.27]
+      - [3.20,2.39,0.17,1.55,0.22]
+      - [3.40,2.39,0.68,0.60,0.12]
   - name: surfaces/extended-wings
     shape: foil
     panels: {along: 5, around: 16}
     mirror: true
+    crease: [3]
     sections:
-      - [2.346,1.82,-0.8404,5.9592,0.37]
-      - [3.66,1.81,-0.25,5.23,0.31]
-      - [4.98525,1.83,0.3247,4.5076,0.25]
-      - [7.38,1.89,1.12,3.62,0.195]
-      - [9.775,1.94,1.9291,2.7313,0.143]
-  - name: surfaces/wing-pivot-fairing
-    shape: box
-    at: [2.85,1.82,0.25]
-    size: [1.15,0.24,1.95]
-    mirror: true
-    finish: trim
-  - name: surfaces/wing-slot-seal
-    shape: box
-    at: [3.45,1.79,3.85]
-    size: [1.55,0.10,2.20]
-    mirror: true
-    finish: dark
+      - [2.00,2.38,0.00,4.55,0.34]
+      - [3.40,2.38,0.51,3.95,0.29]
+      - [6.50,2.38,1.64,2.70,0.19]
+      - [9.30,2.38,2.66,1.62,0.11]
+      - [9.77,2.38,3.10,0.95,0.05]
+  # The long fairing on the deck that the wing slides under.
   - name: surfaces/tailplanes
     shape: foil
     panels: {along: 5, around: 12}
     mirror: true
+    crease: [2]
     sections:
-      - [1.27075,1.18,4.6413,4.5649,0.34]
-      - [3.08,1.21,5.66,3.36,0.26]
-      - [4.8875,1.24,6.685,2.1583,0.19]
+      - [2.05,1.65,4.90,3.75,0.24]
+      - [3.40,1.65,6.43,2.50,0.17]
+      - [4.49,1.65,7.67,1.48,0.09]
+      - [5.05,1.65,8.30,0.20,0.04]
   - name: surfaces/fin
     shape: foil
     panels: {along: 5, around: 12}
-    at: [1.78,1.38,0]
-    turn-deg: [0,0,84]
+    at: [1.52,2.25,0]
+    turn-deg: [0,0,85]
     mirror: true
     finish: trim
     sections:
-      - [0,0,2.865,6.3985,0.29]
-      - [0.85,0,3.68,5.48,0.255]
-      - [1.66,0,4.5076,4.584,0.22]
-      - [2.46,0,5.32,3.58,0.175]
-      - [3.22,0,6.112,2.6167,0.13]
-  - name: propulsion/engine-tunnels
-    shape: duct
-    fit-cover: true
-    at: [1.40,1.12,5.96]
-    size: [0.91,0.71,6.76]
-    count: 0
-    mirror: true
-  - name: propulsion/exhaust
-    shape: duct
-    at: [1.4,1.1,9.1489]
-    size: [0.78,0.62,1.43]
-    count: 0
-    mirror: true
-    finish: metal
+      - [0,0,4.90,3.70,0.22]
+      - [1.40,0,6.90,2.35,0.16]
+      - [2.85,0,9.00,0.95,0.07]
+  # One skin a side from the raked lip to the nozzle, in three parts that
+  # meet ring to ring, so the middle one can lift off the engine.
   - name: propulsion/raked-intakes
     shape: duct-loft
-    at: [1.37,1.5,0]
+    at: [1.37,1.95,0]
     mirror: true
     sections:
-      - [-4.02,0.09,-0.01,0.61,0.54,0.24,0.045,-28,-14]
-      - [-3.8,0.09,-0.015,0.64,0.55,0.25,0.05,-28,-12]
-      - [-2.87,0.07,-0.01,0.69,0.56,0.26,0.055,-10,-8]
-      - [-1.18,0.04,0,0.73,0.57,0.28,0.06,0,-4]
-      - [1.52,-0.02,-0.01,0.76,0.59,0.32,0.06,0,0]
-      - [3.46,-0.05,-0.02,0.78,0.61,0.36,0.06,0,0]
-      - [4.03,-0.05,-0.02,0.77,0.6,0.38,0.06,0,0]
+      - [-3.92,-0.01,-0.01,0.39,0.54,0.14,0.05,-28,-8]
+      - [-3.7,-0.01,-0.015,0.40,0.55,0.15,0.055,-28,-8]
+      - [-2.87,0.00,-0.01,0.42,0.56,0.18,0.055,-10,-6]
+      - [-1.18,0.02,-0.08,0.52,0.60,0.28,0.06,0,-3]
+      - [1.52,0.09,-0.27,0.72,0.72,0.56,0.06,0,0]
+      - [3.40,0.12,-0.33,0.76,0.74,0.73,0.06,0,0]
+      - [4.40,0.12,-0.33,0.76,0.74,0.74,0.06,0,0]
+  - name: propulsion/engine-tunnels
+    shape: duct-loft
+    fit-cover: true
+    at: [1.40,1.57,5.96]
+    mirror: true
+    sections:
+      - [-1.56,0.09,0.05,0.76,0.74,0.74,0.06,0]
+      - [-0.20,0.09,0.05,0.75,0.74,0.74,0.06,0]
+      - [1.44,0.09,0.05,0.67,0.67,0.67,0.06,0]
+  # A nozzle as wide as the nacelle, closing a little aft. Faceted, so its
+  # flats read as petals.
+  - name: propulsion/exhaust
+    shape: duct-loft
+    at: [1.4,1.55,9.1489]
+    mirror: true
+    finish: gunmetal
+    faceted: true
+    sections:
+      - [-1.75,0.09,0.07,0.67,0.67,0.67,0.09,0]
+      - [-1.55,0.09,0.07,0.71,0.71,0.71,0.09,0]
+      - [-1.45,0.09,0.07,0.66,0.66,0.66,0.08,0]
+      - [-0.80,0.09,0.07,0.66,0.66,0.66,0.07,0]
+      - [-0.05,0.09,0.07,0.55,0.55,0.55,0.04,0]
+  # The dark end of the jet pipe, so that no one sees up into the shell.
+  - name: propulsion/flame-holder
+    shape: body
+    at: [1.49,0,0]
+    mirror: true
+    finish: dark
+    ends: [flat, flat]
+    sections:
+      - [7.45,0.62,1.00,2.24]
+      - [7.55,0.62,1.00,2.24]
   - name: propulsion/intake-recess
     shape: box
-    at: [1.52,1.49,-2.53]
-    size: [1.26,1.12,0.1]
+    at: [1.37,1.93,-2.20]
+    size: [0.74,0.98,0.08]
     mirror: true
     finish: dark
   - name: propulsion/splitter-plate
     shape: box
-    at: [0.89,1.50,-3.85]
+    at: [0.89,1.95,-3.85]
     size: [0.06,1.04,0.88]
+    mirror: true
+    finish: trim
+  # The nose. The radome's joint is a painted band, over and under.
+  - name: fittings/radome-joint
+    shape: patch
+    on: {part: airframe/fuselage, z: -8.25, out: 0}
+    size: [1.80,0.006,0.05]
+    radius: 0.01
+    finish: trim
+  - name: fittings/radome-joint-under
+    shape: patch
+    on: {part: airframe/fuselage, z: -8.25, out: 0, under: true}
+    size: [1.80,0.006,0.05]
+    radius: 0.01
+    finish: trim
+  # On the port side only.
+  - name: fittings/gun-port
+    shape: patch
+    on: {part: airframe/fuselage, z: -6.90, up: 1.72, port: true}
+    size: [0.13,0.012,1.15]
+    radius: 0.06
+    finish: dark
+  - name: fittings/gun-louvres
+    shape: patch
+    on: {part: airframe/fuselage, z: -6.10, up: 1.75, port: true}
+    repeat: 4
+    step: [0,0,0.17]
+    size: [0.30,0.012,0.07]
+    radius: 0.02
+    finish: dark
+  - name: fittings/probe-door
+    shape: patch
+    on: {part: airframe/fuselage, z: -6.90, up: 1.95}
+    size: [0.30,0.02,1.35]
+    radius: 0.14
+    finish: trim
+  - name: fittings/formation-lights-nose
+    shape: patch
+    on: {part: airframe/fuselage, z: -7.75, up: 1.45}
+    size: [0.07,0.01,0.85]
+    radius: 0.03
+    mirror: true
+    finish: brass          # the real ones glow pale green; there is none
+  - name: fittings/formation-lights-tail
+    shape: patch
+    on: {part: airframe/shoulder, z: 4.85, up: 1.93}
+    size: [0.09,0.01,2.10]
+    radius: 0.03
+    mirror: true
+    finish: brass
+  - name: fittings/nose-gear-doors
+    shape: patch
+    on: {part: airframe/fuselage, z: -5.00, out: 0.19, under: true}
+    size: [0.32,0.015,1.90]
+    radius: 0.05
+    mirror: true
+    finish: trim
+  # The top of the flat deck.
+  - name: fittings/bleed-exits
+    shape: patch
+    on: {part: airframe/deck, z: -0.40, out: 0.98}
+    size: [0.22,0.012,0.60]
+    radius: 0.03
+    mirror: true
+    finish: dark
+  - name: fittings/deck-panels
+    shape: patch
+    on: {part: airframe/deck, z: 3.40, out: 0.72}
+    repeat: 2
+    step: [0,0,1.90]
+    size: [0.34,0.01,0.55]
+    radius: 0.17
+    mirror: true
+    finish: trim
+  - name: fittings/speed-brake
+    shape: patch
+    on: {part: airframe/beaver-tail, z: 7.85, out: 0.45}
+    size: [0.48,0.02,0.68]
+    radius: 0.06
+    mirror: true
+    finish: trim
+  - name: sensors/blade-aerial
+    shape: foil
+    on: {part: airframe/fuselage, z: -0.90, out: 0, sink: 0.04}
+    turn-deg: [0,0,90]         # the blade's span goes out of the skin
+    finish: dark
+    sections:
+      - [0.00,0,-0.20,0.36,0.040]
+      - [0.30,0,0.02,0.14,0.020]
+  # Under the tunnel, the long wells the big missiles sit in.
+  - name: fittings/weapon-wells
+    shape: patch
+    on: {part: airframe/tunnel-roof, z: 0.90, out: 0.38, under: true}
+    repeat: 2
+    step: [0,0,3.50]
+    size: [0.24,0.012,2.50]
+    radius: 0.10
+    mirror: true
+    finish: gunmetal
+  # The hook lies along the tail, its shoe just clear of the boom.
+  - name: fittings/arrestor-hook
+    shape: beam
+    radius: 0.07
+    finish: metal
+    points:
+      - [0.00,1.83,5.40]
+      - [0.00,1.83,7.00]
+      - [0.00,1.88,8.50]
+  - name: fittings/hook-shoe
+    shape: body
+    finish: dark
+    ends: [round, round]
+    sections: [[8.35,0.05,1.80,1.92],[8.55,0.10,1.78,1.96],[8.75,0.04,1.85,1.93]]
+  - name: fittings/fuel-dump-nozzle
+    shape: body
+    finish: ruby
+    ends: [flat, round]
+    sections: [[9.62,0.075,1.99,2.14],[9.82,0.065,2.00,2.13]]
+  # Lines of the control surfaces, half sunk in the foil's top.
+  - name: surfaces/wing-slat-line
+    shape: beam
+    radius: 0.018
+    mirror: true
+    finish: dark
+    points:
+      - [3.50,2.49,0.98]
+      - [6.50,2.45,1.96]
+      - [9.30,2.42,2.85]
+  - name: surfaces/wing-flap-line
+    shape: beam
+    radius: 0.018
+    mirror: true
+    finish: dark
+    points:
+      - [3.50,2.47,3.49]
+      - [6.50,2.44,3.67]
+      - [9.30,2.42,3.88]
+  - name: surfaces/rudder-line
+    shape: beam
+    radius: 0.018
+    at: [1.52,2.25,0]
+    turn-deg: [0,0,85]
+    mirror: true
+    finish: dark
+    points:
+      - [0.30,0.072,7.87]
+      - [1.40,0.054,8.66]
+      - [2.60,0.030,9.43]
+  - name: surfaces/rudder-line-inner
+    shape: beam
+    radius: 0.018
+    at: [1.52,2.25,0]
+    turn-deg: [0,0,85]
+    mirror: true
+    finish: dark
+    points:
+      - [0.30,-0.072,7.87]
+      - [1.40,-0.054,8.66]
+      - [2.60,-0.030,9.43]
+  - name: sensors/fin-tips
+    shape: body
+    at: [1.769,0,0]
+    mirror: true
+    finish: dark
+    ends: [round, round]
+    sections: [[9.00,0.02,5.06,5.11],[9.40,0.045,5.04,5.14],[10.00,0.015,5.07,5.11]]
+  - name: fittings/navigation-port
+    shape: body
+    at: [-9.72,0,0]
+    finish: ruby
+    ends: [round, round]
+    sections: [[2.95,0.03,2.35,2.41],[3.30,0.09,2.32,2.44],[3.80,0.03,2.35,2.41]]
+  - name: fittings/navigation-starboard
+    shape: body
+    at: [9.72,0,0]
+    finish: chrome
+    ends: [round, round]
+    sections: [[2.95,0.03,2.35,2.41],[3.30,0.09,2.32,2.44],[3.80,0.03,2.35,2.41]]
+  # On the nacelles themselves. z is the duct's own, which for the intakes
+  # is the aircraft's, and for the engine tunnels is from z 5.96.
+  - name: fittings/main-gear-doors
+    shape: patch
+    on: {part: propulsion/raked-intakes, z: 0.70, out: 0, under: true}
+    size: [0.70,0.015,2.30]
+    radius: 0.08
+    mirror: true
+    finish: trim
+  - name: fittings/intake-side-panels
+    shape: patch
+    on: {part: propulsion/raked-intakes, z: -1.90, up: -0.15}
+    size: [0.45,0.010,1.20]
+    radius: 0.04
+    mirror: true
+    finish: trim
+  - name: fittings/engine-doors
+    shape: patch
+    on: {part: propulsion/engine-tunnels, z: -0.10, out: 0, under: true}
+    size: [0.60,0.010,2.20]
+    radius: 0.06
     mirror: true
     finish: trim

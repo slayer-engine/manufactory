@@ -22,14 +22,13 @@ import (
 // it the test does nothing. Written 2026-11-15 for the round tube and
 // dish, whose record moved in normals alone.
 //
-//	tests: spacecraft_faces_capture
-//	behaviour: spacecraft faces capture
+//	tests: KindNamed, Complexities, MakeWithComplexity
+//	behaviour: when SPACECRAFT_FACES_OUT names a file, face digests of five telescopes are written to it
 //	ft:id=manufacture.spacecraft_faces_capture.spacecraft_faces_capture
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;env-gated
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSpacecraftFacesCapture(t *testing.T) {
 	out := os.Getenv("SPACECRAFT_FACES_OUT")
 	if out == "" {

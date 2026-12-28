@@ -65,14 +65,14 @@ func fittingsAt(array solarArray, side float64) int {
 // fitting at the yoke's root is on the middle and reaches half of three
 // of the yoke's .02 m radii, .03 m.
 //
-//	tests: solar_array_span
-//	behaviour: a hinge fitting stands inside the panels side
+//	tests: solarArray.lay
+//	behaviour: four hinge fittings have a face at the panels' side and none stands past it
 //	ft:id=manufacture.solar_array_span.a_hinge_fitting_stands_inside_the_panels_side
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestAHingeFittingStandsInsideThePanelsSide(t *testing.T) {
 	const side, past, root, hinges = .3, .3225, .03, 4
 	array := smallSolarArray()
@@ -91,14 +91,14 @@ func TestAHingeFittingStandsInsideThePanelsSide(t *testing.T) {
 // Anti-test: the fittings follow the panels and not a fixed place. A panel
 // a metre across the run has its four at .5 m and none at .3 m.
 //
-//	tests: solar_array_span
-//	behaviour: hinge fittings follow the width of the panels
+//	tests: solarArray.lay
+//	behaviour: on wider panels the four fittings move out to the new side
 //	ft:id=manufacture.solar_array_span.hinge_fittings_follow_the_width_of_the_panels
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestHingeFittingsFollowTheWidthOfThePanels(t *testing.T) {
 	const side, narrow, hinges = .5, .3, 4
 	array := smallSolarArray()
@@ -119,14 +119,14 @@ func TestHingeFittingsFollowTheWidthOfThePanels(t *testing.T) {
 // and the frame stands proud by a tenth of that, .0021 m. The array as
 // it is has its frame at 2.1521 m, and pulled in it ends at 2.15 m.
 //
-//	tests: solar_array_span
-//	behaviour: a pulled in array ends at its span
+//	tests: solarArray.pulledIn
+//	behaviour: an array stands 2.1 mm past its span until pulled in, then ends at it
 //	ft:id=manufacture.solar_array_span.a_pulled_in_array_ends_at_its_span
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestAPulledInArrayEndsAtItsSpan(t *testing.T) {
 	const span, proud = 2.15, .0021
 	array := smallSolarArray()

@@ -81,14 +81,14 @@ func solidsNamed(design Design, name string) []solid {
 
 // TestAHangingCablePassesThroughBothEnds
 //
-//	tests: lashings
-//	behaviour: a hanging cable passes through both ends
+//	tests: hang, hung.at
+//	behaviour: a hung cable is at its two anchors at its start and end
 //	ft:id=manufacture.lashings.a_hanging_cable_passes_through_both_ends
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAHangingCablePassesThroughBothEnds(t *testing.T) {
 	from, to := maths.V(-6, 12, 5), maths.V(6, 13, 5)
 	hung, err := hang(from, to, 0.6)
@@ -105,14 +105,14 @@ func TestAHangingCablePassesThroughBothEnds(t *testing.T) {
 
 // TestAHangingCableSagsByWhatItWasGiven
 //
-//	tests: lashings
-//	behaviour: a hanging cable sags by what it was given
+//	tests: hang, hung.lowest, hung.points
+//	behaviour: a level cable's lowest point is its sag below the ends, and none rises above them
 //	ft:id=manufacture.lashings.a_hanging_cable_sags_by_what_it_was_given
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAHangingCableSagsByWhatItWasGiven(t *testing.T) {
 	from, to := maths.V(-6, 12, 5), maths.V(6, 12, 5)
 	const sag = 0.6
@@ -133,14 +133,14 @@ func TestAHangingCableSagsByWhatItWasGiven(t *testing.T) {
 
 // TestACableBetweenUnequalHeightsStillSagsUnderTheLine
 //
-//	tests: lashings
-//	behaviour: a cable between unequal heights still sags under the line
+//	tests: hang, hung.at
+//	behaviour: between unequal ends the cable's middle hangs below the straight line
 //	ft:id=manufacture.lashings.a_cable_between_unequal_heights_still_sags_under_the_line
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACableBetweenUnequalHeightsStillSagsUnderTheLine(t *testing.T) {
 	from, to := maths.V(-6, 10, 0), maths.V(6, 12, 0)
 	hung, err := hang(from, to, 0.5)
@@ -157,14 +157,14 @@ func TestACableBetweenUnequalHeightsStillSagsUnderTheLine(t *testing.T) {
 // Anti: points one above the other, and a sag that is not above nought,
 // are refused.
 //
-//	tests: lashings
-//	behaviour: a cable refuses what cannot hang
+//	tests: hang
+//	behaviour: ends one above the other, or a sag not above zero, are refused
 //	ft:id=manufacture.lashings.a_cable_refuses_what_cannot_hang
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACableRefusesWhatCannotHang(t *testing.T) {
 	if _, err := hang(maths.V(0, 10, 0), maths.V(0, 12, 0), 0.5); err == nil {
 		t.Error("points one above the other were taken")
@@ -179,14 +179,14 @@ func TestACableRefusesWhatCannotHang(t *testing.T) {
 
 // TestNoCableHangsUnderTheFloor
 //
-//	tests: lashings
-//	behaviour: no cable hangs under the floor
+//	tests: Lashings.Design
+//	behaviour: no cable point hangs below the floor clearance, over many seeds
 //	ft:id=manufacture.lashings.no_cable_hangs_under_the_floor
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNoCableHangsUnderTheFloor(t *testing.T) {
 	for seed := range Seed(lashingsSeeds) {
 		lashings := hungOver(t, facingBlocks(streetGap), 1, seed)
@@ -207,14 +207,14 @@ func TestNoCableHangsUnderTheFloor(t *testing.T) {
 
 // TestDensityNoughtHangsNothingAndOneHangsMore
 //
-//	tests: lashings
-//	behaviour: density nought hangs nothing and one hangs more
+//	tests: NewLashings
+//	behaviour: density 0 hangs no cable, 0.3 some, and 1 over twice as many with more lanterns
 //	ft:id=manufacture.lashings.density_nought_hangs_nothing_and_one_hangs_more
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestDensityNoughtHangsNothingAndOneHangsMore(t *testing.T) {
 	none := hungOver(t, facingBlocks(streetGap), 0, loneSeed)
 	few := hungOver(t, facingBlocks(streetGap), 0.3, loneSeed)
@@ -234,14 +234,14 @@ func TestDensityNoughtHangsNothingAndOneHangsMore(t *testing.T) {
 
 // Anti: a density that is not from nought to one is refused.
 //
-//	tests: lashings
-//	behaviour: a density out of range is refused
+//	tests: NewLashings
+//	behaviour: a lashing density below 0, over 1, NaN or infinite is refused
 //	ft:id=manufacture.lashings.a_density_out_of_range_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestADensityOutOfRangeIsRefused(t *testing.T) {
 	for _, density := range []float64{-0.1, 1.1, math.NaN(), math.Inf(1)} {
 		_, err := NewLashings(LashingsAsk{Density: density},
@@ -254,14 +254,14 @@ func TestADensityOutOfRangeIsRefused(t *testing.T) {
 
 // TestTheSameSeedHangsTheSameStreet
 //
-//	tests: lashings
-//	behaviour: the same seed hangs the same street
+//	tests: Lashings.Design
+//	behaviour: one seed hangs the same count of cables, lanterns, slots and design parts twice over
 //	ft:id=manufacture.lashings.the_same_seed_hangs_the_same_street
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSameSeedHangsTheSameStreet(t *testing.T) {
 	one := hungOver(t, facingBlocks(streetGap), 0.7, loneSeed)
 	other := hungOver(t, facingBlocks(streetGap), 0.7, loneSeed)
@@ -276,14 +276,14 @@ func TestTheSameSeedHangsTheSameStreet(t *testing.T) {
 // Anti: a volume standing in the air of the street refuses the pair of
 // walls, and walls too near or too far apart are no street.
 //
-//	tests: lashings
-//	behaviour: a street is refused what blocks or cannot be crossed
+//	tests: NewLashings
+//	behaviour: no street is found where a block stands in the gap, or where the gap is 1 m or 200 m
 //	ft:id=manufacture.lashings.a_street_is_refused_what_blocks_or_cannot_be_crossed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAStreetIsRefusedWhatBlocksOrCannotBeCrossed(t *testing.T) {
 	blocked := append(facingBlocks(streetGap), Volume{Kind: "block", Plot: 2,
 		Low:  [3]float64{-2, 0, streetLength / 3},
@@ -302,14 +302,14 @@ func TestAStreetIsRefusedWhatBlocksOrCannotBeCrossed(t *testing.T) {
 
 // TestStreetsAreFoundOnBothAxes
 //
-//	tests: lashings
-//	behaviour: streets are found on both axes
+//	tests: street.width
+//	behaviour: a street is found across either axis, as wide as the gap, and cables are hung over it
 //	ft:id=manufacture.lashings.streets_are_found_on_both_axes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestStreetsAreFoundOnBothAxes(t *testing.T) {
 	across := map[int]*Lashings{
 		crossingX: hungOver(t, facingBlocks(streetGap), 1, loneSeed),
@@ -333,14 +333,14 @@ func TestStreetsAreFoundOnBothAxes(t *testing.T) {
 
 // TestEveryCableEndsOnTheTwoWalls
 //
-//	tests: lashings
-//	behaviour: every cable ends on the two walls
+//	tests: Lashings.Design
+//	behaviour: each cable starts and ends within 0.2 m of the two walls facing across the street
 //	ft:id=manufacture.lashings.every_cable_ends_on_the_two_walls
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryCableEndsOnTheTwoWalls(t *testing.T) {
 	lashings := hungOver(t, turnedBlocks(streetGap), 1, loneSeed)
 	for _, cable := range solidsNamed(lashings.Design(), "lashing cable") {
@@ -355,14 +355,14 @@ func TestEveryCableEndsOnTheTwoWalls(t *testing.T) {
 
 // TestEveryBannerIsASlotAndEveryLanternAPart
 //
-//	tests: lashings
-//	behaviour: every banner is a slot and every lantern a part
+//	tests: Lashings.Design
+//	behaviour: there are as many banner parts as slots, and as many lantern parts as lanterns counted
 //	ft:id=manufacture.lashings.every_banner_is_a_slot_and_every_lantern_a_part
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryBannerIsASlotAndEveryLanternAPart(t *testing.T) {
 	lashings := hungOver(t, facingBlocks(streetGap), 1, loneSeed)
 	design := lashings.Design()
@@ -382,14 +382,14 @@ func TestEveryBannerIsASlotAndEveryLanternAPart(t *testing.T) {
 
 // TestOnlySomeLanternsAreLights
 //
-//	tests: lashings
-//	behaviour: only some lanterns are lights
+//	tests: Lashings.Design
+//	behaviour: at least one hung lantern carries a lamp, and no more than a third of them do
 //	ft:id=manufacture.lashings.only_some_lanterns_are_lights
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestOnlySomeLanternsAreLights(t *testing.T) {
 	lashings := hungOver(t, facingBlocks(streetGap), 1, loneSeed)
 	lamps, lanterns := 0, solidsNamed(lashings.Design(), "lantern")
@@ -405,14 +405,14 @@ func TestOnlySomeLanternsAreLights(t *testing.T) {
 
 // TestASignKindLeavesTheSlotsAndDrawsNoPanels
 //
-//	tests: lashings
-//	behaviour: a sign kind leaves the slots and draws no panels
+//	tests: NewLashings, Lashings.Design
+//	behaviour: a street with a sign kind keeps as many slots as a plain one but draws no banner panel
 //	ft:id=manufacture.lashings.a_sign_kind_leaves_the_slots_and_draws_no_panels
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestASignKindLeavesTheSlotsAndDrawsNoPanels(t *testing.T) {
 	plain := hungOver(t, facingBlocks(streetGap), 1, loneSeed)
 	signed, err := NewLashings(LashingsAsk{Density: 1, Sign: "any"},
@@ -477,14 +477,14 @@ func closedMesh(mesh *Mesh) bool {
 
 // TestALanternIsClosedAndWoundOutward
 //
-//	tests: lashings
-//	behaviour: a lantern is closed and wound outward
+//	tests: lashingLantern.Mesh, middle
+//	behaviour: a lantern's mesh is closed and each of its faces points away from its centre
 //	ft:id=manufacture.lashings.a_lantern_is_closed_and_wound_outward
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestALanternIsClosedAndWoundOutward(t *testing.T) {
 	mesh, err := lashingLantern{Radius: 0.3, Stretch: 1.25}.Mesh(Detail("quick"))
 	if err != nil {
@@ -503,14 +503,14 @@ func TestALanternIsClosedAndWoundOutward(t *testing.T) {
 
 // TestACableIsClosedAndWoundOutward
 //
-//	tests: lashings
-//	behaviour: a cable is closed and wound outward
+//	tests: lashingCable.Mesh, middle
+//	behaviour: a cable's mesh is closed, with both ends and every side facing outward
 //	ft:id=manufacture.lashings.a_cable_is_closed_and_wound_outward
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACableIsClosedAndWoundOutward(t *testing.T) {
 	line := []maths.Vec{maths.V(-2, 0, 0), maths.V(0, 0, 0), maths.V(2, 0, 0)}
 	mesh, err := lashingCable{Points: line, Radius: 0.05}.Mesh(Detail("quick"))
@@ -536,14 +536,14 @@ func TestACableIsClosedAndWoundOutward(t *testing.T) {
 // Anti: a cable of one point or no radius, a cable that doubles back on
 // a point, and a lantern with no size, are refused.
 //
-//	tests: lashings
-//	behaviour: a cable or lantern that cannot be made is refused
+//	tests: lashingCable.Mesh, lashingLantern.Mesh
+//	behaviour: a cable of one point, no radius or a doubled point, or a lantern of no size, gives no mesh
 //	ft:id=manufacture.lashings.a_cable_or_lantern_that_cannot_be_made_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACableOrLanternThatCannotBeMadeIsRefused(t *testing.T) {
 	line := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0)}
 	for name, cable := range map[string]lashingCable{

@@ -1,0 +1,23 @@
+# What stands a marine steam plant up and holds it together, drawn at the
+# Mutsu's size; a larger plant scales it. Stators are seated in their
+# cases and the sea water pipes take the width of the waterboxes.
+version: gadget-library/v1
+templates:
+  turbine-supports:
+    - {id: hp-fore-bearing, at: [0, 0.238, -1.296], rotate-deg: [0, 0, 180], solid: {kind: ring, finish: fin, radius: 0.33, bore: 0.07, length: 0.04, sweep-deg: 180}}
+    - {id: hp-aft-bearing, at: [0, 0.238, -0.336], rotate-deg: [0, 0, 180], solid: {kind: ring, finish: fin, radius: 0.33, bore: 0.07, length: 0.04, sweep-deg: 180}}
+    - {id: lp-fore-bearing, at: [0, 0.238, -0.225], rotate-deg: [0, 0, 180], solid: {kind: ring, finish: fin, radius: 0.59, bore: 0.13, length: 0.04, sweep-deg: 180}}
+    - {id: lp-aft-bearing, at: [0, 0.238, 0.735], rotate-deg: [0, 0, 180], solid: {kind: ring, finish: fin, radius: 0.59, bore: 0.13, length: 0.04, sweep-deg: 180}}
+    - {id: hp-saddle, at: [0, -0.21, -0.816], solid: {kind: box, finish: dark, size: [0.34, 0.26, 0.3]}}
+    - {id: lp-saddle, at: [0, -0.33, 0.255], solid: {kind: box, finish: dark, size: [0.62, 0.1, 0.4]}}
+    - {id: cross-over-coupling, at: [0, 0.238, -0.28], solid: {kind: cylinder, finish: steel, radius: 0.07, length: 0.1}}
+    - {id: gear-coupling, at: [0, 0.234, 0.86], solid: {kind: cylinder, finish: steel, radius: 0.064, length: 0.22}}
+  drive-saddle:
+    - {id: pedestal, at: [0, -0.385, 0], solid: {kind: box, finish: dark, size: [0.36, 0.19, 0.4]}}
+  reactor-plinth:
+    - {id: drum, at: [0, -0.681, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: dark, radius: 0.34, length: 0.23}}
+seats:
+  - {ring: "high-pressure-turbine/fixed-row-*/diaphragm", in: high-pressure-turbine/upper-case, closed: true}
+  - {ring: "low-pressure-turbine/fixed-row-*/diaphragm", in: low-pressure-turbine/upper-case, closed: true}
+  - {ring: condensate-and-seawater/sea-water-inlet, in: feedwater-system/condenser/near-waterbox}
+  - {ring: condensate-and-seawater/sea-water-return, in: feedwater-system/condenser/far-waterbox}

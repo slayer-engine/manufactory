@@ -19,7 +19,7 @@ func (assembly *instrumentAssembly) add(shape form,
 ) {
 	assembly.object.parts = append(assembly.object.parts,
 		part{shape: shape, space: space,
-			fine: assembly.fine, of: material})
+			fine: assembly.fine, of: material, made: whereMade()})
 }
 
 // box places the primitive from its minimum floor corner.
@@ -67,6 +67,19 @@ func (assembly *instrumentAssembly) rodAlong(from, run maths.Vec,
 		return
 	}
 	assembly.add(tube, space, material)
+}
+
+// roundOff shades every part drawn so far as the round thing it is.
+// Edges that turn sharply, as a box's do, stay sharp, and a shell whose
+// facets are its outline is left flat.
+func (assembly *instrumentAssembly) roundOff() {
+	for i, piece := range assembly.object.parts {
+		_, bent := piece.shape.(bentForm)
+		_, faceted := piece.shape.(facetedShell)
+		if !bent && !faceted {
+			assembly.object.parts[i].shape = bentShape{piece.shape}
+		}
+	}
 }
 
 // finish returns no object when any component construction failed.

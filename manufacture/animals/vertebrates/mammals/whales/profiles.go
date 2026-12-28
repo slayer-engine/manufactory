@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/slayer-engine/manufactory/bioforms/swimming"
 	"github.com/slayer-engine/manufactory/manufacture/profilecheck"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
@@ -28,8 +29,23 @@ type Profile struct {
 	Satin                                float64 `yaml:"satin"`
 	Palette                              Palette
 	Stations                             [][4]float64 `yaml:"stations"`
-	model                                *orcaModel
+	// Of is the species an animal is one of: a row that says it is one
+	// animal, and takes everything it does not say itself from that species.
+	Of string `yaml:"of"`
+	// Length is from the snout to the notch of the flukes, in metres.
+	Length *float64 `yaml:"length"`
+	// Dolphin is the shape and marks of a row whose form is dolphin.
+	Dolphin *DolphinForm `yaml:"dolphin"`
+	// Self is what one dolphin has that its species has not.
+	Self *DolphinSelf `yaml:"self"`
+	// Swims is where it goes and what it does on the way.
+	Swims   *swimming.Spec `yaml:"swims"`
+	model   *orcaModel
+	dolphin *dolphinModel
 }
+
+// long is the animal's length in metres.
+func (p Profile) long() float64 { return *p.Length }
 
 // Book owns checked whale profiles. The current form uses the
 // authored orca anatomy; it is not a general scaffold for all cetaceans.
@@ -37,12 +53,18 @@ type Book struct{ profiles map[string]Profile }
 
 // Read snapshots and checks the species book.
 func Read(file string, raw []byte) (*Book, error) {
-	rows, err := profilecheck.Rows[Profile](file, raw, "whale book", "whale profile", nil)
+	rows, err := profilecheck.Rows[Profile](file, raw, "whale book", "whale profile", mayOmit)
 	if err != nil {
 		return nil, err
 	}
 	book := &Book{profiles: make(map[string]Profile, len(rows))}
 	for _, p := range rows {
+		if p.Of != "" || p.Form == dolphinFormName || p.Dolphin != nil {
+			continue
+		}
+		if p.Length != nil || p.Self != nil {
+			return nil, fmt.Errorf("%s: %s: length and self are for a dolphin's row", file, p.Kind)
+		}
 		if !profilecheck.Authored(strings.TrimSpace(p.Kind), p.Status,
 			strings.TrimSpace(p.By), strings.TrimSpace(p.Date), strings.TrimSpace(p.Source)) {
 			return nil, fmt.Errorf("%s: invalid whale provenance for %q", file, p.Kind)
@@ -77,7 +99,13 @@ func Read(file string, raw []byte) (*Book, error) {
 			model = canonicalOrca
 		}
 		p.model = model
+		if err := p.checkSwim(file); err != nil {
+			return nil, err
+		}
 		book.profiles[p.Kind] = p
+	}
+	if err := book.readDolphins(file, rows); err != nil {
+		return nil, err
 	}
 	return book, nil
 }
@@ -110,6 +138,10 @@ func (p Profile) Bones(at maths.Subspace) ([]thing.Thing, error) { return p.mode
 
 var canonicalOrca *orcaModel
 
+// keptBook is the book kept with the code, once it has been read, for the
+// rows of an author's book that are one animal of a species in it.
+var keptBook *Book
+
 // defaultOrcaModel returns the checked reference orca model.
 func defaultOrcaModel() *orcaModel { return canonicalOrca }
 
@@ -119,6 +151,7 @@ var defaultBook = func() *Book {
 		panic(err)
 	}
 	canonicalOrca = book.profiles["orca"].model
+	keptBook = book
 	return book
 }()
 

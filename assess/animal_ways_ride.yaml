@@ -1,0 +1,31 @@
+# A dog's ride in a lift 0.72 deep, whose door is at x 0.33 and faces +x. In,
+# half round on a circle of 0.08 m, a stop; up; and out the way it came.
+profiles:
+  - kind: rider
+    of: miniature-pinscher-black
+    walks:
+      seed: 3
+      from: {at: [1.60, 0, 0.01], heading: 180, speed: 0.55}
+      legs:
+        - {for: 1.60, speed: 0.55}
+        - {for: 3.45, speed: 0.19}            # slowly, where it has to turn
+        - {for: 1.32, speed: 0.19, turn: 136}
+        - {for: 0.90, speed: 0.19}            # out of the turn, so its back is straight
+        - {for: 26.23, speed: 0}
+        - {for: 1.0, speed: 0.3, turn: 42}    # to the middle of the door
+        - {for: 1.0, speed: 0.45, turn: -38}
+        - {for: 2.8, speed: 0.95}
+      steps:
+        # the plate before the door is a slope, and the floor sinks 4 mm under it
+        - {name: plate, from: [0.75, 0, 0.36], to: [0.75, 0, -0.36], toward: 180, high: 0.020, over: 0.40}
+        - {name: floor, from: [0.24, 0, 0.36], to: [0.24, 0, -0.36], toward: 0, high: 0.004, over: 0.06}
+      rides: [{from: 16.7, to: 31.7, by: 3.75}]   # as the cage's two keys
+      clear-of:                               # the door's posts, below and above
+        - {name: post after, from: [0.33, 0, 0.178], to: [0.33, 1.15, 0.178], radius: 0.02}
+        - {name: post fore, from: [0.33, 0, -0.178], to: [0.33, 1.15, -0.178], radius: 0.02}
+        - {name: post after high, from: [0.33, 3.75, 0.178], to: [0.33, 4.9, 0.178], radius: 0.02}
+        - {name: post fore high, from: [0.33, 3.75, -0.178], to: [0.33, 4.9, -0.178], radius: 0.02}
+      acts:
+        - {act: listen, at: 15.3, for: 1.4, turn: 20}   # the bell
+        - {act: look, at: 20.5, for: 3.0, turn: 18, up: 10}
+      temper: {looks: 8, listens: 14, wags: 5}

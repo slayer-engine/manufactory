@@ -617,3 +617,161 @@ species:
       legs: {colour: [0.055, 0.052, 0.050], words: "the dark-coloured legs are fairly long", basis: picked, source: "https://en.wikipedia.org/wiki/Shoebill"}
       feet: {colour: [0.055, 0.052, 0.050], words: "the dark-coloured legs are fairly long", basis: picked, source: "https://en.wikipedia.org/wiki/Shoebill"}
       eye: {colour: [0.720, 0.660, 0.360], words: "no page read; picked a pale straw yellow", basis: picked, source: picked}
+  # The parrots. A sickle bill makes a row a parrot's: bill is then the
+  # straight line from cere to tip, bill-turn how far the bill turns on the
+  # way, in radians, rim the width in metres of the dark edge on a feather of
+  # the back, and bar-count the pale bars under each flight feather. The
+  # colours are picked from photographs taken in soft light, listed with
+  # their addresses in the study that made the row, and not kept here.
+  #
+  # kea is an old cock; kea-young is a hen in her first year. They differ
+  # where the pages say age and sex do: the bill's length, the cere, the eye
+  # ring, the lower bill, the crown and the legs.
+  kea:
+    name: kea
+    binomial: Nestor notabilis
+    plan: parrot
+    native:
+      place: the forests and mountains of the South Island of New Zealand
+      source: https://en.wikipedia.org/wiki/Kea
+      quote: >-
+        endemic to the forested and alpine regions of the South Island of
+        New Zealand
+    bill-shape: sickle
+    neck-in-flight: retracted
+    legs-in-flight: tucked
+    # rounded at its end, each pair a little shorter outward; picked
+    tail-shape: {lengths: [1, 0.99, 0.97, 0.94, 0.90, 0.85], basis: picked}
+    figures:
+      length: {least: 0.47, most: 0.50, basis: read, source: "https://en.wikipedia.org/wiki/Kea: a large parrot measuring 46 to 50 cm"}
+      wingspan: {least: 0.92, most: 1.00, basis: picked}
+      bill: {least: 0.0482, most: 0.0500, basis: read, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: bill straight, live adult males, mean 48.2 mm"}
+      tarsus: {least: 0.0475, most: 0.0500, basis: read, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: tarsus, males, mean 47.5 mm"}
+      head: {least: 0.152, most: 0.152, basis: picked}
+      neck: {least: 0.080, most: 0.080, basis: picked}
+      tail: {least: 0.330, most: 0.330, basis: picked}
+      depth: {least: 0.69, most: 0.69, basis: picked}
+      width: {least: 0.66, most: 0.66, basis: picked}
+      arm: {least: 0.55, most: 0.55, basis: picked}
+      humerus: {least: 0.32, most: 0.32, basis: picked}
+      forearm: {least: 0.38, most: 0.38, basis: picked}
+      tibia: {least: 1.50, most: 1.50, basis: picked}
+      femur: {least: 1.00, most: 1.00, basis: picked}
+      toe: {least: 0.86, most: 0.86, basis: derived, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: middle toe with claw 51.1 mm against a tarsus of 47.5, less the claw past the toe's end, about 10 mm"}
+      secondary: {least: 0.98, most: 0.98, basis: picked}
+      eye-ring: {least: 1, most: 1, basis: picked}
+      bill-depth: {least: 0.32, most: 0.32, basis: picked}
+      bill-width: {least: 0.27, most: 0.27, basis: read, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: width of the upper mandible at the cere 13.1 mm against a bill of 48.2"}
+      bill-turn: {least: 1.62, most: 1.62, basis: derived, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: along the curve 55.3 mm, straight 48.2, which is this turn on an even curve"}
+      rim: {least: 0.0027, most: 0.0027, basis: picked} # about an eighth of what shows of a feather
+      bar-count: {least: 7, most: 7, basis: picked}
+      stance: {least: 0.60, most: 0.60, basis: picked}
+      neck-bend: {least: 0.10, most: 0.10, basis: picked}
+      bill-tilt: {least: 0.14, most: 0.14, basis: picked}
+      cervicals: {least: 12, most: 12, basis: picked}
+      thoracics: {least: 6, most: 6, basis: picked}
+      caudals: {least: 5, most: 5, basis: picked}
+      primaries: {least: 10, most: 10, basis: read, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: ten primaries"}
+      secondaries: {least: 10, most: 10, basis: derived, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: fourteen secondaries, about four of them tertials"}
+      rectrices: {least: 12, most: 12, basis: read, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: twelve tail feathers"}
+      contour: {least: 0.054, most: 0.054, basis: picked} # 26 mm, of which about 22 show on the breast
+      covert: {least: 0.032, most: 0.032, basis: picked} # metres, the longest of the wing's small ones
+    plumage:
+      crown: {colour: [0.185, 0.118, 0.052], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      face: {colour: [0.125, 0.082, 0.046], words: "the feathers on the sides of its face are dark olive-brown", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      ear: {colour: [0.045, 0.031, 0.025], words: "the feathers on the sides of its face are dark olive-brown", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      neck: {colour: [0.188, 0.124, 0.047], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      back: {colour: [0.158, 0.160, 0.054], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      breast: {colour: [0.240, 0.146, 0.046], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      belly: {colour: [0.170, 0.128, 0.046], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      rump: {colour: [0.470, 0.065, 0.014], words: "the back and rump feathers are orange-red", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      wing: {colour: [0.150, 0.164, 0.056], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      primaries: {colour: [0.026, 0.020, 0.021], words: "some of the outer wing feathers are dull blue", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      secondaries: {colour: [0.112, 0.138, 0.050], words: "some of the outer wing feathers are dull blue", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      webs: {colour: [0.070, 0.300, 0.215], words: "some of the outer wing feathers are dull blue", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      tail: {colour: [0.076, 0.125, 0.052], words: "a short, broad, bronze-green tail with a black tip", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      underwing: {colour: [0.980, 0.140, 0.020], words: "brilliant orange under its wings", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      underflight: {colour: [0.170, 0.135, 0.118], words: "no page read; picked a grey brown", basis: picked, source: picked}
+      bars: {colour: [0.970, 0.710, 0.110], words: "yellow-orange transverse stripes", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      rim: {colour: [0.022, 0.016, 0.009], words: "no page read; picked a blackish brown", basis: picked, source: picked}
+      bill: {colour: [0.040, 0.036, 0.038], words: "a large, narrow, curved, grey-brown upper beak", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      lower-bill: {colour: [0.045, 0.038, 0.034], words: "The kea has a grey beak", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      cere: {colour: [0.120, 0.105, 0.090], words: "the cere, eye-rings, and legs are grey", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      ring: {colour: [0.069, 0.055, 0.046], words: "the cere, eye-rings, and legs are grey", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      legs: {colour: [0.090, 0.078, 0.070], words: "the cere, eye-rings, and legs are grey", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      feet: {colour: [0.090, 0.078, 0.070], words: "the cere, eye-rings, and legs are grey", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      eye: {colour: [0.030, 0.012, 0.006], words: "The adult has dark-brown irises", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+  kea-young:
+    name: young kea
+    binomial: Nestor notabilis
+    plan: parrot
+    native:
+      place: the forests and mountains of the South Island of New Zealand
+      source: https://en.wikipedia.org/wiki/Kea
+      quote: >-
+        endemic to the forested and alpine regions of the South Island of
+        New Zealand
+    bill-shape: sickle
+    neck-in-flight: retracted
+    legs-in-flight: tucked
+    # rounded at its end, each pair a little shorter outward; picked
+    tail-shape: {lengths: [1, 0.99, 0.97, 0.94, 0.90, 0.85], basis: picked}
+    figures:
+      length: {least: 0.46, most: 0.475, basis: read, source: "https://en.wikipedia.org/wiki/Kea: 46 to 50 cm, the male about 5% longer than the female"}
+      wingspan: {least: 0.88, most: 0.95, basis: picked}
+      bill: {least: 0.0413, most: 0.0430, basis: read, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: bill straight, live adult females, mean 41.3 mm"}
+      tarsus: {least: 0.0453, most: 0.0468, basis: read, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: tarsus, juvenile females, mean 45.3 mm"}
+      head: {least: 0.156, most: 0.156, basis: picked}
+      neck: {least: 0.085, most: 0.085, basis: picked}
+      tail: {least: 0.340, most: 0.340, basis: picked}
+      depth: {least: 0.67, most: 0.67, basis: picked}
+      width: {least: 0.63, most: 0.63, basis: picked}
+      arm: {least: 0.55, most: 0.55, basis: picked}
+      humerus: {least: 0.32, most: 0.32, basis: picked}
+      forearm: {least: 0.38, most: 0.38, basis: picked}
+      tibia: {least: 1.55, most: 1.55, basis: picked}
+      femur: {least: 1.00, most: 1.00, basis: picked}
+      toe: {least: 0.86, most: 0.86, basis: picked}
+      secondary: {least: 0.98, most: 0.98, basis: picked}
+      eye-ring: {least: 1.6, most: 1.6, basis: picked}
+      bill-depth: {least: 0.34, most: 0.34, basis: picked}
+      bill-width: {least: 0.29, most: 0.29, basis: read, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: width of the upper mandible at the cere 12.1 mm against a bill of 41.3"}
+      bill-turn: {least: 1.60, most: 1.60, basis: derived, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: along the curve 46.4 mm, straight 41.3, which is this turn on an even curve"}
+      rim: {least: 0.0030, most: 0.0030, basis: picked}
+      bar-count: {least: 7, most: 7, basis: picked}
+      stance: {least: 0.48, most: 0.48, basis: picked}
+      neck-bend: {least: 0.08, most: 0.08, basis: picked}
+      bill-tilt: {least: 0.10, most: 0.10, basis: picked}
+      cervicals: {least: 12, most: 12, basis: picked}
+      thoracics: {least: 6, most: 6, basis: picked}
+      caudals: {least: 5, most: 5, basis: picked}
+      primaries: {least: 10, most: 10, basis: read, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: ten primaries"}
+      secondaries: {least: 10, most: 10, basis: derived, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: fourteen secondaries, about four of them tertials"}
+      rectrices: {least: 12, most: 12, basis: read, source: "https://www.nzbirdsonline.org.nz/assets/95597/1691914599-279_kea.pdf: twelve tail feathers"}
+      contour: {least: 0.054, most: 0.054, basis: picked} # 26 mm, of which about 22 show on the breast
+      covert: {least: 0.032, most: 0.032, basis: picked} # metres, the longest of the wing's small ones
+    plumage:
+      crown: {colour: [0.520, 0.415, 0.165], words: "Juveniles generally resemble adults", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      face: {colour: [0.165, 0.118, 0.055], words: "the feathers on the sides of its face are dark olive-brown", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      ear: {colour: [0.055, 0.040, 0.030], words: "the feathers on the sides of its face are dark olive-brown", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      neck: {colour: [0.215, 0.180, 0.042], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      back: {colour: [0.158, 0.158, 0.052], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      breast: {colour: [0.262, 0.166, 0.054], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      belly: {colour: [0.205, 0.165, 0.050], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      rump: {colour: [0.440, 0.085, 0.018], words: "the back and rump feathers are orange-red", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      wing: {colour: [0.140, 0.146, 0.050], words: "It has mostly olive-green plumage", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      primaries: {colour: [0.028, 0.022, 0.022], words: "some of the outer wing feathers are dull blue", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      secondaries: {colour: [0.092, 0.122, 0.042], words: "some of the outer wing feathers are dull blue", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      webs: {colour: [0.070, 0.290, 0.200], words: "some of the outer wing feathers are dull blue", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      tail: {colour: [0.080, 0.135, 0.054], words: "a short, broad, bronze-green tail with a black tip", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      underwing: {colour: [0.980, 0.160, 0.022], words: "brilliant orange under its wings", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      underflight: {colour: [0.175, 0.140, 0.122], words: "no page read; picked a grey brown", basis: picked, source: picked}
+      bars: {colour: [0.970, 0.720, 0.120], words: "yellow-orange transverse stripes", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      rim: {colour: [0.026, 0.019, 0.011], words: "no page read; picked a blackish brown", basis: picked, source: picked}
+      bill: {colour: [0.050, 0.042, 0.040], words: "a large, narrow, curved, grey-brown upper beak", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      lower-bill: {colour: [0.760, 0.410, 0.060], words: "an orange-yellow lower beak", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      cere: {colour: [0.640, 0.420, 0.110], words: "have yellow eye-rings and cere", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      ring: {colour: [0.740, 0.490, 0.100], words: "have yellow eye-rings and cere", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      legs: {colour: [0.260, 0.215, 0.130], words: "grey-yellow legs", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      feet: {colour: [0.260, 0.215, 0.130], words: "grey-yellow legs", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}
+      eye: {colour: [0.030, 0.014, 0.008], words: "The adult has dark-brown irises", basis: picked, source: "https://en.wikipedia.org/wiki/Kea"}

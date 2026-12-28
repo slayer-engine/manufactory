@@ -9,14 +9,14 @@ import (
 
 // TestTheTowerKindIsAPlainBlockOfGlassGridAndPlantWithoutARecipe
 //
-//	tests: tower
-//	behaviour: the tower kind is a plain block of glass grid and plant without a recipe
+//	tests: good.slots, good.Bounds
+//	behaviour: a plain tower has 4 or more materials, stands on the ground and reaches 100 m
 //	ft:id=manufacture.tower.the_tower_kind_is_a_plain_block_of_glass_grid_and_plant_without_a_recipe
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheTowerKindIsAPlainBlockOfGlassGridAndPlantWithoutARecipe(t *testing.T) {
 	made := mustMake(t, "tower", 1)
 	if got := len(made.slots()); got < 4 {
@@ -31,14 +31,14 @@ func TestTheTowerKindIsAPlainBlockOfGlassGridAndPlantWithoutARecipe(t *testing.T
 
 // TestATowerNeedsASownSeed
 //
-//	tests: tower
-//	behaviour: a tower needs a sown seed
+//	tests: towerRow.made
+//	behaviour: a tower from an empty seed is refused with errGood
 //	ft:id=manufacture.tower.a_tower_needs_a_sown_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATowerNeedsASownSeed(t *testing.T) {
 	if _, err := (towerRow{}).made(seed{}); !errors.Is(err, errGood) {
 		t.Errorf("an unsown seed made a tower: %v", err)
@@ -47,14 +47,14 @@ func TestATowerNeedsASownSeed(t *testing.T) {
 
 // TestATowerRecipeKeepsItsPinsAndRefusesThoseItCannot
 //
-//	tests: tower
-//	behaviour: a tower recipe keeps its pins and refuses those it cannot
+//	tests: Tower, makeOf
+//	behaviour: a pinned star tower is made, and excess irregularity or shafts or a dome plan is refused
 //	ft:id=manufacture.tower.a_tower_recipe_keeps_its_pins_and_refuses_those_it_cannot
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATowerRecipeKeepsItsPinsAndRefusesThoseItCannot(t *testing.T) {
 	yes := true
 	row, err := Tower(TowerSpec{Irregularity: 1, Plan: "star", Shafts: 2,
@@ -78,14 +78,14 @@ func TestATowerRecipeKeepsItsPinsAndRefusesThoseItCannot(t *testing.T) {
 
 // TestATowerOfDrawnIrregularityDiffersFromSeedToSeed
 //
-//	tests: tower
-//	behaviour: a tower of drawn irregularity differs from seed to seed
+//	tests: Tower, makeOf, sow, good.Bounds
+//	behaviour: 12 towers of drawn irregularity have at least 3 different heights
 //	ft:id=manufacture.tower.a_tower_of_drawn_irregularity_differs_from_seed_to_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATowerOfDrawnIrregularityDiffersFromSeedToSeed(t *testing.T) {
 	row, err := Tower(TowerSpec{Drawn: true})
 	if err != nil {

@@ -76,6 +76,7 @@ func (row groundObservatory) keckEnclosure(assembly *instrumentAssembly) {
 	half := groundValue("keck-slit-width") * spaceHalf
 	foot := math.Sqrt(radius*radius - (base-centre)*(base-centre))
 	assembly.add(groundDrum(foot, foot-wall, base-gap), maths.Local(), body)
+	assembly.floor(foot, wall)
 	defer assembly.turnSince(len(assembly.object.parts))
 	shell := keckShell{radius: radius, thick: wall, centre: centre, bottom: base,
 		top: row.height, halfWidth: half}

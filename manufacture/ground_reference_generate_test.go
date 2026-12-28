@@ -16,14 +16,13 @@ import (
 // Set GROUND_REFERENCE_OUT to a scratch directory after independent checks;
 // review the changed rows before replacing any committed record.
 //
-//	tests: ground_reference_generate
-//	behaviour: write ground reference
+//	tests: KindNamed, Complexities, MakeWithComplexity
+//	behaviour: with GROUND_REFERENCE_OUT set, ground instrument digests are written there
 //	ft:id=manufacture.ground_reference_generate.write_ground_reference
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;env-gated
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestWriteGroundReference(t *testing.T) {
 	destination := os.Getenv("GROUND_REFERENCE_OUT")
 	if destination == "" {

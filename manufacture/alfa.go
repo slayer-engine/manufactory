@@ -37,7 +37,6 @@ var alfaRaw []byte
 
 // alfaKind is the kind's name in the table.
 const alfaKind = "alfa"
-const alfaHeroKind = "alfa-hero"
 
 // alfaSizes is the boat's sizes, in metres, its displacements in tonnes,
 // its draughts by name, and the look of each of its parts.
@@ -482,7 +481,7 @@ func alfaRows() map[string]maker {
 	if alfaError != nil {
 		panic(alfaError)
 	}
-	return map[string]maker{alfaKind: alfaBoat{}, alfaHeroKind: alfaBoat{finish: "painted"}}
+	return map[string]maker{alfaKind: alfaBoat{}}
 }
 
 // made keeps quick as the boat's default detail.
@@ -553,12 +552,21 @@ type Afloat struct {
 // the kind floats at all. A scene lowers the kind by its waterline to
 // sit it in the sea; the water wets its hull with the wet look.
 func Floating(name string) (Afloat, bool) {
-	if (name != alfaKind && name != alfaHeroKind) || alfaError != nil {
+	if name != alfaKind {
+		return Afloat{}, false
+	}
+	return alfaAfloat("")
+}
+
+// alfaAfloat is what the water needs of the Alfa in a finish, empty for
+// the one its file chooses.
+func alfaAfloat(finish string) (Afloat, bool) {
+	if alfaError != nil {
 		return Afloat{}, false
 	}
 	size := alfaRead
-	if name == alfaHeroKind {
-		size.Finish = "painted"
+	if finish != "" {
+		size.Finish = finish
 		var err error
 		size.dressed, err = size.looks()
 		if err != nil {

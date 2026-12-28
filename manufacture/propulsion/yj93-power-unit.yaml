@@ -5,7 +5,7 @@ title: "GE YJ93 rotating display"
 sources:
   - "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195701/AFmuseum/general-electric-yj93-ge-3-turbojet/"
 geometry-notes: "Nonfunctional exhibit showing the rotor groups and stationary cases. Blade silhouettes, dimensions, drive rates, bearings, accessory routing and mount positions are display choices."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/augmentor-seats.yaml]
 mounts:
   mount-1: {on: mount-lugs/lug-1, at: [0, 0, 0]}
   mount-2: {on: mount-lugs/lug-2, at: [0, 0, 0]}
@@ -97,6 +97,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.36725], solid: {kind: ring, finish: hot, radius: 0.4928, bore: 0.476, length: 0.71755, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.36725], solid: {kind: ring, finish: hot, radius: 0.2296, bore: 0.2128, length: 0.71755, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.4032, 0.09605], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.02128, length: 0.18645}}
+      - {id: dome, at: [0, 0, 0.03], solid: {kind: ring, finish: hot, radius: 0.4928, bore: 0.2128, length: 0.0431}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -1.7283864], solid: {kind: ring, finish: steel, radius: 0.539168, bore: 0.50681792, length: 0.1582, sweep-deg: 265}}

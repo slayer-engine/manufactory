@@ -10,14 +10,14 @@ import (
 // TestSubaruExteriorHasSteppedSilhouette checks the actual shells, rather
 // than blessing an image digest or merely re-reading the authored settings.
 //
-//	tests: ground_subaru
-//	behaviour: subaru exterior has stepped silhouette
+//	tests: groundRows, groundLooks, groundObservatory.subaruEnclosure, part.skin
+//	behaviour: Subaru's belt juts past its base and drum, the slit stays open and the base is whiter
 //	ft:id=manufacture.ground_subaru.subaru_exterior_has_stepped_silhouette
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSubaruExteriorHasSteppedSilhouette(t *testing.T) {
 	row := groundRows()["subaru"].(groundObservatory)
 	assembly := &instrumentAssembly{fine: cut{around: 48},

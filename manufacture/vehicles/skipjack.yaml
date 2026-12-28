@@ -4,6 +4,8 @@ paint: [0.10,0.12,0.14]
 trim: [0.06,0.08,0.10]
 mounts:
   installation/reactor: {at: [0,0.0,6.0]}
+# A deliberate departure: the real boat has one S5W reactor. An icebreaker plant
+# stands in, as the nearest plant modelled here.
 power-units:
   - {kind: lenin-ok150, count: 1}
 bays:
@@ -37,7 +39,7 @@ parts:
     panels: {along: 2, around: 10}
     mirror: true
     sections:
-      - [0.95,9.10,-19.2,2.80,0.28]
+      - [0.68,9.10,-19.2,2.85,0.29]
       - [4.80,9.10,-18.6,1.85,0.18]
   - name: surfaces/stern-planes
     shape: foil

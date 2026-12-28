@@ -87,14 +87,14 @@ func (row engineGadget) madeAt(from seed, detail string) (good, error) {
 // Finishes are picked RGB display reflectances and glosses.
 func gadgetFinishes() looks {
 	return looks{
-		gadgetCasting:  {Name: "gadget cast housing", Colour: maths.RGB(.37, .39, .41), Gloss: .17},
-		gadgetCover:    {Name: "gadget painted cover", Colour: maths.RGB(.07, .09, .11), Gloss: .32},
-		gadgetHardware: {Name: "gadget bright hardware", Colour: maths.RGB(.62, .65, .68), Gloss: .53},
-		gadgetExhaust:  {Name: "gadget exhaust", Colour: maths.RGB(.25, .125, .073), Gloss: .20},
-		gadgetBlack:    {Name: "gadget dark fittings", Colour: maths.RGB(.042, .047, .045), Gloss: .13},
-		gadgetFin:      {Name: "gadget cooling fins", Colour: maths.RGB(.22, .25, .27), Gloss: .23},
-		gadgetBlade:    {Name: "gadget rotor blade", Colour: maths.RGB(.095, .105, .11), Gloss: .31},
-		gadgetTip:      {Name: "gadget blade tip", Colour: maths.RGB(.88, .57, .07), Gloss: .22},
+		gadgetCasting:  {Name: "gadget cast housing", Colour: maths.RGB(.37, .39, .41), Gloss: .17, Satin: .65},
+		gadgetCover:    {Name: "gadget painted cover", Colour: maths.RGB(.07, .09, .11), Gloss: .32, Satin: .39},
+		gadgetHardware: {Name: "gadget bright hardware", Colour: maths.RGB(.62, .65, .68), Gloss: .53, Satin: .24},
+		gadgetExhaust:  {Name: "gadget exhaust", Colour: maths.RGB(.25, .125, .073), Gloss: .20, Satin: .54},
+		gadgetBlack:    {Name: "gadget dark fittings", Colour: maths.RGB(.042, .047, .045), Gloss: .13, Satin: .62},
+		gadgetFin:      {Name: "gadget cooling fins", Colour: maths.RGB(.22, .25, .27), Gloss: .23, Satin: .47},
+		gadgetBlade:    {Name: "gadget rotor blade", Colour: maths.RGB(.095, .105, .11), Gloss: .31, Satin: .36},
+		gadgetTip:      {Name: "gadget blade tip", Colour: maths.RGB(.88, .57, .07), Gloss: .22, Satin: .32},
 	}
 }
 

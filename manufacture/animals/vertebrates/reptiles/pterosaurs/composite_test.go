@@ -35,14 +35,14 @@ func hatzWingSurface(s, e, w, tip, inner maths.Vec, fold, side float64) (*mesh.M
 
 // TestHatzWingSegmentLengths
 //
-//	tests: composite
-//	behaviour: hatz wing segment lengths
+//	tests: hatzWingControlsWithProfile
+//	behaviour: at every fold the wing's three segments stay 1.35, 1.45 and 2.85 long
 //	ft:id=manufacture.composite.hatz_wing_segment_lengths
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestHatzWingSegmentLengths(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		for i := 0; i <= 10; i++ {
@@ -62,14 +62,14 @@ func TestHatzWingSegmentLengths(t *testing.T) {
 
 // TestHatzGroundContactAndInvalidPose
 //
-//	tests: composite
-//	behaviour: hatz ground contact and invalid pose
+//	tests: NewComposite
+//	behaviour: folded, the wrists sit 0.10 up, and a fold outside 0 to 1 or not finite is refused
 //	ft:id=manufacture.composite.hatz_ground_contact_and_invalid_pose
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestHatzGroundContactAndInvalidPose(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		_, _, w, _, _ := hatzWingControls(1, 0, side)
@@ -86,14 +86,14 @@ func TestHatzGroundContactAndInvalidPose(t *testing.T) {
 
 // TestHatzWingMembraneClosedOverFold
 //
-//	tests: composite
-//	behaviour: hatz wing membrane closed over fold
+//	tests: hatzWingSurfaceWithProfile
+//	behaviour: the wing membrane is a closed mesh on both sides at every fold
 //	ft:id=manufacture.composite.hatz_wing_membrane_closed_over_fold
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestHatzWingMembraneClosedOverFold(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		for i := 0; i <= 10; i++ {
@@ -112,14 +112,14 @@ func TestHatzWingMembraneClosedOverFold(t *testing.T) {
 
 // TestHatzMembraneAreaDiagnostic
 //
-//	tests: composite
-//	behaviour: hatz membrane area diagnostic
+//	tests: hatzWingControlsWithProfile, hatzWingSurfaceWithProfile
+//	behaviour: the membrane builds at three folds, and its area is logged
 //	ft:id=manufacture.composite.hatz_membrane_area_diagnostic
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestHatzMembraneAreaDiagnostic(t *testing.T) {
 	for _, fold := range []float64{0, .5, 1} {
 		s, e, w, tip, inner := hatzWingControls(fold, 0, 1)
@@ -146,14 +146,14 @@ func TestHatzMembraneAreaDiagnostic(t *testing.T) {
 // membrane surface, skipping faces sharing vertices. It misses coplanar and
 // edge-touching contacts and does not test against other animal pieces.
 //
-//	tests: composite
-//	behaviour: hatz membrane crossing diagnostic
+//	tests: hatzWingControlsWithProfile, hatzWingSurfaceWithProfile
+//	behaviour: the membrane builds at three folds, and its self-crossings are counted and logged
 //	ft:id=manufacture.composite.hatz_membrane_crossing_diagnostic
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestHatzMembraneCrossingDiagnostic(t *testing.T) {
 	segmentCross := func(p, q, a, b, c maths.Vec) bool {
 		const eps = 1e-8

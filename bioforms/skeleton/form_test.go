@@ -20,14 +20,14 @@ func testForms() map[string]BoneForm {
 
 // TestDrawnFormsAreClosedAndOutward
 //
-//	tests: form
-//	behaviour: drawn forms are closed and outward
+//	tests: Skeleton.Draw, Skeleton.Frames
+//	behaviour: the mesh drawn from an arm's forms is closed
 //	ft:id=bioforms.skeleton.form.drawn_forms_are_closed_and_outward
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestDrawnFormsAreClosedAndOutward(test *testing.T) {
 	bones := testArm(test)
 	points, faces := bones.Draw(bones.Frames(Pose{}), testForms())
@@ -42,14 +42,14 @@ func TestDrawnFormsAreClosedAndOutward(test *testing.T) {
 
 // TestABoneWithNoFormIsDrawnAsASpindle
 //
-//	tests: form
-//	behaviour: a bone with no form is drawn as a spindle
+//	tests: Skeleton.Frames, Skeleton.Mesh, Skeleton.Draw
+//	behaviour: drawing with no forms gives as many points as the plain spindle mesh
 //	ft:id=bioforms.skeleton.form.a_bone_with_no_form_is_drawn_as_a_spindle
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestABoneWithNoFormIsDrawnAsASpindle(test *testing.T) {
 	bones := testArm(test)
 	frames := bones.Frames(Pose{})
@@ -62,14 +62,14 @@ func TestABoneWithNoFormIsDrawnAsASpindle(test *testing.T) {
 
 // TestAnArcPassesThroughItsEnds
 //
-//	tests: form
-//	behaviour: an arc passes through its ends
+//	tests: NewArc, Arc.At
+//	behaviour: an arc starts at its first control point and ends at its last
 //	ft:id=bioforms.skeleton.form.an_arc_passes_through_its_ends
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAnArcPassesThroughItsEnds(test *testing.T) {
 	arc := NewArc([4]maths.Vec{maths.V(0, 0, 0), maths.V(1, 1, 0),
 		maths.V(2, 1, 0), maths.V(3, 0, 0)}, .01, .02, maths.V(0, 0, 1))
@@ -80,14 +80,14 @@ func TestAnArcPassesThroughItsEnds(test *testing.T) {
 
 // TestTwoQuarterTurnsComposeToAHalf
 //
-//	tests: form
-//	behaviour: two quarter turns compose to a half
+//	tests: NewTurn, Pose.Compose, Skeleton.Frames
+//	behaviour: composing two quarter turns on the lower joint brings its tip back to the origin
 //	ft:id=bioforms.skeleton.form.two_quarter_turns_compose_to_a_half
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTwoQuarterTurnsComposeToAHalf(test *testing.T) {
 	bones := testArm(test)
 	quarter := NewTurn(maths.V(0, 0, 1), math.Pi/2)
@@ -101,14 +101,14 @@ func TestTwoQuarterTurnsComposeToAHalf(test *testing.T) {
 
 // TestComposeOnAFreeJointIsWith
 //
-//	tests: form
-//	behaviour: compose on a free joint is with
+//	tests: Pose.Compose, Pose.With, Skeleton.Frames
+//	behaviour: composing a turn onto an unturned joint gives the same pose as With
 //	ft:id=bioforms.skeleton.form.compose_on_a_free_joint_is_with
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestComposeOnAFreeJointIsWith(test *testing.T) {
 	turn := NewTurn(maths.V(0, 1, 0), .4)
 	bones := testArm(test)
@@ -122,14 +122,14 @@ func TestComposeOnAFreeJointIsWith(test *testing.T) {
 
 // TestAimPointsTheBone
 //
-//	tests: form
-//	behaviour: aim points the bone
+//	tests: Skeleton.Aim, Skeleton.Frames
+//	behaviour: Aim turns the lower bone to point the way asked, even under a turned parent
 //	ft:id=bioforms.skeleton.form.aim_points_the_bone
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAimPointsTheBone(test *testing.T) {
 	bones := testArm(test)
 	turn := NewTurn(maths.V(0, 0, 1), .5)
@@ -149,14 +149,14 @@ func TestAimPointsTheBone(test *testing.T) {
 
 // TestAimAtNoBoneLeavesThePose
 //
-//	tests: form
-//	behaviour: aim at no bone leaves the pose
+//	tests: Skeleton.Aim
+//	behaviour: aiming a bone the skeleton lacks leaves the pose as it was
 //	ft:id=bioforms.skeleton.form.aim_at_no_bone_leaves_the_pose
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAimAtNoBoneLeavesThePose(test *testing.T) {
 	bones := testArm(test)
 	turn := NewTurn(maths.V(0, 0, 1), .5)
@@ -170,14 +170,14 @@ func TestAimAtNoBoneLeavesThePose(test *testing.T) {
 
 // TestNearnessFavoursTheNearerBone
 //
-//	tests: form
-//	behaviour: nearness favours the nearer bone
+//	tests: NewHolder, Nearness, Influence.Weight
+//	behaviour: the nearer bone weighs more, and a point on a bone still gets a finite weight
 //	ft:id=bioforms.skeleton.form.nearness_favours_the_nearer_bone
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestNearnessFavoursTheNearerBone(test *testing.T) {
 	holders := []Holder{
 		NewHolder(0, []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0)}, 1),
@@ -195,14 +195,14 @@ func TestNearnessFavoursTheNearerBone(test *testing.T) {
 
 // TestAShortReachHoldsLess
 //
-//	tests: form
-//	behaviour: a short reach holds less
+//	tests: Influence.Weight, Nearness, NewHolder
+//	behaviour: a bone with reach 0.4 holds a point less than the same bone with reach 1
 //	ft:id=bioforms.skeleton.form.a_short_reach_holds_less
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAShortReachHoldsLess(test *testing.T) {
 	line := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0)}
 	p := maths.V(.5, .3, 0)

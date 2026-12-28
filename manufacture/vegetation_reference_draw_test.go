@@ -15,14 +15,14 @@ import (
 // TestValleyOakGeometryReference checks the eight existing recorded cases
 // without changing the separate whole-catalogue population gate.
 //
-//	tests: vegetation_reference_draw
-//	behaviour: valley oak geometry reference
+//	tests: referenceSpecimen
+//	behaviour: valley oak matches its arm64 references at seeds 5 and 11 and four details
 //	ft:id=manufacture.vegetation_reference_draw.valley_oak_geometry_reference
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestValleyOakGeometryReference(t *testing.T) {
 	file, err := os.Open("testdata/vegetation-reference-arm64.txt")
 	if err != nil {

@@ -14,18 +14,19 @@ var familyCases = map[string]string{"fish": "pacific-sardine",
 	"theropod": "allosaurus", "squid": "humboldt-squid", "whale": "orca",
 	"reptile": "hatzegopteryx", "snake": "python-sebae",
 	"sauropod": "diplodocus-carnegii", "fern": "fern",
-	"kelp": "macrocystis-pyrifera", "bovid": "nilgai"}
+	"kelp": "macrocystis-pyrifera", "bovid": "nilgai",
+	"canid": "miniature-pinscher-black", "citrus": "citrus-limon"}
 
 // TestAFamilyAndASpeciesFindTheEntry
 //
-//	tests: family
-//	behaviour: a family and a species find the entry
+//	tests: Registry.Find, Entry.Names
+//	behaviour: each family and species pair finds its entry, and a heron is found by binomial too
 //	ft:id=registry.family.a_family_and_a_species_find_the_entry
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAFamilyAndASpeciesFindTheEntry(t *testing.T) {
 	found := defaultRegistry(t)
 	for family, species := range familyCases {
@@ -42,14 +43,14 @@ func TestAFamilyAndASpeciesFindTheEntry(t *testing.T) {
 
 // TestEveryFamilyWordHasACase
 //
-//	tests: family
-//	behaviour: every family word has a case
+//	tests: Families
+//	behaviour: the families held are exactly those the cases list
 //	ft:id=registry.family.every_family_word_has_a_case
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestEveryFamilyWordHasACase(t *testing.T) {
 	words := Families()
 	got := make([]string, 0, len(familyCases))
@@ -64,14 +65,14 @@ func TestEveryFamilyWordHasACase(t *testing.T) {
 
 // TestAScenesBookPathIntoManufactoryIsKnown
 //
-//	tests: family
-//	behaviour: a scenes book path into manufactory is known
+//	tests: IsBookPath
+//	behaviour: builtin and manufactory paths are book paths, and lookalike or outside paths are not
 //	ft:id=registry.family.a_scenes_book_path_into_manufactory_is_known
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAScenesBookPathIntoManufactoryIsKnown(t *testing.T) {
 	into := []string{"@builtin", "../manufactory/manufacture/plants/x.yaml",
 		"../../manufacture/animals/fish.yaml", "manufactory/a.yaml"}
@@ -91,14 +92,14 @@ func TestAScenesBookPathIntoManufactoryIsKnown(t *testing.T) {
 
 // TestAFamilyRefusesWhatIsNotItsOwn
 //
-//	tests: family
-//	behaviour: a family refuses what is not its own
+//	tests: Registry.Find, InFamily
+//	behaviour: a heron is no fish, and unknown names and a dragon family are not found
 //	ft:id=registry.family.a_family_refuses_what_is_not_its_own
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAFamilyRefusesWhatIsNotItsOwn(t *testing.T) {
 	found := defaultRegistry(t)
 	if _, err := found.Find("fish", "grey-heron"); err == nil {

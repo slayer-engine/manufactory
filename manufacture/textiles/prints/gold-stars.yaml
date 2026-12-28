@@ -1,0 +1,21 @@
+says: five-pointed gold stars of mixed sizes, tumbled about on white leather; our own drawing
+repeat: [0.094, 0.082]
+ground: [0.72, 0.715, 0.69]
+motifs:
+  star:
+    - {star: 0.010, colour: [0.72, 0.42, 0.070], shade: [0.50, 0.25, 0.030]}
+placed:
+  - {motif: star, at: [0.012, 0.012], size: 1.10, turn: 12}
+  - {motif: star, at: [0.040, 0.020], size: 0.62, turn: -20}
+  - {motif: star, at: [0.068, 0.010], size: 0.92, turn: 31}
+  - {motif: star, at: [0.088, 0.030], size: 0.50, turn: 5}
+  - {motif: star, at: [0.022, 0.038], size: 0.72, turn: 40}
+  - {motif: star, at: [0.054, 0.042], size: 1.18, turn: -8}
+  - {motif: star, at: [0.080, 0.056], size: 0.78, turn: 22}
+  - {motif: star, at: [0.006, 0.058], size: 0.55, turn: -33}
+  - {motif: star, at: [0.032, 0.066], size: 0.96, turn: 15}
+  - {motif: star, at: [0.060, 0.072], size: 0.58, turn: -14}
+  - {motif: star, at: [0.041, 0.050], size: 0.36, turn: 9}
+  - {motif: star, at: [0.078, 0.038], size: 0.40, turn: -25}
+  - {motif: star, at: [0.053, 0.008], size: 0.38, turn: 18}
+  - {motif: star, at: [0.019, 0.076], size: 0.40, turn: 27}

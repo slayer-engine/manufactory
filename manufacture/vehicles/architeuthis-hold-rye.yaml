@@ -1,0 +1,49 @@
+version: 1
+name: architeuthis-hold-rye
+pictures: architeuthis
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# Rye in the cask, in the hold, 2.8 m long: two tiers a side on stillage, heads
+# to the walk, and the engineer's copper to draw it off by. Minus z is forward;
+# the sole is at y = 0 and the hull's own middle 4.35 m over it.
+lamps:
+  - {name: cage, at: [0,1.72,0], kelvin: 2300, strength: 1.9, beyond: 0.05}
+  - {name: low, at: [0,0.75,0.6], kelvin: 2300, strength: 0.4, beyond: 0.05}
+parts:
+  - {name: sole/boards, shape: box, finish: sole, colour: [0.30,0.15,0.055], at: [0,-0.03,0], size: [6.4,0.06,2.8], seed: 1011}
+  - {name: hull/skin, shape: turned, finish: rubber, colour: [0.20,0.22,0.19], at: [0,4.35,0], turn-deg: [90,0,0], outline: [[5.30,-1.4],[5.30,1.4],[5.36,1.4],[5.36,-1.4]], worn: {wear: 0.6, seed: 1021, plates: true}}
+  - {name: hull/frame, shape: turned, finish: rubber, colour: [0.17,0.19,0.16], at: [0,4.35,-0.70], turn-deg: [90,0,0], outline: [[5.32,-0.035],[5.17,-0.035],[5.17,-0.075],[5.145,-0.075],[5.145,0.075],[5.17,0.075],[5.17,0.035],[5.32,0.035]], repeat: 2, step: [0,0,1.40], worn: {wear: 0.5, seed: 1022}}
+  - {name: deck/over, shape: box, finish: varnish, colour: [0.16,0.060,0.022], at: [0,2.33,0], size: [9.8,0.05,2.8], seed: 1031}
+  - {name: deck/beam, shape: box, finish: rubber, colour: [0.17,0.19,0.16], at: [0,2.25,-0.70], size: [9.6,0.13,0.10], repeat: 2, step: [0,0,1.40], worn: {wear: 0.5, seed: 1032}}
+  - {name: fore/side, shape: box, finish: rubber, colour: [0.20,0.22,0.19], at: [3.035,1.15,-1.38], size: [3.83,2.4,0.03], mirror: true, worn: {wear: 0.5, seed: 1033}}
+  - {name: fore/lintel, shape: box, finish: rubber, colour: [0.20,0.22,0.19], at: [0,2.18,-1.38], size: [2.34,0.34,0.03], worn: {wear: 0.5, seed: 1034}}
+  - {name: aft/side, shape: box, finish: rubber, colour: [0.20,0.22,0.19], at: [2.875,1.15,1.38], size: [4.15,2.4,0.03], mirror: true, worn: {wear: 0.5, seed: 1035}}
+  - {name: aft/lintel, shape: box, finish: rubber, colour: [0.20,0.22,0.19], at: [0,2.18,1.38], size: [1.70,0.34,0.03], worn: {wear: 0.5, seed: 1036}}
+  - {name: aft/jamb, shape: box, finish: old-brass, at: [0.795,1.00,1.36], size: [0.07,2.02,0.09], mirror: true}
+  - {name: aft/head, shape: box, finish: old-brass, at: [0,2.00,1.36], size: [1.66,0.07,0.09]}
+  - {name: still/age, shape: box, finish: varnish, at: [1.45,0.11,0], size: [0.12,0.22,2.70], repeat: 2, step: [0.62,0,0], mirror: true, seed: 1041}
+  # the lower tier, three a side, and two lying in the hollows over them
+  - {name: cask/low, shape: turned, finish: varnish, colour: [0.27,0.125,0.045], at: [2.20,0.585,-0.88], turn-deg: [90,-90,0], outline: [[0,0],[0.300,0],[0.305,0.020],[0.320,0.020],[0.372,0.240],[0.388,0.460],[0.372,0.680],[0.320,0.900],[0.303,0.900],[0.297,0.870],[0,0.870]], repeat: 3, step: [0,0,0.88], worn: {wear: 0.5, seed: 1042, planks: true}, mirror: true}
+  - {name: cask/low-hoop, shape: turned, finish: gunmetal, colour: [0.080,0.075,0.070], at: [2.20,0.585,-0.88], turn-deg: [90,-90,0], outline: [[0.315,0.905],[0.3260,0.898],[0.3385,0.845],[0.325,0.845]], repeat: 3, step: [0,0,0.88], mirror: true}
+  - {name: cask/low-hoop-2, shape: turned, finish: gunmetal, colour: [0.080,0.075,0.070], at: [2.20,0.585,-0.88], turn-deg: [90,-90,0], outline: [[0.345,0.740],[0.3625,0.740],[0.3730,0.690],[0.355,0.690]], repeat: 3, step: [0,0,0.88], mirror: true}
+  - {name: cask/low-hoop-3, shape: turned, finish: gunmetal, colour: [0.080,0.075,0.070], at: [2.20,0.585,-0.88], turn-deg: [90,-90,0], outline: [[0.370,0.590],[0.3845,0.590],[0.3895,0.540],[0.375,0.540]], repeat: 3, step: [0,0,0.88], mirror: true}
+  - {name: cask/high, shape: turned, finish: varnish, colour: [0.24,0.105,0.038], at: [2.20,1.220,-0.44], turn-deg: [90,-90,0], outline: [[0,0],[0.300,0],[0.305,0.020],[0.320,0.020],[0.372,0.240],[0.388,0.460],[0.372,0.680],[0.320,0.900],[0.303,0.900],[0.297,0.870],[0,0.870]], repeat: 2, step: [0,0,0.88], worn: {wear: 0.5, seed: 1043, planks: true}, mirror: true}
+  - {name: cask/high-hoop, shape: turned, finish: gunmetal, colour: [0.080,0.075,0.070], at: [2.20,1.220,-0.44], turn-deg: [90,-90,0], outline: [[0.315,0.905],[0.3260,0.898],[0.3385,0.845],[0.325,0.845]], repeat: 2, step: [0,0,0.88], mirror: true}
+  - {name: cask/high-hoop-2, shape: turned, finish: gunmetal, colour: [0.080,0.075,0.070], at: [2.20,1.220,-0.44], turn-deg: [90,-90,0], outline: [[0.345,0.740],[0.3625,0.740],[0.3730,0.690],[0.355,0.690]], repeat: 2, step: [0,0,0.88], mirror: true}
+  - {name: cask/high-hoop-3, shape: turned, finish: gunmetal, colour: [0.080,0.075,0.070], at: [2.20,1.220,-0.44], turn-deg: [90,-90,0], outline: [[0.370,0.590],[0.3845,0.590],[0.3895,0.540],[0.375,0.540]], repeat: 2, step: [0,0,0.88], mirror: true}
+  # each head: a brass tap, and a small dial that says how much is left
+  - {name: tap/body, shape: beam, finish: polished-brass, radius: 0.013, points: [[1.34,0.385,-0.88],[1.20,0.385,-0.88],[1.185,0.335,-0.88]], repeat: 3, step: [0,0,0.88], mirror: true}
+  - {name: tap/key, shape: beam, finish: polished-brass, radius: 0.007, points: [[1.23,0.385,-0.88],[1.23,0.435,-0.88],[1.23,0.440,-0.915],[1.23,0.440,-0.845]], repeat: 3, step: [0,0,0.88], mirror: true}
+  - {name: dial/rim, shape: turned, finish: polished-brass, at: [1.335,0.660,-0.88], turn-deg: [90,-90,0], outline: [[0,0],[0.068,0],[0.070,0.022],[0.060,0.028],[0.056,0.016],[0,0.016]], repeat: 3, step: [0,0,0.88], mirror: true}
+  - {name: dial/face, shape: turned, finish: paper, at: [1.335,0.660,-0.88], turn-deg: [90,-90,0], outline: [[0,0.0165],[0.056,0.0165],[0.056,0.0185],[0,0.0185]], repeat: 3, step: [0,0,0.88], mirror: true}
+  - {name: dial/hand, shape: limb, finish: dark, limb: [[1.315,0.655,-0.895,0.0025,0.002],[1.314,0.675,-0.866,0.0030,0.002],[1.315,0.695,-0.840,0.0012,0.002]], repeat: 3, step: [0,0,0.88], mirror: true}
+  # the copper that draws from the upper tier into a measure
+  - {name: draw/main, shape: beam, finish: copper, radius: 0.020, points: [[1.22,0.965,-1.30],[1.22,0.965,1.30]], mirror: true}
+  - {name: draw/drop, shape: warp-sweep, finish: copper, radius: 0.013, knots: [{at: [1.335,1.02,-0.44], tangent: [-0.10,0,0]},{at: [1.22,0.965,-0.44], tangent: [0,-0.10,0]}], repeat: 2, step: [0,0,0.88], mirror: true}
+  - {name: draw/union, shape: turned, finish: polished-brass, at: [1.22,0.965,-0.44], turn-deg: [90,0,0], outline: [[0.019,-0.030],[0.030,-0.030],[0.030,0.030],[0.019,0.030]], repeat: 2, step: [0,0,0.88], mirror: true}
+  # a measure and a dipper, set down on the sole
+  - {name: measure/can, shape: turned, finish: copper, at: [0.92,0,0.98], outline: [[0,0],[0.130,0],[0.136,0.010],[0.110,0.220],[0.080,0.270],[0.092,0.300],[0.086,0.302],[0.074,0.272],[0.104,0.218],[0.128,0.012],[0,0.010]]}
+  - {name: measure/handle, shape: limb, finish: old-brass, limb: [[0.820,0.255,0.98,0.012,0.006],[0.760,0.225,0.98,0.010,0.006],[0.755,0.140,0.98,0.010,0.006],[0.800,0.085,0.98,0.012,0.006]]}
+  - {name: cage/globe, shape: turned, finish: lamp, at: [0,1.98,0], outline: [[0,-0.080],[0.030,-0.070],[0.048,-0.035],[0.046,0.010],[0.030,0.050],[0,0.055]]}
+  - {name: cage/bars, shape: limb, finish: old-brass, limb: [[0.050,2.050,0,0.004,0.004],[0.072,1.990,0,0.004,0.004],[0.066,1.920,0,0.004,0.004],[0.010,1.875,0,0.004,0.004]], around: {count: 6, axis: y, centre: [0,0,0]}}
+  - {name: cage/cap, shape: turned, finish: old-brass, at: [0,2.035,0], outline: [[0,0],[0.070,0],[0.072,0.012],[0.050,0.050],[0.030,0.25],[0,0.25]]}

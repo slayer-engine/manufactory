@@ -45,6 +45,46 @@ func (hull boatHull) skin(at, up float64) float64 {
 	return hull.half(at) * flare
 }
 
+// station is which station of the hull is at a place along the boat, at a height
+// over the waterline. Near the stem it is further aft than halfAt has it, since
+// there the hull leans forward as it rises.
+func (hull boatHull) station(along, up float64) float64 {
+	low, high := float64(spaceZero), float64(spaceOne)
+	for range boatStationHalvings {
+		middle := (low + high) * spaceHalf
+		if hull.z(middle)-hull.lean(middle, up) < along {
+			low = middle
+		} else {
+			high = middle
+		}
+	}
+	return (low + high) * spaceHalf
+}
+
+// boatStationHalvings is how often station halves the hull: defined, to a
+// hundredth of a millimetre on any boat here. boatSideStep is how far each way,
+// in metres, the run of a side is measured: chosen.
+const (
+	boatStationHalvings = 22
+	boatSideStep        = 0.05
+)
+
+// beside is a space on a side of the hull at a place along and a height, for
+// what lies flat on it: x along the side as a line of letters runs, y up, and z
+// straight out of the hull. The side is turn, one for starboard and minus one
+// for port.
+func (hull boatHull) beside(turn, along, up float64) maths.Subspace {
+	out := func(along float64) float64 {
+		return hull.skin(hull.station(along, up), up)
+	}
+	run := (out(along+boatSideStep) - out(along-boatSideStep)) /
+		(2 * boatSideStep)
+	return maths.Subspace{Origin: maths.V(turn*out(along), up, along),
+		Orientation: maths.Orientation{X: maths.V(-run, 0, -turn).Unit(),
+			Y: maths.YAxis, Z: maths.V(turn, 0, -run).Unit()},
+		Scale: spaceOne}
+}
+
 // strip is a thin band along a side of the hull, between two heights
 // that are each a function of the station, set in or out of the skin by
 // inset and standing thick out from there: the side is turn, one for

@@ -1,0 +1,76 @@
+version: 1
+name: architeuthis-chart-room
+pictures: architeuthis
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# Two ways in: from the passage, by the door at the fore end of the port wall, and
+# from the command deck, through a lobby, by the starboard bay of the fore wall.
+lamps:
+  - {name: over-the-table, at: [0,1.47,-0.75], kelvin: 2500, strength: 1.6, beyond: 0.06}
+  - {name: by-the-door, at: [1.55,1.95,-1.9], kelvin: 2500, strength: 0.7, beyond: 0.05}
+parts:
+  # The chart room, behind the bow: a J-class saloon that nobody has refitted
+  # in sixty years. 4.4 m across, 5.4 m long, 2.2 m to the ceiling boards.
+  # Minus z is forward; the sole is at y = 0. There is no aft wall: that is
+  # where one looks in from.
+  - {name: sole/boards, shape: box, finish: sole, at: [0,-0.03,0], size: [4.4,0.06,5.4], seed: 11}
+  # forward bulkhead: a dado, a rail, and tall panels over it
+  - {name: fore/dado, shape: panelling, finish: varnish, at: [-0.57,0.44,-2.66], size: [3.26,0.84,0.045], count: 5, seed: 21}
+  - {name: fore/wall, shape: panelling, finish: varnish, at: [-0.57,1.55,-2.68], size: [3.26,1.30,0.045], count: 3, seed: 22}
+  - {name: fore/rail, shape: box, finish: varnish, at: [-0.57,0.885,-2.64], size: [3.26,0.05,0.10], seed: 23}
+  - {name: fore/over, shape: box, finish: varnish, at: [1.64,2.12,-2.68], size: [1.12,0.20,0.045], seed: 24}
+  - {name: fore/post, shape: box, finish: varnish, at: [1.10,1.02,-2.66], size: [0.08,2.04,0.09], repeat: 2, step: [1.00,0,0], seed: 25}
+  - {name: fore/head, shape: box, finish: varnish, at: [1.60,2.05,-2.66], size: [1.08,0.08,0.09], seed: 26}
+  # port and starboard walls
+  - {name: port/dado, shape: panelling, finish: varnish, at: [-2.18,0.44,0.61], turn-deg: [0,90,0], size: [4.18,0.84,0.045], count: 5, seed: 31}
+  - {name: port/wall, shape: panelling, finish: varnish, at: [-2.20,1.55,0.61], turn-deg: [0,90,0], size: [4.18,1.30,0.045], count: 4, seed: 32}
+  - {name: port/rail, shape: box, finish: varnish, at: [-2.16,0.885,0.61], size: [0.10,0.05,4.18], seed: 33}
+  - {name: port/over-the-door, shape: box, finish: varnish, at: [-2.20,2.12,-2.08], size: [0.045,0.20,1.24], seed: 34}
+  - {name: port/door-post, shape: box, finish: varnish, at: [-2.18,1.02,-2.645], size: [0.09,2.04,0.08], repeat: 2, step: [0,0,1.13], seed: 35}
+  - {name: port/door-head, shape: box, finish: varnish, at: [-2.18,2.05,-2.08], size: [0.09,0.08,1.21], seed: 36}
+  - {name: stbd/dado, shape: panelling, finish: varnish, at: [2.18,0.44,0], turn-deg: [0,-90,0], size: [5.4,0.84,0.045], count: 7, seed: 41}
+  - {name: stbd/wall, shape: panelling, finish: varnish, at: [2.20,1.55,0], turn-deg: [0,-90,0], size: [5.4,1.30,0.045], count: 5, seed: 42}
+  - {name: stbd/rail, shape: box, finish: varnish, at: [2.16,0.885,0], size: [0.10,0.05,5.4], seed: 43}
+  # painted boards over varnished beams
+  - {name: ceiling/boards, shape: box, finish: painted-boards, at: [0,2.23,0], size: [4.4,0.04,5.4], seed: 51}
+  - {name: ceiling/beam, shape: box, finish: varnish, at: [0,2.155,-2.30], size: [4.4,0.11,0.10], repeat: 6, step: [0,0,0.92], seed: 52}
+  - {name: ceiling/cornice, shape: box, finish: varnish, at: [2.12,2.15,0], size: [0.10,0.12,5.4], mirror: true, seed: 53}
+  # the chart table: a heavy top with a fiddle round it, on turned legs
+  - {name: table/top, shape: box, finish: varnish, at: [0,0.80,-0.75], size: [2.10,0.055,1.20], seed: 61}
+  - {name: table/fiddle-side, shape: box, finish: varnish, at: [1.04,0.84,-0.75], size: [0.03,0.035,1.20], mirror: true, seed: 62}
+  - {name: table/fiddle-end, shape: box, finish: varnish, at: [0,0.84,-1.335], size: [2.05,0.035,0.03], repeat: 2, step: [0,0,1.17], seed: 63}
+  - {name: table/apron, shape: box, finish: varnish, at: [0,0.72,-0.75], size: [1.86,0.11,0.96], seed: 64}
+  - {name: table/leg-fore, shape: warp-tube, finish: varnish, mirror: true, start: [0.84,0,-1.14], end: [0.84,0.70,-1.14], start-radius: 0.032, end-radius: 0.052}
+  - {name: table/leg-aft, shape: warp-tube, finish: varnish, mirror: true, start: [0.84,0,-0.36], end: [0.84,0.70,-0.36], start-radius: 0.032, end-radius: 0.052}
+  - {name: table/foot-fore, shape: warp-tube, finish: old-brass, mirror: true, start: [0.84,0,-1.14], end: [0.84,0.09,-1.14], start-radius: 0.040, end-radius: 0.040}
+  - {name: table/foot-aft, shape: warp-tube, finish: old-brass, mirror: true, start: [0.84,0,-0.36], end: [0.84,0.09,-0.36], start-radius: 0.040, end-radius: 0.040}
+  - {name: table/chart, shape: box, finish: paper, at: [-0.10,0.8295,-0.78], turn-deg: [0,4,0], size: [1.35,0.003,0.86]}
+  - {name: table/chart-under, shape: box, finish: paper, at: [0.42,0.8285,-0.66], turn-deg: [0,-13,0], size: [0.90,0.002,0.66], colour: [0.60,0.49,0.31]}
+  # the lamp over it
+  - {name: lamp/chain, shape: beam, finish: old-brass, radius: 0.008, points: [[0,2.20,-0.75],[0,1.66,-0.75]]}
+  - {name: lamp/shade, shape: warp-tube, finish: polished-brass, start: [0,1.66,-0.75], end: [0,1.50,-0.75], start-radius: 0.045, end-radius: 0.235, inner-start-radius: 0.028, inner-end-radius: 0.218, open-ends: true}
+  - {name: lamp/globe, shape: warp-tube, finish: lamp, start: [0,1.60,-0.75], end: [0,1.51,-0.75], start-radius: 0.038, end-radius: 0.050}
+  # brass sconces on the forward wall and along the sides
+  - {name: sconce/plate-fore, shape: warp-tube, finish: old-brass, mirror: true, start: [1.075,1.60,-2.66], end: [1.075,1.60,-2.625], start-radius: 0.055, end-radius: 0.045}
+  - {name: sconce/arm-fore, shape: warp-sweep, finish: polished-brass, mirror: true, radius: 0.010, knots: [{at: [1.075,1.59,-2.63], tangent: [0,-0.05,0.10]},{at: [1.075,1.64,-2.52], tangent: [0,0.09,0]}]}
+  - {name: sconce/globe-fore, shape: warp-tube, finish: lamp, mirror: true, start: [1.075,1.64,-2.52], end: [1.075,1.77,-2.52], start-radius: 0.032, end-radius: 0.048}
+  # the ports: brass rings on the starboard side with the sea behind them
+  - {name: port-light/ring, shape: turned, finish: polished-brass, at: [2.150,1.55,-1.05], turn-deg: [90,-90,0], outline: [[0.200,-0.01],[0.290,-0.01],[0.300,0.012],[0.285,0.040],[0.240,0.052],[0.212,0.046],[0.200,0.026]], repeat: 2, step: [0,0,2.12]}
+  - {name: port-light/sea, shape: turned, finish: lacquer, colour: [0.01,0.09,0.12], at: [2.158,1.55,-1.05], turn-deg: [90,-90,0], outline: [[0,0],[0.206,0],[0.206,0.004],[0,0.004]], repeat: 2, step: [0,0,2.12]}
+  - {name: port-light/pane, shape: turned, finish: clear-glass, at: [2.150,1.55,-1.05], turn-deg: [90,-90,0], outline: [[0,0.008],[0.205,0.008],[0.205,0.024],[0,0.028]], repeat: 2, step: [0,0,2.12]}
+  # the settee along the port side: a varnished plinth, a seat and a back
+  - {name: settee/plinth, shape: panelling, finish: varnish, at: [-1.52,0.19,0.36], turn-deg: [0,90,0], size: [3.6,0.38,0.04], count: 5, seed: 71}
+  - {name: settee/lip, shape: box, finish: varnish, at: [-1.54,0.39,0.36], size: [0.09,0.035,3.64], seed: 72}
+  - {name: settee/seat, shape: cushion, finish: alcantara, at: [-1.83,0.40,-0.84], turn-deg: [-90,0,0], size: [0.62,1.18,0.155], repeat: 3, step: [0,0,1.20], seed: 81, upholstery: {welt: 0.0055, seats: 2, sat: 0.042, wear: 0.85}}
+  - {name: settee/back, shape: cushion, finish: alcantara, at: [-2.13,0.80,-0.84], turn-deg: [0,90,0], size: [1.18,0.56,0.15], repeat: 3, step: [0,0,1.20], seed: 82, upholstery: {buttons: [6,3], welt: 0.0055, wear: 0.6}}
+  # the captain's duelling pistols, in a case on the forward bulkhead
+  - {name: case/back, shape: box, finish: varnish, at: [0,1.56,-2.643], size: [0.62,0.42,0.02], seed: 91}
+  - {name: case/velvet, shape: cushion, finish: alcantara, at: [0,1.56,-2.634], size: [0.575,0.375,0.012], seed: 92, upholstery: {wear: 0.2}}
+  - {name: case/side, shape: box, finish: varnish, at: [0.301,1.56,-2.608], size: [0.022,0.42,0.075], mirror: true, seed: 93}
+  - {name: case/end, shape: box, finish: varnish, at: [0,1.361,-2.608], size: [0.58,0.022,0.075], repeat: 2, step: [0,0.398,0], seed: 94}
+  - {name: case/corner-across-low, shape: box, finish: polished-brass, at: [0.283,1.3625,-2.608], size: [0.062,0.027,0.079], mirror: true}
+  - {name: case/corner-across-high, shape: box, finish: polished-brass, at: [0.283,1.7575,-2.608], size: [0.062,0.027,0.079], mirror: true}
+  - {name: case/corner-up-low, shape: box, finish: polished-brass, at: [0.3015,1.380,-2.608], size: [0.026,0.062,0.0785], mirror: true}
+  - {name: case/corner-up-high, shape: box, finish: polished-brass, at: [0.3015,1.740,-2.608], size: [0.026,0.062,0.0785], mirror: true}
+  - {name: case/pistol-upper, shape: flintlock, at: [-0.075,1.665,-2.598], turn-deg: [0,0,3], seed: 95}
+  - {name: case/pistol-lower, shape: flintlock, at: [0.075,1.475,-2.598], turn-deg: [0,180,-3], seed: 96}

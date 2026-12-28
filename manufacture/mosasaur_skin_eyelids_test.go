@@ -23,6 +23,7 @@ import (
 //	ft:constraints=deterministic;short-gated
 //	ft:objective=none
 func TestMosasaurEyelidsCloseOverTheCorneaAndSquintKeepsASlit(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		eye := skinEyeCentre(1)
 		out := skinEyeOut(1)
@@ -91,14 +92,14 @@ func visibleMosasaurCornea(parts []thing.Thing, side, oblique float64) int {
 
 // TestMosasaurEyelidsClearTheCorneaAndGazeStaysIndependent
 //
-//	tests: mosasaur_skin_eyelids
-//	behaviour: mosasaur eyelids clear the cornea and gaze stays independent
+//	tests: skinEyelid, skinSolid.mesh, newSkinMaker, skinMaker.eyes, skinMaker.eyelids, MosasaurSkinPose.check
+//	behaviour: closed lids clear the cornea by 0.8 mm, and gaze turns the pupils without moving lids or sockets
 //	ft:id=manufacture.mosasaur_skin_eyelids.mosasaur_eyelids_clear_the_cornea_and_gaze_stays_independent
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurEyelidsClearTheCorneaAndGazeStaysIndependent(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		for _, lid := range []float64{-1, 1} {

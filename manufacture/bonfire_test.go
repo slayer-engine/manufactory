@@ -12,14 +12,14 @@ import (
 // five and a half and eight and a half metres high; and it gives no light
 // of its own, so the only light on it is the fire a set lights.
 //
-//	tests: bonfire
-//	behaviour: a bonfire is logs leaned together
+//	tests: pyreRow
+//	behaviour: a bonfire has no lamp, and its logs lean in from a ring to tops 5.5 to 8.5 m up
 //	ft:id=manufacture.bonfire.a_bonfire_is_logs_leaned_together
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestABonfireIsLogsLeanedTogether(t *testing.T) {
 	row := pyreRow()
 	for number := range uint64(20) {

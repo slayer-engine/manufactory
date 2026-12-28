@@ -11,14 +11,14 @@ import (
 // These contact witnesses inspect the emitted closed pieces, not just a
 // helper's chosen attachment or whether each disconnected mesh is watertight.
 //
-//	tests: owl_contact
-//	behaviour: owl bearing members meet their plinth and primary frame
+//	tests: owlObservatory.frame, owlBearing
+//	behaviour: each OWL bearing's axle ends on the frame joint and both its legs start below the plinth top
 //	ft:id=manufacture.owl_contact.owl_bearing_members_meet_their_plinth_and_primary_frame
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestOWLBearingMembersMeetTheirPlinthAndPrimaryFrame(test *testing.T) {
 	pose := (owlObservatory{}).frame()
 	for _, sign := range []float64{-1, 1} {
@@ -51,14 +51,14 @@ func TestOWLBearingMembersMeetTheirPlinthAndPrimaryFrame(test *testing.T) {
 
 // TestOWLCorrectorSupportsBeginInsideActualFrameJoints
 //
-//	tests: owl_contact
-//	behaviour: owl corrector supports begin inside actual frame joints
+//	tests: owlObservatory.frame, owlObservatory.structure, owlObservatory.corrector, partBounds
+//	behaviour: each of the corrector's four supports starts inside one of the frame's joint boxes
 //	ft:id=manufacture.owl_contact.owl_corrector_supports_begin_inside_actual_frame_joints
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestOWLCorrectorSupportsBeginInsideActualFrameJoints(test *testing.T) {
 	pose := (owlObservatory{}).frame()
 	frame := &instrumentAssembly{fine: cut{around: leastAround}}

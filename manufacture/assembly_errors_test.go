@@ -16,14 +16,14 @@ import (
 
 // TestAssemblyPreservesLimbAndFormRefusals
 //
-//	tests: assembly_errors
-//	behaviour: assembly preserves limb and form refusals
+//	tests: sleeved, shaped, boxes
+//	behaviour: bad limbs, a missing form and a flat box each keep their own error
 //	ft:id=manufacture.assembly_errors.assembly_preserves_limb_and_form_refusals
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestAssemblyPreservesLimbAndFormRefusals(t *testing.T) {
 	skin, err := sleeved([]joint{{OfGirth: 1}, {OfGirth: .2}}, 4, body)
 	if err != nil {
@@ -49,14 +49,14 @@ func TestAssemblyPreservesLimbAndFormRefusals(t *testing.T) {
 
 // TestRowAssembliesRefuseInvalidCountsAndGlassSizes
 //
-//	tests: assembly_errors
-//	behaviour: row assemblies refuse invalid counts and glass sizes
+//	tests: pyreRow, pyre.made, homeRow, home.made
+//	behaviour: a pyre with no logs and a home with no width or too low a storey are refused
 //	ft:id=manufacture.assembly_errors.row_assemblies_refuse_invalid_counts_and_glass_sizes
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestRowAssembliesRefuseInvalidCountsAndGlassSizes(t *testing.T) {
 	pyre := pyreRow()
 	pyre.logs = span{}
@@ -78,14 +78,14 @@ func TestRowAssembliesRefuseInvalidCountsAndGlassSizes(t *testing.T) {
 
 // TestUncheckedAssemblyDirectionsReturnTheRunRefusal
 //
-//	tests: assembly_errors
-//	behaviour: unchecked assembly directions return the run refusal
+//	tests: optical.madeAt, headed
+//	behaviour: a NaN angle in a whorl, optic or lamp gives the no-run error, and two sides a cut error
 //	ft:id=manufacture.assembly_errors.unchecked_assembly_directions_return_the_run_refusal
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestUncheckedAssemblyDirectionsReturnTheRunRefusal(t *testing.T) {
 	where := whorls{Count: 2, Lowest: 2, Habit: spruceHabit()}
 	where.Habit.Low = measure.Radians(math.NaN())
@@ -110,14 +110,14 @@ func TestUncheckedAssemblyDirectionsReturnTheRunRefusal(t *testing.T) {
 
 // TestFireAssemblyPreservesSourceAndExtentRefusals
 //
-//	tests: assembly_errors
-//	behaviour: fire assembly preserves source and extent refusals
+//	tests: Burn, burner.Place, sourcePatches
+//	behaviour: a fire's bad sparks, size, absorption or layout each give their own cause
 //	ft:id=manufacture.assembly_errors.fire_assembly_preserves_source_and_extent_refusals
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestFireAssemblyPreservesSourceAndExtentRefusals(t *testing.T) {
 	spec := burnerFixture()
 	spec.Sparks = &embers.Spec{}
@@ -151,14 +151,14 @@ func TestFireAssemblyPreservesSourceAndExtentRefusals(t *testing.T) {
 
 // TestFernAssemblyReturnsTheFirstRecipeRefusal
 //
-//	tests: assembly_errors
-//	behaviour: fern assembly returns the first recipe refusal
+//	tests: ferns.Growth, ferns.Read
+//	behaviour: a fern of no leaflets or rings is refused with the whorls error
 //	ft:id=manufacture.assembly_errors.fern_assembly_returns_the_first_recipe_refusal
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestFernAssemblyReturnsTheFirstRecipeRefusal(t *testing.T) {
 	if _, err := fernGrowth(0, 0); !errors.Is(err, errWhorls) {
 		t.Fatalf("leaflet refusal must precede the later ring refusal: %v", err)

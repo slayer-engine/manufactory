@@ -12,14 +12,14 @@ import (
 
 // TestEachKindIsLevelledByItsLadder
 //
-//	tests: levelled
-//	behaviour: each kind is levelled by its ladder
+//	tests: LadderOf
+//	behaviour: spruces take the tree ladder, buildings the building one and soho the kind ladder
 //	ft:id=manufacture.levelled.each_kind_is_levelled_by_its_ladder
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEachKindIsLevelledByItsLadder(t *testing.T) {
 	for name, want := range map[string]string{"spruce": treeLadder,
 		"norway": treeLadder, "terrace-portofino": buildingLadder,
@@ -38,14 +38,14 @@ func TestEachKindIsLevelledByItsLadder(t *testing.T) {
 
 // TestOnlyBuildingsAreDrawnPartByPart
 //
-//	tests: levelled
-//	behaviour: only buildings are drawn part by part
+//	tests: LevelsParts
+//	behaviour: the terrace and tower are drawn part by part, the spruce and condominium are not
 //	ft:id=manufacture.levelled.only_buildings_are_drawn_part_by_part
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestOnlyBuildingsAreDrawnPartByPart(t *testing.T) {
 	for name, want := range map[string]bool{"terrace-groningen": true,
 		"tower": true, "spruce": false, "condominium": false} {
@@ -61,14 +61,14 @@ func TestOnlyBuildingsAreDrawnPartByPart(t *testing.T) {
 
 // TestAKindNotDrawnPartByPartIsRefusedALevelledMaking
 //
-//	tests: levelled
-//	behaviour: a kind not drawn part by part is refused a levelled making
+//	tests: MakeLevelled, constantPass
+//	behaviour: a levelled making of a spruce is an error
 //	ft:id=manufacture.levelled.a_kind_not_drawn_part_by_part_is_refused_a_levelled_making
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAKindNotDrawnPartByPartIsRefusedALevelledMaking(t *testing.T) {
 	row, err := testKind("spruce")
 	if err != nil {
@@ -82,14 +82,14 @@ func TestAKindNotDrawnPartByPartIsRefusedALevelledMaking(t *testing.T) {
 
 // TestLevelledIsNotARepresentation
 //
-//	tests: levelled
-//	behaviour: levelled is not a representation
+//	tests: Complexities, KindNamed, MakeWithComplexity
+//	behaviour: levelled is not among the complexities, and a tower can't be made at it
 //	ft:id=manufacture.levelled.levelled_is_not_a_representation
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestLevelledIsNotARepresentation(t *testing.T) {
 	for _, name := range Complexities() {
 		if name == Levelled {
@@ -107,14 +107,14 @@ func TestLevelledIsNotARepresentation(t *testing.T) {
 
 // TestATerraceLevelledFromNearIsFinerThanFromFar
 //
-//	tests: levelled
-//	behaviour: a terrace levelled from near is finer than from far
+//	tests: KindNamed, MakeLevelled
+//	behaviour: a terrace levelled for a near eye has more grouped parts than for one 4000 off
 //	ft:id=manufacture.levelled.a_terrace_levelled_from_near_is_finer_than_from_far
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATerraceLevelledFromNearIsFinerThanFromFar(t *testing.T) {
 	row, err := KindNamed("terrace-portofino")
 	if err != nil {

@@ -1,0 +1,125 @@
+# What speech asks of a mouth, whoever's it is. A shape is what several sounds
+# look like, for an eye cannot tell a P from a B. sounds are their letters in the
+# International Phonetic Alphabet; one that is two in a row, as in "eye" or
+# "church", is written as both and need not be here.
+#
+# open is how far the jaw drops, 1 being the widest vowel of quiet talk. reach is
+# how far the tip of the tongue comes forward and lift how far it goes up, 0 to 1.
+# firm is how strongly the shape holds its jaw, lips and tongue against the sounds
+# beside it: a K leaves the lips to its neighbours. lands is how surely it gets
+# there however fast it goes: at 1 it always does. Picked by eye and by mouth.
+shapes:
+  rest:
+    says: silence, and the mouth quiet
+    open: 0
+    firm: {jaw: 0.5, lips: 0.5, tongue: 0.5}
+  breath:
+    says: the breath before a phrase
+    open: 0.3
+    firm: {jaw: 0.8, lips: 0.8, tongue: 0.5}
+  shut:
+    says: the lips are shut, and nothing gets by
+    sounds: [p, b, m]
+    open: 0
+    firm: {jaw: 1, lips: 1, tongue: 0.1}
+    lands: 1
+  bite:
+    says: the lower lip is on the edge of the upper teeth
+    sounds: [f, v, ɱ]
+    open: 0.12
+    firm: {jaw: 0.9, lips: 1, tongue: 0.1}
+    lands: 1
+  tongue:
+    says: the tip of the tongue is between the teeth
+    sounds: [θ, ð]
+    open: 0.42
+    reach: 1
+    lift: 0.35
+    firm: {jaw: 0.7, lips: 0.4, tongue: 1}
+    lands: 0.9
+  ridge:
+    says: the tip of the tongue is up behind the upper teeth
+    sounds: [t, d, n, l, ɫ, ɾ, ʔ]
+    open: 0.3
+    reach: 0.2
+    lift: 1
+    firm: {jaw: 0.5, lips: 0.15, tongue: 1}
+    lands: 0.8
+  hiss:
+    says: the teeth are nearly together, and the lips drawn back a little
+    sounds: [s, z]
+    open: 0.08
+    lift: 0.6
+    firm: {jaw: 0.95, lips: 0.5, tongue: 0.7}
+    lands: 0.7
+  hush:
+    says: the teeth are nearly together, and the lips stand out
+    sounds: [ʃ, ʒ, ɕ, ʑ]
+    open: 0.1
+    lift: 0.5
+    firm: {jaw: 0.9, lips: 0.9, tongue: 0.6}
+    lands: 0.7
+  back:
+    says: the back of the tongue does it, and the lips do as they like
+    sounds: [k, g, ɡ, ŋ, x, ɣ, ç, h, ɦ, q]
+    open: 0.35
+    lift: 0.1
+    firm: {jaw: 0.3, lips: 0.05, tongue: 0.3}
+  curl:
+    says: an R, the lips a little round
+    sounds: [ɹ, r, ɻ, ʁ, ɚ, ɝ, ɜ]
+    open: 0.3
+    lift: 0.4
+    firm: {jaw: 0.4, lips: 0.6, tongue: 0.5}
+  oo:
+    says: the lips are drawn together to a small round hole
+    sounds: [u, w, ʍ, y, ɯ, ɥ]
+    open: 0.2
+    vowel: true
+    firm: {jaw: 0.7, lips: 1, tongue: 0.3}
+    lands: 0.4
+  oh:
+    says: the lips are round and open
+    sounds: [o, ɔ, ɒ, ʊ, ø, œ, ɵ]
+    open: 0.62
+    vowel: true
+    firm: {jaw: 0.7, lips: 0.9, tongue: 0.3}
+  ee:
+    says: the corners are drawn out, and the teeth show
+    sounds: [i, ɪ, j, ɨ]
+    open: 0.3
+    lift: 0.3
+    vowel: true
+    firm: {jaw: 0.7, lips: 0.7, tongue: 0.4}
+  eh:
+    says: the mouth is half open and a little wide
+    sounds: [e, ɛ, æ]
+    open: 0.7
+    lift: 0.1
+    vowel: true
+    firm: {jaw: 0.75, lips: 0.6, tongue: 0.4}
+  ah:
+    says: the mouth is open, and the tongue lies low
+    sounds: [a, ɑ, ʌ, ɐ]
+    open: 1
+    vowel: true
+    firm: {jaw: 0.8, lips: 0.5, tongue: 0.4}
+  uh:
+    says: hardly a shape, the vowel nobody means
+    sounds: [ə, ɘ, ɤ]
+    open: 0.4
+    vowel: true
+    firm: {jaw: 0.3, lips: 0.2, tongue: 0.2}
+
+# How open those are that differ from the rest of their shape.
+open:
+  l: 0.42
+  ɫ: 0.42
+  ɪ: 0.38
+  æ: 0.9
+  ʌ: 0.72
+  ʊ: 0.36
+  ɔ: 0.78
+  ɒ: 0.85
+  w: 0.14
+  j: 0.2

@@ -47,13 +47,13 @@ func extent(skin surface) (wide, tall, deep, lowest float64) {
 // face of no area, and holds something.
 //
 //	tests: lump
-//	behaviour: a lump is sound whatever its seed
+//	behaviour: 40 seeds at three wears and three cuts each give a lump whose skin has no flaw
 //	ft:id=manufacture.lump.a_lump_is_sound_whatever_its_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestALumpIsSoundWhateverItsSeed(t *testing.T) {
 	for number := range uint64(40) {
 		for _, worn := range []float64{0, 0.35, 1} {
@@ -76,13 +76,13 @@ func TestALumpIsSoundWhateverItsSeed(t *testing.T) {
 // cut here is finer.)
 //
 //	tests: lump
-//	behaviour: a lump has its three axes
+//	behaviour: a lump sits on the ground and spans its long, short and middle axes in width, height and depth
 //	ft:id=manufacture.lump.a_lump_has_its_three_axes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestALumpHasItsThreeAxes(t *testing.T) {
 	const long, middle, short = 1.1, 0.8, 0.6
 	for number := range uint64(40) {
@@ -114,13 +114,13 @@ func TestALumpHasItsThreeAxes(t *testing.T) {
 // the ellipsoid standing on the ground.
 //
 //	tests: lump
-//	behaviour: a lump worn smooth is its ellipsoid
+//	behaviour: with wear at 1, every corner of a lump lies on the ellipsoid of its three axes
 //	ft:id=manufacture.lump.a_lump_worn_smooth_is_its_ellipsoid
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestALumpWornSmoothIsItsEllipsoid(t *testing.T) {
 	const long, middle, short = 0.3, 0.2, 0.12
 	skin := mustLump(t, long, middle, short, 1, 5).skin(mustCut(t, 24))
@@ -142,13 +142,13 @@ func TestALumpWornSmoothIsItsEllipsoid(t *testing.T) {
 // below, nearer as the cut gets finer.
 //
 //	tests: lump
-//	behaviour: a worn lumps volume is the ellipsoids
+//	behaviour: a smooth lump's volume nears its ellipsoid's from below as cut finer, ending within 1%
 //	ft:id=manufacture.lump.a_worn_lumps_volume_is_the_ellipsoids
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAWornLumpsVolumeIsTheEllipsoids(t *testing.T) {
 	const long, middle, short = 0.3, 0.2, 0.12
 	whole := 4.0 / 3 * math.Pi * (long / 2) * (middle / 2) * (short / 2)
@@ -172,13 +172,13 @@ func TestAWornLumpsVolumeIsTheEllipsoids(t *testing.T) {
 // ground, where a worn one touches it at one.
 //
 //	tests: lump
-//	behaviour: a broken lump stands on a flat
+//	behaviour: an unworn lump rests on at least 9 corners, a fully worn one on exactly 1
 //	ft:id=manufacture.lump.a_broken_lump_stands_on_a_flat
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestABrokenLumpStandsOnAFlat(t *testing.T) {
 	fine := mustCut(t, 12)
 	onGround := func(skin surface) int {
@@ -210,13 +210,13 @@ func TestABrokenLumpStandsOnAFlat(t *testing.T) {
 // TestTheSameSeedIsTheSameLumpAndAnotherIsNot
 //
 //	tests: lump
-//	behaviour: the same seed is the same lump and another is not
+//	behaviour: a lump repeats face for face from one seed, and another seed changes at least half its faces
 //	ft:id=manufacture.lump.the_same_seed_is_the_same_lump_and_another_is_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestTheSameSeedIsTheSameLumpAndAnotherIsNot(t *testing.T) {
 	fine := mustCut(t, 12)
 	one := mustLump(t, 1, 0.8, 0.6, 0.2, 9).skin(fine)
@@ -242,13 +242,13 @@ func TestTheSameSeedIsTheSameLumpAndAnotherIsNot(t *testing.T) {
 // each cutting doubles them and makes four faces of every one.
 //
 //	tests: lump
-//	behaviour: a lump is cut as finely as asked
+//	behaviour: the face count of a lump steps from 20 to 5120 as more corners are asked round it
 //	ft:id=manufacture.lump.a_lump_is_cut_as_finely_as_asked
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestALumpIsCutAsFinelyAsAsked(t *testing.T) {
 	faces := map[int]int{3: 20, 5: 20, 6: 80, 10: 80, 11: 320, 20: 320,
 		21: 1280, 40: 1280, 41: 5120, 64: 5120}
@@ -264,14 +264,14 @@ func TestALumpIsCutAsFinelyAsAsked(t *testing.T) {
 
 // TestALumpThatCannotBeIsRefused
 //
-//	tests: lump
-//	behaviour: a lump that cannot be is refused
+//	tests: newLump
+//	behaviour: a lump with bad or misordered axes, wear outside 0 to 1 or no seed is refused with errLump
 //	ft:id=manufacture.lump.a_lump_that_cannot_be_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestALumpThatCannotBeIsRefused(t *testing.T) {
 	nan := math.NaN()
 	cases := map[string][4]float64{
@@ -311,13 +311,13 @@ func TestALumpThatCannotBeIsRefused(t *testing.T) {
 // nearest and the furthest a plane may, by the seed.
 //
 //	tests: lump
-//	behaviour: a stone is cleaved by fewer planes the more it is worn
+//	behaviour: cleaving planes number mostCleaves unworn, half that at half worn and none at full wear
 //	ft:id=manufacture.lump.a_stone_is_cleaved_by_fewer_planes_the_more_it_is_worn
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAStoneIsCleavedByFewerPlanesTheMoreItIsWorn(t *testing.T) {
 	counts := map[float64]int{0: mostCleaves, 0.5: mostCleaves / 2, 1: 0}
 	for worn, want := range counts {
@@ -356,13 +356,13 @@ func TestAStoneIsCleavedByFewerPlanesTheMoreItIsWorn(t *testing.T) {
 // sits on can lift a point afterwards, and those are not counted.
 //
 //	tests: lump
-//	behaviour: a cleaving brings what is past it back to the plane
+//	behaviour: a corner past a cleaving plane is moved onto it, and one behind it stays where it was
 //	ft:id=manufacture.lump.a_cleaving_brings_what_is_past_it_back_to_the_plane
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestACleavingBringsWhatIsPastItBackToThePlane(t *testing.T) {
 	made := mustLump(t, 1, 1, 1, 0, 7)
 	cleft := made.cleaves()[0]
@@ -399,13 +399,13 @@ func TestACleavingBringsWhatIsPastItBackToThePlane(t *testing.T) {
 // no cleaving in the way, are rough in different places.
 //
 //	tests: lump
-//	behaviour: a stones roughness is its seeds
+//	behaviour: two seeds shape at most half of the ball's sampled corners alike
 //	ft:id=manufacture.lump.a_stones_roughness_is_its_seeds
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAStonesRoughnessIsItsSeeds(t *testing.T) {
 	one, other := mustLump(t, 1, 1, 1, 0, 7), mustLump(t, 1, 1, 1, 0, 8)
 	same := 0
@@ -426,13 +426,13 @@ func TestAStonesRoughnessIsItsSeeds(t *testing.T) {
 // middle; a stone worn smooth reaches the whole way down.
 //
 //	tests: lump
-//	behaviour: a stones flat rises as it is less worn
+//	behaviour: a fresh stone's flat is at sits below the centre, a smooth stone's at the very bottom, -1
 //	ft:id=manufacture.lump.a_stones_flat_rises_as_it_is_less_worn
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAStonesFlatRisesAsItIsLessWorn(t *testing.T) {
 	fresh, smooth := mustLump(t, 1, 1, 1, 0, 1), mustLump(t, 1, 1, 1, 1, 1)
 	if got := fresh.flat(); !(math.Abs(got+sits) <= close) {
@@ -449,14 +449,14 @@ func TestAStonesFlatRisesAsItIsLessWorn(t *testing.T) {
 // edge the length an icosahedron's is, four over the root of ten and
 // two root five.
 //
-//	tests: lump
-//	behaviour: the ball starts as a regular icosahedron
+//	tests: icosahedron, unsound
+//	behaviour: the starting ball is 20 sound faces with equal edges and every corner 1 from the centre
 //	ft:id=manufacture.lump.the_ball_starts_as_a_regular_icosahedron
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestTheBallStartsAsARegularIcosahedron(t *testing.T) {
 	start := icosahedron()
 	if len(start) != 20 {
@@ -487,13 +487,13 @@ func TestTheBallStartsAsARegularIcosahedron(t *testing.T) {
 // inside where the squared ball put it, and outside that share of it.
 //
 //	tests: lump
-//	behaviour: noise only takes stone away
+//	behaviour: roughness never pushes a corner outward, and takes at most the roughest share of its radius
 //	ft:id=manufacture.lump.noise_only_takes_stone_away
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestNoiseOnlyTakesStoneAway(t *testing.T) {
 	made := mustLump(t, 1, 1, 1, 0, 11)
 	for _, face := range ball(mustCut(t, 12)) {

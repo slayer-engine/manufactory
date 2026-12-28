@@ -1,0 +1,18 @@
+says: foam rubber three millimetres thick, faced with a smooth knit, for cold water
+source: all picked; a foam of a fifth of water's weight, three millimetres of it
+weight: 0.600
+thickness: 0.0030
+give: [0.40, 0.45]
+pull: [260, 230]
+shear: 110
+bend: [6.0e-5, 6.0e-5]
+face:
+  weave: smooth
+  colour: [0.014, 0.015, 0.018]
+  back: [0.020, 0.021, 0.025]
+  pitch: 0.0005
+  depth: 0.05
+  slub: 0
+  worn: 0
+  sheen: 0.12
+  satin: 0.45

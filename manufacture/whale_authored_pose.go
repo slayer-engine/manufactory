@@ -1,6 +1,9 @@
 package manufacture
 
-import "github.com/slayer-engine/manufactory/bioforms/skeleton"
+import (
+	"github.com/slayer-engine/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/bioforms/visage"
+)
 
 // poseRig provides the reference whale rig and its bound pose constructor.
 func (row whaleSwim) poseRig(seed) (poseRig, error) {
@@ -10,7 +13,7 @@ func (row whaleSwim) poseRig(seed) (poseRig, error) {
 	}
 	return poseRig{
 		bones: bones,
-		pose: func(key skeleton.Pose) (good, skeleton.BoneFrames, error) {
+		pose: func(key skeleton.Pose, _ *visage.Held) (good, skeleton.BoneFrames, error) {
 			posed, err := row.profile.Pose(key)
 			if err != nil {
 				return good{}, nil, err

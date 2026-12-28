@@ -79,14 +79,14 @@ func countedByName(parts []placedElement) map[string]int {
 // run are the segment's storeys, so they stand the mullions the segment
 // stands drawn whole, and no more.
 //
-//	tests: towerruns
-//	behaviour: a run of bands stands its mullions once
+//	tests: Tower.Design, node.Draw
+//	behaviour: a run of all a segment's bands has as many mullions as the segment drawn whole
 //	ft:id=manufacture.towerruns.a_run_of_bands_stands_its_mullions_once
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestARunOfBandsStandsItsMullionsOnce(t *testing.T) {
 	segment, bands := bandedSegment(t)
 	whole := countedByName(drawnAt(t, segment, quickLevel))["mullion"]
@@ -101,14 +101,14 @@ func TestARunOfBandsStandsItsMullionsOnce(t *testing.T) {
 // each drawn on its own stand a mullion apiece where the run stood one,
 // so the count above is the run's doing and not the face's.
 //
-//	tests: towerruns
-//	behaviour: bands drawn apart stand a mullion each
+//	tests: Tower.Design, node.Draw
+//	behaviour: bands drawn one by one have the run's mullions once over for each band
 //	ft:id=manufacture.towerruns.bands_drawn_apart_stand_a_mullion_each
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestBandsDrawnApartStandAMullionEach(t *testing.T) {
 	_, bands := bandedSegment(t)
 	run := countedByName(drawnAt(t, bands, quickLevel))["mullion"]
@@ -124,14 +124,14 @@ func TestBandsDrawnApartStandAMullionEach(t *testing.T) {
 // drawn as one band has every other part its bands have drawn apart,
 // dressed and bare, so joining a run changes nothing that is seen.
 //
-//	tests: towerruns
-//	behaviour: a run of bands is its bands but for its mullions
+//	tests: Tower.Design, node.Draw
+//	behaviour: at quick and hull a run has the same parts as its bands drawn apart, mullions aside
 //	ft:id=manufacture.towerruns.a_run_of_bands_is_its_bands_but_for_its_mullions
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestARunOfBandsIsItsBandsButForItsMullions(t *testing.T) {
 	_, bands := bandedSegment(t)
 	for _, level := range []Detail{quickLevel, hullLevel} {
@@ -168,14 +168,14 @@ func levelBelow(height float64) func(maths.Box) Detail {
 // at its level stays one band; a run with a bare band in it opens, into a
 // lower and an upper run that meet and fill its height.
 //
-//	tests: towerruns
-//	behaviour: a run opens only where a band is at another level
+//	tests: node.Opens, node.Unfurl, Tower.Design
+//	behaviour: a run opens into two stacked halves only when its bands call for different levels
 //	ft:id=manufacture.towerruns.a_run_opens_only_where_a_band_is_at_another_level
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestARunOpensOnlyWhereABandIsAtAnotherLevel(t *testing.T) {
 	_, bands := bandedSegment(t)
 	foot, head := bands.Bounds.Min.Y, bands.Bounds.Max.Y
@@ -208,14 +208,14 @@ func TestARunOpensOnlyWhereABandIsAtAnotherLevel(t *testing.T) {
 // TestARunOfOneBandNeverOpens is its anti-test: a band has no halves, so
 // it has no way to open, whatever the levels about it.
 //
-//	tests: towerruns
-//	behaviour: a run of one band never opens
+//	tests: node.Unfurl, Tower.Design
+//	behaviour: a run unfurled down to one band offers no way to open further
 //	ft:id=manufacture.towerruns.a_run_of_one_band_never_opens
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestARunOfOneBandNeverOpens(t *testing.T) {
 	_, bands := bandedSegment(t)
 	one := bands
@@ -235,14 +235,14 @@ func TestARunOfOneBandNeverOpens(t *testing.T) {
 // from the foot are one band of eleven from the foot, under the first's
 // index. A band alone is itself.
 //
-//	tests: towerruns
-//	behaviour: joined is the bands as one
+//	tests: joined
+//	behaviour: joining bands keeps the first's index and foot and adds their storeys; one stays itself
 //	ft:id=manufacture.towerruns.joined_is_the_bands_as_one
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestJoinedIsTheBandsAsOne(t *testing.T) {
 	cut := []storeyBand{{index: 2, from: 8, storeys: 4},
 		{index: 3, from: 12, storeys: 4}, {index: 4, from: 16, storeys: 3}}

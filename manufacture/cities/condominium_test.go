@@ -73,14 +73,14 @@ func meshReach(one Rendered) (low, high [3]float64) {
 
 // TestACondominiumIsTwoToFourBuildingsEachWithAStairCore
 //
-//	tests: condominium
-//	behaviour: a condominium is two to four buildings each with a stair core
+//	tests: drawer.count
+//	behaviour: a condominium has two to four buildings, varying by seed, with one stair core each
 //	ft:id=manufacture.condominium.a_condominium_is_two_to_four_buildings_each_with_a_stair_core
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACondominiumIsTwoToFourBuildingsEachWithAStairCore(t *testing.T) {
 	counts := map[int]bool{}
 	district := Seed(drawerOf(t, condominiumCulture, 1).district)
@@ -103,14 +103,14 @@ func TestACondominiumIsTwoToFourBuildingsEachWithAStairCore(t *testing.T) {
 
 // TestEveryBuildingOfACondominiumIsFourOrFiveStoreys
 //
-//	tests: condominium
-//	behaviour: every building of a condominium is four or five storeys
+//	tests: drawer.count
+//	behaviour: no building in any seeded condominium draws fewer than 4 storeys or more than 5
 //	ft:id=manufacture.condominium.every_building_of_a_condominium_is_four_or_five_storeys
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryBuildingOfACondominiumIsFourOrFiveStoreys(t *testing.T) {
 	for seed := range Seed(seeds) {
 		drawing := drawerOf(t, condominiumCulture, seed)
@@ -127,14 +127,14 @@ func TestEveryBuildingOfACondominiumIsFourOrFiveStoreys(t *testing.T) {
 
 // TestAStairCoreStandsOneStoreyOverItsBuildingAndProudOfIt
 //
-//	tests: condominium
-//	behaviour: a stair core stands one storey over its building and proud of it
+//	tests: drawer.fixed
+//	behaviour: a stair core's height is within its set bounds, and it is at least core-proud deep
 //	ft:id=manufacture.condominium.a_stair_core_stands_one_storey_over_its_building_and_proud_of_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAStairCoreStandsOneStoreyOverItsBuildingAndProudOfIt(t *testing.T) {
 	drawing := drawerOf(t, condominiumCulture, 5)
 	proud := drawing.fixed("core-proud")
@@ -153,14 +153,14 @@ func TestAStairCoreStandsOneStoreyOverItsBuildingAndProudOfIt(t *testing.T) {
 
 // TestACondominiumStandsRoundACourtItShares
 //
-//	tests: condominium
-//	behaviour: a condominium stands round a court it shares
+//	tests: drawer.number
+//	behaviour: the paved court is as wide as drawn and not below the ground
 //	ft:id=manufacture.condominium.a_condominium_stands_round_a_court_it_shares
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACondominiumStandsRoundACourtItShares(t *testing.T) {
 	drawing := drawerOf(t, condominiumCulture, 9)
 	width := drawing.number("court-width", place{})
@@ -181,14 +181,14 @@ func TestACondominiumStandsRoundACourtItShares(t *testing.T) {
 
 // TestACondominiumIsTheSameForTheSameSeed
 //
-//	tests: condominium
-//	behaviour: a condominium is the same for the same seed
+//	tests: Condominium, Design.Rendered
+//	behaviour: one seed gives one condominium and another seed a different one
 //	ft:id=manufacture.condominium.a_condominium_is_the_same_for_the_same_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACondominiumIsTheSameForTheSameSeed(t *testing.T) {
 	first := digest(drawnCondominium(t, 6))
 	again := digest(drawnCondominium(t, 6))

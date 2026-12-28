@@ -34,14 +34,14 @@ type surveyContract struct {
 
 // TestGroundObservatorySurveyHasThreeMirrorsAndOneBacking
 //
-//	tests: survey_observatory
-//	behaviour: ground observatory survey has three mirrors and one backing
+//	tests: manufacture.KindNamed, manufacture.MakeWithComplexity
+//	behaviour: at every detail each listed survey surface is one piece of set span, open or solid on axis
 //	ft:id=manufacture.survey_observatory.ground_observatory_survey_has_three_mirrors_and_one_backing
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroundObservatorySurveyHasThreeMirrorsAndOneBacking(test *testing.T) {
 	var data surveyContract
 	if err := yamlfile.Read("survey-observatory.yaml", surveyContractRaw,

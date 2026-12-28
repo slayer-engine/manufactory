@@ -1133,7 +1133,7 @@ func gaugePainted(made cluster.Instrument,
 		return nil, err
 	}
 	return &thing.Material{Name: "instrument " + role, Colour: colour,
-		Gloss: gaugeGloss}, nil
+		Gloss: gaugeGloss, Satin: .36}, nil
 }
 
 // gaugeMissing is the error of a part whose print draws from something

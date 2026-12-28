@@ -96,8 +96,9 @@ func (craft *boat) anchorGear() {
 	}
 	hull := craft.hull
 	along := hull.z(boatAnchorAt)
-	at := along/hull.length + spaceHalf
-	deck, edge := hull.deckAt(along), hull.skin(at, hull.sheer(at))
+	deck := hull.deckAt(along)
+	side := hull.beside(spaceOne, along, hull.sheer(boatAnchorAt))
+	edge := side.Origin.X
 	level := deck + hull.rail*boatHawseHigh
 	for index := range 2 {
 		turn := boatSide(index)
@@ -106,7 +107,8 @@ func (craft *boat) anchorGear() {
 			boatBollard, boatSteel)
 	}
 	hang := edge + boatHawseOut + boatPlateThick
-	craft.anchor(hang, level-boatHawseFall-boatHawseOut, along)
+	craft.anchor(maths.V(hang, level-boatHawseFall-boatHawseOut, along),
+		side.Orientation.X.Neg())
 	craft.windlass(along + boatWindlassBack)
 	craft.chain(maths.V(boatChainStart, deck+boatChainLift, along+
 		boatWindlassBack), maths.V(edge-boatHawseIn, level+boatHawseFall, along))
@@ -130,19 +132,20 @@ const (
 	boatChainLift    = 0.25
 )
 
-// anchor is an anchor hung below its hawse: a shank, a stock across its
-// top, two arms and a fluke at the end of each.
-func (craft *boat) anchor(across, top, along float64) {
-	foot := top - boatShank
-	craft.rod(maths.V(across, top, along), maths.V(across, foot, along),
-		boatRodThin*1.5, boatSteel)
-	craft.rod(maths.V(across, top-boatRodThin, along-boatStock), maths.V(
-		across, top-boatRodThin, along+boatStock), boatRodThin, boatSteel)
+// anchor is an anchor hung below its hawse, flat to the hull, whose side runs aft
+// the way it is given: a shank, a stock across its top, two arms and a fluke at
+// the end of each.
+func (craft *boat) anchor(top, aft maths.Vec) {
+	foot := top.Sub(maths.YAxis.Scale(boatShank))
+	craft.rod(top, foot, boatRodThin*1.5, boatSteel)
+	stock := top.Sub(maths.YAxis.Scale(boatRodThin))
+	craft.rod(stock.Sub(aft.Scale(boatStock)), stock.Add(aft.Scale(boatStock)),
+		boatRodThin, boatSteel)
 	for index := range 2 {
-		turn := boatSide(index)
-		tip := maths.V(across, foot+boatFluke, along+turn*boatStock)
-		craft.rod(maths.V(across, foot, along), tip, boatRodThin*1.5, boatSteel)
-		craft.block(across, tip.Y, tip.Z, boatRodThin*2, boatFluke, boatFluke,
+		tip := foot.Add(maths.YAxis.Scale(boatFluke)).
+			Add(aft.Scale(boatSide(index) * boatStock))
+		craft.rod(foot, tip, boatRodThin*1.5, boatSteel)
+		craft.block(tip.X, tip.Y, tip.Z, boatRodThin*2, boatFluke, boatFluke,
 			boatSteel)
 	}
 }

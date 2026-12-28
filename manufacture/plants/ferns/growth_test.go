@@ -11,14 +11,14 @@ import (
 
 // TestGrowthMakesFernAnatomyAndPreservesRefusals
 //
-//	tests: growth
-//	behaviour: growth makes fern anatomy and preserves refusals
+//	tests: Growth
+//	behaviour: a fern is a crown, frond and flat leaflet, and zero fronds or leaflets are refused
 //	ft:id=manufacture.growth.growth_makes_fern_anatomy_and_preserves_refusals
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestGrowthMakesFernAnatomyAndPreservesRefusals(t *testing.T) {
 	grown, err := Growth(5, 9, 8, 13, specimen().Anatomy)
 	if err != nil {

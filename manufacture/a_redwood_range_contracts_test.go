@@ -7,14 +7,14 @@ import "testing"
 // These integer branch counts are authored specimen choices, not field data.
 // Exercise every promised count and forbid an extra one across seeded draws.
 //
-//	tests: a_redwood_range_contracts
-//	behaviour: redwood family keeps its authored lowest whorl range
+//	tests: span.count, seed.draw
+//	behaviour: redwood and sequoia draw 3, 4 and 5 lowest-whorl branches over 64 seeds, never others
 //	ft:id=manufacture.a_redwood_range_contracts.redwood_family_keeps_its_authored_lowest_whorl_range
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestRedwoodFamilyKeepsItsAuthoredLowestWhorlRange(t *testing.T) {
 	for name, row := range map[string]conifer{
 		"coast-redwood": redwoodRow(), "giant-sequoia": sequoiaRow(),

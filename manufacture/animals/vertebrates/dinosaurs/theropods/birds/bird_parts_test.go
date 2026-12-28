@@ -107,14 +107,14 @@ func birdSolid(corners []maths.Vec) bool {
 // TestAFlatThingIsNotASolidBirdPart is the anti-test of birdSolid: two
 // points and a flat square are not parts, a small cube is.
 //
-//	tests: bird_parts
-//	behaviour: a flat thing is not a solid bird part
+//	tests: birdSolid
+//	behaviour: a line and a flat square are not solid bird parts, and a cube is
 //	ft:id=manufacture.bird_parts.a_flat_thing_is_not_a_solid_bird_part
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestAFlatThingIsNotASolidBirdPart(t *testing.T) {
 	line := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0)}
 	square := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 1, 0)}
@@ -133,16 +133,17 @@ func TestAFlatThingIsNotASolidBirdPart(t *testing.T) {
 // eyes with their rings and two bill sheaths, seven; on each leg the
 // femur, shank and tarsus and every toe bone; twelve scutes; eight claws;
 // two webs for each pair of toes of a webbed bird; and the three small
-// coverts on each wing's bones. One more is the outline.
+// coverts on each wing's bones, with as many again under a parrot's. One more
+// is the outline.
 //
-//	tests: bird_parts
-//	behaviour: a birds parts are the sum of what it is made of
+//	tests: birdBody.skinPieces
+//	behaviour: each bird's part count is the sum worked from its feathers, bones, scutes, claws and webs
 //	ft:id=manufacture.bird_parts.a_birds_parts_are_the_sum_of_what_it_is_made_of
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestABirdsPartsAreTheSumOfWhatItIsMadeOf(t *testing.T) {
 	const head, legBones, wingCoverts = 7, 3, 6
 	toeBones := 0
@@ -160,6 +161,9 @@ func TestABirdsPartsAreTheSumOfWhatItIsMadeOf(t *testing.T) {
 		}
 		bare := head + 2*(legBones+toeBones) + 2*birdScutes +
 			2*len(birdToes) + webs + wingCoverts
+		if key == birdKea || key == birdYoungKea {
+			bare += wingCoverts
+		}
 		want, got := feathers+bare+1, len(body.skinPieces())+1
 		t.Logf("%s: %d parts", key, got)
 		if got != want {

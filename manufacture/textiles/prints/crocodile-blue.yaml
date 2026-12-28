@@ -1,0 +1,4 @@
+says: royal blue leather pressed all over in a crocodile's scales
+repeat: [0.50, 0.50]
+ground: [0.018, 0.070, 0.46]
+scales: {long: 0.0105, high: 0.0068, groove: [0.004, 0.014, 0.10], crown: [0.060, 0.17, 0.72]}

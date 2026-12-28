@@ -29,7 +29,7 @@ func (soho) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	a := &instrumentAssembly{fine: cut{around: 28}, object: good{dressed: looks{
+	a := &instrumentAssembly{fine: cut{around: 48}, object: good{dressed: looks{
 		body:           thing.Polished("black thermal blanket", maths.RGB(.035, .03, .028), .15, 1.7),
 		leaf:           thing.Polished("blue-black solar cells", maths.RGB(.018, .026, .062), .36, 1.8),
 		spaceStructure: thing.Polished("structural rails", maths.Grey(.56), .3, 2),
@@ -89,7 +89,7 @@ func (soho) made(from seed) (good, error) {
 			for j := 0; j < 4; j++ {
 				y := -.4 + float64(j)*.24
 				z := -.66 + float64(i)*.12
-				a.box(.02, .035, .035, maths.V(x+side*.04, y, z), spaceStructure)
+				a.box(.02, .035, .035, maths.V(x+.0075+side*.022, y, z), spaceStructure)
 			}
 		}
 	}
@@ -106,6 +106,7 @@ func (soho) made(from seed) (good, error) {
 	if err := a.shareSolar(leaf); err != nil {
 		return good{}, err
 	}
+	a.roundOff()
 	bounds := maths.SegmentBox(maths.V(-4.75, -1.8, -2.15), maths.V(4.75, 2.9, 2.15), 0)
 	object, err := a.finish(bounds)
 	if err != nil {
@@ -188,11 +189,11 @@ func sohoFlightFittings(a *instrumentAssembly) {
 			px := x + .092 + float64(port)*.111
 			a.rod(maths.V(px, y+.08, -.944), maths.V(px, y+.08, -.978), .024, sohoGold)
 		}
-		a.rod(maths.V(x+width-.028, y+.10, -.97), maths.V(.40, y+.19, -.97), .012, body)
+		a.rod(maths.V(x+width-.028, y+.10, -.938), maths.V(.40, y+.19, -.938), .012, body)
 	}
 	for i := range 4 {
 		x := .46 + float64(i)*.062
-		a.rod(maths.V(x, .47, -.994), maths.V(x, 2.20-float64(i)*.12, -.994), .010, body)
+		a.rod(maths.V(x, .47, -.81), maths.V(x, 2.20-float64(i)*.12, -.81), .010, body)
 	}
 	a.box(.22, .61, .13, maths.V(.55, .64, -.946), sohoGold)
 	a.box(.19, .38, .11, maths.V(.58, 1.43, -.932), spaceStructure)

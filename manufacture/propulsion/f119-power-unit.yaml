@@ -5,7 +5,7 @@ title: "Pratt & Whitney F119 rotating display"
 sources:
   - "https://www.rtx.com/prattwhitney/products/military-engines/f119"
 geometry-notes: "Nonfunctional exhibit showing the rotor groups and stationary cases. Blade silhouettes, dimensions, drive rates, bearings, accessory routing and mount positions are display choices."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/augmentor-seats.yaml]
 mounts:
   mount-1: {on: mount-lugs/lug-1, at: [0, 0, 0]}
   mount-2: {on: mount-lugs/lug-2, at: [0, 0, 0]}
@@ -88,6 +88,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.312], solid: {kind: ring, finish: hot, radius: 0.5808, bore: 0.561, length: 0.6096, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.312], solid: {kind: ring, finish: hot, radius: 0.2706, bore: 0.2508, length: 0.6096, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.4752, 0.0816], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.02508, length: 0.1584}}
+      - {id: dome, at: [0, 0, 0.0255], solid: {kind: ring, finish: hot, radius: 0.5808, bore: 0.2508, length: 0.0366}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -1.4533333], solid: {kind: ring, finish: steel, radius: 0.635448, bore: 0.59732112, length: 0.1344, sweep-deg: 265}}
@@ -168,9 +169,9 @@ parts:
     parts:
       - {id: augmentor-case, at: [0, 0, 2.2224], cover: true, solid: {kind: ring, finish: hot, radius: 0.6204, bore: 0.5676, length: 0.72, sweep-deg: 296}}
       - {id: exhaust-liner, at: [0, 0, 2.28], solid: {kind: ring, finish: hot, radius: 0.5544, bore: 0.5346, length: 0.672, sweep-deg: 245}}
-      - {id: upper-nozzle-wall, at: [0, 0.1782, 2.664], rotate-deg: [-12, 0, 0], solid: {kind: box, finish: hot, size: [0.9636, 0.05808, 0.2244]}}
-      - {id: lower-nozzle-wall, at: [0, -0.1782, 2.664], rotate-deg: [12, 0, 0], solid: {kind: box, finish: hot, size: [0.9636, 0.05808, 0.2244]}}
-      - {id: side-cheek, at: [-0.4752, 0, 2.64], repeat: {count: 2, step: [0.9504, 0, 0]}, solid: {kind: box, finish: casting, size: [0.0462, 0.3498, 0.198]}}
+      - {id: upper-nozzle-wall, at: [0, 0.1782, 2.664], rotate-deg: [-12, 0, 0], solid: {kind: box, finish: hot, size: [1.0452, 0.05808, 0.2244]}}
+      - {id: lower-nozzle-wall, at: [0, -0.1782, 2.664], rotate-deg: [12, 0, 0], solid: {kind: box, finish: hot, size: [1.0452, 0.05808, 0.2244]}}
+      - {id: side-cheek, at: [-0.5126, 0, 2.64], repeat: {count: 2, step: [1.0252, 0, 0]}, solid: {kind: box, finish: casting, size: [0.0462, 0.3498, 0.198]}}
   - id: accessory-unit
     explode: [0.198, 0, 0]
     parts:

@@ -1,0 +1,4 @@
+says: a tight sky blue cloth with a thicker thread every few millimetres both ways, so that a tear stops
+repeat: [0.045, 0.045]
+ground: [0.125, 0.37, 0.70]
+ripstop: {apart: 0.0045, wide: 0.0009, colour: [0.24, 0.52, 0.83]}

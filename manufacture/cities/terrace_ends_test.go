@@ -12,14 +12,14 @@ const endSeeds = 30
 
 // TestTheRunOfATerraceNamesTheColoursOfItsFirstAndLastBay
 //
-//	tests: terrace_ends
-//	behaviour: the run of a terrace names the colours of its first and last bay
+//	tests: TerraceRun, drawer.row
+//	behaviour: a run's first and last colours are those of the plan's first and last bays
 //	ft:id=manufacture.terrace_ends.the_run_of_a_terrace_names_the_colours_of_its_first_and_last_bay
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheRunOfATerraceNamesTheColoursOfItsFirstAndLastBay(t *testing.T) {
 	for seed := range Seed(endSeeds) {
 		run, err := TerraceRun("portofino", seed)
@@ -40,14 +40,14 @@ func TestTheRunOfATerraceNamesTheColoursOfItsFirstAndLastBay(t *testing.T) {
 
 // TestTheEndColoursOfARunAreColoursOfTheCulturesPalette
 //
-//	tests: terrace_ends
-//	behaviour: the end colours of a run are colours of the cultures palette
+//	tests: namesOf, drawer.options, TerraceRun
+//	behaviour: both end colours of every portofino run are names in its palette
 //	ft:id=manufacture.terrace_ends.the_end_colours_of_a_run_are_colours_of_the_cultures_palette
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheEndColoursOfARunAreColoursOfTheCulturesPalette(t *testing.T) {
 	names := namesOf(drawerOf(t, "portofino", 1).options("palette"))
 	for seed := range Seed(endSeeds) {
@@ -65,14 +65,14 @@ func TestTheEndColoursOfARunAreColoursOfTheCulturesPalette(t *testing.T) {
 
 // TestARunSaysWhetherItsCultureKeepsNeighboursApart
 //
-//	tests: terrace_ends
-//	behaviour: a run says whether its culture keeps neighbours apart
+//	tests: TerraceRun
+//	behaviour: portofino and groningen runs both say neighbouring bays differ in colour
 //	ft:id=manufacture.terrace_ends.a_run_says_whether_its_culture_keeps_neighbours_apart
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestARunSaysWhetherItsCultureKeepsNeighboursApart(t *testing.T) {
 	for _, culture := range []string{"portofino", "groningen"} {
 		run, err := TerraceRun(culture, 3)
@@ -88,14 +88,14 @@ func TestARunSaysWhetherItsCultureKeepsNeighboursApart(t *testing.T) {
 
 // TestTheRoomOfARunIsTheSameWhateverItsEndColoursAreAskedFor
 //
-//	tests: terrace_ends
-//	behaviour: the room of a run is the same whatever its end colours are asked for
+//	tests: TerraceRun, drawer.row
+//	behaviour: a run is as long as its plan's bays times their pitch
 //	ft:id=manufacture.terrace_ends.the_room_of_a_run_is_the_same_whatever_its_end_colours_are_asked_for
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheRoomOfARunIsTheSameWhateverItsEndColoursAreAskedFor(t *testing.T) {
 	run, err := TerraceRun("portofino", 5)
 	if err != nil {
@@ -109,14 +109,14 @@ func TestTheRoomOfARunIsTheSameWhateverItsEndColoursAreAskedFor(t *testing.T) {
 
 // TestARunOfACultureThatIsNotKnownIsRefused
 //
-//	tests: terrace_ends
-//	behaviour: a run of a culture that is not known is refused
+//	tests: TerraceRun
+//	behaviour: a terrace run for atlantis is an error
 //	ft:id=manufacture.terrace_ends.a_run_of_a_culture_that_is_not_known_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestARunOfACultureThatIsNotKnownIsRefused(t *testing.T) {
 	if _, err := TerraceRun("atlantis", 1); err == nil {
 		t.Error("a run of a culture with no file was drawn")

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/slayer-engine/manufactory/bioforms/muscle"
 	"github.com/slayer-engine/manufactory/manufacture/profilecheck"
 )
 
@@ -48,32 +49,7 @@ func (figure Figure) at(share float64) float64 {
 	return figure.Least + (figure.Most-figure.Least)*share
 }
 
-type place = [3]float64
-
-// boneRow is one bone, or a pair of them.
-type boneRow struct {
-	Name, Parent string
-	Paired       bool
-	From, To     place
-	Thick        [2]float64
-}
-
-// fleshRow is a muscle that goes where its bone goes.
-type fleshRow struct {
-	On         string
-	Paired     bool
-	From, To   place
-	Start, End [2]float64
-	Over       float64
-}
-
-// hollowRow is a groove pressed into the skin.
-type hollowRow struct {
-	On         string
-	Paired     bool
-	From, To   place
-	Size, Over float64
-}
+type place = muscle.Place
 
 type eyeRow struct {
 	On     string
@@ -119,26 +95,20 @@ type hairRow struct {
 	Colour            place
 }
 
-// turnRow is one joint's turn in a pose, in degrees.
-type turnRow struct {
-	Joint             string
-	Swing, Turn, Roll float64
-}
-
 // Profile is one species.
 type Profile struct {
 	Kind, Scientific string
 	Drawn            float64
 	Shoulder         Figure
-	Bones            []boneRow
-	Flesh            []fleshRow
-	Hollows          []hollowRow
+	Bones            []muscle.Bone
+	Flesh            []muscle.Row
+	Hollows          []muscle.Hollow
 	Eye              eyeRow
 	Horns            hornRow
 	Ears             earRow
 	Coat             coatRow
 	Hair             []hairRow
-	Poses            map[string][]turnRow
+	Poses            map[string][]muscle.Turn
 }
 
 // Standing is the pose an animal takes when none is asked for.
@@ -185,12 +155,8 @@ func (profile Profile) fleshChecked() error {
 		return errors.New("no flesh")
 	}
 	for at, row := range profile.Flesh {
-		least := min(row.Start[0], row.Start[1], row.End[0], row.End[1], row.Over)
-		if !(least > 0) {
-			return fmt.Errorf("flesh %d: a size that is not above nought", at)
-		}
-		if row.From == row.To {
-			return fmt.Errorf("flesh %d: no length", at)
+		if err := row.Checked(); err != nil {
+			return fmt.Errorf("flesh %d: %w", at, err)
 		}
 	}
 	for _, row := range profile.Coat.Patches {

@@ -14,14 +14,14 @@ import (
 
 // These are the picked linear reflectances used before the profile change.
 //
-//	tests: orca_palette
-//	behaviour: orca palette keeps original values
+//	tests: Book.Get, Default
+//	behaviour: the default orca palette holds its eight picked colours
 //	ft:id=manufacture.orca_palette.orca_palette_keeps_original_values
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestOrcaPaletteKeepsOriginalValues(t *testing.T) {
 	p, ok := Default().Get("orca")
 	if !ok {
@@ -37,14 +37,14 @@ func TestOrcaPaletteKeepsOriginalValues(t *testing.T) {
 
 // TestOrcaPalettesAreIndependentOfSharedAnatomy
 //
-//	tests: orca_palette
-//	behaviour: orca palettes are independent of shared anatomy
+//	tests: Read, Book.Get, Profile.Swim, Profile.SpyHop
+//	behaviour: a new palette recolours the orca without moving it, and editing a lookup changes nothing
 //	ft:id=manufacture.orca_palette.orca_palettes_are_independent_of_shared_anatomy
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestOrcaPalettesAreIndependentOfSharedAnatomy(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("black: {r: 0.016, g: 0.020, b: 0.024}"), []byte("black: {r: 0.116, g: 0.120, b: 0.124}"), 1)
 	if bytes.Equal(raw, profileRaw) {
@@ -104,14 +104,14 @@ func TestOrcaPalettesAreIndependentOfSharedAnatomy(t *testing.T) {
 
 // TestOrcaPaletteAcceptsSourcedBasis
 //
-//	tests: orca_palette
-//	behaviour: orca palette accepts sourced basis
+//	tests: Read, Book.Get
+//	behaviour: a palette with basis read and a source keeps both
 //	ft:id=manufacture.orca_palette.orca_palette_accepts_sourced_basis
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestOrcaPaletteAcceptsSourcedBasis(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("basis: picked"), []byte("basis: read\n      source: descriptive source"), 1)
 	if bytes.Equal(raw, profileRaw) {
@@ -129,14 +129,14 @@ func TestOrcaPaletteAcceptsSourcedBasis(t *testing.T) {
 
 // TestOrcaPaletteRefusesMalformedData
 //
-//	tests: orca_palette
-//	behaviour: orca palette refuses malformed data
+//	tests: Read
+//	behaviour: a missing palette, bad or missing black, unknown field or read with no source is refused
 //	ft:id=manufacture.orca_palette.orca_palette_refuses_malformed_data
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestOrcaPaletteRefusesMalformedData(t *testing.T) {
 	for _, tc := range []struct{ from, to, field string }{
 		{"basis: picked", "basis: invented", "palette"},

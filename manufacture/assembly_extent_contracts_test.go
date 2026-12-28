@@ -10,14 +10,14 @@ import (
 
 // TestBurnRejectsOverflowInOnlyOneExtent
 //
-//	tests: assembly_extent_contracts
-//	behaviour: burn rejects overflow in only one extent
+//	tests: makeBurningField, Burn
+//	behaviour: a fire whose upper bound alone overflows is refused as nonfinite
 //	ft:id=manufacture.assembly_extent_contracts.burn_rejects_overflow_in_only_one_extent
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestBurnRejectsOverflowInOnlyOneExtent(t *testing.T) {
 	spec := burnerFixture()
 	spec.Smoke = nil

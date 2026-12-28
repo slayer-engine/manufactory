@@ -15,14 +15,14 @@ import (
 
 // TestTheSpoutMarkerIsNamedAsTheWeatheringLooksForIt
 //
-//	tests: gargoyle_carved
-//	behaviour: the spout marker is named as the weathering looks for it
+//	tests: gargoyleCreature.marker
+//	behaviour: the spout marker's material name is the one weathering looks for
 //	ft:id=manufacture.gargoyle_carved.the_spout_marker_is_named_as_the_weathering_looks_for_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSpoutMarkerIsNamedAsTheWeatheringLooksForIt(t *testing.T) {
 	if spoutMaterial != weathering.SpoutMaterial {
 		t.Errorf("the marker is %q, the weathering looks for %q",
@@ -32,14 +32,14 @@ func TestTheSpoutMarkerIsNamedAsTheWeatheringLooksForIt(t *testing.T) {
 
 // TestEveryGargoyleCarriesOneHiddenMarkerAtItsSpout
 //
-//	tests: gargoyle_carved
-//	behaviour: every gargoyle carries one hidden marker at its spout
+//	tests: Spouts
+//	behaviour: each gargoyle kind has exactly one marker, hidden and placed at its spout
 //	ft:id=manufacture.gargoyle_carved.every_gargoyle_carries_one_hidden_marker_at_its_spout
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryGargoyleCarriesOneHiddenMarkerAtItsSpout(t *testing.T) {
 	for _, name := range gargoyleKindNames(t) {
 		made := mustMake(t, name, 1)
@@ -69,14 +69,14 @@ func TestEveryGargoyleCarriesOneHiddenMarkerAtItsSpout(t *testing.T) {
 
 // TestNoFaceOfACarvedCreatureIsWhollyInTheWall
 //
-//	tests: gargoyle_carved
-//	behaviour: no face of a carved creature is wholly in the wall
+//	tests: soupOfMesh, soup.reaches
+//	behaviour: every face of every carved mesh reaches out in front of the wall
 //	ft:id=manufacture.gargoyle_carved.no_face_of_a_carved_creature_is_wholly_in_the_wall
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNoFaceOfACarvedCreatureIsWhollyInTheWall(t *testing.T) {
 	for _, name := range gargoyleKindNames(t) {
 		for _, piece := range mustMake(t, name, 1).native {
@@ -96,14 +96,14 @@ func TestNoFaceOfACarvedCreatureIsWhollyInTheWall(t *testing.T) {
 
 // TestAGraniteGargoyleIsFlecksAndConcreteIsBoardMarkedBothFaceted
 //
-//	tests: gargoyle_carved
-//	behaviour: a granite gargoyle is flecks and concrete is board marked both faceted
+//	tests: gargoyleStones, gargoyleStone.look
+//	behaviour: both stones are chisel-faceted, with board marks only on concrete and dusting on granite
 //	ft:id=manufacture.gargoyle_carved.a_granite_gargoyle_is_flecks_and_concrete_is_board_marked_both_faceted
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGraniteGargoyleIsFlecksAndConcreteIsBoardMarkedBothFaceted(t *testing.T) {
 	for name, stone := range gargoyleStones() {
 		look := stone.look(name, 1, 1)
@@ -120,14 +120,14 @@ func TestAGraniteGargoyleIsFlecksAndConcreteIsBoardMarkedBothFaceted(t *testing.
 
 // TestAStoneAtAScaleKeepsItsLookInTheThingsOwnSpace
 //
-//	tests: gargoyle_carved
-//	behaviour: a stone at a scale keeps its look in the things own space
+//	tests: gargoyleStones, gargoyleStone.look
+//	behaviour: at a tenth of the size, concrete's board width is ten times as large in its own space
 //	ft:id=manufacture.gargoyle_carved.a_stone_at_a_scale_keeps_its_look_in_the_things_own_space
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAStoneAtAScaleKeepsItsLookInTheThingsOwnSpace(t *testing.T) {
 	stone := gargoyleStones()["concrete"]
 	whole := stone.look("whole", 1, 1).Texture.(texture.Boarded)
@@ -140,14 +140,14 @@ func TestAStoneAtAScaleKeepsItsLookInTheThingsOwnSpace(t *testing.T) {
 
 // TestAWingFarFromTheBodyIsRaisedAndSweptBackAndOneNearItIsLeftAlone
 //
-//	tests: gargoyle_carved
-//	behaviour: a wing far from the body is raised and swept back and one near it is left alone
+//	tests: foldedWing
+//	behaviour: points inside the wing hinge stay put, and a tip is raised, swept back and drawn in
 //	ft:id=manufacture.gargoyle_carved.a_wing_far_from_the_body_is_raised_and_swept_back_and_one_near_it_is_left_alone
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAWingFarFromTheBodyIsRaisedAndSweptBackAndOneNearItIsLeftAlone(t *testing.T) {
 	near := maths.V(0.3, 0.1, wingHinge-0.1)
 	if foldedWing(near) != near {
@@ -165,14 +165,14 @@ func TestAWingFarFromTheBodyIsRaisedAndSweptBackAndOneNearItIsLeftAlone(t *testi
 
 // TestBothWingsFoldAsMirrorsOfEachOther
 //
-//	tests: gargoyle_carved
-//	behaviour: both wings fold as mirrors of each other
+//	tests: foldedWing
+//	behaviour: points at equal reach on either wing fold to mirror images across z
 //	ft:id=manufacture.gargoyle_carved.both_wings_fold_as_mirrors_of_each_other
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBothWingsFoldAsMirrorsOfEachOther(t *testing.T) {
 	for _, reach := range []float64{1, 2, 3.5} {
 		left := foldedWing(maths.V(0.4, 0.05, -reach))
@@ -187,14 +187,14 @@ func TestBothWingsFoldAsMirrorsOfEachOther(t *testing.T) {
 
 // TestTheFoldedHatzIsNarrowerThanTheStudyAndTheStudyIsNotChanged
 //
-//	tests: gargoyle_carved
-//	behaviour: the folded hatz is narrower than the study and the study is not changed
+//	tests: hatzGargoyleStudy
+//	behaviour: the folded hatz is narrower and taller than at rest, and the rest pose is unchanged
 //	ft:id=manufacture.gargoyle_carved.the_folded_hatz_is_narrower_than_the_study_and_the_study_is_not_changed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheFoldedHatzIsNarrowerThanTheStudyAndTheStudyIsNotChanged(t *testing.T) {
 	rest, err := hatzGargoyleRest()
 	if err != nil {
@@ -217,14 +217,14 @@ func TestTheFoldedHatzIsNarrowerThanTheStudyAndTheStudyIsNotChanged(t *testing.T
 
 // TestAFoldedSurfaceGetsAUnitNormalAtEveryCorner
 //
-//	tests: gargoyle_carved
-//	behaviour: a folded surface gets a unit normal at every corner
+//	tests: smoothed
+//	behaviour: smoothing a flat triangle gives each corner a unit normal near plus z
 //	ft:id=manufacture.gargoyle_carved.a_folded_surface_gets_a_unit_normal_at_every_corner
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAFoldedSurfaceGetsAUnitNormalAtEveryCorner(t *testing.T) {
 	corners := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}
 	normals := smoothed(corners, [][3]int{{0, 1, 2}})
@@ -237,14 +237,14 @@ func TestAFoldedSurfaceGetsAUnitNormalAtEveryCorner(t *testing.T) {
 
 // TestASmallFeatureIsCarvedLargerAboutItsMiddleAndALargePieceIsNot
 //
-//	tests: gargoyle_carved
-//	behaviour: a small feature is carved larger about its middle and a large piece is not
+//	tests: coarsened
+//	behaviour: a 0.05 sphere is scaled up about its own origin, and a 1 m one is left as it was
 //	ft:id=manufacture.gargoyle_carved.a_small_feature_is_carved_larger_about_its_middle_and_a_large_piece_is_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestASmallFeatureIsCarvedLargerAboutItsMiddleAndALargePieceIsNot(t *testing.T) {
 	place := maths.NewSubspace(maths.V(1, 2, 3), maths.Identity, 2)
 	eye := coarsened(shape.Sphere{Radius: 0.05}, place)
@@ -259,14 +259,14 @@ func TestASmallFeatureIsCarvedLargerAboutItsMiddleAndALargePieceIsNot(t *testing
 
 // TestAFeatureOfAPlaceWithNoScaleIsGrownFromOne
 //
-//	tests: gargoyle_carved
-//	behaviour: a feature of a place with no scale is grown from one
+//	tests: coarsened
+//	behaviour: a small feature in an unscaled place comes out at the growth factor itself
 //	ft:id=manufacture.gargoyle_carved.a_feature_of_a_place_with_no_scale_is_grown_from_one
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAFeatureOfAPlaceWithNoScaleIsGrownFromOne(t *testing.T) {
 	eye := coarsened(shape.Sphere{Radius: 0.05}, maths.Local())
 	if math.Abs(eye.Scale-coarseGrowth) > gargoyleTol {
@@ -276,14 +276,14 @@ func TestAFeatureOfAPlaceWithNoScaleIsGrownFromOne(t *testing.T) {
 
 // TestTheSpoutMarkerIsASphereNotAMesh
 //
-//	tests: gargoyle_carved
-//	behaviour: the spout marker is a sphere not a mesh
+//	tests: gargoyleCreature.marker
+//	behaviour: the hidden spout marker is a ball, with no mesh to draw
 //	ft:id=manufacture.gargoyle_carved.the_spout_marker_is_a_sphere_not_a_mesh
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSpoutMarkerIsASphereNotAMesh(t *testing.T) {
 	marker := gargoyleCreature{}.marker(maths.Local())
 	if _, is := marker.Shape.(shape.Sphere); !is {

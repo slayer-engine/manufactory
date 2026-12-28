@@ -31,6 +31,8 @@ type part struct {
 	of       slot
 	terminal bool // foliage carried by a terminal branchlet
 	rigTurn  bool // upper enclosure; metadata only, no change to the specimen
+	// made is the line of code that made it, kept while a thing is assessed.
+	made madeAt
 }
 
 // skin is the part's surface in the thing's space.

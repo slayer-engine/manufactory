@@ -12,14 +12,14 @@ import (
 // ground; and it rolls on as many tyres as its axles and twins say,
 // with the HEMTT's spare besides.
 //
-//	tests: truck
-//	behaviour: every truck stands in its published size
+//	tests: truck, truckRows
+//	behaviour: six trucks have their published length, width, height and tyre count, tyres on the ground
 //	ft:id=manufacture.truck.every_truck_stands_in_its_published_size
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestEveryTruckStandsInItsPublishedSize(t *testing.T) {
 	cases := []struct {
 		name             string
@@ -77,13 +77,13 @@ func TestEveryTruckStandsInItsPublishedSize(t *testing.T) {
 // 3.8; and the HEMTT's 5.334 m between the middles of its pairs.
 //
 //	tests: truck
-//	behaviour: trucks axles stand as published
+//	behaviour: the axle gaps of five trucks match their published figures
 //	ft:id=manufacture.truck.trucks_axles_stand_as_published
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestTrucksAxlesStandAsPublished(t *testing.T) {
 	gaps := map[string][]float64{
 		"unimog": {3.85},
@@ -119,13 +119,13 @@ func TestTrucksAxlesStandAsPublished(t *testing.T) {
 // their undersides 460 mm up.
 //
 //	tests: truck
-//	behaviour: trucks stand as clear of the ground as published
+//	behaviour: the Tatra's chassis is 0.41 m off the ground and the Unimog's axles 0.46 m
 //	ft:id=manufacture.truck.trucks_stand_as_clear_of_the_ground_as_published
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestTrucksStandAsClearOfTheGroundAsPublished(t *testing.T) {
 	made, err := tatraRow().made(sow(3))
 	if err != nil {
@@ -148,13 +148,13 @@ func TestTrucksStandAsClearOfTheGroundAsPublished(t *testing.T) {
 // tyres, a cab longer than the truck, and a bonnet above the roof.
 //
 //	tests: truck
-//	behaviour: a truck that cannot stand is refused
+//	behaviour: a truck from an empty seed or with impossible axles, frame, cab or clearance is refused
 //	ft:id=manufacture.truck.a_truck_that_cannot_stand_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestATruckThatCannotStandIsRefused(t *testing.T) {
 	if _, err := hemttRow().made(seed{}); err != errGood {
 		t.Errorf("an unsown seed: got %v, want %v", err, errGood)

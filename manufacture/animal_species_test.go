@@ -37,17 +37,17 @@ func rowNames(t *testing.T, raw []byte) []string {
 // book lists are the rows of the embedded book, each makes a kind, and a
 // name no row has is neither listed nor made.
 //
-//	tests: animal_species
-//	behaviour: animal book species match the rows
+//	tests: EmbeddedAnimalBook, ReadAnimalBook, AnimalBook.Species, AnimalBook.Owner
+//	behaviour: each of ten animal books lists exactly its file's species, and no species it has no row for
 //	ft:id=manufacture.animal_species.animal_book_species_match_the_rows
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestAnimalBookSpeciesMatchTheRows(t *testing.T) {
 	for _, family := range []string{"fish", "bird", "pinniped", "theropod",
-		"squid", "whale", "reptile", "snake", "sauropod", "bovid"} {
+		"squid", "whale", "reptile", "snake", "sauropod", "bovid", "canid"} {
 		t.Run(family, func(t *testing.T) {
 			name, raw, err := EmbeddedAnimalBook(family)
 			if err != nil {
@@ -79,14 +79,14 @@ func TestAnimalBookSpeciesMatchTheRows(t *testing.T) {
 
 // TestNilAnimalBookHasNoSpecies: no book, no species and no owner.
 //
-//	tests: animal_species
-//	behaviour: nil animal book has no species
+//	tests: AnimalBook.Species
+//	behaviour: Species on a nil *AnimalBook returns nil
 //	ft:id=manufacture.animal_species.nil_animal_book_has_no_species
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestNilAnimalBookHasNoSpecies(t *testing.T) {
 	var book *AnimalBook
 	if book.Species() != nil {

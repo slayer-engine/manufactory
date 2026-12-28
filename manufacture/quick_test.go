@@ -75,14 +75,14 @@ func fingerprint(made good) string {
 // both spruces at quick are the trees they were, face for face, at
 // every seed from one to twelve.
 //
-//	tests: quick
-//	behaviour: quick is todays trees
+//	tests: makeOf, good.skins
+//	behaviour: trees from 12 seeds each have the fingerprints recorded for them
 //	ft:id=manufacture.quick.quick_is_todays_trees
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestQuickIsTodaysTrees(t *testing.T) {
 	t.Parallel()
 	for name, want := range todaysTrees {
@@ -100,14 +100,14 @@ func TestQuickIsTodaysTrees(t *testing.T) {
 // of a millionth of a metre here, and a fingerprint must not see that; a
 // corner moved by ten millionths of a metre it must see.
 //
-//	tests: quick
-//	behaviour: a fingerprint sees a micrometre and not the last bits
+//	tests: fingerprint
+//	behaviour: a fingerprint ignores a move of 1e-12 m and changes with one of 1e-5 m
 //	ft:id=manufacture.quick.a_fingerprint_sees_a_micrometre_and_not_the_last_bits
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestAFingerprintSeesAMicrometreAndNotTheLastBits(t *testing.T) {
 	const noise, step = 1e-12, 1e-5
 	made := mustMake(t, "can", 1)

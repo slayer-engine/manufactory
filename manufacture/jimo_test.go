@@ -6,14 +6,14 @@ import "testing"
 
 // TestJIMORegisteredDetailedAndBounded
 //
-//	tests: jimo
-//	behaviour: jimo registered detailed and bounded
+//	tests: kindNamed, makeOf
+//	behaviour: jimo has 600 parts and 6000 faces at least, spans 11.6 across and stays in bounds
 //	ft:id=manufacture.jimo.jimo_registered_detailed_and_bounded
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestJIMORegisteredDetailedAndBounded(t *testing.T) {
 	row, err := kindNamed("jimo")
 	if err != nil {

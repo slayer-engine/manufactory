@@ -9,9 +9,73 @@
 
 # Built things: the kind tree of machines.
 J58           | j58             | - | machines/engines/gas-turbine/turbojet/j58
-A12           | a-12            | - | machines/aircraft/fixed-wing/a-12
+A12           | a-12            | - | machines/vehicles/aircraft/fixed-wing/a-12
 V12           | v12             | - | machines/engines/piston/v12
 TurbineExhibit | turbine-exhibit | - | machines/turbines/axial/turbine-exhibit
+# Vehicles, boats and submarines: a manufacture/vehicles file or a boat
+# made in code each. Poses and variants are options, never rows.
+Boeing7478        | 747-8        | - | machines/vehicles/aircraft/fixed-wing/747-8
+AirbusA380800     | a380-800     | - | machines/vehicles/aircraft/fixed-wing/a380-800
+B1                | b-1          | - | machines/vehicles/aircraft/fixed-wing/b-1
+D21               | d-21         | - | machines/vehicles/aircraft/fixed-wing/d-21
+F104              | f-104        | - | machines/vehicles/aircraft/fixed-wing/f-104
+F14               | f-14         | - | machines/vehicles/aircraft/fixed-wing/f-14
+F15               | f-15         | - | machines/vehicles/aircraft/fixed-wing/f-15
+F22               | f-22         | - | machines/vehicles/aircraft/fixed-wing/f-22
+Mig25             | mig-25       | - | machines/vehicles/aircraft/fixed-wing/mig-25
+Mig29             | mig-29       | - | machines/vehicles/aircraft/fixed-wing/mig-29
+Mig31             | mig-31       | - | machines/vehicles/aircraft/fixed-wing/mig-31
+Su34              | su-34        | - | machines/vehicles/aircraft/fixed-wing/su-34
+Su57              | su-57        | - | machines/vehicles/aircraft/fixed-wing/su-57
+X1                | x-1          | - | machines/vehicles/aircraft/fixed-wing/x-1
+X15               | x-15         | - | machines/vehicles/aircraft/fixed-wing/x-15
+X31               | x-31         | - | machines/vehicles/aircraft/fixed-wing/x-31
+Xb70              | xb-70        | - | machines/vehicles/aircraft/fixed-wing/xb-70
+Yf23              | yf-23        | - | machines/vehicles/aircraft/fixed-wing/yf-23
+Ah1z              | ah-1z        | - | machines/vehicles/aircraft/rotary-wing/ah-1z
+Ka50              | ka-50        | - | machines/vehicles/aircraft/rotary-wing/ka-50
+Mh53e             | mh-53e       | - | machines/vehicles/aircraft/rotary-wing/mh-53e
+CaspianSeaMonster | caspian-sea-monster | - | machines/vehicles/aircraft/ground-effect/caspian-sea-monster
+TomahawkDisplay   | tomahawk-display | - | machines/missiles/tomahawk-display
+ArielAtom4Chassis   | ariel-atom-4-chassis  | - | machines/vehicles/road/cars/ariel-atom-4-chassis
+AutoUnionTypeC      | auto-union-type-c     | - | machines/vehicles/road/cars/auto-union-type-c
+BentleyOldNumberOneSpecial | bentley-old-number-one-special | - | machines/vehicles/road/cars/bentley-old-number-one-special
+DallaraF312Chassis  | dallara-f312-chassis  | - | machines/vehicles/road/cars/dallara-f312-chassis
+FiatS76             | fiat-s76              | - | machines/vehicles/road/cars/fiat-s76
+PackardBentleyMavis | packard-bentley-mavis | - | machines/vehicles/road/cars/packard-bentley-mavis
+Porsche959          | porsche-959           | - | machines/vehicles/road/cars/porsche-959
+ShadowMk1           | shadow-mk1            | - | machines/vehicles/road/cars/shadow-mk1
+ShelbyDaytonaCoupe  | shelby-daytona-coupe  | - | machines/vehicles/road/cars/shelby-daytona-coupe
+WolseleyHornetSpecial | wolseley-hornet-special | - | machines/vehicles/road/cars/wolseley-hornet-special
+ArchiteuthisOrnithopter | architeuthis-ornithopter | - | machines/vehicles/aircraft/ornithopters/architeuthis-ornithopter
+DafXf             | daf-xf       | - | machines/vehicles/road/trucks/daf-xf
+Hemtt             | hemtt        | - | machines/vehicles/road/trucks/hemtt
+Kamaz             | kamaz        | - | machines/vehicles/road/trucks/kamaz
+ScaniaR           | scania-r     | - | machines/vehicles/road/trucks/scania-r
+Tatra             | tatra        | - | machines/vehicles/road/trucks/tatra
+Unimog            | unimog       | - | machines/vehicles/road/trucks/unimog
+Akula             | akula        | - | machines/vehicles/watercraft/submarines/akula
+Alfa              | alfa         | - | machines/vehicles/watercraft/submarines/alfa
+Bowfin            | bowfin       | - | machines/vehicles/watercraft/submarines/bowfin
+Ohio              | ohio         | - | machines/vehicles/watercraft/submarines/ohio
+Oscar             | oscar        | - | machines/vehicles/watercraft/submarines/oscar
+Seawolf           | seawolf      | - | machines/vehicles/watercraft/submarines/seawolf
+Skipjack          | skipjack     | - | machines/vehicles/watercraft/submarines/skipjack
+Typhoon           | typhoon      | - | machines/vehicles/watercraft/submarines/typhoon
+Virginia          | virginia     | - | machines/vehicles/watercraft/submarines/virginia
+Alvin             | alvin        | - | machines/vehicles/watercraft/submersibles/alvin
+DeepseaChallenger | deepsea-challenger | - | machines/vehicles/watercraft/submersibles/deepsea-challenger
+Trieste           | trieste      | - | machines/vehicles/watercraft/submersibles/trieste
+Triton360002      | triton-36000-2 | - | machines/vehicles/watercraft/submersibles/triton-36000-2
+Triton75003       | triton-7500-3  | - | machines/vehicles/watercraft/submersibles/triton-7500-3
+ArcticTender      | arctic-tender | - | machines/vehicles/watercraft/surface/arctic-tender
+Ferry             | ferry        | - | machines/vehicles/watercraft/surface/ferry
+FishingBoat       | fishing-boat | - | machines/vehicles/watercraft/surface/fishing-boat
+Sampan            | sampan       | - | machines/vehicles/watercraft/surface/sampan
+BlackJ            | black-j      | - | machines/vehicles/watercraft/yachts/black-j
+Endeavour1934     | endeavour-1934 | - | machines/vehicles/watercraft/yachts/endeavour-1934
+SideScanSonar     | side-scan-sonar | - | machines/instruments/sonar/side-scan-sonar
+Comanche100       | comanche-100 | - | machines/vehicles/watercraft/yachts/comanche-100
 
 # Conifers the profile book authors by hand. The profiles and their
 # doc give no science name for these four.
@@ -60,6 +124,9 @@ PinusVirginiana      | pinus-virginiana      | Pinus virginiana      | plants/co
 PseudotsugaMenziesii | pseudotsuga-menziesii | Pseudotsuga menziesii | plants/conifers/pseudotsuga-menziesii
 TsugaCanadensis      | tsuga-canadensis      | Tsuga canadensis      | plants/conifers/tsuga-canadensis
 TsugaHeterophylla    | tsuga-heterophylla    | Tsuga heterophylla    | plants/conifers/tsuga-heterophylla
+
+# Citrus: trees kept in a tub, from the citrus book.
+CitrusLimon | citrus-limon | Citrus limon | plants/citrus/citrus-limon
 
 # Seasonal plants: the profile book's rows. A row that gives no
 # binomial (a genus or a habit, such as alder) has no science name here.
@@ -694,6 +761,9 @@ Shoebill                   | shoebill                   | Balaeniceps rex       
 WhiteTailedTropicbird      | white-tailed-tropicbird    | Phaethon lepturus          | animals/vertebrates/dinosaurs/theropods/birds/white-tailed-tropicbird
 WhiteTern                  | white-tern                 | Gygis alba                 | animals/vertebrates/dinosaurs/theropods/birds/white-tern
 YellowLeggedGull           | yellow-legged-gull         | Larus michahellis          | animals/vertebrates/dinosaurs/theropods/birds/yellow-legged-gull
+# The young kea is the kea's own species, whose name one thing may claim.
+Kea                        | kea                        | Nestor notabilis           | animals/vertebrates/dinosaurs/theropods/birds/kea
+KeaYoung                   | kea-young                  | -                          | animals/vertebrates/dinosaurs/theropods/birds/kea-young
 
 # Pinnipeds. The rows give no science name.
 HarborSeal                 | harbor-seal                | -                          | animals/vertebrates/mammals/pinnipeds/harbor-seal
@@ -706,6 +776,8 @@ Walrus                     | walrus                     | -                     
 Allosaurus                 | allosaurus                 | -                          | animals/vertebrates/dinosaurs/theropods/allosaurus
 HumboldtSquid              | humboldt-squid             | -                          | animals/molluscs/squid/humboldt-squid
 Orca                       | orca                       | -                          | animals/vertebrates/mammals/whales/orca
+CommonDolphin              | common-dolphin             | Delphinus delphis          | animals/vertebrates/mammals/whales/common-dolphin
+BottlenoseDolphin          | bottlenose-dolphin         | Tursiops truncatus         | animals/vertebrates/mammals/whales/bottlenose-dolphin
 Pliosaur                   | pliosaur                   | -                          | animals/vertebrates/reptiles/pliosaurs/pliosaur
 Purussaurus                | purussaurus                | -                          | animals/vertebrates/reptiles/crocodylians/purussaurus
 Hatzegopteryx              | hatzegopteryx              | -                          | animals/vertebrates/reptiles/pterosaurs/hatzegopteryx
@@ -725,6 +797,15 @@ BrachiosaurusAltithorax    | brachiosaurus-altithorax   | Brachiosaurus altithor
 
 # The antelopes.
 Nilgai                     | nilgai                     | Boselaphus tragocamelus    | animals/vertebrates/mammals/bovids/nilgai
+
+# The dogs. The red one is the black one's own species, whose name one
+# thing may claim.
+MiniaturePinscherBlack     | miniature-pinscher-black   | Canis familiaris           | animals/vertebrates/mammals/canids/miniature-pinscher-black
+MiniaturePinscherRed       | miniature-pinscher-red     | -                          | animals/vertebrates/mammals/canids/miniature-pinscher-red
+
+# The people: a line of people.yaml each. All are one species, whose name one
+# thing may claim, so none of them claims it.
+AdultHumanMaleCaptain      | adult-human-male-captain   | -                          | animals/vertebrates/mammals/primates/human/adult-human-male-captain
 
 # The fern and the kelp. The fern is a generic authored fern, with no
 # science name. The kelp profile names its species as genus and

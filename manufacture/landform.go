@@ -110,7 +110,18 @@ func (row landformMaker) elevation(radius, angle float64, from seed) float64 {
 	phase := 2 * math.Pi * from.draw(3, 0, 0)
 	lobes := 3 + int(from.draw(3, 0, 1)*4)
 	rough := 1 - macroValue("landform-roughness-share")*u*(1-u)*(1+math.Cos(float64(lobes)*angle+phase))
-	relief := 1 - spec.Ruggedness*.22*math.Sin(math.Pi*u)*(0.5+0.25*math.Sin(37*angle+u*11+phase)+0.25*math.Sin(83*angle-u*29+phase))
+	relief := 1.0
+	// Wind the drainage channels gently down the face. Cut into
+	// the existing slope only, tapering to zero at the rim and foot.
+	if spec.Ruggedness > 0 {
+		x, z := math.Cos(angle), math.Sin(angle)
+		wind := noise.Gradient(from.number, 3*x, 3*z, u*4)
+		// A low frequency watershed splits into smaller tributaries.
+		ridge := noise.Gradient(from.number+1, 4*x+wind, 4*z+wind, u*2)
+		branch := noise.Gradient(from.number+2, 13*x+2*wind, 13*z+2*wind, u*6)
+		gully := math.Exp(-14 * ridge * ridge)
+		relief -= spec.Ruggedness * math.Sin(math.Pi*u) * (.11 + .26*gully + .10*branch)
+	}
 	return h * math.Pow(1-u, macroValue("landform-exponent")) * rough * relief
 }
 
@@ -124,7 +135,7 @@ func (row landformMaker) madeAt(from seed, detail string) (good, error) {
 		return good{}, err
 	}
 	if row.spec.Ruggedness > 0 {
-		steps = max(steps, 36)
+		steps = max(steps, 56)
 	}
 	skins := row.surfaces(from, steps)
 	made := good{dressed: looks{
@@ -194,12 +205,19 @@ func (row landformMaker) surfaces(from seed, steps int) map[slot]surface {
 	for i, p := range previous {
 		all = append(all, face{maths.Vec{}, p, previous[(i+1)%around]})
 	}
+	radius, height := spec.Radius.InMetres(), spec.Height.InMetres()
 	skins := map[slot]surface{}
 	for _, triangle := range all {
 		centre := triangle[0].Add(triangle[1]).Add(triangle[2]).Scale(1.0 / 3)
 		material := slot(0)
-		if spec.Style == MountainMassif && centre.Y > spec.Height.InMetres()*.68 {
-			material = 1
+		if spec.Style == MountainMassif && centre.Y > 0 {
+			snow := .68
+			if spec.Ruggedness > 0 {
+				snow += .15 * spec.Ruggedness * noise.Gradient(from.number, centre.X*22/radius, centre.Y*12/height, centre.Z*22/radius)
+			}
+			if centre.Y > height*snow {
+				material = 1
+			}
 		}
 		if spec.Style == CalderaVolcano && math.Hypot(centre.X,
 			centre.Z) < spec.CraterRadius.InMetres()*.36 && centre.Y > 0 {
@@ -220,8 +238,10 @@ type landformStrata struct {
 // warped by noise.
 func (paint landformStrata) At(p maths.Vec) maths.Light {
 	x, y, z := p.X/paint.radius, p.Y/paint.height, p.Z/paint.radius
-	fault := noise.Gradient(paint.seed, x*18, y*25, z*18)
-	grit := noise.Gradient(paint.seed+1, x*140, y*110, z*140)
-	bands := .5 + .5*math.Sin(y*110+fault*6)
-	return maths.RGB(.12+.20*bands+.03*grit, .115+.15*bands+.025*grit, .11+.11*bands+.02*grit)
+	fault := noise.Gradient(paint.seed, x*5, y*4, z*5)
+	vein := noise.Gradient(paint.seed+1, x*32, y*47+fault*3, z*32)
+	grit := noise.Gradient(paint.seed+2, x*137, y*104, z*137)
+	bands := math.Sin(y*84 + fault*4 + vein)
+	light := 1 + .44*fault + .24*vein + .16*grit + .07*bands
+	return maths.RGB(.246, .219, .187).Scale(light)
 }

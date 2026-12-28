@@ -162,9 +162,11 @@ func (profile Profile) twigLeaves(plan *plantCellPlan, from branching.Seed,
 	for rank := range profile.LeafPairs {
 		share := float64(rank+spaceOne) / float64(profile.LeafPairs+spaceOne)
 		at := root.Add(direction.Scale(length * share))
-		for _, side := range []float64{-spaceOne, spaceOne} {
+		for flank, side := range []float64{-spaceOne, spaceOne} {
 			local := maths.V(side, profile.value("leaf-lift"),
 				from.Swing(growing, rank, spaceZero)*profile.value("leaf-turn-variation")).Unit()
+			// Paired leaves share a node, but develop independent twists.
+			blade.twist = from.Swing(growing, rank, flank+spaceOne) * profile.value("leaf-turn-variation")
 			along := frame.Out(local)
 			pose := maths.NewSubspace(at, maths.Upright(along), spaceOne)
 			plan.blades = append(plan.blades, plantBlade{shape: blade, pose: pose})
@@ -194,7 +196,9 @@ func (profile Profile) rosetteBlade(plan *plantCellPlan,
 		at = at.Sub(maths.YAxis.Scale(profile.value("skirt-drop")))
 	}
 	pose := maths.NewSubspace(at, maths.Upright(along), spaceOne)
-	plan.blades = append(plan.blades, plantBlade{shape: profile.blade(), pose: pose, dry: dry})
+	blade := profile.blade()
+	blade.twist = math.Sin(turn) * profile.value("leaf-turn-variation")
+	plan.blades = append(plan.blades, plantBlade{shape: blade, pose: pose, dry: dry})
 }
 
 // physical encloses every blade and twig, without building a finer leaf mesh.

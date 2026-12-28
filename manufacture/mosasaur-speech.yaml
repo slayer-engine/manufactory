@@ -1,0 +1,7 @@
+# What a mosasaur does for the sounds of speech: a jaw, in radians, and a tongue.
+# Its lips are scales and ride on the bone, and it has no brows. This is about the
+# least that a creature can say of itself; bioforms/speech has the rest.
+jaw: {control: gape, talks: 0.34, most: 0.89}
+tongue: {reach: tongue-reach, lift: tongue-lift, share: 0.5}
+lives:
+  blink: {eye-blink: 1}

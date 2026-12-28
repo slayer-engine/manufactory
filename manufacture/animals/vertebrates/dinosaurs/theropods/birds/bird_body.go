@@ -119,6 +119,7 @@ func (body *birdBody) barePieces() []birdPiece {
 // parts, the small coverts of the wings, and every feather.
 func (body *birdBody) skinPieces() []birdPiece {
 	pieces := append(body.barePieces(), body.wingPieces()...)
+	pieces = append(pieces, body.parrotUnderwing()...)
 	for _, feather := range body.feathers {
 		pieces = append(pieces, birdPiece{bone: feather.name,
 			region: birdRegionOf(feather.group),

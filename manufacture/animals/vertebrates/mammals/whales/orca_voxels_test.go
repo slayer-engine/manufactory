@@ -26,14 +26,14 @@ func castOrca(t *testing.T) *Voxels {
 // rolling, the bound voxset fills the box the skin fills, to within two
 // voxels each way; and, the anti-test, that the voxset at rest does not.
 //
-//	tests: orca_voxels
-//	behaviour: the voxels stand where the skin stands
+//	tests: Voxels.Performing, Voxels.Grid, Voxels.Middle
+//	behaviour: mid-breach the orca's voxels come apart and fill the skin's box to within two voxels
 //	ft:id=manufacture.orca_voxels.the_voxels_stand_where_the_skin_stands
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-08
 func TestTheVoxelsStandWhereTheSkinStands(t *testing.T) {
 	v := castOrca(t)
 	set, err := v.Performing(MoveBreach)
@@ -67,14 +67,14 @@ func TestTheVoxelsStandWhereTheSkinStands(t *testing.T) {
 // TestAVoxelTurnsWithTheBody checks that at launch, the body pitched 70
 // degrees up, the voxel at the body's middle points that way too.
 //
-//	tests: orca_voxels
-//	behaviour: a voxel turns with the body
+//	tests: Voxels.posesAt, orcaSeconds
+//	behaviour: at launch the voxel by the orca's middle points up at the launch angle
 //	ft:id=manufacture.orca_voxels.a_voxel_turns_with_the_body
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-08
 func TestAVoxelTurnsWithTheBody(t *testing.T) {
 	v := castOrca(t)
 	nearest, far := 0, math.Inf(1)
@@ -92,14 +92,14 @@ func TestAVoxelTurnsWithTheBody(t *testing.T) {
 
 // Anti-test: the voxset refuses a move the orca does not know.
 //
-//	tests: orca_voxels
-//	behaviour: the voxels refuse a move they do not know
+//	tests: Voxels.Performing
+//	behaviour: voxels asked to perform a moonwalk refuse it
 //	ft:id=manufacture.orca_voxels.the_voxels_refuse_a_move_they_do_not_know
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-08
 func TestTheVoxelsRefuseAMoveTheyDoNotKnow(t *testing.T) {
 	if _, err := castOrca(t).Performing("moonwalk"); !errors.Is(err, errOrcaMove) {
 		t.Errorf("an unknown move gave %v, want errOrcaMove", err)

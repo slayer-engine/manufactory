@@ -86,6 +86,7 @@ func (row groundObservatory) madeAt(from seed, detail string) (good, error) {
 	if row.survey != nil {
 		bounds = row.survey.facilityBounds(row)
 	}
+	assembly.roundOff()
 	made, err := assembly.finish(bounds)
 	if err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one
@@ -142,5 +143,11 @@ func groundMirror(name string) *thing.Material {
 // groundPaint is an authored neutral surface, not measured coating data.
 func groundPaint(name, choice string) *thing.Material {
 	shade := groundValue(choice)
-	return plain(name, shade, shade, shade)
+	paint := plain(name, shade, shade, shade)
+	// Enamel on the tube is glossier than the weathered exterior.
+	paint.Gloss, paint.Satin = .21, .54
+	if choice == "tube-reflectance" {
+		paint.Gloss, paint.Satin = .37, .34
+	}
+	return paint
 }

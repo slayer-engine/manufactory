@@ -10,14 +10,14 @@ import (
 
 // TestDiagnosticPrintLegacyFoliageSamples
 //
-//	tests: legacy_foliage_sample
-//	behaviour: diagnostic print legacy foliage samples
+//	tests: foliageSpray.skin, newTube
+//	behaviour: corner points of six faces from three styles of 16-count spray are printed
 //	ft:id=manufacture.legacy_foliage_sample.diagnostic_print_legacy_foliage_samples
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestDiagnosticPrintLegacyFoliageSamples(t *testing.T) {
 	axis, err := newTube(measure.Metres(1), measure.Metres(.1), measure.Metres(.02))
 	if err != nil {

@@ -29,19 +29,14 @@ parts:
       - [6.664,0.5412,0.571,1.7035]
       - [7.497,0.5082,0.6239,1.6054]
       - [8.33,0.4752,0.6767,1.5072]
+  # A windscreen, a hood that hinges at the side, and a fairing: two bows.
   - name: airframe/canopy
-    shape: body
-    finish: glass
-    sections:
-      - [-4.998,0.048,1.39,1.469]
-      - [-4.6648,0.1968,1.39,1.7376]
-      - [-4.3316,0.3456,1.39,2.0062]
-      - [-3.8984,0.4128,1.39,2.0931]
-      - [-3.4653,0.48,1.39,2.18]
-      - [-3.0321,0.4464,1.39,1.9944]
-      - [-2.599,0.4128,1.39,1.8087]
-      - [-2.1325,0.2352,1.39,1.6309]
-      - [-1.666,0.0576,1.39,1.4532]
+    shape: canopy
+    finish: clear-glass
+    canopy: {body: airframe/fuselage, from: -5.02, peak: -3.75, to: -2.00, top: 2.16, wide: 0.42}
+  - name: airframe/cockpit
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/fuselage, sight: reflector, bows: [-4.42,-2.95]}
   - name: surfaces/straight-stub-wings
     shape: foil
     panels: {along: 5, around: 14}

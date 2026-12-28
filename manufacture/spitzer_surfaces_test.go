@@ -6,14 +6,14 @@ import "testing"
 
 // TestSpitzerRefusesMalformedAndUnknownCellSurfaces
 //
-//	tests: spitzer_surfaces
-//	behaviour: spitzer refuses malformed and unknown cell surfaces
+//	tests: KindNamed, Make, good.PartCount
+//	behaviour: broken yaml or an unknown cell material stops Spitzer, leaving no parts
 //	ft:id=manufacture.spitzer_surfaces.spitzer_refuses_malformed_and_unknown_cell_surfaces
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSpitzerRefusesMalformedAndUnknownCellSurfaces(t *testing.T) {
 	before := spitzerSurfaceRaw
 	t.Cleanup(func() { spitzerSurfaceRaw = before })

@@ -8,6 +8,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/slayer-engine/manufactory/bioforms/muscle"
 	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/scene/thing"
@@ -203,7 +204,7 @@ func TestTheFeetStandOnTheGround(t *testing.T) {
 // TestThereIsAirUnderTheBelly: the legs are legs, not a wall of flesh
 // that the melting of muscle into muscle has filled in.
 //
-//	tests: body.field
+//	tests: muscle.Body.Field
 //	behaviour: the space between the legs and under the belly is empty
 //	anti-test of: TestTheFeetStandOnTheGround
 //	ft:id=manufacture.bovids.air_under_belly
@@ -216,11 +217,11 @@ func TestThereIsAirUnderTheBelly(t *testing.T) {
 	flesh := bull(t, Standing)
 	for _, at := range []maths.Vec{maths.V(-.2, .5, 0), maths.V(.23, .4, 0),
 		maths.V(-.65, .4, 0), maths.V(-.2, .3, .11), maths.V(.6, .8, 0)} {
-		if out := flesh.field(at); out <= 0 {
+		if out := flesh.Field(at); out <= 0 {
 			t.Errorf("there is flesh at %v", at)
 		}
 	}
-	if in := flesh.field(maths.V(0, 1.05, 0)); in >= 0 {
+	if in := flesh.Field(maths.V(0, 1.05, 0)); in >= 0 {
 		t.Errorf("there is no flesh in the middle of the chest: %v", in)
 	}
 }
@@ -228,7 +229,7 @@ func TestThereIsAirUnderTheBelly(t *testing.T) {
 // TestTheTwoSidesMatch: standing square, the right side is the left's
 // reflection.
 //
-//	tests: bodyOf, body.field, muscleOf
+//	tests: bodyOf, muscle.Lay, muscle.Body.Field
 //	behaviour: the standing body is the same on both sides
 //	ft:id=manufacture.bovids.sides_match
 //	ft:role=property
@@ -240,7 +241,7 @@ func TestTheTwoSidesMatch(t *testing.T) {
 	flesh := bull(t, Standing)
 	for i := range 400 {
 		at := maths.V(-1+.0055*float64(i), .1+.004*float64(i%380), .02+.0009*float64(i%300))
-		if d := flesh.field(at) - flesh.field(across(at)); math.Abs(d) > 1e-9 {
+		if d := flesh.Field(at) - flesh.Field(across(at)); math.Abs(d) > 1e-9 {
 			t.Fatalf("at %v the sides differ by %v", at, d)
 		}
 	}
@@ -249,7 +250,7 @@ func TestTheTwoSidesMatch(t *testing.T) {
 // TestWatchingTurnsTheHeadAndLeavesTheHips: the pose moves what it says
 // it moves and nothing else.
 //
-//	tests: Profile.stand, stance.on
+//	tests: muscle.Stand, muscle.Stance.On
 //	behaviour: watching turns the head to the left and does not move the hips
 //	anti-test of: TestTheTwoSidesMatch
 //	ft:id=manufacture.bovids.watching_turns_head
@@ -259,23 +260,23 @@ func TestTheTwoSidesMatch(t *testing.T) {
 //	ft:objective=none
 //	added: 2026-12-21
 func TestWatchingTurnsTheHeadAndLeavesTheHips(t *testing.T) {
-	stood := bull(t, watching).stood
-	head, err := stood.on("head", true)
+	stood := bull(t, watching).Stood
+	head, err := stood.On("head", true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	nose := maths.V(1.16, 1.48, 0)
-	if z := head.frame.Apply(nose).Z; z > -.2 {
+	if z := head.Frame.Apply(nose).Z; z > -.2 {
 		t.Errorf("the nose is at z %.3f, not to the left", z)
 	}
-	trunk, err := stood.on("trunk", true)
+	trunk, err := stood.On("trunk", true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if hip := maths.V(-.6, 1.04, .09); !trunk.frame.Apply(hip).Near(hip, 1e-12) {
+	if hip := maths.V(-.6, 1.04, .09); !trunk.Frame.Apply(hip).Near(hip, 1e-12) {
 		t.Error("the hips moved")
 	}
-	if _, err := stood.on("wing", true); err == nil {
+	if _, err := stood.On("wing", true); err == nil {
 		t.Error("a bone the animal does not have was found")
 	}
 }
@@ -283,7 +284,7 @@ func TestWatchingTurnsTheHeadAndLeavesTheHips(t *testing.T) {
 // TestAPosedPointKnowsWhereItRested: the paint is laid by rest places, so
 // skin on the turned head must find its way back to the drawn head.
 //
-//	tests: motion.back, body.rest
+//	tests: muscle.Motion.Back, muscle.Body.Rest
 //	behaviour: a point carried by the pose is taken back to where it was
 //	ft:id=manufacture.bovids.rest_places
 //	ft:role=correctness
@@ -293,16 +294,16 @@ func TestWatchingTurnsTheHeadAndLeavesTheHips(t *testing.T) {
 //	added: 2026-12-21
 func TestAPosedPointKnowsWhereItRested(t *testing.T) {
 	flesh := bull(t, watching)
-	head, err := flesh.stood.on("head", true)
+	head, err := flesh.Stood.On("head", true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	cheek := maths.V(.945, 1.56, .055)
-	posed := head.frame.Apply(cheek)
-	if back := head.back(posed); !back.Near(cheek, 1e-9) {
+	posed := head.Frame.Apply(cheek)
+	if back := head.Back(posed); !back.Near(cheek, 1e-9) {
 		t.Errorf("the head's own motion undone gives %v, not %v", back, cheek)
 	}
-	if rest := flesh.rest(posed); !rest.Near(cheek, .02) {
+	if rest := flesh.Rest(posed); !rest.Near(cheek, .02) {
 		t.Errorf("the cheek rested at %v, not %v", rest, cheek)
 	}
 }
@@ -310,7 +311,7 @@ func TestAPosedPointKnowsWhereItRested(t *testing.T) {
 // TestAMarkingDoesNotStayBehindWhenTheHeadTurns: were the coat painted by
 // where the skin is now, the cheek's spot would be left in the air.
 //
-//	tests: body.rest, coat.At
+//	tests: muscle.Body.Rest, coat.At
 //	behaviour: the white cheek spot moves with the head
 //	anti-test of: TestAPosedPointKnowsWhereItRested
 //	ft:id=manufacture.bovids.marking_follows_head
@@ -322,12 +323,12 @@ func TestAPosedPointKnowsWhereItRested(t *testing.T) {
 func TestAMarkingDoesNotStayBehindWhenTheHeadTurns(t *testing.T) {
 	flesh := bull(t, watching)
 	worn := coatOf(flesh.profile.Coat, 7)
-	head, err := flesh.stood.on("head", true)
+	head, err := flesh.Stood.On("head", true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	spot := head.frame.Apply(maths.V(.945, 1.56, .058))
-	right := worn.At(flesh.rest(spot)).Luminance()
+	spot := head.Frame.Apply(maths.V(.945, 1.56, .058))
+	right := worn.At(flesh.Rest(spot)).Luminance()
 	wrong := worn.At(spot).Luminance()
 	if right < 3*wrong {
 		t.Errorf("the spot is %.3f by its rest place and %.3f by its posed one", right, wrong)
@@ -419,7 +420,7 @@ func TestEveryPartIsClosed(t *testing.T) {
 
 // TestTheHairIsRootedOnTheSkin: no strand floats and none is lost inside.
 //
-//	tests: body.hair, body.surface
+//	tests: body.hair, muscle.Body.Surface
 //	behaviour: every strand has a root in the skin and a tip out of it
 //	anti-test of: TestEveryPartIsClosed
 //	ft:id=manufacture.bovids.hair_rooted
@@ -442,18 +443,18 @@ func TestTheHairIsRootedOnTheSkin(t *testing.T) {
 			t.Errorf("%s: only %d of 60 strands grew", row.Name, len(points)/corners)
 		}
 		for at := 0; at < len(points); at += corners {
-			if out := flesh.field(points[at]); out > .001 {
+			if out := flesh.Field(points[at]); out > .001 {
 				t.Fatalf("%s: a root is %.4f m off the skin", row.Name, out)
 			}
-			if out := flesh.field(points[at+corners-1]); out < .002 {
+			if out := flesh.Field(points[at+corners-1]); out < .002 {
 				t.Fatalf("%s: a tip is in the skin: %.4f m", row.Name, out)
 			}
 		}
 	}
-	if _, ok := flesh.surface(maths.V(0, 3, 0), maths.V(0, 1, 0)); ok {
+	if _, ok := flesh.Surface(maths.V(0, 3, 0), maths.V(0, 1, 0)); ok {
 		t.Error("a hair was rooted in the air")
 	}
-	if _, ok := flesh.surface(maths.V(0, 1.05, 0), maths.V(1, 0, 0)); ok {
+	if _, ok := flesh.Surface(maths.V(0, 1.05, 0), maths.V(1, 0, 0)); ok {
 		t.Error("a hair was rooted deep in the chest")
 	}
 }
@@ -489,7 +490,7 @@ func TestTheSeedPicksTheSize(t *testing.T) {
 // TestTheSameSeedMakesTheSameBull: nothing in the making is left to
 // chance or to the order the processors finish in.
 //
-//	tests: body.skin, each
+//	tests: body.skin
 //	behaviour: two makings of the same skin are the same corner for corner
 //	anti-test of: TestTheSeedPicksTheSize
 //	ft:id=manufacture.bovids.same_seed_same_bull
@@ -568,7 +569,7 @@ func TestAGrowthThatCannotBeMeshedSaysWhich(t *testing.T) {
 			p.Hair[0].Count = 0
 		}},
 		{"skin", func(p *Profile) {
-			p.Flesh = append([]fleshRow{}, p.Flesh...)
+			p.Flesh = append([]muscle.Row{}, p.Flesh...)
 			p.Flesh[0].Over = math.NaN()
 		}},
 	} {
@@ -616,10 +617,5 @@ func TestAnEarIsDarkAtItsTipAndPaleWithin(t *testing.T) {
 		if tip := at(worn, .98); tip > .04 {
 			t.Errorf("a tip is %.3f", tip)
 		}
-	}
-	centre := muscle{along: maths.V(1, 0, 0), up: maths.V(0, 1, 0), side: maths.V(0, 0, 1),
-		long: 1, start: [2]float64{.2, .1}, end: [2]float64{.2, .1}}
-	if got := centre.distance(maths.V(.5, 0, 0)); got != -.1 {
-		t.Errorf("the middle of a muscle is %v in, want its lesser half", got)
 	}
 }

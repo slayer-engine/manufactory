@@ -41,6 +41,11 @@ func (row summitInstrument) radioMount(assembly *instrumentAssembly) {
 	pose := maths.NewSubspace(maths.YAxis.Scale(pier-arm),
 		maths.Identity, spaceOne)
 	assembly.add(frame, pose, spaceStructure)
+	// The elevation axle crosses the yoke and passes behind the bowl.
+	half := (frame.width - arm) * spaceHalf
+	axle := maths.YAxis.Scale(row.Seat)
+	assembly.rod(axle.Add(maths.XAxis.Scale(-half)),
+		axle.Add(maths.XAxis.Scale(half)), arm*spaceHalf, spaceStructure)
 }
 
 // twinMount supports two outside tubes on a shared central polar head.

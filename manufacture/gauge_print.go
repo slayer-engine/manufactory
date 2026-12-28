@@ -54,12 +54,57 @@ const (
 	ballReach = 0.25
 )
 
+// markRoom is how far past its own bounds a mark's box reaches, in
+// millimetres. Picked, 2026-12-23: a micron, a thousand times the slack
+// that artwork counts an edge by, and far under any place that matters.
+const markRoom = 1e-3
+
+// laidMark is a mark and the box round it, from its low corner to its
+// high one, outside which the mark covers nothing.
+type laidMark struct {
+	mark      artwork.Mark
+	low, high artwork.Point
+}
+
+// layMarks is marks with their boxes round them. A print is asked for its
+// colour at every ray that meets it, and a dial has a hundred marks, each
+// letter a hundred strokes: the box says at once that a mark is not near.
+func layMarks(marks ...artwork.Mark) []laidMark {
+	laid := make([]laidMark, len(marks))
+	for i, mark := range marks {
+		low, high := mark.Bounds()
+		laid[i] = laidMark{mark: mark,
+			low:  artwork.Point{X: low.X - markRoom, Y: low.Y - markRoom},
+			high: artwork.Point{X: high.X + markRoom, Y: high.Y + markRoom}}
+	}
+	return laid
+}
+
+// covers is whether the mark covers a place, as artwork says it.
+func (laid laidMark) covers(at artwork.Point) bool {
+	if at.X < laid.low.X || at.X > laid.high.X ||
+		at.Y < laid.low.Y || at.Y > laid.high.Y {
+		return false
+	}
+	return laid.mark.Covers(at)
+}
+
 // printedInk is some marks, the colour they are printed in, and
 // where their artwork's origin lies on the instrument's plane.
 type printedInk struct {
-	marks  []artwork.Mark
+	marks  []laidMark
 	colour maths.Light
 	lies   artwork.Point
+}
+
+// covers is whether any of the ink's marks covers a place on its artwork.
+func (ink printedInk) covers(at artwork.Point) bool {
+	for i := range ink.marks {
+		if ink.marks[i].covers(at) {
+			return true
+		}
+	}
+	return false
 }
 
 // printedFlat is flat artwork on a part: the ground where nothing is
@@ -80,7 +125,7 @@ func (print printedFlat) At(point maths.Vec) maths.Light {
 			X: point.X/gaugeMetre + print.origin.X - ink.lies.X,
 			Y: point.Y/gaugeMetre + print.origin.Y - ink.lies.Y,
 		}
-		if artwork.Covered(ink.marks, place) {
+		if ink.covers(place) {
 			return ink.colour
 		}
 	}
@@ -131,8 +176,8 @@ func flatPrint(made cluster.Instrument, part gaugeSolid,
 			continue
 		}
 		for _, group := range each.Printed {
-			inks = append(inks, printedInk{marks: group.Marks,
-				lies: each.At})
+			inks = append(inks, printedInk{
+				marks: layMarks(group.Marks...), lies: each.At})
 			roles = append(roles, group.Role)
 		}
 	}
@@ -436,7 +481,7 @@ func chartPrint(made cluster.Instrument, chart cluster.Chart,
 	roles := []string{printRole(chart.Ground, cluster.RoleFace)}
 	var inks []printedInk
 	draw := func(role string, marks ...artwork.Mark) {
-		inks = append(inks, printedInk{marks: marks})
+		inks = append(inks, printedInk{marks: layMarks(marks...)})
 		roles = append(roles, printRole(role, ink))
 	}
 	for _, word := range chart.Words {

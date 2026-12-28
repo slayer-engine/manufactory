@@ -52,14 +52,14 @@ func spruceOf(t *testing.T) []part {
 
 // every part of a grown thing is a sound surface on its own.
 //
-//	tests: grow
-//	behaviour: every part of a spruce and a fern is sound
+//	tests: surface.meshed, part.skin
+//	behaviour: every spruce and fern part meshes, and every round one is a sound solid
 //	ft:id=manufacture.grow.every_part_of_a_spruce_and_a_fern_is_sound
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestEveryPartOfASpruceAndAFernIsSound(t *testing.T) {
 	things := map[string][]part{
 		"a spruce": spruceOf(t),
@@ -107,14 +107,14 @@ func fernOf(t *testing.T, number uint64) []part {
 // a fern, in the order it is grown: its crown, then each frond's stalk
 // followed by that frond's leaflets.
 //
-//	tests: grow
-//	behaviour: a fern is a crown of fronds of leaflets
+//	tests: inScene
+//	behaviour: a fern is a stub crown and level fronds rising from it, each a stalk with its leaflets
 //	ft:id=manufacture.grow.a_fern_is_a_crown_of_fronds_of_leaflets
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAFernIsACrownOfFrondsOfLeaflets(t *testing.T) {
 	parts := fernOf(t, 3)
 	if want := 1 + fronds*(1+leaflets); len(parts) != want {
@@ -206,14 +206,14 @@ func frondUnlike(stalk part, blades []part) string {
 
 // TestTheSameSeedIsTheSameFernAndAnotherIsNot
 //
-//	tests: grow
-//	behaviour: the same seed is the same fern and another is not
+//	tests: grownParts, fernGrowth
+//	behaviour: one seed grows the same fern, and another changes at least half its parts
 //	ft:id=manufacture.grow.the_same_seed_is_the_same_fern_and_another_is_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestTheSameSeedIsTheSameFernAndAnotherIsNot(t *testing.T) {
 	one, same, other := fernOf(t, 3), fernOf(t, 3), fernOf(t, 4)
 	differ := 0
@@ -234,14 +234,14 @@ func TestTheSameSeedIsTheSameFernAndAnotherIsNot(t *testing.T) {
 // fronds do not share their leaflets' numbers: a part carried at a
 // place grows from a seed of its own, sprouted from its carrier's.
 //
-//	tests: grow
-//	behaviour: fronds of one fern differ
+//	tests: grownParts, fernGrowth
+//	behaviour: the first leaflets of two fronds differ in size
 //	ft:id=manufacture.grow.fronds_of_one_fern_differ
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestFrondsOfOneFernDiffer(t *testing.T) {
 	parts := fernOf(t, 3)
 	first, second := parts[2], parts[2+1+leaflets]
@@ -254,14 +254,14 @@ func TestFrondsOfOneFernDiffer(t *testing.T) {
 // unit at the row, the index and the place kept for sprouts, widened
 // to the whole number it came from.
 //
-//	tests: grow
-//	behaviour: a sprout is drawn from its row and index
+//	tests: unit, seed.sprout
+//	behaviour: a sprout's seed is the one drawn from its parent's number, row and index
 //	ft:id=manufacture.grow.a_sprout_is_drawn_from_its_row_and_index
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestASproutIsDrawnFromItsRowAndIndex(t *testing.T) {
 	const number, row, index = 6, 2, 5
 	scaled := uint64(unit(number, row, index, 3) * (1 << 53))
@@ -273,14 +273,14 @@ func TestASproutIsDrawnFromItsRowAndIndex(t *testing.T) {
 
 // TestASproutIsASeedOfItsOwn
 //
-//	tests: grow
-//	behaviour: a sprout is a seed of its own
+//	tests: sow, seed.sprout, seed.made
+//	behaviour: 25 sprouts are each sown, repeatable and different from each other and the parent
 //	ft:id=manufacture.grow.a_sprout_is_a_seed_of_its_own
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestASproutIsASeedOfItsOwn(t *testing.T) {
 	from := sow(6)
 	seen := map[seed]bool{from: true}
@@ -305,14 +305,14 @@ func TestASproutIsASeedOfItsOwn(t *testing.T) {
 // a thing carried in a scaled place is that much bigger all through:
 // its parts carry the scale, and so does everything they carry.
 //
-//	tests: grow
-//	behaviour: what is carried takes its carriers scale
+//	tests: grownParts
+//	behaviour: a carrier at scale 2 puts every carried part at twice the size and distance
 //	ft:id=manufacture.grow.what_is_carried_takes_its_carriers_scale
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestWhatIsCarriedTakesItsCarriersScale(t *testing.T) {
 	grown, err := fernGrowth(fronds, leaflets)
 	if err != nil {
@@ -339,14 +339,14 @@ func TestWhatIsCarriedTakesItsCarriersScale(t *testing.T) {
 
 // TestALimbThatCannotBeIsRefused
 //
-//	tests: grow
-//	behaviour: a limb that cannot be is refused
+//	tests: newSleeve
+//	behaviour: limbs and sleeves with impossible pieces, spans, droops, joints or cuts are refused
 //	ft:id=manufacture.grow.a_limb_that_cannot_be_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestALimbThatCannotBeIsRefused(t *testing.T) {
 	fine := mustCut(t, 5)
 	taper := []joint{{OfGirth: 1}, {OfGirth: 0.5}}
@@ -413,14 +413,14 @@ func TestALimbThatCannotBeIsRefused(t *testing.T) {
 
 // TestAGrowthThatCannotBeIsRefused
 //
-//	tests: grow
-//	behaviour: a growth that cannot be is refused
+//	tests: newGrowth, spruceGrowth
+//	behaviour: a growth with no stem, or carrying nothing anywhere, is refused
 //	ft:id=manufacture.grow.a_growth_that_cannot_be_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAGrowthThatCannotBeIsRefused(t *testing.T) {
 	if _, err := newGrowth(limb{}); !errors.Is(err, errGrowth) {
 		t.Errorf("a growth with no stem: %v, not %v", err, errGrowth)
@@ -439,14 +439,14 @@ func TestAGrowthThatCannotBeIsRefused(t *testing.T) {
 // a limb droops toward the ground, piece by piece, and its pieces
 // join end to end.
 //
-//	tests: grow
-//	behaviour: a limb droops and its pieces join
+//	tests: newSleeve, spaceAlong, limbAlong, inScene
+//	behaviour: a drooping limb's three equal pieces join end to end, each lower than the last
 //	ft:id=manufacture.grow.a_limb_droops_and_its_pieces_join
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestALimbDroopsAndItsPiecesJoin(t *testing.T) {
 	fine := mustCut(t, 4)
 	skin, err := newSleeve([]joint{{OfGirth: 1}, {OfGirth: 0.8},
@@ -520,14 +520,14 @@ func (sizeless) At(on size, _, _ int, _ branching.Draws) (place, error) {
 // whatever goes wrong while a thing grows comes back as the error it
 // was, from however deep: nothing is grown with a piece missing.
 //
-//	tests: grow
-//	behaviour: a thing that cannot grow says why
+//	tests: sleeved, grownParts
+//	behaviour: a thing that can't grow gives no parts and an error naming the cause
 //	ft:id=manufacture.grow.a_thing_that_cannot_grow_says_why
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAThingThatCannotGrowSaysWhy(t *testing.T) {
 	spruce, err := spruceGrowth(4, 5, spruceHabit())
 	if err != nil {
@@ -584,14 +584,14 @@ func TestAThingThatCannotGrowSaysWhy(t *testing.T) {
 
 // TestASpruceOrAFernThatCannotBeIsRefused
 //
-//	tests: grow
-//	behaviour: a spruce or a fern that cannot be is refused
+//	tests: spruceGrowth, fernGrowth
+//	behaviour: a spruce of no whorls, or a fern of no fronds or leaflets, is refused
 //	ft:id=manufacture.grow.a_spruce_or_a_fern_that_cannot_be_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestASpruceOrAFernThatCannotBeIsRefused(t *testing.T) {
 	if _, err := spruceGrowth(0, 5, spruceHabit()); !errors.Is(err,
 		errWhorls) {
@@ -608,14 +608,14 @@ func TestASpruceOrAFernThatCannotBeIsRefused(t *testing.T) {
 // a space already lying along the way it is asked to lie along has
 // nothing to turn toward, and is left as it is.
 //
-//	tests: grow
-//	behaviour: lying along its own run leaves a space alone
+//	tests: spaceAlong
+//	behaviour: turning a space along its own run changes nothing, and along another turns its x there
 //	ft:id=manufacture.grow.lying_along_its_own_run_leaves_a_space_alone
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestLyingAlongItsOwnRunLeavesASpaceAlone(t *testing.T) {
 	space, err := spaceAlong(maths.V(1, 1, 1), maths.V(2, 3, -1))
 	if err != nil {
@@ -638,14 +638,14 @@ func TestLyingAlongItsOwnRunLeavesASpaceAlone(t *testing.T) {
 // still draws from the seed itself, which is what keeps a spruce's first
 // piece the same as a stem of one piece.
 //
-//	tests: grow
-//	behaviour: pieces of one stem carry different parts
+//	tests: sleeved, grownParts, seed.onPiece
+//	behaviour: twigs on two pieces of one stem differ in size and direction
 //	ft:id=manufacture.grow.pieces_of_one_stem_carry_different_parts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestPiecesOfOneStemCarryDifferentParts(t *testing.T) {
 	stem, err := sleeved([]joint{{OfGirth: 1}, {OfGirth: 0.8},
 		{OfGirth: 0.6}}, 4, body)

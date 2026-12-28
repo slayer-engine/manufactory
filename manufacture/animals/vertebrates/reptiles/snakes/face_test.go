@@ -14,14 +14,14 @@ import (
 // Head rounding must retain every authored cross section and stay within the
 // two neighbouring radii. Its slope must not jump at the head's peak.
 //
-//	tests: face
-//	behaviour: head interpolation is rounded and preserves stations
+//	tests: section
+//	behaviour: head sections meet their stations without overshoot or a sharp edge at the widest
 //	ft:id=manufacture.face.head_interpolation_is_rounded_and_preserves_stations
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestHeadInterpolationIsRoundedAndPreservesStations(t *testing.T) {
 	p := testProfile(t, "bitis-gabonica")
 	for i, s := range p.Stations[:len(p.Stations)-1] {
@@ -55,14 +55,14 @@ func TestHeadInterpolationIsRoundedAndPreservesStations(t *testing.T) {
 
 // Each eye is sunk in the body, but some of its surface remains outside.
 //
-//	tests: face
-//	behaviour: snake eyes are embedded and visible
+//	tests: Build
+//	behaviour: viper, boa and python eyes are sunk in the head with part showing outside it
 //	ft:id=manufacture.face.snake_eyes_are_embedded_and_visible
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSnakeEyesAreEmbeddedAndVisible(t *testing.T) {
 	for _, name := range []string{"bitis-gabonica", "boa-constrictor-occidentalis", "python-bivittatus"} {
 		p := testProfile(t, name)
@@ -92,14 +92,14 @@ func TestSnakeEyesAreEmbeddedAndVisible(t *testing.T) {
 // Paired nostrils and a closed mouth should darken localized facial regions
 // without painting an unrelated part of the body or the space above the lip.
 //
-//	tests: face
-//	behaviour: snake face paint has paired nostrils and a closed mouth
+//	tests: facePaint
+//	behaviour: both sides of three snakes' faces have a nostril and a thin mouth line, not the body
 //	ft:id=manufacture.face.snake_face_paint_has_paired_nostrils_and_a_closed_mouth
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSnakeFacePaintHasPairedNostrilsAndAClosedMouth(t *testing.T) {
 	for _, name := range []string{"bitis-gabonica", "boa-constrictor-occidentalis", "python-bivittatus"} {
 		p := testProfile(t, name)
@@ -125,14 +125,14 @@ func TestSnakeFacePaintHasPairedNostrilsAndAClosedMouth(t *testing.T) {
 
 // The nose is a single pole at the authored end, and paint there is finite.
 //
-//	tests: face
-//	behaviour: rounded snout ends at authored length
+//	tests: Build
+//	behaviour: the snout ends in one point on the axis at half the length, with finite paint
 //	ft:id=manufacture.face.rounded_snout_ends_at_authored_length
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestRoundedSnoutEndsAtAuthoredLength(t *testing.T) {
 	p := testProfile(t, "bitis-gabonica")
 	row, err := Build(p)
@@ -165,14 +165,14 @@ func TestRoundedSnoutEndsAtAuthoredLength(t *testing.T) {
 // Terminal radii are taper controls, not discarded data or the radius at the
 // pole. Changing either one affects the nearby rounded nose but not its end.
 //
-//	tests: face
-//	behaviour: terminal radii control snout taper
+//	tests: section
+//	behaviour: widening the last station changes the nose taper, and the tip stays a point
 //	ft:id=manufacture.face.terminal_radii_control_snout_taper
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestTerminalRadiiControlSnoutTaper(t *testing.T) {
 	p := testProfile(t, "bitis-gabonica")
 	at := (p.Stations[len(p.Stations)-2].At + 1) / 2
@@ -193,14 +193,14 @@ func TestTerminalRadiiControlSnoutTaper(t *testing.T) {
 
 // A built skin, not only the face helper, must actually show both features.
 //
-//	tests: face
-//	behaviour: built snake skin shows nostrils and mouth
+//	tests: Build, section
+//	behaviour: a plain built viper's skin still paints a nostril and a mouth line
 //	ft:id=manufacture.face.built_snake_skin_shows_nostrils_and_mouth
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBuiltSnakeSkinShowsNostrilsAndMouth(t *testing.T) {
 	p := testProfile(t, "bitis-gabonica")
 	p.Pattern.Kind = "plain"

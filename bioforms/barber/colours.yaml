@@ -1,0 +1,110 @@
+# Colours of hair. Wherever one is asked for, a tone's name does, and so does
+# any "#rrggbb": the colour of one hair, which is a good deal lighter than the
+# whole head looks, for hairs shade each other.
+tones:
+  black: "#1b1717"
+  espresso: "#2e221c"
+  brown: "#46332a"
+  chestnut: "#5e3a28"
+  mouse: "#6b5847"
+  auburn: "#6e2f1e"
+  copper: "#a4552a"
+  ginger: "#b56a35"
+  dark-blonde: "#8d7252"
+  blonde: "#c4a273"
+  platinum: "#e4d8bf"
+  silver: "#b9b9bb"
+  white: "#e8e6e1"
+  cherry: "#8c1429"
+  red: "#c01c22"
+  orange: "#e0641c"
+  yellow: "#e8cc3a"
+  green: "#2f8f4e"
+  mint: "#9fd9bd"
+  teal: "#1c8a8c"
+  blue: "#2553b8"
+  navy: "#1d2a5c"
+  violet: "#5b2a96"
+  lilac: "#b79bd6"
+  pink: "#e06aa0"
+  rose: "#e3a9ac"
+
+# Colourways are tones in places. A new one is a new row here.
+#
+# lengths is the colour of the hair at large. natural is what grows out of the
+# head, and shows for roots millimetres, and for a finger's breadth more with
+# each month grown; it is the brows' colour too. ends begin at the share from
+# of a hair's length, and over is how far that place wanders from hair to hair.
+#
+# panels colour whole parts of the head: where is a section (top, crown, side,
+# lock, back, nape, fringe), or left, right, front (the two locks that frame
+# the face) or under (what the top layer hides). The last that fits wins.
+# streaks are locks of hair here and there: share of them, each wide
+# millimetres across, or hair by hair for nought.
+colourways:
+  natural-black: {says: black that grew, lengths: black, natural: black}
+  natural-brown: {says: brown that grew, lengths: brown, natural: brown}
+  sun-bleached:
+    says: brown gone fair at the ends in a summer
+    lengths: brown
+    natural: brown
+    ends: dark-blonde
+    from: 0.5
+    over: 0.45
+    streaks: [{colour: dark-blonde, share: 0.16, wide: 5}]
+  salt-and-pepper:
+    says: dark hair going white hair by hair, soonest beside the face
+    lengths: espresso
+    natural: espresso
+    panels: [{where: lock, colour: silver, share: 0.45}]
+    streaks: [{colour: white, share: 0.34, wide: 0}]
+  balayage:
+    says: painted lighter from the middle down, with no line where it starts
+    lengths: chestnut
+    natural: espresso
+    roots: 25
+    ends: blonde
+    from: 0.5
+    over: 0.6
+    streaks: [{colour: dark-blonde, share: 0.28, wide: 9}]
+  bleached-and-grown-out:
+    says: bleached months ago, and dark for a hand's breadth at the root
+    lengths: platinum
+    natural: brown
+    roots: 45
+  money-piece:
+    says: dark, with the two locks beside the face bleached
+    lengths: espresso
+    natural: espresso
+    panels: [{where: front, colour: blonde}]
+  skunk:
+    says: black, with white broad stripes over the top
+    lengths: black
+    natural: black
+    streaks: [{colour: white, share: 0.3, wide: 26}]
+  split:
+    says: one side one colour and one the other, changed at the parting
+    lengths: black
+    natural: black
+    panels: [{where: right, colour: cherry}]
+  peekaboo:
+    says: brown on top, and bright underneath when it moves
+    lengths: espresso
+    natural: espresso
+    panels: [{where: under, colour: teal}]
+  dipped:
+    says: the last third put in a pot of dye
+    lengths: black
+    natural: black
+    ends: pink
+    from: 0.66
+    over: 0.08
+  mermaid:
+    says: green into blue into violet, in locks
+    lengths: teal
+    natural: brown
+    roots: 12
+    ends: violet
+    from: 0.6
+    over: 0.35
+    streaks: [{colour: blue, share: 0.35, wide: 12}, {colour: mint, share: 0.12, wide: 7}]

@@ -9,14 +9,14 @@ import (
 
 // TestMalformedReptileProfileErrors
 //
-//	tests: validation_witness
-//	behaviour: malformed reptile profile errors
+//	tests: Embedded, Read
+//	behaviour: each damaged reptile value gives an error naming the file and the part at fault
 //	ft:id=manufacture.validation_witness.malformed_reptile_profile_errors
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestMalformedReptileProfileErrors(t *testing.T) {
 	_, raw := Embedded()
 	for _, tc := range []struct{ old, replacement, want string }{

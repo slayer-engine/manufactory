@@ -230,6 +230,7 @@ func (body *fishBody) fleshGood(pose skeleton.Pose, fine bool) (Result,
 		return Result{}, err
 	}
 	looks := body.looks()
+	body.paintFins(looks)
 	var native []thing.Thing
 	for _, part := range parts {
 		made, err := part.meshed(true)

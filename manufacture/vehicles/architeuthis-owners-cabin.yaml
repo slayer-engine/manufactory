@@ -1,0 +1,323 @@
+version: 1
+name: architeuthis-owners-cabin
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The owner's cabin, upper deck, 5.4 m long and the whole beam, under glass. The
+# bow glass runs on aft over it, so one lies in bed and looks up into the sea. A door
+# forward gives on the command deck, and an open hallway aft on the library. It is
+# kept dim for tired eyes: every lamp is low, warm and shaded, and no bare bulb can
+# be seen from the door or the pillow. Each rib has its own long gas tube, hidden in
+# a trough, and only its light on the rib is seen.
+# The bed is an emperor, 2.15 m square, for somebody tall. It stands in the middle
+# with a way round every side, and two dogs are asleep on it, one to a side. A big
+# picture hangs across from its foot.
+# Minus z is forward, minus x the sea; the hull's own middle runs along
+# x = 2.75, y = -1.96.
+lamps:
+  # the sea comes down through the glass, from all over it and not from one place
+  - {name: sea-over, at: [2.75,4.30,-0.30], aim: [0,-1,0], arc: 170, soft: 20, tint: [0.03,0.20,0.36], strength: 0.55, across: 5.0, beyond: 0.05}
+  # The lamp by the pillow. It is as wide as its flame and glass are, so the shade's
+  # rim throws a soft edge and not a line; and the shade glows on the table and the bed.
+  - {name: bedside, at: [4.255,0.86,-1.020], aim: [0,-1,0], arc: 160, soft: 40, kelvin: 2200, strength: 0.60, across: 0.16, beyond: 0.01}
+  - {name: art-glass, at: [4.255,0.90,-1.020], tint: [1.0,0.50,0.24], strength: 0.22, beyond: 0.23}
+  # what the shaded lamps throw about the room between them, off wood and wool
+  - {name: room-1, at: [0.90,2.06,-1.10], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2500, strength: 0.24, beyond: 0.05}
+  - {name: room-2, at: [0.90,2.06,1.20], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2500, strength: 0.24, beyond: 0.05}
+  - {name: room-3, at: [2.75,2.06,0.20], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2500, strength: 0.24, beyond: 0.05}
+  - {name: room-4, at: [4.60,2.06,-1.10], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2500, strength: 0.24, beyond: 0.05}
+  - {name: room-5, at: [4.60,2.06,1.20], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2500, strength: 0.24, beyond: 0.05}
+  # the chair's own lamp, and one on the starboard wall by the door
+  - {name: reading, mount: reading, at: [0.10,0.800,-0.10], aim: [0,-1,0], arc: 155, soft: 45, kelvin: 2200, strength: 0.45, across: 0.13, beyond: 0.01}
+  - {name: starboard, at: [6.200,1.465,-2.575], aim: [-0.10,-1,0.30], arc: 150, soft: 50, kelvin: 2200, strength: 0.42, beyond: 0.01}
+  # A lamp over the picture. The picture glows by itself and lights nothing: three
+  # lamps once did that for it, and turned the port side of the room green.
+  - {name: picture-lamp, at: [0.72,2.12,2.10], aim: [0,-0.75,0.56], arc: 95, soft: 45, kelvin: 2700, strength: 0.16, beyond: 0.02}
+  - {name: hall, at: [4.985,1.465,3.42], aim: [0.15,-1,0], arc: 150, soft: 50, kelvin: 2200, strength: 0.40, beyond: 0.01}
+  # what the painting of Fresno sheds: the mean of the strokes behind each
+  - {name: fresno-port, at: [2.569,1.620,-2.44], aim: [-0.25,-0.20,1], arc: 140, soft: 45, tint: [1.0000,0.4142,0.3056], strength: 0.42, beyond: 0.02}
+  - {name: fresno-stbd, at: [2.931,1.620,-2.44], aim: [0.25,-0.20,1], arc: 140, soft: 45, tint: [1.0000,0.4026,0.2967], strength: 0.42, beyond: 0.02}
+  # Under the bed's edge, over its plinth and out of sight, for bare feet at night: it
+  # runs along the sole and the rugs, and gives the dogs legs.
+  - {name: under-bed/port, at: [1.675,0.105,-0.230], aim: [-1,-0.22,0], arc: 150, soft: 40, kelvin: 2200, strength: 0.04, beyond: 0.03}
+  - {name: under-bed/stbd, at: [3.825,0.105,-0.230], aim: [1,-0.22,0], arc: 150, soft: 40, kelvin: 2200, strength: 0.04, beyond: 0.03}
+  # and what little the two on the starboard side give back
+  - {name: monet, at: [2.72,1.50,2.42], aim: [0,-0.25,-1], arc: 140, soft: 45, tint: [1.0,0.72,0.80], strength: 0.10, beyond: 0.02}
+  - {name: cezanne, at: [4.02,1.50,2.42], aim: [0,-0.25,-1], arc: 140, soft: 45, tint: [0.62,0.86,1.0], strength: 0.10, beyond: 0.02}
+  # and what the tubes along the ribs give the air under them: very little
+  # One lamp to a rib: past 64 lamps in a scene each point guesses at its lamps,
+  # and the glass overhead speckles. A lamp with a width counts as nine.
+  - {name: gas-1, at: [2.75,2.95,-2.53], aim: [0,-1,0], arc: 160, soft: 40, tint: [0.08,0.50,0.90], strength: 0.050, beyond: 0.03}
+  - {name: gas-2, at: [2.75,2.95,-0.97], aim: [0,-1,0], arc: 160, soft: 40, tint: [0.12,0.36,1.0], strength: 0.050, beyond: 0.03}
+  - {name: gas-3, at: [2.75,2.95,0.59], aim: [0,-1,0], arc: 160, soft: 40, tint: [0.24,0.24,1.0], strength: 0.050, beyond: 0.03}
+  - {name: gas-4, at: [2.75,2.95,2.15], aim: [0,-1,0], arc: 160, soft: 40, tint: [0.42,0.16,0.95], strength: 0.050, beyond: 0.03}
+mounts:
+  reading: {at: [-1.10,0,0.80], turn-deg: [0,173,0]}
+  door: {at: [3.43,0,0.320], turn-deg: [0,90,0]}
+parts:
+  - {name: sole/boards, shape: box, finish: sole, gloss: 0.3, at: [2.75,-0.03,0.70], size: [9.84,0.06,6.84], seed: 911}
+  # The hull, a dusk blue inside, with dark green frames standing proud of it.
+  # Her hull closes over the room, and the top of it is glass: the bow glass runs on
+  # aft over the cabin to where the sail begins, and there is no ceiling.
+  - {name: hull/skin, shape: plated-hull, finish: rubber, colour: [0.085,0.115,0.150], at: [2.75,-1.96,0], sections: [[-2.72,5.36,-5.36,5.36],[2.72,5.36,-5.36,5.36]], glazed: {from: -2.70, to: 2.70, sill: 35, thick: 0.07, hoops: [], bars: [52,77,103,128]}}
+  - {name: hull/frame, shape: turned, finish: rubber, colour: [0.040,0.075,0.062], at: [2.75,-1.96,-2.53], turn-deg: [90,0,0], outline: [[5.32,-0.035],[5.17,-0.035],[5.17,-0.075],[5.145,-0.075],[5.145,0.075],[5.17,0.075],[5.17,0.035],[5.32,0.035]], repeat: 4, step: [0,0,1.56]}
+  # Down each side a locker, its front upright and its top deep enough for a book and
+  # a cup, with a brass fiddle to keep the cup there. The hull goes on up behind it
+  # to the glass, and the frames come down through its top.
+  - {name: locker/toe, shape: box, finish: dark, at: [-1.560,0.035,0], size: [0.04,0.07,5.30]}
+  - {name: locker/case, shape: box, finish: varnish, gloss: 0.25, at: [-1.515,0.335,0], size: [0.030,0.53,5.30], seed: 1342}
+  - {name: locker/door, shape: raised-panel, finish: varnish, gloss: 0.25, at: [-1.500,0.335,-2.235], turn-deg: [0,90,0], size: [0.72,0.47,0.030], repeat: 7, step: [0,0,0.745], seed: 1343}
+  - {name: locker/knob, shape: turned, finish: old-brass, at: [-1.470,0.470,-1.955], turn-deg: [0,0,-90], outline: [[0,0],[0.012,0],[0.012,0.003],[0.005,0.006],[0.005,0.016],[0.014,0.022],[0.015,0.029],[0.009,0.035],[0,0.036]], repeat: 7, step: [0,0,0.745]}
+  - {name: locker/top, shape: box, finish: varnish, gloss: 0.35, at: [-1.675,0.615,0], size: [0.430,0.030,5.30], seed: 1344}
+  - {name: locker/fiddle, shape: beam, finish: old-brass, radius: 0.006, points: [[-1.478,0.668,-2.60],[-1.478,0.668,2.60]]}
+  - {name: locker/fiddle-post, shape: turned, finish: old-brass, at: [-1.478,0.630,-2.40], outline: [[0,0],[0.010,0],[0.010,0.003],[0.004,0.007],[0.004,0.036],[0,0.036]], repeat: 9, step: [0,0,0.60]}
+  - {name: locker-stbd/toe, shape: box, finish: dark, at: [7.060,0.035,0], size: [0.04,0.07,5.30]}
+  - {name: locker-stbd/case, shape: box, finish: varnish, gloss: 0.25, at: [7.015,0.335,0], size: [0.030,0.53,5.30], seed: 1345}
+  - {name: locker-stbd/door, shape: raised-panel, finish: varnish, gloss: 0.25, at: [7.000,0.335,-2.235], turn-deg: [0,-90,0], size: [0.72,0.47,0.030], repeat: 7, step: [0,0,0.745], seed: 1346}
+  - {name: locker-stbd/knob, shape: turned, finish: old-brass, at: [6.970,0.470,-1.955], turn-deg: [0,0,90], outline: [[0,0],[0.012,0],[0.012,0.003],[0.005,0.006],[0.005,0.016],[0.014,0.022],[0.015,0.029],[0.009,0.035],[0,0.036]], repeat: 7, step: [0,0,0.745]}
+  - {name: locker-stbd/top, shape: box, finish: varnish, gloss: 0.35, at: [7.175,0.615,0], size: [0.430,0.030,5.30], seed: 1347}
+  - {name: locker-stbd/fiddle, shape: beam, finish: old-brass, radius: 0.006, points: [[6.978,0.668,-2.60],[6.978,0.668,2.60]]}
+  - {name: locker-stbd/fiddle-post, shape: turned, finish: old-brass, at: [6.978,0.630,-2.40], outline: [[0,0],[0.010,0],[0.010,0.003],[0.004,0.007],[0.004,0.036],[0,0.036]], repeat: 9, step: [0,0,0.60]}
+  # an enamel cup of tea, in reach of the chair
+  - {name: cup/cup, shape: turned, finish: lacquer, colour: [0.62,0.58,0.48], at: [-1.655,0.630,1.12], outline: [[0,0],[0.030,0],[0.037,0.008],[0.041,0.080],[0.043,0.083],[0.041,0.086],[0.038,0.083],[0.034,0.011],[0,0.006]]}
+  - {name: cup/tea, shape: turned, finish: lacquer, colour: [0.060,0.016,0.004], at: [-1.655,0.630,1.12], outline: [[0,0.055],[0.0368,0.055],[0.0374,0.064],[0,0.064]]}
+  # Bulkheads: varnished to the rail, dusk above it. Each cupboard has its knob.
+  - {name: fore/low, shape: raised-panel, finish: varnish, gloss: 0.25, at: [-0.67,0.52,-2.675], size: [0.72,1.00,0.040], repeat: 8, step: [0.73,0,0], seed: 931}
+  - {name: fore/low-port, shape: raised-panel, finish: varnish, gloss: 0.25, at: [-1.24,0.52,-2.675], size: [0.40,1.00,0.040], seed: 939}
+  - {name: fore/low-stbd, shape: raised-panel, finish: varnish, gloss: 0.25, at: [6.24,0.52,-2.675], size: [0.72,1.00,0.040], seed: 961}
+  - {name: fore/low-end, shape: raised-panel, finish: varnish, gloss: 0.25, at: [6.79,0.52,-2.675], size: [0.36,1.00,0.040], seed: 965}
+  - {name: fore/knob, shape: turned, finish: old-brass, at: [-0.39,0.80,-2.635], turn-deg: [90,0,0], outline: [[0,0],[0.012,0],[0.012,0.003],[0.005,0.006],[0.005,0.016],[0.014,0.022],[0.015,0.029],[0.009,0.035],[0,0.036]], repeat: 8, step: [0.73,0,0]}
+  - {name: fore/knob-port, shape: turned, finish: old-brass, at: [-1.12,0.80,-2.635], turn-deg: [90,0,0], outline: [[0,0],[0.012,0],[0.012,0.003],[0.005,0.006],[0.005,0.016],[0.014,0.022],[0.015,0.029],[0.009,0.035],[0,0.036]]}
+  - {name: fore/knob-stbd, shape: turned, finish: old-brass, at: [6.52,0.80,-2.635], turn-deg: [90,0,0], outline: [[0,0],[0.012,0],[0.012,0.003],[0.005,0.006],[0.005,0.016],[0.014,0.022],[0.015,0.029],[0.009,0.035],[0,0.036]], repeat: 2, step: [0.18,0,0]}
+  - {name: fore/back, shape: bulkhead, finish: varnish, gloss: 0.25, at: [1.30,0.52,-2.72], size: [7.3,1.04,0.04], seed: 936, under: {middle: [1.45,-2.48], radius: 5.295}}
+  - {name: fore/back-stbd, shape: bulkhead, finish: varnish, gloss: 0.25, at: [6.80,0.52,-2.72], size: [2.1,1.04,0.04], seed: 968, under: {middle: [-4.05,-2.48], radius: 5.295}}
+  - {name: fore/rail, shape: box, finish: varnish, gloss: 0.25, at: [1.640,1.055,-2.665], size: [6.440,0.050,0.060], seed: 932}
+  - {name: fore/rail-stbd, shape: box, finish: varnish, gloss: 0.25, at: [6.460,1.055,-2.665], size: [1.240,0.050,0.060], seed: 962}
+  # one wall, cut to the round of the hull, so that it meets the glass in a curve,
+  # and open at the door
+  - {name: fore/high, shape: bulkhead, finish: painted-boards, gloss: 0.02, colour: [0.060,0.085,0.110], at: [1.550,1.615,-2.70], size: [6.8,1.15,0.05], seed: 1301, under: {middle: [1.20,-3.575], radius: 5.295}}
+  - {name: fore/high-stbd, shape: bulkhead, finish: painted-boards, gloss: 0.02, colour: [0.060,0.085,0.110], at: [6.550,1.615,-2.70], size: [1.6,1.15,0.05], seed: 1302, under: {middle: [-3.80,-3.575], radius: 5.295}}
+  - {name: fore/over-the-door, shape: box, finish: painted-boards, gloss: 0.02, colour: [0.060,0.085,0.110], at: [5.350,2.075,-2.70], size: [0.8,0.23,0.05], seed: 1303}
+  # one small shaded lamp on it, to starboard of the door
+  - {name: starboard/lamp-back, shape: turned, finish: old-brass, at: [6.200,1.52,-2.675], turn-deg: [90,0,0], outline: [[0,0],[0.050,0],[0.052,0.008],[0.020,0.020],[0.010,0.075],[0.010,0.100],[0,0.100]]}
+  - {name: starboard/lamp-shade, shape: turned, finish: lacquer, colour: [0.100,0.024,0.014], at: [6.200,1.47,-2.575], outline: [[0.076,0],[0.080,0],[0.048,0.120],[0.044,0.120]]}
+  - {name: starboard/lamp-globe, shape: turned, finish: lamp, at: [6.200,1.50,-2.575], outline: [[0,0],[0.014,0.004],[0.022,0.022],[0.018,0.044],[0,0.056]]}
+  # Over the bulkhead there is only glass, so one sees on through the bow.
+  - {name: fore/top, shape: box, finish: varnish, gloss: 0.25, at: [2.75,2.215,-2.70], size: [6.44,0.05,0.11], seed: 967}
+  # a pane over the wall only: a whole round of it closed the deck below as well
+  - {name: fore/fanlight, shape: bulkhead, finish: clear-glass, at: [2.75,2.775,-2.70], size: [6.6,1.17,0.016], under: {middle: [0,-4.735], radius: 5.28}}
+  - {name: fore/fan-bar, shape: beam, finish: old-brass, radius: 0.016, points: [[2.75,2.24,-2.70],[2.75,3.32,-2.70]]}
+  - {name: fore/fan-bar-side, shape: beam, finish: old-brass, radius: 0.016, points: [[1.20,2.24,-2.70],[1.20,3.09,-2.70]]}
+  - {name: fore/fan-bar-stbd, shape: beam, finish: old-brass, radius: 0.016, points: [[4.30,2.24,-2.70],[4.30,3.09,-2.70]]}
+  - {name: aft/low, shape: raised-panel, finish: varnish, gloss: 0.25, at: [-0.67,0.40,2.675], turn-deg: [0,180,0], size: [0.72,0.76,0.040], repeat: 8, step: [0.73,0,0], seed: 937}
+  - {name: aft/low-port, shape: raised-panel, finish: varnish, gloss: 0.25, at: [-1.24,0.40,2.675], turn-deg: [0,180,0], size: [0.40,0.76,0.040], seed: 940}
+  - {name: aft/low-stbd, shape: raised-panel, finish: varnish, gloss: 0.25, at: [6.26,0.40,2.675], turn-deg: [0,180,0], size: [0.72,0.76,0.040], seed: 963}
+  - {name: aft/low-end, shape: raised-panel, finish: varnish, gloss: 0.25, at: [6.80,0.40,2.675], turn-deg: [0,180,0], size: [0.34,0.76,0.040], seed: 966}
+  - {name: aft/knob, shape: turned, finish: old-brass, at: [-0.39,0.66,2.635], turn-deg: [-90,0,0], outline: [[0,0],[0.012,0],[0.012,0.003],[0.005,0.006],[0.005,0.016],[0.014,0.022],[0.015,0.029],[0.009,0.035],[0,0.036]], repeat: 8, step: [0.73,0,0]}
+  - {name: aft/knob-port, shape: turned, finish: old-brass, at: [-1.12,0.66,2.635], turn-deg: [-90,0,0], outline: [[0,0],[0.012,0],[0.012,0.003],[0.005,0.006],[0.005,0.016],[0.014,0.022],[0.015,0.029],[0.009,0.035],[0,0.036]]}
+  - {name: aft/knob-stbd, shape: turned, finish: old-brass, at: [6.54,0.66,2.635], turn-deg: [-90,0,0], outline: [[0,0],[0.012,0],[0.012,0.003],[0.005,0.006],[0.005,0.016],[0.014,0.022],[0.015,0.029],[0.009,0.035],[0,0.036]], repeat: 2, step: [0.18,0,0]}
+  - {name: aft/back, shape: bulkhead, finish: varnish, gloss: 0.25, at: [1.31,0.415,2.70], size: [7.02,0.83,0.03], seed: 1310, under: {middle: [1.44,-2.375], radius: 5.295}}
+  - {name: aft/back-stbd, shape: bulkhead, finish: varnish, gloss: 0.25, at: [6.79,0.415,2.70], size: [1.82,0.83,0.03], seed: 1320, under: {middle: [-4.04,-2.375], radius: 5.295}}
+  - {name: aft/rail, shape: box, finish: varnish, gloss: 0.25, at: [1.545,0.805,2.665], size: [6.530,0.050,0.060], seed: 938}
+  - {name: aft/rail-stbd, shape: box, finish: varnish, gloss: 0.25, at: [6.530,0.805,2.665], size: [1.280,0.050,0.060], seed: 964}
+  - {name: aft/high, shape: bulkhead, finish: painted-boards, gloss: 0.02, colour: [0.060,0.085,0.110], at: [1.31,1.415,2.71], size: [7.02,1.17,0.05], seed: 1311, under: {middle: [1.44,-3.375], radius: 5.295}}
+  - {name: aft/high-stbd, shape: bulkhead, finish: painted-boards, gloss: 0.02, colour: [0.060,0.085,0.110], at: [6.79,1.415,2.71], size: [1.82,1.17,0.05], seed: 1321, under: {middle: [-4.04,-3.375], radius: 5.295}}
+  - {name: aft/over, shape: bulkhead, finish: painted-boards, gloss: 0.02, colour: [0.060,0.085,0.110], at: [2.75,2.67,2.71], size: [7.2,1.34,0.05], seed: 1331, under: {middle: [0,-4.63], radius: 5.295}}
+  # The hallway aft to the library, with no door in it: cased at both ends, and
+  # panelled as the cabin is.
+  - {name: hall/post, shape: box, finish: varnish, gloss: 0.25, at: [4.865,0.99,2.70], size: [0.090,1.98,0.110], repeat: 2, step: [0.970,0,0], seed: 1031}
+  - {name: hall/head, shape: box, finish: varnish, gloss: 0.25, at: [5.35,2.025,2.70], size: [1.100,0.090,0.120], seed: 1032}
+  - {name: hall/wall, shape: box, finish: painted-boards, gloss: 0.02, colour: [0.060,0.085,0.110], at: [4.865,1.00,3.42], size: [0.05,2.10,1.38], repeat: 2, step: [0.970,0,0], seed: 1033}
+  - {name: hall/panel-port, shape: raised-panel, finish: varnish, gloss: 0.25, at: [4.905,0.40,3.10], turn-deg: [0,90,0], size: [0.64,0.76,0.030], repeat: 2, step: [0,0,0.66], seed: 1034}
+  - {name: hall/panel-stbd, shape: raised-panel, finish: varnish, gloss: 0.25, at: [5.795,0.40,3.10], turn-deg: [0,-90,0], size: [0.64,0.76,0.030], repeat: 2, step: [0,0,0.66], seed: 1035}
+  - {name: hall/rail, shape: box, finish: varnish, gloss: 0.25, at: [4.905,0.805,3.42], size: [0.050,0.050,1.36], repeat: 2, step: [0.890,0,0], seed: 1036}
+  # one small shaded lamp on the port side of it, and its glow
+  - {name: hall/lamp-back, shape: turned, finish: old-brass, at: [4.888,1.52,3.42], turn-deg: [0,0,-90], outline: [[0,0],[0.050,0],[0.052,0.008],[0.020,0.020],[0.010,0.075],[0,0.075]]}
+  - {name: hall/lamp-shade, shape: turned, finish: lacquer, colour: [0.100,0.024,0.014], at: [4.985,1.47,3.42], outline: [[0.076,0],[0.080,0],[0.048,0.120],[0.044,0.120]]}
+  - {name: hall/lamp-globe, shape: turned, finish: lamp, at: [4.985,1.50,3.42], outline: [[0,0],[0.014,0.004],[0.022,0.022],[0.018,0.044],[0,0.056]]}
+  - {name: hall/ceiling, shape: box, finish: painted-boards, gloss: 0.02, colour: [0.110,0.120,0.125], at: [5.35,2.05,3.42], size: [1.02,0.04,1.40], seed: 1037}
+  # Forward, a panelled door to the command deck, in line with the hallway aft, so
+  # that one walks straight through to starboard of the bed. It is hung on its
+  # starboard side, with a small dark port to see who is there and a brass sill to
+  # step over.
+  # Low in the leaf there is a door for a dog, 24 cm by 40: a brass flap with felt
+  # to its edges that swings both ways and hangs shut.
+  - {name: door/leaf, shape: box, finish: varnish, gloss: 0.25, mount: door, at: [2.975,1.1975,1.92], size: [0.030,1.505,0.80], seed: 1021}
+  - {name: door/leaf-low, shape: box, finish: varnish, gloss: 0.25, mount: door, at: [2.975,0.2275,1.66], size: [0.030,0.435,0.28], repeat: 2, step: [0,0,0.52], seed: 1026}
+  - {name: flap/jamb, shape: box, finish: old-brass, mount: door, at: [2.957,0.240,1.791], size: [0.012,0.440,0.018], repeat: 2, step: [0,0,0.258]}
+  - {name: flap/head, shape: box, finish: old-brass, mount: door, at: [2.957,0.454,1.92], size: [0.014,0.022,0.280]}
+  - {name: flap/pin, shape: beam, finish: polished-brass, mount: door, radius: 0.004, points: [[2.975,0.433,1.792],[2.975,0.433,2.048]]}
+  - {name: flap/leaf, shape: box, finish: polished-brass, mount: door, at: [2.975,0.236,1.92], size: [0.003,0.394,0.226]}
+  - {name: flap/felt, shape: box, finish: alcantara, colour: [0.030,0.036,0.032], mount: door, at: [2.975,0.236,1.8045], size: [0.010,0.394,0.006], repeat: 2, step: [0,0,0.231]}
+  - {name: flap/felt-foot, shape: box, finish: alcantara, colour: [0.030,0.036,0.032], mount: door, at: [2.975,0.032,1.92], size: [0.010,0.016,0.236]}
+  - {name: door/post, shape: box, finish: varnish, gloss: 0.25, mount: door, at: [2.968,0.985,1.475], size: [0.066,1.97,0.090], repeat: 2, step: [0,0,0.89], seed: 1022}
+  - {name: door/head, shape: box, finish: varnish, gloss: 0.25, mount: door, at: [2.964,2.015,1.92], size: [0.074,0.090,1.02], seed: 1023}
+  - {name: door/panel-low, shape: raised-panel, finish: varnish, gloss: 0.25, mount: door, at: [2.961,0.65,1.92], turn-deg: [0,-90,0], size: [0.58,0.32,0.024], seed: 1024}
+  - {name: door/panel-middle, shape: raised-panel, finish: varnish, gloss: 0.25, mount: door, at: [2.961,1.08,1.92], turn-deg: [0,-90,0], size: [0.58,0.38,0.024], seed: 1025}
+  - {name: door/kick, shape: box, finish: old-brass, mount: door, at: [2.958,0.210,1.66], size: [0.006,0.33,0.22], repeat: 2, step: [0,0,0.52]}
+  - {name: door/sill, shape: box, finish: old-brass, mount: door, at: [2.950,0.010,1.92], size: [0.100,0.020,0.80]}
+  - {name: door/port-dark, shape: turned, finish: dark, mount: door, at: [2.961,1.57,1.92], turn-deg: [0,0,90], outline: [[0,0],[0.140,0],[0.140,0.004],[0,0.004]]}
+  - {name: door/port-glass, shape: turned, finish: clear-glass, mount: door, at: [2.961,1.57,1.92], turn-deg: [0,0,90], outline: [[0,0.008],[0.140,0.008],[0.140,0.012],[0,0.013]]}
+  - {name: door/port-rim, shape: turned, finish: old-brass, mount: door, at: [2.961,1.57,1.92], turn-deg: [0,0,90], outline: [[0.132,0],[0.176,0],[0.179,0.008],[0.170,0.020],[0.146,0.025],[0.134,0.018]]}
+  - {name: door/port-bolt, shape: turned, finish: old-brass, mount: door, at: [2.939,1.728,1.92], turn-deg: [0,0,90], outline: [[0,0],[0.009,0],[0.009,0.004],[0.005,0.008],[0,0.009]], around: {count: 8, axis: x, centre: [2.939,1.57,1.92], from-deg: 22.5, to-deg: 337.5}}
+  - {name: door/plate, shape: box, finish: old-brass, mount: door, at: [2.957,1.03,1.575], size: [0.007,0.22,0.055]}
+  - {name: door/handle, shape: limb, mount: door, finish: old-brass, limb: [[2.956,1.06,1.575,0.014,0.014],[2.905,1.06,1.575,0.012,0.012],[2.892,1.057,1.602,0.011,0.013],[2.890,1.052,1.665,0.010,0.012],[2.893,1.046,1.725,0.009,0.011]]}
+  - {name: door/hinge, shape: box, finish: old-brass, mount: door, at: [2.957,0.34,2.285], size: [0.006,0.11,0.060], repeat: 3, step: [0,0.66,0]}
+  - {name: door/knuckle, shape: turned, finish: old-brass, mount: door, at: [2.944,0.282,2.318], outline: [[0,0],[0.007,0],[0.010,0.004],[0.010,0.112],[0.007,0.116],[0,0.116]], repeat: 3, step: [0,0.66,0]}
+  # The same door from the forward deck: its own panels, port and lever, and a
+  # casing on that side's wall with a deep reveal behind it.
+  - {name: door-out/post, shape: box, finish: varnish, gloss: 0.25, at: [4.905,1.0,-2.772], size: [0.090,2.0,0.066], repeat: 2, step: [0.890,0,0], seed: 1371}
+  - {name: door-out/head, shape: box, finish: varnish, gloss: 0.25, at: [5.35,2.045,-2.772], size: [1.060,0.090,0.074], seed: 1372}
+  - {name: door-out/reveal, shape: box, finish: varnish, gloss: 0.25, at: [4.940,1.0,-2.706], size: [0.020,2.0,0.072], repeat: 2, step: [0.820,0,0], seed: 1373}
+  - {name: door-out/reveal-head, shape: box, finish: varnish, gloss: 0.25, at: [5.35,1.980,-2.706], size: [0.800,0.035,0.072], seed: 1374}
+  - {name: door-out/sill, shape: box, finish: old-brass, at: [5.35,0.010,-2.755], size: [0.800,0.020,0.150]}
+  - {name: door-out/panel-low, shape: raised-panel, finish: varnish, gloss: 0.25, at: [5.35,0.65,-2.671], turn-deg: [0,180,0], size: [0.58,0.32,0.024], seed: 1375}
+  - {name: door-out/panel-middle, shape: raised-panel, finish: varnish, gloss: 0.25, at: [5.35,1.08,-2.671], turn-deg: [0,180,0], size: [0.58,0.38,0.024], seed: 1376}
+  - {name: door-out/kick, shape: box, finish: old-brass, at: [5.09,0.210,-2.673], size: [0.22,0.33,0.006], repeat: 2, step: [0.52,0,0]}
+  - {name: door-out/port-dark, shape: turned, finish: dark, at: [5.35,1.57,-2.670], turn-deg: [-90,0,0], outline: [[0,0],[0.140,0],[0.140,0.004],[0,0.004]]}
+  - {name: door-out/port-glass, shape: turned, finish: clear-glass, at: [5.35,1.57,-2.670], turn-deg: [-90,0,0], outline: [[0,0.008],[0.140,0.008],[0.140,0.012],[0,0.013]]}
+  - {name: door-out/port-rim, shape: turned, finish: old-brass, at: [5.35,1.57,-2.670], turn-deg: [-90,0,0], outline: [[0.132,0],[0.176,0],[0.179,0.008],[0.170,0.020],[0.146,0.025],[0.134,0.018]]}
+  - {name: door-out/plate, shape: box, finish: old-brass, at: [5.005,1.03,-2.673], size: [0.055,0.22,0.007]}
+  - {name: door-out/handle, shape: limb, finish: old-brass, limb: [[5.005,1.06,-2.674,0.014,0.014],[5.005,1.06,-2.725,0.012,0.012],[5.032,1.057,-2.738,0.011,0.013],[5.095,1.052,-2.740,0.010,0.012],[5.155,1.046,-2.737,0.009,0.011]]}
+  - {name: flap/jamb-out, shape: box, finish: old-brass, at: [5.221,0.240,-2.673], size: [0.018,0.440,0.012], repeat: 2, step: [0.258,0,0]}
+  - {name: flap/head-out, shape: box, finish: old-brass, at: [5.35,0.454,-2.673], size: [0.280,0.022,0.014]}
+  # One long tube of gas to a rib, from the port locker over the room into the
+  # starboard one. It lies in a brass trough under the middle of the rib, open
+  # toward the rib and shut toward the room, so nobody sees the tube: what one sees
+  # is the rib's face, enamelled white, with the light on it. The colour goes from
+  # sea blue forward to violet aft, a little at each rib.
+  - {name: gas/tube-1, shape: gas-tube, finish: clear-glass, at: [2.75,3.135,-2.53], size: [11.053,0.012,0], radius: 5.095, seed: 1001, glow: 6, gas: {edge: [0.010,0.12,0.50], heart: [0.08,0.50,0.90], ember: [0.90,0.24,0.03], band: 0.55, turns: 0, wash: &face {over: 0.0495, wide: 0.073, colour: [0.72,0.72,0.70]}}}
+  - {name: gas/tube-2, shape: gas-tube, finish: clear-glass, at: [2.75,3.135,-0.97], size: [11.053,0.012,0], radius: 5.095, seed: 1002, glow: 6, gas: {edge: [0.015,0.06,0.55], heart: [0.12,0.36,1.0], ember: [0.90,0.24,0.03], band: 0.55, turns: 0, wash: *face}}
+  - {name: gas/tube-3, shape: gas-tube, finish: clear-glass, at: [2.75,3.135,0.59], size: [11.053,0.012,0], radius: 5.095, seed: 1003, glow: 6, gas: {edge: [0.040,0.03,0.55], heart: [0.24,0.24,1.0], ember: [0.90,0.24,0.03], band: 0.55, turns: 0, wash: *face}}
+  - {name: gas/tube-4, shape: gas-tube, finish: clear-glass, at: [2.75,3.135,2.15], size: [11.053,0.012,0], radius: 5.095, seed: 1004, glow: 6, gas: {edge: [0.090,0.015,0.50], heart: [0.42,0.16,0.95], ember: [0.90,0.24,0.03], band: 0.55, turns: 0, wash: *face}}
+  - {name: gas/trough, shape: turned, finish: old-brass, at: [2.75,-1.96,-2.53], turn-deg: [90,0,0], arc: [-149.6,-30.4], outline: [[5.108,-0.024],[5.082,-0.024],[5.074,-0.016],[5.072,0],[5.074,0.016],[5.082,0.024],[5.108,0.024],[5.108,0.021],[5.0835,0.021],[5.0765,0.0145],[5.0745,0],[5.0765,-0.0145],[5.0835,-0.021],[5.108,-0.021]], repeat: 4, step: [0,0,1.56]}
+  # it hangs from the rib on thin stays, and the tube rests in a rubber ring at each
+  - {name: gas/stay, shape: box, finish: old-brass, at: [2.75,3.166,-2.53], size: [0.004,0.036,0.048], around: {count: 15, axis: z, centre: [2.75,-1.96,0], from-deg: -56, to-deg: 56}, repeat: 4, step: [0,0,1.56]}
+  - {name: gas/saddle, shape: turned, finish: rubber, colour: [0.030,0.028,0.026], at: [2.75,3.135,-2.53], turn-deg: [0,0,90], outline: [[0.0121,-0.004],[0.0204,-0.004],[0.0204,0.004],[0.0121,0.004]], around: {count: 15, axis: z, centre: [2.75,-1.96,0], from-deg: -56, to-deg: 56}, repeat: 4, step: [0,0,1.56]}
+  # Where they go in, a brass plate on the locker's top; and in the locker, out of
+  # sight, a porcelain socket on each end.
+  - {name: gas/plate, shape: box, finish: old-brass, at: [-1.665,0.6325,-2.53], size: [0.120,0.005,0.175], repeat: 4, step: [0,0,1.56]}
+  - {name: gas/plate-stbd, shape: box, finish: old-brass, at: [7.165,0.6325,-2.53], size: [0.120,0.005,0.175], repeat: 4, step: [0,0,1.56]}
+  - {name: gas/socket, shape: turned, finish: lacquer, colour: [0.55,0.53,0.47], at: [2.75,3.135,-2.53], turn-deg: [0,0,90], outline: [[0,-0.032],[0.016,-0.032],[0.019,-0.028],[0.019,0.028],[0.016,0.032],[0,0.032]], around: {count: 2, axis: z, centre: [2.75,-1.96,0], from-deg: -62.15, to-deg: 62.15}, repeat: 4, step: [0,0,1.56]}
+  # What feeds them: one transformer in a black box at the bed's head, to port, with
+  # a knife switch as big as a hand, so that they can be put out from the pillow.
+  - {name: switch/box, shape: box, finish: lacquer, colour: [0.012,0.014,0.013], at: [1.545,0.80,-1.42], size: [0.160,0.330,0.170]}
+  - {name: switch/band, shape: box, finish: old-brass, at: [1.545,0.632,-1.42], size: [0.168,0.012,0.178], repeat: 2, step: [0,0.336,0]}
+  - {name: switch/bracket, shape: box, finish: old-brass, at: [1.628,0.72,-1.44], size: [0.020,0.040,0.080], repeat: 2, step: [0,0.16,0]}
+  - {name: switch/vent, shape: box, finish: dark, at: [1.545,0.660,-1.334], size: [0.100,0.006,0.004], repeat: 5, step: [0,0.016,0]}
+  - {name: switch/slab, shape: box, finish: lacquer, colour: [0.55,0.53,0.47], at: [1.545,0.835,-1.326], size: [0.086,0.140,0.018]}
+  - {name: switch/jaw, shape: box, finish: copper, at: [1.527,0.880,-1.306], size: [0.016,0.024,0.024], repeat: 2, step: [0.036,0,0]}
+  - {name: switch/hinge, shape: box, finish: copper, at: [1.527,0.790,-1.306], size: [0.016,0.020,0.024], repeat: 2, step: [0.036,0,0]}
+  - {name: switch/blade, shape: box, finish: copper, at: [1.527,0.843,-1.298], size: [0.004,0.126,0.018], repeat: 2, step: [0.036,0,0]}
+  - {name: switch/bar, shape: box, finish: dark, at: [1.545,0.910,-1.296], size: [0.056,0.014,0.016]}
+  - {name: switch/handle, shape: turned, finish: varnish, at: [1.545,0.910,-1.288], turn-deg: [90,0,0], outline: [[0,0],[0.007,0],[0.008,0.018],[0.014,0.032],[0.016,0.050],[0.012,0.066],[0,0.070]], seed: 1361}
+  - {name: switch/pilot, shape: turned, finish: ruby, at: [1.545,0.942,-1.335], turn-deg: [90,0,0], outline: [[0,0],[0.010,0],[0.010,0.004],[0.007,0.009],[0,0.011]]}
+  - {name: switch/conduit, shape: beam, finish: old-brass, radius: 0.011, points: [[1.500,0.632,-1.42],[1.500,0.0,-1.42]]}
+  - {name: switch/foot, shape: turned, finish: old-brass, at: [1.500,0,-1.42], outline: [[0.010,0],[0.032,0],[0.032,0.005],[0.016,0.009],[0.016,0.020],[0.010,0.022]]}
+  # The bed: a plinth set back so light can run along the sole, a varnished
+  # case with drawers, and bedding deep enough to lose a dog in.
+  - {name: bed/plinth, shape: box, finish: dark, at: [2.750,0.06,-0.230], size: [2.06,0.12,2.10]}
+  - {name: bed/case, shape: box, finish: varnish, colour: [0.024,0.026,0.030], grain: [0.085,0.090,0.100], at: [2.750,0.27,-0.230], size: [2.24,0.30,2.24], seed: 951}
+  - {name: bed/lip, shape: beam, finish: varnish, colour: [0.024,0.026,0.030], grain: [0.085,0.090,0.100], radius: 0.026, points: [[3.875,0.425,-1.320],[3.875,0.425,0.895],[1.625,0.425,0.895],[1.625,0.425,-1.320]]}
+  - {name: bed/drawer, shape: raised-panel, finish: varnish, colour: [0.024,0.026,0.030], grain: [0.085,0.090,0.100], at: [3.875,0.265,-0.850], turn-deg: [0,90,0], size: [0.66,0.20,0.022], repeat: 3, step: [0,0,0.70], seed: 952}
+  - {name: bed/drawer-port, shape: raised-panel, finish: varnish, colour: [0.024,0.026,0.030], grain: [0.085,0.090,0.100], at: [1.625,0.265,-0.850], turn-deg: [0,-90,0], size: [0.66,0.20,0.022], repeat: 3, step: [0,0,0.70], seed: 952}
+  - {name: bed/pull, shape: limb, finish: chrome, limb: [[3.885,0.280,-0.915,0.006,0.006],[3.911,0.266,-0.895,0.007,0.007],[3.915,0.260,-0.850,0.008,0.008],[3.911,0.266,-0.805,0.007,0.007],[3.885,0.280,-0.785,0.006,0.006]], repeat: 3, step: [0,0,0.70]}
+  - {name: bed/pull-port, shape: limb, finish: chrome, limb: [[1.615,0.280,-0.915,0.006,0.006],[1.589,0.266,-0.895,0.007,0.007],[1.585,0.260,-0.850,0.008,0.008],[1.589,0.266,-0.805,0.007,0.007],[1.615,0.280,-0.785,0.006,0.006]], repeat: 3, step: [0,0,0.70]}
+  - {name: bed/head-back, shape: raised-panel, finish: varnish, colour: [0.024,0.026,0.030], grain: [0.085,0.090,0.100], at: [2.750,0.62,-1.455], turn-deg: [0,180,0], size: [2.24,1.20,0.040], seed: 956}
+  - {name: bed/headboard, shape: cushion, finish: alcantara, colour: [0.060,0.012,0.120], at: [2.750,0.90,-1.325], size: [2.24,0.62,0.170], seed: 954, upholstery: {buttons: [13,4], button: 0.016, plush: 0.85, wear: 0.1}}
+  - {name: bed/mattress, shape: cushion, finish: paper, colour: [0.50,0.46,0.38], at: [2.750,0.41,-0.230], turn-deg: [-90,0,0], size: [2.15,2.15,0.210], seed: 955}
+  # The quilt: a trip around the world in puffed patches, one real sheet of cloth
+  # let fall on the bed and pushed down it by whoever got up, over a sheet.
+  - name: bed/quilt
+    shape: quilt
+    finish: paper
+    at: [2.750,0.628,-0.230]
+    seed: 971
+    quilt:
+      bed: [2.15,2.15]
+      patches: [33,27]
+      patch: 0.083
+      puff: 0.005
+      loose: 0.11
+      heft: 0.5
+      shift: [0.05,0.27]
+      slept: 0.18
+      # the sheet covers the whole mattress, and is tucked in at the rail
+      sheet: {bed: [2.15,2.15], patches: [23,23], patch: 0.108, puff: 0, loose: 0.03, heft: 0.6, shift: [0,0], slept: 0, wall: false, frame: [0.172,0.084,0.612], colours: [[0.50,0.46,0.38]]}
+      frame: [0.172,0.096,0.612]
+      wall: false
+      nests: [[0.685,0.75,0.31],[-0.60,0.55,0.31]]
+      colours: [[0.62,0.02,0.22],[0.80,0.16,0.01],[0.86,0.50,0.02],[0.36,0.52,0.03],[0.01,0.38,0.34],[0.02,0.10,0.48],[0.22,0.02,0.42],[0.70,0.10,0.34],[0.78,0.03,0.02],[0.88,0.32,0.03],[0.90,0.74,0.36],[0.05,0.46,0.20],[0.02,0.24,0.56],[0.10,0.02,0.24]]
+  # Cases of the same cloth, filled: two to lean on and one slept on, in the middle, with
+  # the hollow still in it.
+  - {name: bed/pillow-back-port, shape: pillow, finish: paper, colour: [0.012,0.130,0.140], at: [2.240,0.850,-1.125], turn-deg: [62,3,0], size: [0.94,0,0.54], seed: 981, pillow: {plump: 0.8, rumple: 0.07}}
+  - {name: bed/pillow-back, shape: pillow, finish: paper, colour: [0.480,0.200,0.018], at: [3.260,0.850,-1.125], turn-deg: [62,-4,0], size: [0.94,0,0.54], seed: 982, pillow: {plump: 0.8, rumple: 0.07}}
+  - {name: bed/pillow-hers, shape: pillow, finish: paper, colour: [0.52,0.48,0.40], at: [2.750,0.636,-0.700], turn-deg: [0,-3,0], size: [0.92,0,0.52], seed: 984, pillow: {plump: 0.7, rumple: 0.10, hollow: [-0.05,0.02,0.30,0.055]}}
+  # Wool underfoot: a big one over the cold boards, and one where feet land.
+  - {name: rug/great, shape: rug, finish: paper, at: [2.75,0.001,1.62], turn-deg: [0,93,0], size: [1.90,0,2.70], seed: 985, rug: {knot: 0.011, pile: 0.012, border: 0.24, step: 0.072, diamonds: 2, ruck: 0, fringe: 0.055, colours: [[0.012,0.018,0.075],[0.200,0.018,0.012],[0.42,0.34,0.22],[0.50,0.22,0.02],[0.010,0.160,0.170],[0.32,0.020,0.140],[0.14,0.17,0.02],[0.34,0.070,0.015]]}}
+  - {name: rug/bedside, shape: rug, finish: paper, at: [4.365,0.001,-0.170], turn-deg: [0,-3,0], size: [0.74,0,1.30], seed: 986, rug: {knot: 0.0095, pile: 0.016, border: 0.13, step: 0.045, diamonds: 3, ruck: 0, fringe: 0.045, colours: [[0.055,0.010,0.080],[0.010,0.090,0.095],[0.42,0.34,0.22],[0.36,0.030,0.120],[0.50,0.22,0.02],[0.015,0.110,0.200]]}}
+  - {name: rug/bedside-port, shape: rug, finish: paper, at: [1.135,0.001,-0.170], turn-deg: [0,4,0], size: [0.74,0,1.30], seed: 988, rug: {knot: 0.0095, pile: 0.016, border: 0.13, step: 0.045, diamonds: 3, ruck: 0, fringe: 0.045, colours: [[0.055,0.010,0.080],[0.010,0.090,0.095],[0.42,0.34,0.22],[0.36,0.030,0.120],[0.50,0.22,0.02],[0.015,0.110,0.200]]}}
+  # A round table by the pillow, with a lamp whose shade hides its flame.
+  - {name: table/stand, shape: turned, finish: varnish, at: [4.255,0,-1.020], outline: [[0,0],[0.150,0],[0.155,0.014],[0.050,0.040],[0.026,0.100],[0.034,0.240],[0.024,0.400],[0.040,0.520],[0.040,0.545],[0.225,0.552],[0.232,0.564],[0.225,0.578],[0,0.578]]}
+  - {name: lamp/foot, shape: turned, finish: old-brass, at: [4.255,0.578,-1.020], outline: [[0,0],[0.062,0],[0.066,0.010],[0.030,0.026],[0.018,0.050],[0.030,0.090],[0.034,0.120],[0.022,0.150],[0.008,0.165],[0.008,0.400],[0,0.402]]}
+  # after the leaded lamps of about 1900: roses round the rim, and dusk above
+  - name: lamp/shade
+    shape: leaded-shade
+    finish: old-brass
+    at: [4.255,0.800,-1.020]
+    size: [0.205,0.185,0.032]
+    seed: 981
+    glow: 0.85
+    leaded:
+      flowers: 9
+      petal: [[0.80,0.05,0.10],[0.85,0.20,0.03],[0.62,0.05,0.34]]
+      heart: [0.95,0.62,0.10]
+      leaf: [0.03,0.26,0.07]
+      ground: [[0.03,0.05,0.24],[0.02,0.16,0.26],[0.30,0.30,0.08],[0.62,0.30,0.05]]
+  - {name: lamp/finial, shape: turned, finish: old-brass, at: [4.255,0.980,-1.020], outline: [[0,-0.012],[0.036,-0.012],[0.038,-0.002],[0.018,0.008],[0.010,0.020],[0.014,0.032],[0.006,0.046],[0,0.050]]}
+  # a tumbler from the galley's set, cut in lozenges, a third full of water
+  - {name: tumbler/glass, shape: duct-loft, finish: glass, faceted: true, at: [4.420,0.579,-1.050], turn-deg: [-90,0,0], sections: [[0,0,0,0.0340,0.0340,0.0340,0.0335,0,0],[0.013,0,0,0.0370,0.0370,0.0370,0.0365,0,11.25],[0.0135,0,0,0.0371,0.0371,0.0371,0.0060,0,11.25],[0.028,0,0,0.0385,0.0385,0.0385,0.0060,0,0],[0.043,0,0,0.0393,0.0393,0.0393,0.0058,0,11.25],[0.058,0,0,0.0400,0.0400,0.0400,0.0055,0,0],[0.064,0,0,0.0398,0.0398,0.0398,0.0035,0,0],[0.092,0,0,0.0410,0.0410,0.0410,0.0030,0,0]]}
+  - {name: tumbler/water, shape: turned, finish: clear-glass, at: [4.420,0.593,-1.050], outline: [[0,0],[0.0295,0],[0.0315,0.028],[0,0.028]]}
+  # Port side aft, by the sea: a round table at the lounge chair's hand, with the
+  # second lamp and the books being read, squared up. The chair is the scene's to
+  # place, its middle at x -0.55, z 1.35, facing forward and to starboard.
+  - {name: reading/stand, shape: turned, finish: varnish, mount: reading, at: [0,0,0], outline: [[0,0],[0.165,0],[0.170,0.014],[0.055,0.040],[0.027,0.100],[0.035,0.220],[0.025,0.360],[0.042,0.450],[0.042,0.472],[0.255,0.480],[0.262,0.492],[0.255,0.506],[0,0.506]]}
+  - {name: books/1-under, shape: box, finish: leather, colour: [0.018,0.028,0.070], mount: reading, turn-deg: [0,143,0], at: [-0.0850,0.5076,0.0750], size: [0.262,0.0030,0.196]}
+  - {name: books/1-pages, shape: box, finish: paper, colour: [0.56,0.49,0.35], mount: reading, turn-deg: [0,143,0], at: [-0.0850,0.5230,0.0750], size: [0.252,0.0278,0.184]}
+  - {name: books/1-over, shape: box, finish: leather, colour: [0.018,0.028,0.070], mount: reading, turn-deg: [0,143,0], at: [-0.0850,0.5384,0.0750], size: [0.262,0.0030,0.196]}
+  - {name: books/1-spine, shape: box, finish: leather, colour: [0.018,0.028,0.070], mount: reading, turn-deg: [0,143,0], at: [-0.1431,0.5230,0.1521], size: [0.262,0.0336,0.0032]}
+  - {name: books/2-under, shape: box, finish: leather, colour: [0.120,0.012,0.020], mount: reading, turn-deg: [0,138,0], at: [-0.0850,0.5420,0.0750], size: [0.248,0.0030,0.178]}
+  - {name: books/2-pages, shape: box, finish: paper, colour: [0.56,0.49,0.35], mount: reading, turn-deg: [0,138,0], at: [-0.0850,0.5539,0.0750], size: [0.238,0.0208,0.166]}
+  - {name: books/2-over, shape: box, finish: leather, colour: [0.120,0.012,0.020], mount: reading, turn-deg: [0,138,0], at: [-0.0850,0.5658,0.0750], size: [0.248,0.0030,0.178]}
+  - {name: books/2-spine, shape: box, finish: leather, colour: [0.120,0.012,0.020], mount: reading, turn-deg: [0,138,0], at: [-0.1435,0.5539,0.1400], size: [0.248,0.0266,0.0032]}
+  - {name: books/3-under, shape: box, finish: leather, colour: [0.020,0.050,0.034], mount: reading, turn-deg: [0,141,0], at: [-0.0850,0.5694,0.0750], size: [0.240,0.0030,0.170]}
+  - {name: books/3-pages, shape: box, finish: paper, colour: [0.56,0.49,0.35], mount: reading, turn-deg: [0,141,0], at: [-0.0850,0.5883,0.0750], size: [0.230,0.0348,0.158]}
+  - {name: books/3-over, shape: box, finish: leather, colour: [0.020,0.050,0.034], mount: reading, turn-deg: [0,141,0], at: [-0.0850,0.6072,0.0750], size: [0.240,0.0030,0.170]}
+  - {name: books/3-spine, shape: box, finish: leather, colour: [0.020,0.050,0.034], mount: reading, turn-deg: [0,141,0], at: [-0.1375,0.5883,0.1399], size: [0.240,0.0406,0.0032]}
+  - {name: books/4-under, shape: box, finish: leather, colour: [0.190,0.115,0.045], mount: reading, turn-deg: [0,135,0], at: [-0.0850,0.6108,0.0750], size: [0.222,0.0030,0.150]}
+  - {name: books/4-pages, shape: box, finish: paper, colour: [0.56,0.49,0.35], mount: reading, turn-deg: [0,135,0], at: [-0.0850,0.6202,0.0750], size: [0.212,0.0158,0.138]}
+  - {name: books/4-over, shape: box, finish: leather, colour: [0.190,0.115,0.045], mount: reading, turn-deg: [0,135,0], at: [-0.0850,0.6296,0.0750], size: [0.222,0.0030,0.150]}
+  - {name: books/4-spine, shape: box, finish: leather, colour: [0.190,0.115,0.045], mount: reading, turn-deg: [0,135,0], at: [-0.1370,0.6202,0.1270], size: [0.222,0.0216,0.0032]}
+  - {name: books/5-under, shape: box, finish: leather, colour: [0.110,0.030,0.014], mount: reading, turn-deg: [0,144,0], at: [-0.0850,0.6332,0.0750], size: [0.198,0.0030,0.132]}
+  - {name: books/5-pages, shape: box, finish: paper, colour: [0.56,0.49,0.35], mount: reading, turn-deg: [0,144,0], at: [-0.0850,0.6461,0.0750], size: [0.188,0.0228,0.120]}
+  - {name: books/5-over, shape: box, finish: leather, colour: [0.110,0.030,0.014], mount: reading, turn-deg: [0,144,0], at: [-0.0850,0.6590,0.0750], size: [0.198,0.0030,0.132]}
+  - {name: books/5-spine, shape: box, finish: leather, colour: [0.110,0.030,0.014], mount: reading, turn-deg: [0,144,0], at: [-0.1229,0.6461,0.1272], size: [0.198,0.0286,0.0032]}
+  - {name: lamp-reading/foot, shape: turned, finish: old-brass, mount: reading, at: [0.100,0.506,-0.100], outline: [[0,0],[0.062,0],[0.066,0.010],[0.030,0.026],[0.018,0.050],[0.030,0.090],[0.034,0.120],[0.022,0.150],[0.008,0.165],[0.008,0.400],[0,0.402]]}
+  - {name: lamp-reading/shade, shape: turned, finish: lacquer, colour: [0.100,0.024,0.014], mount: reading, at: [0.100,0.766,-0.100], outline: [[0.158,0],[0.163,0],[0.112,0.155],[0.107,0.155]]}
+  # Fresno, the molten world, painted: ten thousand strokes that glow, and two
+  # lamps of the strokes' own colours to carry their light. It hangs over the bed.
+  - {name: fresno/cloth, shape: box, finish: dark, at: [2.75,1.62,-2.660], size: [1.46,0.934,0.020]}
+  - {name: fresno/paint, shape: canvas, picture: fresno, glow: 0.8, at: [2.75,1.62,-2.648], size: [1.45,0.924,0]}
+  - {name: fresno/rail, shape: beam, finish: old-brass, radius: 0.034, points: [[2.005,1.138,-2.632],[3.495,1.138,-2.632],[3.495,2.102,-2.632],[2.005,2.102,-2.632],[2.005,1.138,-2.632]]}
+  # Across from the bed, the new world and her telescope, after Rembrandt; the
+  # smaller frame is still empty.
+  - {name: picture/cloth, shape: box, finish: dark, at: [0.90,1.44,2.672], size: [1.60,1.02,0.010]}
+  - {name: picture/paint, shape: canvas, picture: new-world-in-uranium, glow: 1.1, at: [0.90,1.44,2.660], turn-deg: [0,180,0], size: [1.60,1.0195,0]}
+  - {name: picture/rail, shape: beam, finish: old-brass, radius: 0.045, points: [[0.07,0.90,2.640],[1.73,0.90,2.640],[1.73,1.98,2.640],[0.07,1.98,2.640],[0.07,0.90,2.640]]}
+  # Between her and the hallway, two by daylight: a yoshino at the basin after Monet,
+  # and the Jefferson after Cezanne.
+  - {name: monet/cloth, shape: box, finish: dark, at: [2.72,1.47,2.672], size: [1.03,0.655,0.010]}
+  - {name: monet/paint, shape: canvas, picture: yoshino-after-monet, glow: 0.35, at: [2.72,1.47,2.662], turn-deg: [0,180,0], size: [1.02,0.6486,0]}
+  - {name: monet/rail, shape: beam, finish: old-brass, radius: 0.028, points: [[2.19,1.130,2.650],[3.25,1.130,2.650],[3.25,1.810,2.650],[2.19,1.810,2.650],[2.19,1.130,2.650]]}
+  - {name: cezanne/cloth, shape: box, finish: dark, at: [4.02,1.47,2.672], size: [1.03,0.655,0.010]}
+  - {name: cezanne/paint, shape: canvas, picture: jefferson-after-cezanne, glow: 0.35, at: [4.02,1.47,2.662], turn-deg: [0,180,0], size: [1.02,0.6503,0]}
+  - {name: cezanne/rail, shape: beam, finish: old-brass, radius: 0.028, points: [[3.49,1.130,2.650],[4.55,1.130,2.650],[4.55,1.810,2.650],[3.49,1.810,2.650],[3.49,1.130,2.650]]}

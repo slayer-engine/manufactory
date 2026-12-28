@@ -14,14 +14,14 @@ import (
 // unused alternate fold algorithms. The changed profile checks that cleanup
 // does not accidentally substitute the default rig for an authored profile.
 //
-//	tests: walrus_cleanup_witness_draw
-//	behaviour: walrus cleanup witness
+//	tests: pinnipeds.NewWalrus, MakeWithComplexity, pinnipedWitness
+//	behaviour: walruses in three poses and with a longer back match their recorded digests
 //	ft:id=manufacture.walrus_cleanup_witness_draw.walrus_cleanup_witness
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWalrusCleanupWitness(t *testing.T) {
 	for _, sample := range []struct {
 		name     string

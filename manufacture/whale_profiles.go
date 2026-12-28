@@ -55,6 +55,9 @@ func (book *WhaleProfiles) NewWhale(species, pose, representation string) (Kind,
 	if !found {
 		return Kind{}, fmt.Errorf("whale: no species %q", species)
 	}
+	if p.Performs() {
+		return book.newSwimmer(p, pose, representation)
+	}
 	if representation == whaleBones && pose == "" {
 		return Kind{name: species, how: whaleStill{profile: p, bones: true}}, nil
 	}

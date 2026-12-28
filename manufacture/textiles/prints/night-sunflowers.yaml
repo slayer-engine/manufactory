@@ -1,0 +1,71 @@
+says: big warm sunflowers close together on navy that is nearly black, with green leaves, russet leaves on thin stems and sprigs of small white blossom; our own drawing
+repeat: [0.46, 0.50]
+ground: [0.0055, 0.0075, 0.022]
+motifs:
+  sunflower:
+    - {petals: 21, from: 0.026, to: 0.088, wide: 0.0195, turn: 4, colour: [0.66, 0.27, 0.012], shade: [0.40, 0.095, 0.006]}
+    - {petals: 21, from: 0.024, to: 0.082, wide: 0.0200, turn: 12, colour: [0.76, 0.43, 0.020], shade: [0.64, 0.22, 0.009], vein: [0.54, 0.19, 0.009]}
+    - {petals: 15, from: 0.022, to: 0.060, wide: 0.0170, turn: 20, colour: [0.78, 0.48, 0.030], shade: [0.62, 0.22, 0.010]}
+    - {disc: 0.0335, colour: [0.085, 0.030, 0.012], shade: [0.040, 0.013, 0.007]}
+    - {seeds: 180, disc: 0.0315, colour: [0.25, 0.095, 0.028], shade: [0.40, 0.17, 0.038]}
+    - {disc: 0.0115, colour: [0.060, 0.024, 0.010], shade: [0.13, 0.060, 0.016]}
+  leaves:
+    - {leaf: [[-0.004, 0.0], [0.076, 0.034]], wide: 0.042, colour: [0.022, 0.095, 0.028], shade: [0.070, 0.20, 0.048], vein: [0.17, 0.33, 0.090]}
+    - {leaf: [[0.004, 0.0], [-0.068, 0.040]], wide: 0.038, colour: [0.016, 0.075, 0.030], shade: [0.050, 0.16, 0.044], vein: [0.14, 0.28, 0.080]}
+  russet:
+    - {stroke: [[-0.062, -0.022], [-0.022, 0.004], [0.026, 0.004], [0.070, 0.026]], wide: [0.0024, 0.0014], colour: [0.24, 0.085, 0.024]}
+    - {leaf: [[-0.030, 0.002], [-0.040, 0.040]], wide: 0.022, colour: [0.36, 0.080, 0.016], shade: [0.52, 0.17, 0.028], vein: [0.18, 0.036, 0.010]}
+    - {leaf: [[-0.004, 0.006], [0.002, -0.034]], wide: 0.021, colour: [0.30, 0.060, 0.014], shade: [0.48, 0.14, 0.024], vein: [0.16, 0.030, 0.010]}
+    - {leaf: [[0.022, 0.004], [0.020, 0.044]], wide: 0.022, colour: [0.40, 0.10, 0.018], shade: [0.56, 0.21, 0.034], vein: [0.20, 0.042, 0.011]}
+    - {leaf: [[0.046, 0.012], [0.060, -0.022]], wide: 0.019, colour: [0.32, 0.066, 0.015], shade: [0.50, 0.15, 0.026], vein: [0.16, 0.032, 0.010]}
+    - {leaf: [[0.064, 0.024], [0.092, 0.044]], wide: 0.018, colour: [0.38, 0.090, 0.017], shade: [0.55, 0.19, 0.030], vein: [0.18, 0.040, 0.011]}
+  sprig-of-three:
+    - {stroke: [[0.000, -0.034], [0.002, -0.014], [0.000, 0.004]], wide: [0.0022, 0.0014], colour: [0.075, 0.17, 0.045]}
+    - {stroke: [[0.001, -0.016], [-0.010, -0.006], [-0.019, 0.000]], wide: [0.0018, 0.0012], colour: [0.075, 0.17, 0.045]}
+    - {stroke: [[0.001, -0.012], [0.012, -0.004], [0.020, 0.004]], wide: [0.0018, 0.0012], colour: [0.075, 0.17, 0.045]}
+    - {petals: 5, from: 0.001, to: 0.0125, wide: 0.0120, turn: 10, at: [0.000, 0.010], colour: [0.82, 0.80, 0.72], shade: [0.60, 0.58, 0.46]}
+    - {disc: 0.0030, at: [0.000, 0.010], colour: [0.70, 0.42, 0.040]}
+    - {petals: 5, from: 0.001, to: 0.0110, wide: 0.0105, turn: 50, at: [-0.021, 0.001], colour: [0.80, 0.78, 0.70], shade: [0.58, 0.56, 0.44]}
+    - {disc: 0.0027, at: [-0.021, 0.001], colour: [0.70, 0.42, 0.040]}
+    - {petals: 5, from: 0.001, to: 0.0115, wide: 0.0110, turn: 30, at: [0.022, 0.005], colour: [0.82, 0.80, 0.72], shade: [0.60, 0.58, 0.46]}
+    - {disc: 0.0028, at: [0.022, 0.005], colour: [0.70, 0.42, 0.040]}
+  sprig-of-four:
+    - {stroke: [[-0.004, -0.036], [0.003, -0.012], [0.000, 0.016]], wide: [0.0022, 0.0014], colour: [0.075, 0.17, 0.045]}
+    - {stroke: [[0.001, -0.018], [-0.012, -0.010], [-0.018, -0.002]], wide: [0.0018, 0.0012], colour: [0.075, 0.17, 0.045]}
+    - {stroke: [[0.002, -0.010], [0.014, -0.004], [0.022, -0.004]], wide: [0.0018, 0.0012], colour: [0.075, 0.17, 0.045]}
+    - {petals: 5, from: 0.001, to: 0.0120, wide: 0.0115, turn: 0, at: [0.000, 0.022], colour: [0.82, 0.80, 0.72], shade: [0.60, 0.58, 0.46]}
+    - {disc: 0.0029, at: [0.000, 0.022], colour: [0.70, 0.42, 0.040]}
+    - {petals: 5, from: 0.001, to: 0.0112, wide: 0.0108, turn: 35, at: [-0.020, 0.000], colour: [0.80, 0.78, 0.70], shade: [0.58, 0.56, 0.44]}
+    - {disc: 0.0027, at: [-0.020, 0.000], colour: [0.70, 0.42, 0.040]}
+    - {petals: 5, from: 0.001, to: 0.0115, wide: 0.0110, turn: 20, at: [0.024, -0.003], colour: [0.82, 0.80, 0.72], shade: [0.60, 0.58, 0.46]}
+    - {disc: 0.0028, at: [0.024, -0.003], colour: [0.70, 0.42, 0.040]}
+    - {petals: 5, from: 0.001, to: 0.0085, wide: 0.0082, turn: 60, at: [0.004, 0.000], colour: [0.78, 0.76, 0.68], shade: [0.56, 0.54, 0.42]}
+    - {disc: 0.0021, at: [0.004, 0.000], colour: [0.70, 0.42, 0.040]}
+placed:
+  - {motif: leaves, at: [0.170, 0.130], turn: 35, size: 1.15}
+  - {motif: leaves, at: [0.300, 0.175], turn: 200, size: 1.15}
+  - {motif: leaves, at: [0.080, 0.215], turn: 110, size: 1.10}
+  - {motif: leaves, at: [0.250, 0.305], turn: -60, size: 1.15}
+  - {motif: leaves, at: [0.440, 0.225], turn: 80, size: 1.10}
+  - {motif: leaves, at: [0.115, 0.355], turn: 160, size: 1.10}
+  - {motif: leaves, at: [0.295, 0.430], turn: 15, size: 1.10}
+  - {motif: leaves, at: [0.450, 0.480], turn: 240, size: 1.10}
+  - {motif: leaves, at: [0.130, 0.480], turn: -25, size: 1.10}
+  - {motif: russet, at: [0.240, 0.165], turn: 70, size: 1.10}
+  - {motif: russet, at: [0.075, 0.440], turn: 20, size: 1.10}
+  - {motif: russet, at: [0.425, 0.330], turn: 125, size: 1.05}
+  - {motif: russet, at: [0.325, 0.500], turn: -40, size: 1.05}
+  - {motif: russet, at: [0.010, 0.200], turn: 250, size: 1.05}
+  - {motif: sunflower, at: [0.090, 0.090], turn: 8, size: 0.95}
+  - {motif: sunflower, at: [0.250, 0.055], turn: 41, size: 0.88}
+  - {motif: sunflower, at: [0.390, 0.130], turn: 77, size: 0.98}
+  - {motif: sunflower, at: [0.160, 0.235], turn: 23, size: 0.90}
+  - {motif: sunflower, at: [0.330, 0.280], turn: 58, size: 0.96}
+  - {motif: sunflower, at: [0.030, 0.335], turn: 95, size: 0.86}
+  - {motif: sunflower, at: [0.200, 0.395], turn: 14, size: 1.00}
+  - {motif: sunflower, at: [0.385, 0.425], turn: 66, size: 0.84}
+  - {motif: sprig-of-three, at: [0.250, 0.145], turn: 20, size: 1.05}
+  - {motif: sprig-of-four, at: [0.090, 0.450], turn: -35, size: 1.05}
+  - {motif: sprig-of-three, at: [0.285, 0.365], turn: 130, size: 1.00}
+  - {motif: sprig-of-four, at: [0.452, 0.232], turn: 75, size: 1.00}
+  - {motif: sprig-of-three, at: [0.318, 0.475], turn: -70, size: 0.95}

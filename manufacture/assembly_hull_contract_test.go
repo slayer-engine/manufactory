@@ -12,14 +12,14 @@ import (
 
 // TestLegacyHullEnclosesTheFoliageRatherThanTheWoodyScaffold
 //
-//	tests: assembly_hull_contract
-//	behaviour: legacy hull encloses the foliage rather than the woody scaffold
+//	tests: MakeWithComplexity, part.skin
+//	behaviour: a spruce's hull is its trunk and a crown box that holds the foliage within the tree
 //	ft:id=manufacture.assembly_hull_contract.legacy_hull_encloses_the_foliage_rather_than_the_woody_scaffold
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestLegacyHullEnclosesTheFoliageRatherThanTheWoodyScaffold(t *testing.T) {
 	for _, name := range []string{"spruce", "norway"} {
 		row, err := testKind(name)

@@ -1,0 +1,20 @@
+says: moulded pink foam clogs with round vent holes on top, a white strap behind the heel, and small charms pressed in some of the holes
+top: 46
+rise: 4
+back: 20
+wall: 5.5
+room: 14
+toe: 50
+throat: 14
+upper: &foam {colour: [0.86, 0.27, 0.42], gloss: 0.10, satin: 0.72}
+open: {wide: 9, apart: 17.5, from: 0.62, to: 0.90, across: 80}
+charms:
+  - {shape: star, wide: 15, row: 0, place: 1, colour: [0.86, 0.62, 0.035], gloss: 0.5, satin: 0.3}
+  - {shape: heart, wide: 15, row: 1, place: -1, colour: [0.70, 0.012, 0.020], gloss: 0.5, satin: 0.3, only: left}
+  - {shape: flower, wide: 16, row: 1, place: -1, colour: [0.80, 0.79, 0.76], gloss: 0.5, satin: 0.3, only: right}
+  - {shape: flower, wide: 15, row: 2, place: 1, colour: [0.10, 0.42, 0.78], gloss: 0.5, satin: 0.3, only: left}
+  - {shape: heart, wide: 14, row: 2, place: 0, colour: [0.10, 0.52, 0.30], gloss: 0.5, satin: 0.3, only: right}
+band: {colour: [0.80, 0.79, 0.76], gloss: 0.10, satin: 0.7, high: 15, thick: 3, side: 32, back: 48, rivet: {colour: [0.80, 0.79, 0.76], gloss: 0.3, satin: 0.5}}
+insole: *foam
+sole: {<<: *foam, high: 24, edge: 3, lip: 9, waist: 3, arch: 0, lugs: 4}
+laces: {rows: 0}

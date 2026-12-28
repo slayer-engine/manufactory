@@ -23,14 +23,14 @@ func lashedStreetOf(t *testing.T, spec LashingsSpec) Kind {
 
 // TestALashedStreetIsOneGoodOfCablesAndLanterns
 //
-//	tests: lashed
-//	behaviour: a lashed street is one good of cables and lanterns
+//	tests: MakeWithComplexity
+//	behaviour: a fully lashed street has a cable steel look among its materials
 //	ft:id=manufacture.lashed.a_lashed_street_is_one_good_of_cables_and_lanterns
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestALashedStreetIsOneGoodOfCablesAndLanterns(t *testing.T) {
 	made, err := MakeWithComplexity(lashedStreetOf(t, LashingsSpec{Density: 1,
 		DensitySaid: true}), sow(1), "hull")
@@ -52,14 +52,14 @@ func TestALashedStreetIsOneGoodOfCablesAndLanterns(t *testing.T) {
 
 // TestTheKindIsKnownByItsName
 //
-//	tests: lashed
-//	behaviour: the kind is known by its name
+//	tests: KindNamed, MakeWithComplexity
+//	behaviour: the lashed street is found by its name and made at the hull
 //	ft:id=manufacture.lashed.the_kind_is_known_by_its_name
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheKindIsKnownByItsName(t *testing.T) {
 	row, err := KindNamed(LashedStreetKind)
 	if err != nil {
@@ -72,14 +72,14 @@ func TestTheKindIsKnownByItsName(t *testing.T) {
 
 // TestASignKindStandsInTheSlots
 //
-//	tests: lashed
-//	behaviour: a sign kind stands in the slots
+//	tests: MakeWithComplexity
+//	behaviour: asking for a sign kind changes the count of parts, native pieces or looks
 //	ft:id=manufacture.lashed.a_sign_kind_stands_in_the_slots
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestASignKindStandsInTheSlots(t *testing.T) {
 	plain := lashedStreetOf(t, LashingsSpec{Density: 1, DensitySaid: true})
 	signed := lashedStreetOf(t, LashingsSpec{Density: 1, DensitySaid: true,
@@ -102,14 +102,14 @@ func TestASignKindStandsInTheSlots(t *testing.T) {
 // Anti: a sign that is a lashed street, a cluster, a superblock or no kind
 // at all is refused.
 //
-//	tests: lashed
-//	behaviour: a sign that is no part is refused
+//	tests: LashedStreet
+//	behaviour: a lashed street, cluster, superblock or unknown name is refused as a sign
 //	ft:id=manufacture.lashed.a_sign_that_is_no_part_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestASignThatIsNoPartIsRefused(t *testing.T) {
 	for _, sign := range []string{LashedStreetKind, ClusterKind,
 		SuperblockKind, "no such kind"} {
@@ -122,14 +122,14 @@ func TestASignThatIsNoPartIsRefused(t *testing.T) {
 // Anti: a density that is said and is not from nought to one is refused,
 // and one that is not said is taken from the culture, whatever it holds.
 //
-//	tests: lashed
-//	behaviour: a density out of range is refused when said
+//	tests: LashedStreet
+//	behaviour: a stated density of -0.5 or 1.5 is refused, and an unstated 9 is ignored
 //	ft:id=manufacture.lashed.a_density_out_of_range_is_refused_when_said
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestADensityOutOfRangeIsRefusedWhenSaid(t *testing.T) {
 	for _, density := range []float64{-0.5, 1.5} {
 		if _, err := LashedStreet(LashingsSpec{Density: density,
@@ -144,14 +144,14 @@ func TestADensityOutOfRangeIsRefusedWhenSaid(t *testing.T) {
 
 // Anti: a street of a width below nought is refused.
 //
-//	tests: lashed
-//	behaviour: a street below nought is refused
+//	tests: LashedStreet
+//	behaviour: LashedStreet returns an error for a gap between buildings of -1
 //	ft:id=manufacture.lashed.a_street_below_nought_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAStreetBelowNoughtIsRefused(t *testing.T) {
 	if _, err := LashedStreet(LashingsSpec{Street: -1}); err == nil {
 		t.Error("a street of a width below nought was taken")

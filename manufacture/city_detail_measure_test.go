@@ -122,9 +122,9 @@ func cityBuildingFaces(family string, number uint64,
 //	ft:id=manufacture.city_detail.face_census
 //	ft:role=hot-path
 //	ft:inputs=seeded-rng:measuredSeeds
-//	ft:constraints=deterministic;logs-telemetry-in-loop
+//	ft:constraints=logs-telemetry-in-loop
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func BenchmarkCityDetailMeasures(b *testing.B) {
 	for b.Loop() {
 		for _, family := range []string{"city-rowhouse", "city-apartment",

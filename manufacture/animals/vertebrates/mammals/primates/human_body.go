@@ -3,12 +3,16 @@ package primates
 import (
 	"math"
 
+	"github.com/slayer-engine/manufactory/bioforms/visage"
 	"github.com/slayer-engine/scrith/maths"
 )
 
+// humanAnatomy is an adult before proportion changes: what was asked for, the
+// trunk, and the visage if there is one and it is made.
 type humanAnatomy struct {
-	spec  HumanSpec
-	torso Torso
+	spec   HumanSpec
+	torso  Torso
+	visage *visage.Head
 }
 
 // newHumanAnatomy prepares the normalized anatomy used before proportion changes.
@@ -19,14 +23,21 @@ func newHumanAnatomy(spec HumanSpec) humanAnatomy {
 }
 
 // build constructs the reference trunk and its connected appendages.
-func (anatomy humanAnatomy) build() humanMesh {
+func (anatomy humanAnatomy) build() (humanMesh, error) {
 	var model humanMesh
+	if anatomy.spec.living != nil {
+		model.face = newFaceShape(anatomy.spec)
+	}
 	stations, shoulders := trunkStations(anatomy.spec.Anatomy)
 	regions := [2]shoulderRegion{
 		shoulderRegionAt(stations, shoulders[0]), shoulderRegionAt(stations, shoulders[1]),
 	}
 	trunk := anatomy.trunk(&model, stations, shoulders, regions)
-	anatomy.head(&model, trunk[len(trunk)-1])
+	if neck := trunk[len(trunk)-1]; anatomy.spec.visage == nil {
+		anatomy.head(&model, neck)
+	} else if err := anatomy.visageHead(&model, neck); err != nil {
+		return model, err
+	}
 	for i, side := range humanSides {
 		rim := anatomy.shoulderBoundary(&model, trunk, stations, shoulders[i], regions)
 		anatomy.arm(&model, side, rim)
@@ -36,7 +47,7 @@ func (anatomy humanAnatomy) build() humanMesh {
 		model.maleGroin(trunk)
 	}
 	model.compact()
-	return model
+	return model, nil
 }
 
 // compact removes unreferenced vertices and updates the mesh indices.
@@ -58,6 +69,9 @@ func (model *humanMesh) compact() {
 	model.vertices = kept
 	model.headVertices.first = reindex[model.headVertices.first]
 	model.headVertices.crown = reindex[model.headVertices.crown]
+	for i, rings := range model.lidRings {
+		model.lidRings[i] = rings.renumbered(reindex)
+	}
 	for i, face := range model.faces {
 		for j, index := range face {
 			model.faces[i][j] = reindex[index]

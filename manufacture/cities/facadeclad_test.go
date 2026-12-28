@@ -23,14 +23,14 @@ func walled[T any](drawn []Rendered) int {
 
 // TestGroningenIsTimberLapAndMidwestIsVinylAndNeitherIsStucco
 //
-//	tests: facadeclad
-//	behaviour: groningen is timber lap and midwest is vinyl and neither is stucco
+//	tests: terraceAtDetail, Design.Rendered
+//	behaviour: Groningen and midwest walls are in lapped boards with no stucco bump
 //	ft:id=manufacture.facadeclad.groningen_is_timber_lap_and_midwest_is_vinyl_and_neither_is_stucco
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestGroningenIsTimberLapAndMidwestIsVinylAndNeitherIsStucco(
 	t *testing.T) {
 	for culture, want := range map[string]string{"groningen": "timber",
@@ -49,14 +49,14 @@ func TestGroningenIsTimberLapAndMidwestIsVinylAndNeitherIsStucco(
 
 // TestACondominiumMayBeBrickAndAPortofinoWallIsStillRender
 //
-//	tests: facadeclad
-//	behaviour: a condominium may be brick and a portofino wall is still render
+//	tests: CondominiumAt, Design.Rendered
+//	behaviour: some condominiums have brick walls, and Portofino has no lapped boards
 //	ft:id=manufacture.facadeclad.a_condominium_may_be_brick_and_a_portofino_wall_is_still_render
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACondominiumMayBeBrickAndAPortofinoWallIsStillRender(t *testing.T) {
 	bricked := 0
 	for seed := range Seed(12) {
@@ -80,14 +80,14 @@ func TestACondominiumMayBeBrickAndAPortofinoWallIsStillRender(t *testing.T) {
 
 // TestBrickIsInCoursesWithMortarBetweenAndEachCourseOffsetByHalf
 //
-//	tests: facadeclad
-//	behaviour: brick is in courses with mortar between and each course offset by half
+//	tests: brick.At
+//	behaviour: brick has mortar joints both ways, courses offset by half, the same along x and z
 //	ft:id=manufacture.facadeclad.brick_is_in_courses_with_mortar_between_and_each_course_offset_by_half
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBrickIsInCoursesWithMortarBetweenAndEachCourseOffsetByHalf(
 	t *testing.T) {
 	brick := brick{Brick: maths.RGB(0.5, 0.2, 0.1), Mortar: maths.RGB(0.4, 0.4,
@@ -111,14 +111,14 @@ func TestBrickIsInCoursesWithMortarBetweenAndEachCourseOffsetByHalf(
 
 // TestBrickSaysWhereItsJointsAre
 //
-//	tests: facadeclad
-//	behaviour: brick says where its joints are
+//	tests: brick.InJoint, brick.At
+//	behaviour: InJoint is true exactly where the brick paints mortar
 //	ft:id=manufacture.facadeclad.brick_says_where_its_joints_are
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBrickSaysWhereItsJointsAre(t *testing.T) {
 	brick := brick{Brick: maths.RGB(0.5, 0.2, 0.1), Mortar: maths.RGB(0.4, 0.4,
 		0.4), Length: 0.2, Height: 0.06, Joint: 0.01}
@@ -133,14 +133,14 @@ func TestBrickSaysWhereItsJointsAre(t *testing.T) {
 
 // TestLapHasAShadowLineAtTheFootOfEachCourse
 //
-//	tests: facadeclad
-//	behaviour: lap has a shadow line at the foot of each course
+//	tests: lap.At
+//	behaviour: the foot of a lapped board is half as bright as its face
 //	ft:id=manufacture.facadeclad.lap_has_a_shadow_line_at_the_foot_of_each_course
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestLapHasAShadowLineAtTheFootOfEachCourse(t *testing.T) {
 	lap := lap{Board: maths.RGB(0.6, 0.6, 0.6), Height: 0.16, Shadow: 0.5,
 		Share: 0.2}
@@ -152,14 +152,14 @@ func TestLapHasAShadowLineAtTheFootOfEachCourse(t *testing.T) {
 
 // TestAGarageDoorIsSectionsWithRaisedPanelsAtTheDemoLevel
 //
-//	tests: facadeclad
-//	behaviour: a garage door is sections with raised panels at the demo level
+//	tests: terraceAtDetail, Design.Rendered
+//	behaviour: only demo garage doors have sections, with two raised panels to each
 //	ft:id=manufacture.facadeclad.a_garage_door_is_sections_with_raised_panels_at_the_demo_level
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGarageDoorIsSectionsWithRaisedPanelsAtTheDemoLevel(t *testing.T) {
 	sections, panels := 0, 0
 	for seed := range Seed(detailSeeds) {

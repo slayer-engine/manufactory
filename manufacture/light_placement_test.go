@@ -27,14 +27,14 @@ type lightPlacementContract struct {
 
 // TestRetainedDescriptionsPlaceWithoutMutatingTheLocalLights
 //
-//	tests: light_placement
-//	behaviour: retained descriptions place without mutating the local lights
+//	tests: PlaceLights, good.Descriptions
+//	behaviour: placing lights in a pose changes neither the local list nor the thing's own copy
 //	ft:id=manufacture.light_placement.retained_descriptions_place_without_mutating_the_local_lights
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestRetainedDescriptionsPlaceWithoutMutatingTheLocalLights(test *testing.T) {
 	var data lightPlacementContract
 	if err := yamlfile.Read("testdata/light-placement.yaml", lightPlacementRaw, &data); err != nil {
@@ -98,14 +98,14 @@ func (data lightPlacementContract) assertPlaced(test *testing.T,
 
 // TestEmptyLightPlacementStillRefusesInvalidFrames
 //
-//	tests: light_placement
-//	behaviour: empty light placement still refuses invalid frames
+//	tests: PlaceLights
+//	behaviour: even with no lights, a frame at NaN or infinity is refused
 //	ft:id=manufacture.light_placement.empty_light_placement_still_refuses_invalid_frames
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestEmptyLightPlacementStillRefusesInvalidFrames(test *testing.T) {
 	for _, value := range []float64{math.NaN(), math.Inf(positiveInfinity)} {
 		origin := maths.V(value, spacecraftNear, spacecraftNear)

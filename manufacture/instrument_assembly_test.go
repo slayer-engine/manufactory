@@ -23,14 +23,14 @@ type instrumentRefusal struct {
 
 // TestInstrumentAssemblyKeepsTheFirstRefusalAndReturnsNoSpecimen
 //
-//	tests: instrument_assembly
-//	behaviour: instrument assembly keeps the first refusal and returns no specimen
+//	tests: instrumentAssembly.rod, instrumentAssembly.finish
+//	behaviour: after two bad rods finish gives no specimen and the first error, the bad radius
 //	ft:id=manufacture.instrument_assembly.instrument_assembly_keeps_the_first_refusal_and_returns_no_specimen
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestInstrumentAssemblyKeepsTheFirstRefusalAndReturnsNoSpecimen(test *testing.T) {
 	var data instrumentRefusal
 	if err := yamlfile.Read("instrument-refusal.yaml", instrumentRefusalRaw, &data); err != nil {
@@ -49,14 +49,14 @@ func TestInstrumentAssemblyKeepsTheFirstRefusalAndReturnsNoSpecimen(test *testin
 
 // TestInstrumentAssemblyBoxAtUsesThePoseLocalFloorCorner
 //
-//	tests: instrument_assembly
-//	behaviour: instrument assembly box at uses the pose local floor corner
+//	tests: tiltedFrame, instrumentAssembly.boxAt
+//	behaviour: a box is placed from its low corner in the tilted pose, with the given slot and cut
 //	ft:id=manufacture.instrument_assembly.instrument_assembly_box_at_uses_the_pose_local_floor_corner
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestInstrumentAssemblyBoxAtUsesThePoseLocalFloorCorner(test *testing.T) {
 	assembly := &instrumentAssembly{fine: cut{around: 12}}
 	pose := tiltedFrame(maths.V(3, 4, 5), 90*maths.Degree)

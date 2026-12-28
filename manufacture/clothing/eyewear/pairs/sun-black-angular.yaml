@@ -1,0 +1,17 @@
+says: a large black angular square, its outer corners swept up, bevelled thick all round, a bright metal corner at each hinge and brown lenses that mirror a little
+lens: {wide: 55, high: 44, bridge: 17, base: 128, index: 1.53}
+outline: [[-0.90, 0.78], [-0.40, 0.90], [1.0, 1.0], [0.98, 0.20], [0.74, -0.74], [0.42, -1.0], [-0.56, -0.96], [-0.92, -0.52], [-1.0, 0.20]]
+straight: true
+rim: {top: 6.4, outer: 5.8, bottom: 5.0, nose: 4.4, deep: 5.6}
+tip: {at: 42, more: 7.0, over: 20}
+bridge: {high: 9, thick: 8.0, arch: 1.0}
+bevel: 2.4
+hinge: 14.5
+wrap: 340
+tilt: 8
+temple: {long: 142, high: 11, end: 6.0, thick: 4.0, sharp: 0.35}
+made:
+  front: {colour: [0.006, 0.006, 0.0065]}
+  hinge: {metal: steel}
+  block: {metal: steel}
+tint: {through: [0.20, 0.105, 0.050], fade: 0.70, coat: [0.17, 0.14, 0.11]}

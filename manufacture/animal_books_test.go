@@ -6,14 +6,14 @@ import "testing"
 
 // TestAnimalBookSharesFamilyOptionRules
 //
-//	tests: animal_books
-//	behaviour: animal book shares family option rules
+//	tests: EmbeddedAnimalBook, ReadAnimalBook, AnimalBook.New
+//	behaviour: the fish book refuses a school of bones, a standing pose and seconds, and its bytes are a copy
 //	ft:id=manufacture.animal_books.animal_book_shares_family_option_rules
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestAnimalBookSharesFamilyOptionRules(t *testing.T) {
 	name, raw, err := EmbeddedAnimalBook("fish")
 	if err != nil {
@@ -52,14 +52,14 @@ func TestAnimalBookSharesFamilyOptionRules(t *testing.T) {
 
 // TestAnimalBookWhaleOptions
 //
-//	tests: animal_books
-//	behaviour: animal book whale options
+//	tests: EmbeddedAnimalBook, ReadAnimalBook, AnimalBook.New, Deforms
+//	behaviour: an orca deforms only when swimming, and posed bones, volumes, blanks, counts and studies fail
 //	ft:id=manufacture.animal_books.animal_book_whale_options
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestAnimalBookWhaleOptions(t *testing.T) {
 	file, raw, err := EmbeddedAnimalBook("whale")
 	if err != nil {
@@ -95,14 +95,14 @@ func TestAnimalBookWhaleOptions(t *testing.T) {
 
 // TestAnimalBookPinnipedStudiesAndRepresentations
 //
-//	tests: animal_books
-//	behaviour: animal book pinniped studies and representations
+//	tests: EmbeddedAnimalBook, ReadAnimalBook, AnimalBook.New
+//	behaviour: seal and walrus options mix only as allowed, and fish, birds and theropods refuse bones
 //	ft:id=manufacture.animal_books.animal_book_pinniped_studies_and_representations
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestAnimalBookPinnipedStudiesAndRepresentations(t *testing.T) {
 	name, raw, err := EmbeddedAnimalBook("pinniped")
 	if err != nil {

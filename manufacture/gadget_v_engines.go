@@ -83,12 +83,18 @@ func buildDesmosedici(a *engineModuleBuild) {
 		cover.Origin = pose.Out(maths.V(0, .25, 0))
 		a.module(name+"-cover", name+"-bank", cover, maths.V(0, .22, bank*.13))
 		a.casing(cover, gadgetCover, .36, .071, .205, .028)
-		a.module(name+"-outlets", name+"-bank", pose, maths.V(0, -.065, -bank*.29))
+		// the two outlets of a bank melt into one pipe
+		var ports []maths.Vec
 		for _, x := range []float64{-.094, .094} {
-			from := pose.Out(maths.V(x, .245, -bank*.082))
-			to := from.Add(maths.V(0, 0, -bank*.082))
-			a.use(name + "-outlets")
-			a.rod(from, to, .037, gadgetExhaust)
+			ports = append(ports, pose.Out(maths.V(x, .245, -bank*.082)))
+		}
+		away := maths.V(0, 0, -bank)
+		meet := ports[0].Add(ports[1]).Scale(.5).Add(away.Scale(.11))
+		a.manifold(gadgetExhaust, manifoldShape{ports: ports, leave: away,
+			runner: .032, body: .048, mouth: .042, gather: true,
+			trunk: []maths.Vec{meet.Add(maths.V(0, -.02, 0)),
+				meet.Add(away.Scale(.05)).Add(maths.V(0, -.07, 0))}})
+		for _, x := range []float64{-.094, .094} {
 			a.use(name + "-cover")
 			a.rod(pose.Out(maths.V(x, .306, .048)),
 				pose.Out(maths.V(x, .331, .048)), .010, gadgetHardware)
@@ -147,18 +153,24 @@ func buildDetroit(a *engineModuleBuild) {
 		a.module(name+"-cover", name+"-bank", cover, maths.V(side*.14, .31, 0))
 		a.casing(cover, gadgetCover, .33, .11, 1.22, .038)
 		a.module(name+"-exhaust", name+"-bank", gadgetAt(side*.53, .61, 0), maths.V(side*.42, -.06, .03))
-		a.rod(maths.V(side*.53, .61, -.47), maths.V(side*.53, .61, .58), .084, gadgetExhaust)
+		// a log manifold down the bank, turned up at its end
+		var ports []maths.Vec
 		for cylinder := range 4 {
 			z := -.46 + .30*float64(cylinder)
-			a.use(name + "-exhaust")
-			a.rod(pose.Out(maths.V(side*.16, .19, z)), maths.V(side*.54, .62, z), .058, gadgetExhaust)
+			ports = append(ports, pose.Out(maths.V(side*.16, .19, z)))
+		}
+		a.manifold(gadgetExhaust, manifoldShape{ports: ports,
+			leave:  pose.Out(maths.V(side, 0, 0)).Sub(pose.Origin).Unit(),
+			runner: .055, body: .084, mouth: .075, trunk: []maths.Vec{
+				maths.V(side*.54, .62, -.5), maths.V(side*.54, .62, .57),
+				maths.V(side*.54, .8, .67)}})
+		for cylinder := range 4 {
+			z := -.46 + .30*float64(cylinder)
 			a.use(name + "-cover")
 			a.rod(pose.Out(maths.V(0, .39, z)), pose.Out(maths.V(0, .43, z)), .018, gadgetHardware)
 			a.use(name + "-bank")
 			a.casing(gadgetAt(side*.40, .28, z), gadgetCasting, .06, .20, .043, .013)
 		}
-		a.use(name + "-exhaust")
-		a.rod(maths.V(side*.54, .61, .57), maths.V(side*.54, .80, .67), .075, gadgetExhaust)
 	}
 	a.use("accessory-drive")
 	a.rod(maths.V(-.27, .53, -.68), maths.V(-.27, .53, -.81), .098, gadgetHardware)

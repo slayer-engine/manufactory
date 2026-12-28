@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"math/rand/v2"
@@ -20,11 +21,10 @@ const ClusterKind = "scavenged-cluster"
 // which no other use of its seed shares.
 const scavengedStream = 7
 
-// ClusterAsk is what a set asks of a cluster: the kinds its parts are
-// drawn from, each with a weight, how many parts it has, and how far apart
-// its bands stand. A kind written with twice the weight is twice as likely.
-// Empty Parts uses the historical candidate list and the size range in
-// scavenged.yaml. Zero Count or BandSpacing uses the default in that file.
+// ClusterAsk is what a set asks of a cluster: its parts by name, as
+// PartKind reads them, each with a weight, how many it has, and how far
+// apart its bands stand. Twice the weight is twice as likely. Empty Parts,
+// zero Count or zero BandSpacing take what scavenged.yaml says.
 type ClusterAsk struct {
 	Parts       map[string]float64
 	Count       int
@@ -40,13 +40,12 @@ func Clustered(row Kind, ask ClusterAsk) (Kind, error) {
 		return Kind{}, fmt.Errorf("manufacture: %s is not a cluster, and "+
 			"takes no parts", row.name)
 	}
-	known := table()
 	for name, weight := range ask.Parts {
-		if _, made := known[name]; !made || name == ClusterKind ||
-			!(weight > 0) {
+		part, err := PartKind(name)
+		if err != nil || part.name == ClusterKind || !(weight > 0) {
 			return Kind{}, fmt.Errorf("manufacture: a cluster takes %q "+
-				"at weight %v, which is no kind of part or no weight", name,
-				weight)
+				"at weight %v, which is no kind of part or no weight: %w",
+				name, weight, cmp.Or(err, errKind))
 		}
 	}
 	if ask.Count < 0 || ask.BandSpacing < 0 {
@@ -69,6 +68,8 @@ type scavengedRow struct{ ask ClusterAsk }
 type scavengedPart struct {
 	kind   string
 	turned good
+	local  good
+	turn   maths.Orientation
 	piece  cities.Piece
 }
 
@@ -135,6 +136,20 @@ func (laid scavenged) assembled() (good, error) {
 			maths.NewSubspace(join.Offset, maths.Identity, 1))
 		if err != nil {
 			return good{}, err
+		}
+
+		// Baking an offset into a rotated mesh can round two nearby edges
+		// onto one another. In that case validate at the original origin
+		// and keep the rigid placement on the mesh instead.
+		if _, err := placed.Things(maths.Local()); err != nil {
+			part := laid.parts[join.Piece]
+			pose := maths.NewSubspace(join.Offset, part.turn, 1)
+			native, localErr := part.local.Things(pose)
+			if localErr != nil {
+				return good{}, fmt.Errorf("manufacture: docking %s: %w", part.kind, localErr)
+			}
+			placed.parts, placed.groups, placed.groupParts = nil, nil, nil
+			placed.native = native
 		}
 		goods = append(goods, placed)
 	}
@@ -310,7 +325,7 @@ func madePart(name string, number uint64, detail string) (good, error) {
 		return good{}, fmt.Errorf("manufacture: a cluster is not "+
 			"a part of a cluster, and %s was drawn", name)
 	}
-	row, err := kindNamed(name)
+	row, err := PartKind(name)
 	if err != nil {
 		return good{}, err
 	}
@@ -396,7 +411,7 @@ func turnedPart(name string, made good, turn maths.Orientation,
 	if err != nil {
 		return scavengedPart{}, err
 	}
-	return scavengedPart{kind: name, turned: turned, piece: piece}, nil
+	return scavengedPart{kind: name, turned: turned, local: made, turn: turn, piece: piece}, nil
 }
 
 // longest is the axis a size is longest along, as a unit direction, and how

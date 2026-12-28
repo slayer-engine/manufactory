@@ -10,14 +10,14 @@ import (
 
 // TestTerminalFoliageSelectionDoesNotDependOnNeighbouringParts
 //
-//	tests: terminal_foliage
-//	behaviour: terminal foliage selection does not depend on neighbouring parts
+//	tests: conifer.scaffold
+//	behaviour: reversing a redwood scaffold's parts leaves the same number of foliage shoots
 //	ft:id=manufacture.terminal_foliage.terminal_foliage_selection_does_not_depend_on_neighbouring_parts
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestTerminalFoliageSelectionDoesNotDependOnNeighbouringParts(t *testing.T) {
 	for _, style := range []int{1, 2} {
 		row := redwoodRow()
@@ -63,14 +63,14 @@ func TestTerminalFoliageSelectionDoesNotDependOnNeighbouringParts(t *testing.T) 
 
 // TestPrototypeCacheRejectsUnboundedOrUnknownKeys
 //
-//	tests: terminal_foliage
-//	behaviour: prototype cache rejects unbounded or unknown keys
+//	tests: prototype
+//	behaviour: a shoot prototype key with a bad style, bin, variant or detail is refused
 //	ft:id=manufacture.terminal_foliage.prototype_cache_rejects_unbounded_or_unknown_keys
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestPrototypeCacheRejectsUnboundedOrUnknownKeys(t *testing.T) {
 	for _, key := range []shootKey{
 		{0, 0, 0, "quick"}, {4, 0, 0, "quick"}, {1, -1, 0, "quick"},

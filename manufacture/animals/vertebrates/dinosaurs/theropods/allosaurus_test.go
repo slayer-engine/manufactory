@@ -11,14 +11,14 @@ import (
 
 // TestAllosaurusPlantedFootWorldContact
 //
-//	tests: allosaurus
-//	behaviour: allosaurus planted foot world contact
+//	tests: allosaurusLeg
+//	behaviour: a planted foot stays at one world spot on the ground, and a swinging foot lifts
 //	ft:id=manufacture.allosaurus.allosaurus_planted_foot_world_contact
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAllosaurusPlantedFootWorldContact(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		for _, start := range []float64{0, 2} {
@@ -47,14 +47,14 @@ func TestAllosaurusPlantedFootWorldContact(t *testing.T) {
 
 // TestAllosaurusRejectsNonfiniteTime
 //
-//	tests: allosaurus
-//	behaviour: allosaurus rejects nonfinite time
+//	tests: DefaultStudy
+//	behaviour: the allosaurus study refuses a time of NaN or infinity
 //	ft:id=manufacture.allosaurus.allosaurus_rejects_nonfinite_time
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAllosaurusRejectsNonfiniteTime(t *testing.T) {
 	for _, bad := range []float64{math.NaN(), math.Inf(1)} {
 		if _, err := DefaultStudy(bad, maths.Local()); err == nil {
@@ -66,14 +66,14 @@ func TestAllosaurusRejectsNonfiniteTime(t *testing.T) {
 // The scalar volume and centroid below are for the body mesh only under a
 // uniform-density assumption. They do not establish whole-animal balance.
 //
-//	tests: allosaurus
-//	behaviour: allosaurus closed body volume and deformation
+//	tests: allosaurusBodyWithStations, allosaurusDeform
+//	behaviour: the walking body stays closed, holds its volume within 8% and swings its tail both ways
 //	ft:id=manufacture.allosaurus.allosaurus_closed_body_volume_and_deformation
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAllosaurusClosedBodyVolumeAndDeformation(t *testing.T) {
 	var volume [3]float64
 	for i, at := range []float64{0, .5, 1.5} {
@@ -113,14 +113,14 @@ func TestAllosaurusClosedBodyVolumeAndDeformation(t *testing.T) {
 
 // TestAllosaurusSeparateMeshPiecesClosed
 //
-//	tests: allosaurus
-//	behaviour: allosaurus separate mesh pieces closed
+//	tests: DefaultStudy
+//	behaviour: every mesh of the allosaurus study is closed at three times
 //	ft:id=manufacture.allosaurus.allosaurus_separate_mesh_pieces_closed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAllosaurusSeparateMeshPiecesClosed(t *testing.T) {
 	for _, at := range []float64{0, .5, 1.5} {
 		pieces, err := DefaultStudy(at, maths.Local())

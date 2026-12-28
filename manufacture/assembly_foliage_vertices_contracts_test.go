@@ -10,14 +10,14 @@ import (
 
 // These vertices preserve authored fallback foliage, not a botanical model.
 //
-//	tests: assembly_foliage_vertices_contracts
-//	behaviour: authored fallback foliage vertices
+//	tests: newTube, foliageSpray.skin
+//	behaviour: three foliage styles of 16 sprigs put recorded corners within 1e-14 of where they were
 //	ft:id=manufacture.assembly_foliage_vertices_contracts.authored_fallback_foliage_vertices
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestAuthoredFallbackFoliageVertices(t *testing.T) {
 	axis, err := newTube(measure.Metres(1), measure.Metres(.1), measure.Metres(.02))
 	if err != nil {

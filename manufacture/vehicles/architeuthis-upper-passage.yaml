@@ -1,0 +1,264 @@
+version: 1
+name: architeuthis-upper-passage
+pictures: architeuthis
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The passage on the upper deck, 14.8 m long and 1.14 m wide, from an arch in the
+# library's books aft to the engine's gangway. The cabin and the workshop are to
+# port, the sick bay and the wireless room to starboard. This is the dry end of the
+# ship, so it is panelled and carpeted: mahogany to the elbow, old gold above it,
+# gas on brackets and pictures. Its after end is iron again, and shut by a wheel.
+# Minus z is forward; the sole is at y = 0. Its doors are in the ship's ways.yaml.
+lamps:
+  # a jet in each bracket's glass, on one side and then the other
+  - {name: gas/lobby, at: [0.445,1.80,-6.40], kelvin: 2450, strength: 0.62, beyond: 0.075}
+  - {name: gas/port, at: [-0.445,1.80,-3.78], kelvin: 2450, strength: 0.62, beyond: 0.075}
+  - {name: gas/stbd, at: [0.445,1.80,-2.30], kelvin: 2450, strength: 0.62, beyond: 0.075}
+  - {name: gas/port-aft, at: [-0.445,1.80,3.15], kelvin: 2450, strength: 0.62, beyond: 0.075}
+  - {name: gas/stbd-aft, at: [0.445,1.80,5.35], kelvin: 2450, strength: 0.62, beyond: 0.075}
+  # over the settle, under its shade
+  - {name: settle/lamp, at: [1.02,1.750,-4.35], aim: [0.10,-1,0], arc: 150, soft: 40, kelvin: 2500, strength: 0.95, beyond: 0.03}
+  # low in the skirting, for whoever goes about at night, and for whoever is small
+  - {name: low/stbd, at: [0.500,0.070,-5.900], aim: [-1,0.12,0], arc: 165, soft: 40, kelvin: 2350, strength: 0.05, beyond: 0.03}
+  - {name: low/port, at: [-0.500,0.070,-3.200], aim: [1,0.12,0], arc: 165, soft: 40, kelvin: 2350, strength: 0.05, beyond: 0.03}
+  - {name: low/stbd-mid, at: [0.500,0.070,-0.300], aim: [-1,0.12,0], arc: 165, soft: 40, kelvin: 2350, strength: 0.05, beyond: 0.03}
+  - {name: low/port-aft, at: [-0.500,0.070,2.400], aim: [1,0.12,0], arc: 165, soft: 40, kelvin: 2350, strength: 0.05, beyond: 0.03}
+  - {name: low/stbd-aft, at: [0.500,0.070,4.900], aim: [-1,0.12,0], arc: 165, soft: 40, kelvin: 2350, strength: 0.05, beyond: 0.03}
+  # and behind the head of the tide machine's case
+  - {name: tides/lamp, at: [-0.68,1.880,0.40], aim: [-0.55,-1,0], arc: 160, soft: 35, kelvin: 2700, strength: 0.60, beyond: 0.03}
+parts:
+  # ---- the sole: teak along her, laid close over a dark bed
+  - {name: sole/bed, shape: box, finish: gunmetal, at: [0.150,-0.050,0.025], size: [2.620,0.020,14.830]}
+  - {name: sole/plank, shape: box, finish: sole, at: [-0.531,-0.020,0.025], size: [0.1135,0.040,14.830], repeat: 10, step: [0.118,0,0], seed: 3101}
+  - {name: sole/lobby, shape: box, finish: sole, at: [-1.121,-0.020,-6.420], size: [0.1135,0.040,1.940], repeat: 5, step: [0.118,0,0], seed: 3102}
+  - {name: sole/settle, shape: box, finish: sole, at: [0.649,-0.020,-4.350], size: [0.1135,0.040,1.940], repeat: 7, step: [0.118,0,0], seed: 3103}
+  - {name: sole/sill-port, shape: box, finish: old-brass, at: [-0.595,0.001,-1.900], size: [0.060,0.006,0.800], repeat: 2, step: [0,0,8.700]}
+  - {name: sole/sill-stbd, shape: box, finish: old-brass, at: [0.595,0.001,2.200], size: [0.060,0.006,0.800], repeat: 2, step: [0,0,4.600]}
+  # under the arch, over to the library's own boards, which stop short of its wall
+  - {name: sole/sill-fore, shape: box, finish: old-brass, at: [-0.620,-0.018,-7.440], size: [0.880,0.044,0.150]}
+  # two runners, end to end
+  - {name: runner/fore, shape: rug, finish: paper, at: [0,0.001,-2.400], size: [0.700,0,5.600], seed: 3111, rug: &runner {knot: 0.0140, pile: 0.009, border: 0.130, step: 0.056, diamonds: 7, ruck: 0, fringe: 0.040, colours: [[0.014,0.070,0.078],[0.170,0.016,0.012],[0.42,0.33,0.19],[0.012,0.018,0.055],[0.38,0.16,0.030],[0.060,0.125,0.110]]}}
+  - {name: runner/aft, shape: rug, finish: paper, at: [0,0.001,3.720], size: [0.700,0,5.600], seed: 3112, rug: *runner}
+  # ---- mahogany to the elbow, with a cap one can put a hand on
+  - {name: port/dado, shape: panelling, finish: varnish, gloss: 0.3, at: [-0.5775,0.430,-3.905], turn-deg: [0,90,0], size: [3.050,0.860,0.045], count: 5, seed: 3121}
+  - {name: port/dado-aft, shape: panelling, finish: varnish, gloss: 0.3, at: [-0.5775,0.430,2.450], turn-deg: [0,90,0], size: [7.740,0.860,0.045], count: 12, seed: 3122}
+  - {name: stbd/dado-fore, shape: panelling, finish: varnish, gloss: 0.3, at: [0.5775,0.430,-6.375], turn-deg: [0,-90,0], size: [2.030,0.860,0.045], count: 3, seed: 3123}
+  - {name: stbd/dado, shape: panelling, finish: varnish, gloss: 0.3, at: [0.5775,0.430,-0.810], turn-deg: [0,-90,0], size: [5.060,0.860,0.045], count: 8, seed: 3124}
+  - {name: stbd/dado-aft, shape: panelling, finish: varnish, gloss: 0.3, at: [0.5775,0.430,4.500], turn-deg: [0,-90,0], size: [3.640,0.860,0.045], count: 6, seed: 3125}
+  - {name: port/cap, shape: box, finish: varnish, gloss: 0.4, at: [-0.565,0.875,-3.905], size: [0.070,0.030,3.050], seed: 3126}
+  - {name: port/cap-aft, shape: box, finish: varnish, gloss: 0.4, at: [-0.565,0.875,2.450], size: [0.070,0.030,7.740], seed: 3127}
+  - {name: stbd/cap-fore, shape: box, finish: varnish, gloss: 0.4, at: [0.565,0.875,-6.375], size: [0.070,0.030,2.030], seed: 3128}
+  - {name: stbd/cap, shape: box, finish: varnish, gloss: 0.4, at: [0.565,0.875,-0.810], size: [0.070,0.030,5.060], seed: 3129}
+  - {name: stbd/cap-aft, shape: box, finish: varnish, gloss: 0.4, at: [0.565,0.875,4.500], size: [0.070,0.030,3.640], seed: 3130}
+  # a skirting, which is what somebody 30 cm high sees most of, and the low lamps in
+  # it: a brass plate, a slit, and a lid over the slit
+  - {name: skirt/port, shape: box, finish: varnish, gloss: 0.4, at: [-0.546,0.066,-3.905], size: [0.018,0.132,3.050], seed: 3151}
+  - {name: skirt/port-aft, shape: box, finish: varnish, gloss: 0.4, at: [-0.546,0.066,2.450], size: [0.018,0.132,7.740], seed: 3152}
+  - {name: skirt/stbd-fore, shape: box, finish: varnish, gloss: 0.4, at: [0.546,0.066,-6.375], size: [0.018,0.132,2.030], seed: 3153}
+  - {name: skirt/stbd, shape: box, finish: varnish, gloss: 0.4, at: [0.546,0.066,-0.810], size: [0.018,0.132,5.060], seed: 3154}
+  - {name: skirt/stbd-aft, shape: box, finish: varnish, gloss: 0.4, at: [0.546,0.066,4.500], size: [0.018,0.132,3.640], seed: 3155}
+  - {name: skirt/lobby, shape: box, finish: varnish, gloss: 0.4, at: [-1.111,0.066,-6.420], size: [0.018,0.132,1.940], seed: 3156}
+  - {name: skirt/lobby-aft, shape: box, finish: varnish, gloss: 0.4, at: [-0.860,0.066,-5.484], size: [0.540,0.132,0.018], seed: 3157}
+  - {name: low/plate, shape: box, finish: old-brass, at: [0.534,0.070,-5.900], size: [0.006,0.076,0.170]}
+  - {name: low/plate-mid, shape: box, finish: old-brass, at: [0.534,0.070,-0.300], size: [0.006,0.076,0.170]}
+  - {name: low/plate-aft, shape: box, finish: old-brass, at: [0.534,0.070,4.900], size: [0.006,0.076,0.170]}
+  - {name: low/plate-port, shape: box, finish: old-brass, at: [-0.534,0.070,-3.200], size: [0.006,0.076,0.170], repeat: 2, step: [0,0,5.600]}
+  - {name: low/slit, shape: box, finish: lamp, colour: &ember [0.34,0.150,0.045], at: [0.530,0.066,-5.900], size: [0.004,0.022,0.120]}
+  - {name: low/slit-mid, shape: box, finish: lamp, colour: *ember, at: [0.530,0.066,-0.300], size: [0.004,0.022,0.120]}
+  - {name: low/slit-aft, shape: box, finish: lamp, colour: *ember, at: [0.530,0.066,4.900], size: [0.004,0.022,0.120]}
+  - {name: low/slit-port, shape: box, finish: lamp, colour: *ember, at: [-0.530,0.066,-3.200], size: [0.004,0.022,0.120], repeat: 2, step: [0,0,5.600]}
+  - {name: low/lid, shape: box, finish: old-brass, at: [0.523,0.084,-5.900], size: [0.018,0.006,0.140]}
+  - {name: low/lid-mid, shape: box, finish: old-brass, at: [0.523,0.084,-0.300], size: [0.018,0.006,0.140]}
+  - {name: low/lid-aft, shape: box, finish: old-brass, at: [0.523,0.084,4.900], size: [0.018,0.006,0.140]}
+  - {name: low/lid-port, shape: box, finish: old-brass, at: [-0.523,0.084,-3.200], size: [0.018,0.006,0.140], repeat: 2, step: [0,0,5.600]}
+  # ---- old gold above it, on cloth
+  - {name: port/wall, shape: box, finish: alcantara, colour: &gold [0.400,0.235,0.080], at: [-0.585,1.575,-3.905], size: [0.030,1.390,3.050]}
+  - {name: port/wall-by-the-case, shape: box, finish: alcantara, colour: *gold, at: [-0.585,1.575,-0.990], size: [0.030,1.390,0.860]}
+  - {name: port/wall-over-the-case, shape: box, finish: alcantara, colour: *gold, at: [-0.585,2.140,0.400], size: [0.030,0.260,1.920]}
+  - {name: port/wall-aft, shape: box, finish: alcantara, colour: *gold, at: [-0.585,1.575,3.840], size: [0.030,1.390,4.960]}
+  - {name: port/wall-end, shape: box, finish: varnish, gloss: 0.3, at: [-0.585,1.135,7.350], size: [0.030,2.270,0.150], seed: 3131}
+  - {name: port/over-doors, shape: box, finish: alcantara, colour: *gold, at: [-0.585,2.140,-1.900], size: [0.030,0.260,0.980], repeat: 2, step: [0,0,8.700]}
+  - {name: stbd/wall-fore, shape: box, finish: alcantara, colour: *gold, at: [0.585,1.575,-6.375], size: [0.030,1.390,2.030]}
+  - {name: stbd/wall, shape: box, finish: alcantara, colour: *gold, at: [0.585,1.575,-0.810], size: [0.030,1.390,5.060]}
+  - {name: stbd/wall-aft, shape: box, finish: alcantara, colour: *gold, at: [0.585,1.575,4.500], size: [0.030,1.390,3.640]}
+  - {name: stbd/wall-end, shape: box, finish: varnish, gloss: 0.3, at: [0.585,1.135,7.350], size: [0.030,2.270,0.150], seed: 3132}
+  - {name: stbd/over-doors, shape: box, finish: alcantara, colour: *gold, at: [0.585,2.140,2.200], size: [0.030,0.260,0.980], repeat: 2, step: [0,0,4.600]}
+  - {name: stbd/over-the-settle, shape: box, finish: alcantara, colour: *gold, at: [0.585,2.140,-4.350], size: [0.030,0.260,2.020]}
+  # a brass rail for pictures, and a cornice
+  - {name: port/rail, shape: beam, finish: old-brass, radius: 0.007, points: [[-0.562,2.085,-5.430],[-0.562,2.085,7.420]]}
+  - {name: stbd/rail, shape: beam, finish: old-brass, radius: 0.007, points: [[0.562,2.085,-7.390],[0.562,2.085,7.420]]}
+  - {name: port/cornice, shape: box, finish: varnish, gloss: 0.3, at: [-0.550,2.235,0.995], size: [0.050,0.060,12.850], seed: 3133}
+  - {name: stbd/cornice, shape: box, finish: varnish, gloss: 0.3, at: [0.550,2.235,0.015], size: [0.050,0.060,14.810], seed: 3134}
+  # ---- the lobby by the library, half a metre wider to port, for the arch is not in
+  # the middle of her: the way up to the books' gallery stands there
+  - {name: lobby/dado, shape: panelling, finish: varnish, gloss: 0.3, at: [-1.1425,0.430,-6.420], turn-deg: [0,90,0], size: [1.940,0.860,0.045], count: 3, seed: 3141}
+  - {name: lobby/cap, shape: box, finish: varnish, gloss: 0.4, at: [-1.130,0.875,-6.420], size: [0.070,0.030,1.940], seed: 3142}
+  - {name: lobby/wall, shape: box, finish: alcantara, colour: *gold, at: [-1.150,1.575,-6.420], size: [0.030,1.390,1.940]}
+  - {name: lobby/aft, shape: box, finish: alcantara, colour: *gold, at: [-0.860,1.575,-5.445], size: [0.580,1.390,0.030]}
+  - {name: lobby/aft-dado, shape: panelling, finish: varnish, gloss: 0.3, at: [-0.860,0.430,-5.4525], turn-deg: [0,180,0], size: [0.580,0.860,0.045], count: 1, seed: 3143}
+  - {name: lobby/aft-cap, shape: box, finish: varnish, gloss: 0.4, at: [-0.860,0.875,-5.465], size: [0.580,0.030,0.070], seed: 3144}
+  - {name: lobby/corner, shape: box, finish: varnish, gloss: 0.3, at: [-0.572,1.135,-5.442], size: [0.060,2.270,0.060], seed: 3145}
+  - {name: lobby/fore, shape: box, finish: alcantara, colour: *gold, at: [0.195,1.135,-7.380], size: [0.750,2.270,0.030]}
+  - {name: lobby/fore-over, shape: box, finish: alcantara, colour: *gold, at: [-0.620,2.160,-7.380], size: [0.980,0.220,0.030]}
+  - {name: lobby/ceiling, shape: box, finish: painted-boards, at: [-0.900,2.280,-6.420], size: [0.520,0.040,1.980], seed: 3146}
+  - {name: lobby/post, shape: box, finish: varnish, gloss: 0.3, at: [-1.060,1.000,-7.370], size: [0.080,2.000,0.070], repeat: 2, step: [0.880,0,0], seed: 3147}
+  - {name: lobby/head, shape: box, finish: varnish, gloss: 0.3, at: [-0.620,2.015,-7.370], size: [0.990,0.070,0.080], seed: 3148}
+  - {name: lobby/key, shape: turned, finish: polished-brass, at: [-0.620,2.015,-7.330], turn-deg: [90,0,0], outline: [[0,0],[0.028,0],[0.030,0.006],[0.016,0.014],[0,0.016]]}
+  # what the weather is, for whoever is going up, and sticks to go ashore with
+  - {name: lobby/weather, shape: dial, finish: polished-brass, radius: 0.130, at: [-0.850,1.520,-5.510], turn-deg: [0,180,0], dial: {word: WEATHER, least: 28, most: 31, reads: 30.1, major: 1, minor: 5, calm: [29.8,30.6], shines: 0.3}}
+  - {name: sticks/stand, shape: turned, finish: old-brass, at: [-0.985,0,-5.625], outline: [[0,0],[0.105,0],[0.112,0.012],[0.098,0.030],[0.096,0.480],[0.108,0.500],[0.112,0.516],[0.100,0.520],[0.090,0.500],[0.088,0.030],[0,0.028]]}
+  - {name: sticks/ash, shape: limb, finish: varnish, limb: [[-0.955,0.035,-5.610,0.010,0.010],[-1.020,0.880,-5.590,0.011,0.011],[-1.030,0.925,-5.610,0.012,0.012],[-1.028,0.935,-5.660,0.012,0.012],[-1.022,0.900,-5.690,0.010,0.010]], seed: 3151}
+  - {name: sticks/cane, shape: beam, finish: dark, radius: 0.0095, points: [[-1.010,0.035,-5.650],[-0.940,0.900,-5.560]]}
+  - {name: sticks/knob, shape: turned, finish: polished-brass, at: [-0.940,0.895,-5.560], outline: [[0,0],[0.012,0],[0.014,0.010],[0.024,0.026],[0.020,0.046],[0,0.054]]}
+  # ---- overhead: painted boards on mahogany beams, and what the ship sends aft
+  - {name: ceiling/boards, shape: box, finish: painted-boards, at: [0,2.280,0.025], size: [1.280,0.040,14.830], seed: 3161}
+  - {name: ceiling/beam, shape: box, finish: varnish, gloss: 0.3, at: [0,2.220,-6.600], size: [1.060,0.080,0.080], repeat: 12, step: [0,0,1.200], seed: 3162}
+  - {name: ceiling/boss, shape: turned, finish: polished-brass, at: [0,2.182,-6.600], turn-deg: [180,0,0], outline: [[0,0],[0.026,0],[0.028,0.004],[0.012,0.010],[0,0.012]], repeat: 12, step: [0,0,1.200]}
+  - {name: over/steam, shape: beam, finish: copper, radius: 0.034, points: [[-0.470,2.140,-7.390],[-0.470,2.140,7.430]]}
+  - {name: over/post, shape: beam, finish: polished-brass, radius: 0.030, points: [[-0.385,2.146,-7.390],[-0.385,2.146,7.430]]}
+  - {name: over/gas, shape: beam, finish: copper, radius: 0.012, points: [[0.500,2.166,-7.390],[0.500,2.166,7.430]]}
+  - {name: over/voice, shape: beam, finish: old-brass, radius: 0.020, points: [[0.445,2.158,-7.390],[0.445,2.158,7.430]]}
+  - {name: over/collar, shape: turned, finish: old-brass, at: [-0.470,2.140,-6.600], turn-deg: [90,0,0], outline: [[0.032,-0.024],[0.046,-0.024],[0.046,0.024],[0.032,0.024]], repeat: 12, step: [0,0,1.200]}
+  - {name: over/collar-post, shape: turned, finish: polished-brass, at: [-0.385,2.146,-6.000], turn-deg: [90,0,0], outline: [[0.028,-0.030],[0.038,-0.030],[0.038,0.030],[0.028,0.030]], repeat: 11, step: [0,0,1.200]}
+  # ---- the gas: a brass plate, an arm with a tap, and a small opal glass
+  - {name: bracket/plate, shape: turned, finish: polished-brass, at: [0.570,1.660,-6.400], turn-deg: [90,-90,0], outline: &plate [[0,0],[0.046,0],[0.050,0.006],[0.034,0.014],[0.014,0.020],[0,0.020]]}
+  - {name: bracket/arm, shape: limb, finish: polished-brass, limb: [[0.560,1.660,-6.400,0.009,0.009],[0.500,1.640,-6.400,0.009,0.009],[0.455,1.655,-6.400,0.009,0.009],[0.445,1.712,-6.400,0.011,0.011]]}
+  - {name: bracket/plate-2, shape: turned, finish: polished-brass, at: [0.570,1.660,-2.300], turn-deg: [90,-90,0], outline: *plate}
+  - {name: bracket/arm-2, shape: limb, finish: polished-brass, limb: [[0.560,1.660,-2.300,0.009,0.009],[0.500,1.640,-2.300,0.009,0.009],[0.455,1.655,-2.300,0.009,0.009],[0.445,1.712,-2.300,0.011,0.011]]}
+  - {name: bracket/plate-3, shape: turned, finish: polished-brass, at: [0.570,1.660,5.350], turn-deg: [90,-90,0], outline: *plate}
+  - {name: bracket/arm-3, shape: limb, finish: polished-brass, limb: [[0.560,1.660,5.350,0.009,0.009],[0.500,1.640,5.350,0.009,0.009],[0.455,1.655,5.350,0.009,0.009],[0.445,1.712,5.350,0.011,0.011]]}
+  - {name: bracket/plate-port, shape: turned, finish: polished-brass, at: [-0.570,1.660,-3.780], turn-deg: [90,90,0], outline: *plate, repeat: 2, step: [0,0,6.930]}
+  - {name: bracket/arm-port, shape: limb, finish: polished-brass, limb: [[-0.560,1.660,-3.780,0.009,0.009],[-0.500,1.640,-3.780,0.009,0.009],[-0.455,1.655,-3.780,0.009,0.009],[-0.445,1.712,-3.780,0.011,0.011]], repeat: 2, step: [0,0,6.930]}
+  - {name: bracket/cup, shape: turned, finish: polished-brass, at: [0.445,1.710,-6.400], outline: &cup [[0,0],[0.014,0],[0.034,0.016],[0.038,0.026],[0,0.026]]}
+  - {name: bracket/cup-2, shape: turned, finish: polished-brass, at: [0.445,1.710,-2.300], outline: *cup}
+  - {name: bracket/cup-3, shape: turned, finish: polished-brass, at: [0.445,1.710,5.350], outline: *cup}
+  - {name: bracket/cup-port, shape: turned, finish: polished-brass, at: [-0.445,1.710,-3.780], outline: *cup, repeat: 2, step: [0,0,6.930]}
+  - {name: bracket/glass, shape: turned, finish: lamp, colour: &flame [0.50,0.23,0.075], at: [0.445,1.736,-6.400], outline: &glass [[0,0],[0.030,0.003],[0.048,0.026],[0.054,0.058],[0.048,0.090],[0.032,0.114],[0,0.120]]}
+  - {name: bracket/glass-2, shape: turned, finish: lamp, colour: *flame, at: [0.445,1.736,-2.300], outline: *glass}
+  - {name: bracket/glass-3, shape: turned, finish: lamp, colour: *flame, at: [0.445,1.736,5.350], outline: *glass}
+  - {name: bracket/glass-port, shape: turned, finish: lamp, colour: *flame, at: [-0.445,1.736,-3.780], outline: *glass, repeat: 2, step: [0,0,6.930]}
+  - {name: bracket/tap, shape: beam, finish: old-brass, radius: 0.004, points: [[0.500,1.640,-6.425],[0.500,1.640,-6.375]]}
+  - {name: bracket/tap-2, shape: beam, finish: old-brass, radius: 0.004, points: [[0.500,1.640,-2.325],[0.500,1.640,-2.275]]}
+  - {name: bracket/tap-3, shape: beam, finish: old-brass, radius: 0.004, points: [[0.500,1.640,5.325],[0.500,1.640,5.375]]}
+  # ---- a settle in the starboard side, where nothing is behind the panelling: books
+  # over it, a lamp to read by, and under the seat two beds, out of everybody's way
+  - {name: settle/side, shape: box, finish: varnish, gloss: 0.3, at: [0.995,1.000,-5.320], size: [0.870,2.000,0.040], repeat: 2, step: [0,0,1.940], seed: 3171}
+  - {name: settle/post, shape: box, finish: varnish, gloss: 0.35, at: [0.575,1.000,-5.330], size: [0.070,2.000,0.080], repeat: 2, step: [0,0,1.960], seed: 3172}
+  - {name: settle/head, shape: box, finish: varnish, gloss: 0.35, at: [0.575,2.000,-4.350], size: [0.075,0.080,2.040], seed: 3173}
+  - {name: settle/soffit, shape: box, finish: varnish, gloss: 0.3, at: [1.010,2.000,-4.350], size: [0.860,0.030,1.920], seed: 3174}
+  - {name: settle/back-low, shape: box, finish: varnish, gloss: 0.2, at: [1.435,0.225,-4.350], size: [0.030,0.450,1.920], seed: 3175}
+  - {name: settle/back, shape: panelling, finish: varnish, gloss: 0.3, at: [1.425,1.220,-4.350], turn-deg: [0,-90,0], size: [1.920,1.560,0.045], count: 3, seed: 3176}
+  - {name: settle/seat, shape: box, finish: varnish, gloss: 0.3, at: [1.115,0.430,-4.350], size: [0.590,0.036,1.900], seed: 3177}
+  - {name: settle/apron, shape: box, finish: varnish, gloss: 0.35, at: [0.830,0.425,-4.350], size: [0.024,0.046,1.900], seed: 3178}
+  - {name: settle/leg, shape: box, finish: varnish, gloss: 0.3, at: [1.115,0.206,-4.350], size: [0.560,0.412,0.030], seed: 3179}
+  - {name: settle/cushion, shape: cushion, finish: leather, colour: [0.190,0.026,0.016], at: [1.110,0.448,-4.820], turn-deg: [-90,0,0], size: [0.560,0.920,0.110], repeat: 2, step: [0,0,0.940], seed: 3180, upholstery: {buttons: [3,4], welt: 0.006, wear: 0.5}}
+  - {name: settle/back-pad, shape: cushion, finish: leather, colour: [0.190,0.026,0.016], at: [1.402,0.820,-4.350], turn-deg: [0,-90,0], size: [1.860,0.460,0.080], seed: 3181, upholstery: {buttons: [8,2], welt: 0.006, wear: 0.5}}
+  - {name: settle/pillow, shape: cushion, finish: alcantara, colour: [0.018,0.095,0.105], at: [1.235,0.780,-5.080], turn-deg: [-14,-62,0], size: [0.400,0.380,0.110], seed: 3182, upholstery: {wear: 0.4}}
+  - {name: settle/books, shape: bookcase, at: [1.402,1.455,-4.350], turn-deg: [0,-90,0], size: [1.860,0.530,0.190], seed: 3183, bookcase: {pitch: 0.245, thick: 0.020, plinth: 0}}
+  - {name: settle/cord, shape: beam, finish: old-brass, radius: 0.006, points: [[1.020,1.990,-4.350],[1.020,1.860,-4.350]]}
+  - {name: settle/shade, shape: turned, finish: lacquer, colour: [0.012,0.055,0.030], at: [1.020,1.745,-4.350], outline: [[0.125,0],[0.130,0],[0.070,0.060],[0.032,0.086],[0.026,0.122],[0,0.126],[0,0.118],[0.022,0.114],[0.028,0.080],[0.066,0.055]]}
+  - {name: settle/globe, shape: turned, finish: lamp, colour: *flame, at: [1.020,1.758,-4.350], outline: [[0,0],[0.018,0.004],[0.030,0.022],[0.028,0.044],[0.014,0.062],[0,0.066]]}
+  - {name: settle/dog-bed, shape: dog-bed, finish: paper, at: [1.120,0,-4.835], turn-deg: [0,-90,0], size: [0.520,0.190,0.460], seed: 3184, dog-bed: {ring: 0.110, front: 0.52, pad: 0.075, slept: 0.022, cloth: [0.170,0.018,0.014], fleece: [0.52,0.46,0.36]}}
+  - {name: settle/dog-bed-aft, shape: dog-bed, finish: paper, at: [1.120,0,-3.865], turn-deg: [0,-90,0], size: [0.520,0.190,0.460], seed: 3185, dog-bed: {ring: 0.110, front: 0.52, pad: 0.075, slept: 0.022, cloth: [0.014,0.050,0.085], fleece: [0.50,0.44,0.35]}}
+  - {name: bowl/brass, shape: turned, finish: polished-brass, at: [0.720,0,-3.560], outline: [[0,0],[0.080,0],[0.086,0.008],[0.076,0.050],[0.084,0.056],[0.082,0.060],[0.070,0.056],[0.074,0.012],[0,0.010]]}
+  - {name: bowl/water, shape: turned, finish: water, at: [0.720,0.010,-3.560], outline: [[0,0],[0.073,0],[0.071,0.034],[0,0.034]]}
+  # ---- to port, behind glass, the machine that tells the tides of wherever she is:
+  # a wire goes over and under a wheel for the moon, one for the sun and five more,
+  # each rocked by its own gear, and what is left of them moves a pen
+  - {name: tides/back, shape: box, finish: alcantara, colour: [0.014,0.060,0.050], at: [-1.080,1.450,0.400], size: [0.024,1.060,1.880]}
+  - {name: tides/floor, shape: box, finish: varnish, gloss: 0.35, at: [-0.835,0.925,0.400], size: [0.500,0.030,1.880], repeat: 2, step: [0,1.050,0], seed: 3201}
+  - {name: tides/side, shape: box, finish: varnish, gloss: 0.35, at: [-0.835,1.450,-0.525], size: [0.500,1.060,0.030], repeat: 2, step: [0,0,1.850], seed: 3202}
+  - {name: tides/stile, shape: box, finish: varnish, gloss: 0.4, at: [-0.570,1.445,-0.530], size: [0.060,1.110,0.070], repeat: 2, step: [0,0,1.860], seed: 3203}
+  - {name: tides/rail, shape: box, finish: varnish, gloss: 0.4, at: [-0.570,0.920,0.400], size: [0.060,0.060,1.930], repeat: 2, step: [0,1.060,0], seed: 3204}
+  - {name: tides/mullion, shape: box, finish: polished-brass, at: [-0.566,1.450,0.400], size: [0.022,1.000,0.016]}
+  - {name: tides/pane, shape: box, finish: window-glass, at: [-0.572,1.450,-0.045], size: [0.005,1.000,0.880], repeat: 2, step: [0,0,0.890]}
+  - {name: tides/trough, shape: box, finish: old-brass, at: [-0.612,1.905,0.400], size: [0.010,0.070,1.600]}
+  - {name: tides/bed, shape: box, finish: gunmetal, at: [-0.860,0.955,0.330], size: [0.300,0.030,1.620]}
+  - {name: tides/pillar, shape: turned, finish: polished-brass, at: [-0.930,0.970,-0.450], outline: [[0,0],[0.026,0],[0.028,0.010],[0.013,0.026],[0.012,0.420],[0.018,0.432],[0.012,0.444],[0.012,0.840],[0.024,0.856],[0.024,0.866],[0.008,0.876],[0.014,0.892],[0,0.904]], repeat: 2, step: [0,0,1.500]}
+  - {name: tides/shaft, shape: beam, finish: polished-brass, radius: 0.010, points: [[-0.930,1.790,-0.450],[-0.930,1.790,1.050]], repeat: 2, step: [0,-0.740,0]}
+  - {name: tides/gear, shape: turned, finish: old-brass, at: [-0.905,1.790,-0.340], turn-deg: [90,90,0], outline: &gear [[0,-0.006],[0.062,-0.006],[0.062,0.006],[0.020,0.006],[0.018,0.016],[0,0.016]], repeat: 4, step: [0,0,0.360]}
+  - {name: tides/tooth, shape: box, finish: old-brass, at: [-0.905,1.855,-0.340], size: [0.012,0.012,0.0065], around: {count: 32, axis: x, centre: [0,1.790,-0.340]}, repeat: 4, step: [0,0,0.360]}
+  - {name: tides/gear-low, shape: turned, finish: old-brass, at: [-0.905,1.050,-0.160], turn-deg: [90,90,0], outline: *gear, repeat: 3, step: [0,0,0.360]}
+  - {name: tides/tooth-low, shape: box, finish: old-brass, at: [-0.905,1.115,-0.160], size: [0.012,0.012,0.0065], around: {count: 32, axis: x, centre: [0,1.050,-0.160]}, repeat: 3, step: [0,0,0.360]}
+  - {name: tides/slide, shape: box, finish: polished-brass, at: [-0.860,1.690,-0.340], size: [0.008,0.230,0.026], repeat: 4, step: [0,0,0.360]}
+  - {name: tides/slide-low, shape: box, finish: polished-brass, at: [-0.860,1.150,-0.160], size: [0.008,0.230,0.026], repeat: 3, step: [0,0,0.360]}
+  - {name: tides/wheel, shape: turned, finish: polished-brass, at: [-0.800,1.600,-0.340], turn-deg: [90,90,0], outline: &sheave [[0.078,-0.009],[0.092,-0.009],[0.088,0],[0.092,0.009],[0.078,0.009],[0.074,0]], repeat: 4, step: [0,0,0.360]}
+  - {name: tides/spoke, shape: box, finish: polished-brass, at: [-0.800,1.600,-0.340], size: [0.006,0.156,0.010], repeat: 4, step: [0,0,0.360]}
+  - {name: tides/spoke-across, shape: box, finish: polished-brass, at: [-0.800,1.600,-0.340], size: [0.006,0.010,0.156], repeat: 4, step: [0,0,0.360]}
+  - {name: tides/hub, shape: beam, finish: gunmetal, radius: 0.012, points: [[-0.862,1.600,-0.340],[-0.785,1.600,-0.340]], repeat: 4, step: [0,0,0.360]}
+  - {name: tides/wheel-low, shape: turned, finish: polished-brass, at: [-0.800,1.240,-0.160], turn-deg: [90,90,0], outline: *sheave, repeat: 3, step: [0,0,0.360]}
+  - {name: tides/spoke-low, shape: box, finish: polished-brass, at: [-0.800,1.240,-0.160], size: [0.006,0.156,0.010], repeat: 3, step: [0,0,0.360]}
+  - {name: tides/spoke-low-across, shape: box, finish: polished-brass, at: [-0.800,1.240,-0.160], size: [0.006,0.010,0.156], repeat: 3, step: [0,0,0.360]}
+  - {name: tides/hub-low, shape: beam, finish: gunmetal, radius: 0.012, points: [[-0.862,1.240,-0.160],[-0.785,1.240,-0.160]], repeat: 3, step: [0,0,0.360]}
+  - {name: tides/wire-over, shape: beam, finish: copper, radius: 0.0022, points: [[-0.800,1.240,-0.430],[-0.800,1.600,-0.430],[-0.800,1.664,-0.404],[-0.800,1.690,-0.340],[-0.800,1.664,-0.276],[-0.800,1.600,-0.250],[-0.800,1.240,-0.250]], repeat: 3, step: [0,0,0.360]}
+  - {name: tides/wire-under, shape: beam, finish: copper, radius: 0.0022, points: [[-0.800,1.240,-0.250],[-0.800,1.176,-0.224],[-0.800,1.150,-0.160],[-0.800,1.176,-0.096],[-0.800,1.240,-0.070]], repeat: 3, step: [0,0,0.360]}
+  - {name: tides/wire-start, shape: beam, finish: copper, radius: 0.0022, points: [[-0.800,1.240,-0.430],[-0.800,0.970,-0.430]]}
+  - {name: tides/wire-pen, shape: beam, finish: copper, radius: 0.0022, points: [[-0.800,1.240,0.650],[-0.800,1.600,0.650],[-0.800,1.664,0.676],[-0.800,1.690,0.740],[-0.800,1.664,0.804],[-0.800,1.600,0.830],[-0.800,1.400,0.830]]}
+  - {name: tides/pen, shape: box, finish: gunmetal, at: [-0.795,1.370,0.830], size: [0.022,0.060,0.022]}
+  - {name: tides/nib, shape: beam, finish: dark, radius: 0.0020, points: [[-0.785,1.370,0.835],[-0.722,1.370,0.920]]}
+  - {name: tides/drum, shape: turned, finish: paper, at: [-0.810,1.080,1.000], outline: [[0,0],[0.115,0],[0.115,0.560],[0,0.560]]}
+  - {name: tides/drum-cap, shape: turned, finish: polished-brass, at: [-0.810,1.060,1.000], outline: [[0,0],[0.122,0],[0.122,0.020],[0,0.020]], repeat: 2, step: [0,0.580,0]}
+  - {name: tides/drum-post, shape: beam, finish: polished-brass, radius: 0.010, points: [[-0.810,0.970,1.000],[-0.810,1.730,1.000]]}
+  - {name: tides/trace, shape: beam, finish: dark, radius: 0.0016, points: [[-0.7220,1.370,0.925],[-0.7120,1.440,0.940],[-0.7030,1.500,0.957],[-0.6970,1.480,0.973],[-0.6945,1.390,0.989],[-0.6945,1.290,1.005],[-0.6960,1.230,1.021],[-0.7000,1.260,1.038],[-0.7065,1.350,1.054],[-0.7150,1.440,1.069],[-0.7270,1.470,1.083]]}
+  - {name: tides/line, shape: beam, finish: dark, radius: 0.0008, points: [[-0.7220,1.360,0.925],[-0.7030,1.360,0.957],[-0.6945,1.360,0.989],[-0.6960,1.360,1.021],[-0.7065,1.360,1.054],[-0.7270,1.360,1.083]]}
+  # ---- to starboard, how the ship does, for whoever walks by with a cup
+  - {name: gauge/board, shape: box, finish: varnish, gloss: 0.35, at: [0.555,1.480,-0.800], size: [0.030,0.380,1.400], seed: 3211}
+  - {name: gauge/edge, shape: box, finish: polished-brass, at: [0.538,1.295,-0.800], size: [0.010,0.010,1.400], repeat: 2, step: [0,0.370,0]}
+  - {name: gauge/depth, shape: dial, finish: polished-brass, radius: 0.125, at: [0.520,1.480,-1.310], turn-deg: [0,-90,0], dial: {word: DEPTH, least: 0, most: 400, reads: 18, major: 100, minor: 5, calm: [10,300], red: [350,400], shines: 0.3}}
+  - {name: gauge/speed, shape: dial, finish: polished-brass, radius: 0.125, at: [0.520,1.480,-0.970], turn-deg: [0,-90,0], dial: {word: KNOTS, least: 0, most: 40, reads: 6, major: 10, minor: 5, shines: 0.3}}
+  - {name: gauge/trim, shape: dial, finish: polished-brass, radius: 0.125, at: [0.520,1.480,-0.630], turn-deg: [0,-90,0], dial: {word: TRIM, least: -10, most: 10, reads: 0.5, major: 5, minor: 5, calm: [-2,2], shines: 0.3}}
+  - {name: gauge/air, shape: dial, finish: polished-brass, radius: 0.125, at: [0.520,1.480,-0.290], turn-deg: [0,-90,0], dial: {word: AIR, least: 0, most: 30, reads: 21, major: 10, minor: 5, calm: [19,23], red: [0,16], shines: 0.3}}
+  # a fire hose on its reel, and the axe that goes with it
+  - {name: hose/coil, shape: turned, finish: alcantara, colour: [0.42,0.36,0.25], at: [0.565,1.420,3.950], turn-deg: [90,-90,0], outline: [[0.050,0],[0.205,0],[0.210,0.030],[0.205,0.062],[0.190,0.066],[0.180,0.060],[0.168,0.066],[0.156,0.060],[0.144,0.066],[0.132,0.060],[0.120,0.066],[0.108,0.060],[0.096,0.066],[0.084,0.060],[0.072,0.066],[0.050,0.060]]}
+  - {name: hose/boss, shape: turned, finish: polished-brass, at: [0.565,1.420,3.950], turn-deg: [90,-90,0], outline: [[0,0],[0.050,0],[0.052,0.070],[0.038,0.080],[0.014,0.084],[0,0.086]]}
+  - {name: hose/tail, shape: limb, finish: alcantara, colour: [0.42,0.36,0.25], limb: [[0.530,1.400,4.150,0.024,0.024],[0.530,1.300,4.158,0.024,0.024],[0.530,1.180,4.158,0.022,0.022]]}
+  - {name: hose/nozzle, shape: turned, finish: polished-brass, at: [0.530,1.000,4.158], outline: [[0,0],[0.010,0],[0.012,0.020],[0.020,0.110],[0.026,0.130],[0.026,0.190],[0,0.190]]}
+  - {name: axe/helve, shape: beam, finish: varnish, radius: 0.014, points: [[0.545,1.130,3.500],[0.545,1.700,3.440]]}
+  - {name: axe/head, shape: box, finish: lacquer, colour: [0.32,0.018,0.014], at: [0.545,1.655,3.420], turn-deg: [6,0,0], size: [0.024,0.085,0.210]}
+  - {name: axe/edge, shape: box, finish: metal, at: [0.545,1.665,3.306], turn-deg: [6,0,0], size: [0.012,0.130,0.030]}
+  - {name: axe/clip, shape: box, finish: old-brass, at: [0.556,1.300,3.482], size: [0.030,0.030,0.060], repeat: 2, step: [0,0.220,-0.023]}
+  # ---- each doorway's casing. The doors are in their rooms, but for the workshop's,
+  # which is iron, hangs on two wheels, and is slid forward out of the way
+  - {name: cabin/post, shape: box, finish: varnish, gloss: 0.35, at: [-0.575,1.000,-2.340], size: [0.070,2.000,0.080], repeat: 2, step: [0,0,0.880], seed: 3221}
+  - {name: cabin/head, shape: box, finish: varnish, gloss: 0.35, at: [-0.573,2.010,-1.900], size: [0.076,0.080,0.980], seed: 3222}
+  - {name: sick/post, shape: box, finish: varnish, gloss: 0.35, at: [0.575,1.000,1.760], size: [0.070,2.000,0.080], repeat: 2, step: [0,0,0.880], seed: 3223}
+  - {name: sick/head, shape: box, finish: varnish, gloss: 0.35, at: [0.573,2.010,2.200], size: [0.076,0.080,0.980], seed: 3224}
+  - {name: sick/cross, shape: box, finish: lacquer, colour: [0.38,0.016,0.012], at: [0.532,2.010,2.200], size: [0.006,0.054,0.018]}
+  - {name: sick/cross-bar, shape: box, finish: lacquer, colour: [0.38,0.016,0.012], at: [0.532,2.010,2.200], size: [0.006,0.018,0.054]}
+  - {name: wireless/post, shape: box, finish: varnish, gloss: 0.35, at: [0.575,1.000,6.360], size: [0.070,2.000,0.080], repeat: 2, step: [0,0,0.880], seed: 3225}
+  - {name: wireless/head, shape: box, finish: varnish, gloss: 0.35, at: [0.573,2.010,6.800], size: [0.076,0.080,0.980], seed: 3226}
+  - {name: work/post, shape: box, finish: old-brass, at: [-0.585,1.000,6.360], size: [0.050,2.000,0.080], repeat: 2, step: [0,0,0.880]}
+  - {name: work/head, shape: box, finish: old-brass, at: [-0.585,2.000,6.800], size: [0.050,0.070,0.960]}
+  - {name: work/track, shape: box, finish: gunmetal, at: [-0.522,2.060,6.380], size: [0.014,0.040,1.760]}
+  - {name: work/leaf, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [-0.522,1.015,5.930], size: [0.034,1.930,0.860], worn: {wear: 0.45, seed: 3227}}
+  - {name: work/leaf-rim, shape: box, finish: gunmetal, at: [-0.502,1.015,5.520], size: [0.008,1.930,0.040], repeat: 2, step: [0,0,0.820]}
+  - {name: work/leaf-rail, shape: box, finish: gunmetal, at: [-0.502,0.070,5.930], size: [0.008,0.040,0.860], repeat: 3, step: [0,0.945,0]}
+  - {name: work/rivet, shape: stud, finish: gunmetal, radius: 0.009, at: [-0.498,0.130,5.520], turn-deg: [0,90,0], repeat: 13, step: [0,0.148,0]}
+  - {name: work/rivet-aft, shape: stud, finish: gunmetal, radius: 0.009, at: [-0.498,0.130,6.340], turn-deg: [0,90,0], repeat: 13, step: [0,0.148,0]}
+  - {name: work/wheel, shape: turned, finish: old-brass, at: [-0.506,2.075,5.680], turn-deg: [90,90,0], outline: [[0,-0.010],[0.044,-0.010],[0.038,0],[0.044,0.010],[0.012,0.010],[0.010,0.016],[0,0.016]], repeat: 2, step: [0,0,0.500]}
+  - {name: work/strap, shape: box, finish: gunmetal, at: [-0.494,1.980,5.680], size: [0.008,0.200,0.044], repeat: 2, step: [0,0,0.500]}
+  - {name: work/pull, shape: limb, finish: polished-brass, limb: [[-0.500,0.920,6.250,0.009,0.009],[-0.470,0.930,6.250,0.009,0.009],[-0.462,1.010,6.250,0.010,0.010],[-0.470,1.100,6.250,0.009,0.009],[-0.500,1.110,6.250,0.009,0.009]]}
+  # ---- the end: a bulkhead, and a watertight door with a round glass in it, shut on
+  # the engine. It is the lower deck's door again, a step up and a step down.
+  - {name: end/bulkhead, shape: box, finish: rubber, colour: &iron [0.50,0.47,0.37], at: [-0.520,1.135,7.425], size: [0.240,2.270,0.040], repeat: 2, step: [1.040,0,0], worn: {wear: 0.4, seed: 3231}}
+  - {name: end/bulkhead-over, shape: box, finish: rubber, colour: *iron, at: [0,2.085,7.425], size: [0.800,0.370,0.040], worn: {wear: 0.4, seed: 3232}}
+  - {name: end/bulkhead-sill, shape: box, finish: rubber, colour: *iron, at: [0,0.070,7.425], size: [0.800,0.140,0.040], worn: {wear: 0.4, seed: 3233}}
+  - {name: end/rim, shape: box, finish: old-brass, at: [-0.425,1.020,7.393], size: [0.060,1.860,0.040], repeat: 2, step: [0.850,0,0]}
+  - {name: end/rim-over, shape: box, finish: old-brass, at: [0,0.120,7.393], size: [0.910,0.060,0.040], repeat: 2, step: [0,1.800,0]}
+  - {name: end/leaf, shape: box, finish: rubber, colour: &green [0.095,0.135,0.105], at: [0,0.735,7.365], size: [0.770,1.150,0.040], worn: {wear: 0.4, seed: 3234}}
+  - {name: end/leaf-over, shape: box, finish: rubber, colour: *green, at: [0,1.735,7.365], size: [0.770,0.290,0.040], worn: {wear: 0.4, seed: 3235}}
+  - {name: end/leaf-side, shape: box, finish: rubber, colour: *green, at: [-0.2625,1.450,7.365], size: [0.245,0.280,0.040], repeat: 2, step: [0.525,0,0], worn: {wear: 0.4, seed: 3236}}
+  # frosted, so that what comes through is the engine's light and not the engine; and
+  # its rim is dull, since a bright flat ring there was a white hoop down the passage
+  - {name: end/glass, shape: turned, finish: lamp, colour: [0.070,0.034,0.011], at: [0,1.450,7.365], turn-deg: [90,0,0], outline: [[0,-0.008],[0.160,-0.008],[0.160,0.008],[0,0.008]]}
+  - {name: end/glass-bar, shape: beam, finish: old-brass, radius: 0.007, points: [[-0.045,1.300,7.340],[-0.045,1.600,7.340]], repeat: 2, step: [0.090,0,0]}
+  - {name: end/glass-rim, shape: turned, finish: old-brass, at: [0,1.450,7.365], turn-deg: [90,0,0], outline: [[0.134,-0.034],[0.196,-0.034],[0.202,-0.026],[0.202,0.026],[0.196,0.034],[0.134,0.034],[0.130,0.026],[0.130,-0.026]]}
+  - {name: end/glass-bolt, shape: stud, finish: old-brass, radius: 0.010, at: [0,1.616,7.331], turn-deg: [0,180,0], around: {count: 10, axis: z, centre: [0,1.450,0]}}
+  - {name: end/rib, shape: box, finish: rubber, colour: *green, at: [0,0.420,7.335], size: [0.700,0.055,0.030], repeat: 2, step: [0,1.330,0], worn: {wear: 0.4, seed: 3237}}
+  - {name: end/wheel, shape: turned, finish: polished-brass, at: [0,1.020,7.270], turn-deg: [90,0,0], outline: [[0.158,-0.010],[0.168,-0.007],[0.172,0],[0.168,0.007],[0.158,0.010],[0.148,0.007],[0.144,0],[0.148,-0.007]]}
+  - {name: end/spoke, shape: beam, finish: polished-brass, radius: 0.008, points: [[0,1.020,7.280],[0.150,1.020,7.270]], around: {count: 5, axis: z, centre: [0,1.020,0]}}
+  - {name: end/hub, shape: warp-tube, finish: polished-brass, start: [0,1.020,7.347], end: [0,1.020,7.255], start-radius: 0.036, end-radius: 0.028}
+  - {name: end/dog, shape: box, finish: old-brass, at: [-0.405,0.420,7.337], size: [0.110,0.036,0.026], repeat: 3, step: [0,0.600,0]}
+  - {name: end/dog-star, shape: box, finish: old-brass, at: [0.405,0.420,7.337], size: [0.110,0.036,0.026], repeat: 3, step: [0,0.600,0]}
+  - {name: end/step, shape: box, finish: sole, at: [0,0.0375,7.105], size: [0.800,0.075,0.420], seed: 3238}
+  - {name: end/step-edge, shape: box, finish: polished-brass, at: [0,0.071,6.892], size: [0.800,0.012,0.010]}

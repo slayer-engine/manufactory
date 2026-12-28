@@ -1,0 +1,343 @@
+version: 1
+name: architeuthis-dog-lift
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# A lift for two small dogs, from the command deck to the deck over it, as a grand
+# house has one: a mahogany car, panelled to their shoulders and bevelled glass over
+# that, with two glass doors that slide. There is no bar in it anywhere, since behind
+# bars two dogs are in a cage. Nought is on the lower sole, x toward the way in, and
+# the upper sole is at y 3.75.
+#
+# The whole rule, for a dog: stand on the rug and it comes. Stand still in it and
+# it goes. A foot on the floor lets it down 4 mm. Four seconds after the last foot
+# has moved, a bell rings once and it goes to the other end. The button on the brass
+# plate is for people.
+#
+# The sizes are two dogs' own, from their skins in metres: 0.28 toe to toe, 0.44
+# long, ears to 0.40, eyes at 0.34 and 0.37, a skull 0.060 across. So both can turn
+# round in it beside one another, and no gap from the floor to the roof is over 0.045.
+#
+# How it works: one endless rope, up the back and over a wheel at each end. The car
+# is held to one side of it and the balance weight to the other. The lower wheel is
+# turned by a water engine of three cylinders. The weight is lighter than the car,
+# so with no water the car goes down by itself, and a valve sees that it goes slowly.
+#
+# The doors run in a brass track, and a landing's two are coupled to the car's. They
+# shut before the car leaves and open when it is level. So there is no way under a
+# car that is up, and none over the edge when it is down.
+#
+# departures on purpose: the wheels do not turn, as a joint goes once round at the
+# most, so they are plain discs. The weight is cast as a marrow bone.
+mounts:
+  cage: {at: [0,0,0], joint: {slide: {axis: [0,1,0], least: 0, most: 3.75}}}
+  treadle: {on: cage, at: [-0.057,0.020,0], joint: {slide: {axis: [0,1,0], least: -0.004, most: 0}}}
+  # each door is two leaves, one to go aft and one to go forward
+  door/cage-after: {on: cage, at: [0.3195,0,0], joint: {slide: {axis: [0,0,1], least: 0, most: 0.177}}}
+  door/cage-fore: {on: cage, at: [0.3195,0,0], joint: {slide: {axis: [0,0,-1], least: 0, most: 0.177}}}
+  door/low-after: {at: [0.3385,0,0], joint: {slide: {axis: [0,0,1], least: 0, most: 0.177}}}
+  door/low-fore: {at: [0.3385,0,0], joint: {slide: {axis: [0,0,-1], least: 0, most: 0.177}}}
+  door/high-after: {at: [0.3385,3.75,0], joint: {slide: {axis: [0,0,1], least: 0, most: 0.177}}}
+  door/high-fore: {at: [0.3385,3.75,0], joint: {slide: {axis: [0,0,-1], least: 0, most: 0.177}}}
+  # the bone comes down as the car goes up
+  bone: {at: [-0.535,4.27,0.27], joint: {slide: {axis: [0,-1,0], least: 0, most: 3.75}}}
+  pointer: {at: [0.3574,0.727,0], joint: {axis: [1,0,0], least: -60, most: 60}}
+# at the lower deck, with the way in open
+base-pose: down
+slides: {door/cage-after: 0.177, door/cage-fore: 0.177, door/low-after: 0.177, door/low-fore: 0.177}
+turns: {pointer: 56}
+poses:
+  shut: {slides: {door/cage-after: 0, door/cage-fore: 0, door/low-after: 0, door/low-fore: 0}}
+  up: {slides: {cage: 3.75, bone: 3.75, door/cage-after: 0.177, door/cage-fore: 0.177, door/low-after: 0, door/low-fore: 0, door/high-after: 0.177, door/high-fore: 0.177}, turns: {pointer: 0}}
+  supper: {turns: {pointer: -56}}
+  going-up: {clip: up}
+  going-down: {clip: down}
+  ride: {clip: ride}
+clips:
+  # four seconds still, the bell, the doors, the needle, and up: 3.75 m in fifteen
+  # seconds
+  up:
+    keys:
+      - {at: {value: 0, unit: s}, slides: &below {door/cage-after: 0.177, door/cage-fore: 0.177, door/low-after: 0.177, door/low-fore: 0.177, treadle: -0.004}, turns: {pointer: 56}}
+      - {at: {value: 4.0, unit: s}, slides: *below, turns: {pointer: 56}}
+      - {at: {value: 5.0, unit: s}, slides: &shut {door/cage-after: 0, door/cage-fore: 0, door/low-after: 0, door/low-fore: 0, treadle: -0.004}, turns: {pointer: 56}}
+      - {at: {value: 5.2, unit: s}, slides: *shut, turns: {pointer: 56}}
+      - {at: {value: 5.4, unit: s}, slides: *shut, turns: {pointer: 53}}
+      - {at: {value: 20.4, unit: s}, slides: &shut-high {cage: 3.75, bone: 3.75, door/cage-after: 0, door/cage-fore: 0, door/low-after: 0, door/low-fore: 0, treadle: -0.004}, turns: {pointer: 0}}
+      - {at: {value: 20.8, unit: s}, slides: *shut-high, turns: {pointer: 0}}
+      - {at: {value: 21.8, unit: s}, slides: &above {cage: 3.75, bone: 3.75, door/cage-after: 0.177, door/cage-fore: 0.177, door/low-after: 0, door/low-fore: 0, door/high-after: 0.177, door/high-fore: 0.177, treadle: -0.004}, turns: {pointer: 0}}
+  down:
+    keys:
+      - {at: {value: 0, unit: s}, slides: *above, turns: {pointer: 0}}
+      - {at: {value: 4.0, unit: s}, slides: *above, turns: {pointer: 0}}
+      - {at: {value: 5.0, unit: s}, slides: *shut-high, turns: {pointer: 0}}
+      - {at: {value: 5.2, unit: s}, slides: *shut-high, turns: {pointer: 0}}
+      - {at: {value: 5.4, unit: s}, slides: *shut-high, turns: {pointer: 3}}
+      - {at: {value: 20.4, unit: s}, slides: *shut, turns: {pointer: 56}}
+      - {at: {value: 20.8, unit: s}, slides: *shut, turns: {pointer: 56}}
+      - {at: {value: 21.8, unit: s}, slides: *below, turns: {pointer: 56}}
+  # two dogs' whole ride: open until both are in and have stood for four seconds,
+  # then the bell, the doors, and up; and open at the top while they trot out. A
+  # dog's walk rides with it by {from: 16.7, to: 31.7, by: 3.75}
+  ride:
+    keys:
+      - {at: {value: 0, unit: s}, slides: &empty {door/cage-after: 0.177, door/cage-fore: 0.177, door/low-after: 0.177, door/low-fore: 0.177}, turns: {pointer: 56}}
+      - {at: {value: 2.6, unit: s}, slides: *empty, turns: {pointer: 56}}
+      # the first paw on the rug
+      - {at: {value: 2.85, unit: s}, slides: *below, turns: {pointer: 56}}
+      - {at: {value: 15.3, unit: s}, slides: *below, turns: {pointer: 56}}
+      - {at: {value: 16.3, unit: s}, slides: *shut, turns: {pointer: 56}}
+      # the needle stirs, and then it goes
+      - {at: {value: 16.5, unit: s}, slides: *shut, turns: {pointer: 56}}
+      - {at: {value: 16.7, unit: s}, slides: *shut, turns: {pointer: 53}}
+      - {at: {value: 31.7, unit: s}, slides: *shut-high, turns: {pointer: 0}}
+      - {at: {value: 32.1, unit: s}, slides: *shut-high, turns: {pointer: 0}}
+      - {at: {value: 33.1, unit: s}, slides: *above, turns: {pointer: 0}}
+# one lamp, hung from the ceiling of the car: over their ears, and at our knee
+lamps:
+  - {name: knee, mount: cage, at: [-0.057,0.532,0], aim: [0,-1,0], arc: 150, soft: 24, kelvin: 2400, strength: 0.15, across: 0.026, beyond: 0.014}
+parts:
+  # ---- the car's floor: a mahogany tray, and on the treadle a rug of the passage
+  # runners' family, let into a border. Its wool stands 1.5 mm over the treadle
+  - {name: cage/tray, shape: box, finish: varnish, mount: cage, at: [-0.049,0.0044,0], size: [0.760,0.0068,0.682], seed: 2401}
+  - {name: cage/nosing, shape: box, finish: polished-brass, mount: cage, at: [0.311,0.0140,0], size: [0.020,0.0125,0.342]}
+  - {name: treadle/board, shape: box, finish: varnish, mount: treadle, at: [0,-0.0060,0], size: [0.710,0.0040,0.646], seed: 2403}
+  - {name: treadle/border-long, shape: box, finish: varnish, mount: treadle, at: [0,-0.0020,-0.3140], size: [0.710,0.0040,0.018], repeat: 2, step: [0,0,0.628], seed: 2404}
+  - {name: treadle/border-short, shape: box, finish: varnish, mount: treadle, at: [-0.3460,-0.0020,0], size: [0.018,0.0040,0.610], repeat: 2, step: [0.692,0,0], seed: 2405}
+  - {name: treadle/rug, shape: rug, finish: paper, mount: treadle, at: [0,-0.0040,0], size: [0.600,0,0.668], turn-deg: [0,90,0], seed: 2406, rug: {knot: 0.0070, pile: 0.0055, border: 0.080, step: 0.028, diamonds: 2, ruck: 0, fringe: 0, colours: [[0.014,0.070,0.078],[0.170,0.016,0.012],[0.42,0.33,0.19],[0.012,0.018,0.055],[0.38,0.16,0.030],[0.060,0.125,0.110]]}}
+
+  # ---- its walls: mahogany to their shoulders, with raised panels toward them
+  - {name: car/side, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.057,0.1425,-0.3365], size: [0.734,0.245,0.008], repeat: 2, step: [0,0,0.673], seed: 2410}
+  - {name: car/panel-fore, shape: raised-panel, finish: varnish, gloss: 0.4, mount: cage, at: [-0.293,0.1425,-0.3325], size: [0.216,0.200,0.005], repeat: 3, step: [0.236,0,0], seed: 2411}
+  - {name: car/panel-after, shape: raised-panel, finish: varnish, gloss: 0.4, mount: cage, at: [-0.293,0.1425,0.3325], turn-deg: [0,180,0], size: [0.216,0.200,0.005], repeat: 3, step: [0.236,0,0], seed: 2412}
+  - {name: car/back, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.4265,0.1425,0], size: [0.007,0.245,0.665], seed: 2413}
+  - {name: car/panel-back, shape: raised-panel, finish: varnish, gloss: 0.4, mount: cage, at: [-0.4230,0.1425,-0.217], turn-deg: [0,90,0], size: [0.200,0.200,0.005], repeat: 3, step: [0,0,0.217], seed: 2414}
+  - {name: car/front, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [0.307,0.1425,-0.2585], size: [0.010,0.245,0.165], repeat: 2, step: [0,0,0.517], seed: 2415}
+  # a rail over the panels, and a brass line along it
+  - {name: car/rail-side, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.057,0.2710,-0.3350], size: [0.734,0.012,0.012], repeat: 2, step: [0,0,0.670], seed: 2416}
+  - {name: car/rail-back, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.4240,0.2710,0], size: [0.012,0.012,0.658], seed: 2417}
+  - {name: car/rail-front, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [0.307,0.2710,-0.2585], size: [0.010,0.012,0.165], repeat: 2, step: [0,0,0.517], seed: 2418}
+  - {name: car/line-side, shape: box, finish: polished-brass, mount: cage, at: [-0.057,0.2710,-0.3288], size: [0.714,0.0030,0.0012], repeat: 2, step: [0,0,0.6576]}
+  - {name: car/line-back, shape: box, finish: polished-brass, mount: cage, at: [-0.4178,0.2710,0], size: [0.0012,0.0030,0.650]}
+  - {name: car/corner-after, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.4230,0.2990,0.3340], size: [0.014,0.582,0.014], repeat: 2, step: [0.728,0,0], seed: 2419}
+  - {name: car/corner-fore, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.4230,0.2990,-0.3340], size: [0.014,0.582,0.014], repeat: 2, step: [0.728,0,0], seed: 2420}
+  - {name: car/jamb, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [0.307,0.2990,-0.1830], size: [0.010,0.582,0.014], repeat: 2, step: [0,0,0.366], seed: 2421}
+  # ---- bevelled glass over that, each pane in a slim brass frame with round corners
+  - {name: car/glass-fore, shape: raised-panel, finish: screen-glass, mount: cage, at: [-0.057,0.4215,-0.3340], turn-deg: [0,180,0], size: [0.720,0.291,0.0045]}
+  - {name: car/glass-after, shape: raised-panel, finish: screen-glass, mount: cage, at: [-0.057,0.4215,0.3340], size: [0.720,0.291,0.0045]}
+  - {name: car/glass-back, shape: raised-panel, finish: screen-glass, mount: cage, at: [-0.4225,0.4215,0], turn-deg: [0,-90,0], size: [0.656,0.291,0.0045]}
+  - {name: car/glass-front, shape: box, finish: screen-glass, mount: cage, at: [0.307,0.4215,-0.2565], size: [0.0035,0.291,0.143], repeat: 2, step: [0,0,0.513]}
+  - {name: car/frame-side, shape: beam, finish: polished-brass, mount: cage, radius: 0.0035, points: [[-0.382,0.2810,-0.3365],[0.268,0.2810,-0.3365],[0.283,0.2850,-0.3365],[0.294,0.2960,-0.3365],[0.298,0.3110,-0.3365],[0.298,0.5320,-0.3365],[0.294,0.5470,-0.3365],[0.283,0.5580,-0.3365],[0.268,0.5620,-0.3365],[-0.382,0.5620,-0.3365],[-0.397,0.5580,-0.3365],[-0.408,0.5470,-0.3365],[-0.412,0.5320,-0.3365],[-0.412,0.3110,-0.3365],[-0.408,0.2960,-0.3365],[-0.397,0.2850,-0.3365],[-0.382,0.2810,-0.3365]], repeat: 2, step: [0,0,0.673]}
+  - {name: car/frame-back, shape: beam, finish: polished-brass, mount: cage, radius: 0.0035, points: [[-0.4245,0.2810,-0.293],[-0.4245,0.2810,0.293],[-0.4245,0.2850,0.308],[-0.4245,0.2960,0.319],[-0.4245,0.3110,0.323],[-0.4245,0.5320,0.323],[-0.4245,0.5470,0.319],[-0.4245,0.5580,0.308],[-0.4245,0.5620,0.293],[-0.4245,0.5620,-0.293],[-0.4245,0.5580,-0.308],[-0.4245,0.5470,-0.319],[-0.4245,0.5320,-0.323],[-0.4245,0.3110,-0.323],[-0.4245,0.2960,-0.319],[-0.4245,0.2850,-0.308],[-0.4245,0.2810,-0.293]]}
+
+  # ---- the ceiling: a cornice, twelve coffers, and a low dome over it
+  - {name: ceiling/cornice-side, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.057,0.5780,-0.3345], size: [0.746,0.024,0.013], repeat: 2, step: [0,0,0.669], seed: 2425}
+  - {name: ceiling/cornice-back, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.4235,0.5780,0], size: [0.013,0.024,0.656], seed: 2426}
+  - {name: ceiling/cornice-front, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [0.3070,0.5780,0], size: [0.010,0.024,0.656], seed: 2427}
+  - {name: ceiling/field, shape: box, finish: painted-boards, colour: [0.52,0.40,0.24], mount: cage, at: [-0.057,0.5885,0], size: [0.722,0.0030,0.656], seed: 2428}
+  - {name: ceiling/rib-long, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.057,0.5810,-0.109], size: [0.722,0.012,0.012], repeat: 3, step: [0,0,0.109], seed: 2429}
+  - {name: ceiling/rib-across, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.2375,0.5815,0], size: [0.012,0.011,0.656], repeat: 3, step: [0.1805,0,0], seed: 2430}
+  - {name: ceiling/roof, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.057,0.5960,0], size: [0.746,0.012,0.682], seed: 2431}
+  - {name: ceiling/dome, shape: turned, finish: varnish, gloss: 0.4, mount: cage, at: [-0.057,0.6015,0], outline: [[0,0],[0.255,0],[0.255,0.010],[0.246,0.013],[0.215,0.026],[0.150,0.043],[0.070,0.052],[0,0.054]], seed: 2432}
+  - {name: ceiling/dome-ring, shape: turned, finish: polished-brass, mount: cage, at: [-0.057,0.6015,0], outline: [[0.253,0.001],[0.259,0.001],[0.260,0.004],[0.259,0.007],[0.253,0.007]]}
+  - {name: ceiling/finial, shape: turned, finish: polished-brass, mount: cage, at: [-0.057,0.6540,0], outline: [[0,0],[0.018,0],[0.018,0.003],[0.007,0.007],[0.011,0.015],[0.012,0.022],[0.008,0.029],[0,0.032]]}
+  # ---- the one lamp, under its shade
+  - {name: lamp/rose, shape: turned, finish: polished-brass, mount: cage, at: [-0.057,0.5710,0], outline: [[0,0],[0.006,0],[0.018,0.003],[0.020,0.006],[0,0.006]]}
+  - {name: lamp/stem, shape: beam, finish: polished-brass, mount: cage, radius: 0.003, points: [[-0.057,0.560,0],[-0.057,0.574,0]]}
+  - {name: lamp/shade, shape: turned, finish: polished-brass, mount: cage, at: [-0.057,0.535,0], outline: [[0.036,0],[0.034,0.007],[0.027,0.017],[0.014,0.025],[0.006,0.029],[0,0.030],[0,0.027],[0.005,0.026],[0.012,0.022],[0.025,0.015],[0.032,0.006],[0.034,0]]}
+  - {name: lamp/globe, shape: turned, finish: lamp, mount: cage, at: [-0.057,0.536,0], outline: [[0,0],[0.007,0.001],[0.012,0.006],[0.013,0.011],[0.010,0.018],[0,0.022]]}
+
+  # ---- a bench across the back, buttoned oxblood leather on three brass brackets
+  - {name: bench/seat, shape: box, finish: varnish, gloss: 0.4, mount: cage, at: [-0.3800,0.1080,0], size: [0.080,0.014,0.640], seed: 2435}
+  - {name: bench/cushion, shape: cushion, finish: leather, colour: [0.150,0.016,0.012], mount: cage, at: [-0.3800,0.1150,0], turn-deg: [-90,0,0], size: [0.068,0.624,0.026], seed: 2436, upholstery: {buttons: [2,9], button: 0.006, welt: 0.002, wear: 0.4}}
+  - {name: bench/edge, shape: box, finish: polished-brass, mount: cage, at: [-0.3398,0.1080,0], size: [0.0015,0.004,0.636]}
+  - {name: bench/bracket, shape: limb, finish: polished-brass, mount: cage, limb: [[-0.4200,0.042,-0.250,0.006,0.004],[-0.4080,0.062,-0.250,0.004,0.004],[-0.3800,0.092,-0.250,0.004,0.004],[-0.3550,0.103,-0.250,0.005,0.004]], repeat: 3, step: [0,0,0.250]}
+
+  # ---- the car's own doors: a pane each, slim brass round it, one etched line well
+  # clear of a face, and a small pull where they meet. They hang in a track
+  - {name: car/track, shape: box, finish: polished-brass, mount: cage, at: [0.3180,0.5805,0], size: [0.0120,0.0080,0.682]}
+  # The panes are flat: a bevel as wide as a panel's bent each face twice. And they
+  # are `screen-glass`, with `watch-glass` before it on the landing. `clear-glass`
+  # gives back 3% as paint does, which is more than a black coat gives, so that two
+  # dogs behind it were mud.
+  - {name: door-cage/glass-after, shape: box, finish: screen-glass, mount: door/cage-after, at: [0,0.3010,0.08625], size: [0.0035,0.5420,0.1640]}
+  - {name: door-cage/glass-fore, shape: box, finish: screen-glass, mount: door/cage-fore, at: [0,0.3010,-0.08625], size: [0.0035,0.5420,0.1640]}
+  - {name: door-cage/frame-after, shape: beam, finish: polished-brass, mount: door/cage-after, radius: 0.0032, points: &leaf [[0,0.0295,0.0257],[0,0.0295,0.1468],[0,0.0325,0.1578],[0,0.0405,0.1658],[0,0.0515,0.1688],[0,0.5505,0.1688],[0,0.5615,0.1658],[0,0.5695,0.1578],[0,0.5725,0.1468],[0,0.5725,0.0257],[0,0.5695,0.0147],[0,0.5615,0.0067],[0,0.5505,0.0037],[0,0.0515,0.0037],[0,0.0405,0.0067],[0,0.0325,0.0147],[0,0.0295,0.0257]]}
+  - {name: door-cage/frame-fore, shape: beam, finish: polished-brass, mount: door/cage-fore, radius: 0.0032, turn-deg: [0,180,0], points: *leaf}
+  - {name: door-low/glass-after, shape: box, finish: watch-glass, mount: door/low-after, at: [0,0.3010,0.08625], size: [0.0035,0.5420,0.1640]}
+  - {name: door-low/glass-fore, shape: box, finish: watch-glass, mount: door/low-fore, at: [0,0.3010,-0.08625], size: [0.0035,0.5420,0.1640]}
+  - {name: door-low/frame-after, shape: beam, finish: polished-brass, mount: door/low-after, radius: 0.0032, points: *leaf}
+  - {name: door-low/frame-fore, shape: beam, finish: polished-brass, mount: door/low-fore, radius: 0.0032, turn-deg: [0,180,0], points: *leaf}
+  - {name: door-low/line-after, shape: beam, finish: paper, mount: door/low-after, radius: 0.0005, at: [0.0018,0,0], points: &etched [[0,0.0465,0.0330],[0,0.0465,0.1395],[0,0.0495,0.1480],[0,0.0580,0.1510],[0,0.5440,0.1510],[0,0.5525,0.1480],[0,0.5555,0.1395],[0,0.5555,0.0330],[0,0.5525,0.0245],[0,0.5440,0.0215],[0,0.0580,0.0215],[0,0.0495,0.0245],[0,0.0465,0.0330]]}
+  - {name: door-low/line-fore, shape: beam, finish: paper, mount: door/low-fore, radius: 0.0005, at: [0.0018,0,-0.1725], points: *etched}
+  - {name: door-low/pull-after, shape: limb, finish: polished-brass, mount: door/low-after, limb: &pull [[0.0020,0.2200,0.0110,0.0040,0.0010],[0.0044,0.2280,0.0110,0.0030,0.0018],[0.0050,0.2500,0.0110,0.0022,0.0015],[0.0044,0.2720,0.0110,0.0030,0.0018],[0.0020,0.2800,0.0110,0.0040,0.0010]]}
+  - {name: door-low/pull-fore, shape: limb, finish: polished-brass, mount: door/low-fore, at: [0,0,-0.0220], limb: *pull}
+  - {name: door-high/glass-after, shape: box, finish: watch-glass, mount: door/high-after, at: [0,0.3010,0.08625], size: [0.0035,0.5420,0.1640]}
+  - {name: door-high/glass-fore, shape: box, finish: watch-glass, mount: door/high-fore, at: [0,0.3010,-0.08625], size: [0.0035,0.5420,0.1640]}
+  - {name: door-high/frame-after, shape: beam, finish: polished-brass, mount: door/high-after, radius: 0.0032, points: *leaf}
+  - {name: door-high/frame-fore, shape: beam, finish: polished-brass, mount: door/high-fore, radius: 0.0032, turn-deg: [0,180,0], points: *leaf}
+  - {name: door-high/line-after, shape: beam, finish: paper, mount: door/high-after, radius: 0.0005, at: [0.0018,0,0], points: *etched}
+  - {name: door-high/line-fore, shape: beam, finish: paper, mount: door/high-fore, radius: 0.0005, at: [0.0018,0,-0.1725], points: *etched}
+  - {name: door-high/pull-after, shape: limb, finish: polished-brass, mount: door/high-after, limb: *pull}
+  - {name: door-high/pull-fore, shape: limb, finish: polished-brass, mount: door/high-fore, at: [0,0,-0.0220], limb: *pull}
+
+  # ---- what runs on the guides: four shoes, each a plate and two cheeks, and over
+  # the lower two the toothed wedges that bite if the rope fails. An engineer calls
+  # those dogs
+  - {name: shoe/plate-low, shape: box, finish: polished-brass, mount: cage, at: [-0.4365,0.09,-0.30], size: [0.013,0.05,0.032], repeat: 2, step: [0,0,0.60]}
+  - {name: shoe/plate-high, shape: box, finish: polished-brass, mount: cage, at: [-0.4365,0.57,-0.30], size: [0.013,0.05,0.032], repeat: 2, step: [0,0,0.60]}
+  - {name: shoe/cheek-low-out, shape: box, finish: polished-brass, mount: cage, at: [-0.444,0.09,-0.3125], size: [0.026,0.05,0.007], repeat: 2, step: [0,0,0.60]}
+  - {name: shoe/cheek-low-in, shape: box, finish: polished-brass, mount: cage, at: [-0.444,0.09,-0.2875], size: [0.026,0.05,0.007], repeat: 2, step: [0,0,0.60]}
+  - {name: shoe/cheek-high-out, shape: box, finish: polished-brass, mount: cage, at: [-0.444,0.57,-0.3125], size: [0.026,0.05,0.007], repeat: 2, step: [0,0,0.60]}
+  - {name: shoe/cheek-high-in, shape: box, finish: polished-brass, mount: cage, at: [-0.444,0.57,-0.2875], size: [0.026,0.05,0.007], repeat: 2, step: [0,0,0.60]}
+  - {name: shoe/dog-after, shape: box, finish: nickel, mount: cage, at: [-0.449,0.130,0.2865], size: [0.012,0.030,0.007]}
+  - {name: shoe/dog-fore, shape: box, finish: nickel, mount: cage, at: [-0.449,0.130,-0.2865], size: [0.012,0.030,0.007]}
+  - {name: shoe/clamp, shape: box, finish: polished-brass, mount: cage, at: [-0.441,0.275,0.125], size: [0.030,0.040,0.028]}
+
+  # ---- both landings are one, 3.75 apart: a sill, a plate, and a mahogany front of
+  # two jambs, a panel and a pane beside each, and a header with a cornice
+  - {name: landing/sill, shape: box, finish: polished-brass, at: [0.3595,0.003,0], size: [0.045,0.006,0.724], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/plate, shape: body, finish: polished-brass, at: [0.337,0,0], turn-deg: [0,90,0], sections: [[0,0.25,0,0.0200],[0.03,0.25,0,0.0200],[0.060,0.25,0,0.0195],[0.236,0.25,0,0.0113],[0.413,0.25,0,0.0030]], cross-section: [{at: 0, top: 12, bottom: 12},{at: 4, top: 12, bottom: 12}], ends: [flat, flat], repeat: 2, step: [0,3.75,0]}
+  # worn bright in the shape of two small sits, with their forefeet before them
+  - {name: landing/sit-after, shape: limb, finish: polished-brass, limb: [[0.500,0.0147,0.085,0.020,0.0008],[0.540,0.0128,0.085,0.036,0.0011],[0.585,0.0107,0.085,0.040,0.0011],[0.625,0.0088,0.085,0.022,0.0008]], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/sit-fore, shape: limb, finish: polished-brass, limb: [[0.505,0.0145,-0.085,0.019,0.0008],[0.543,0.0127,-0.085,0.033,0.0011],[0.585,0.0107,-0.085,0.037,0.0011],[0.620,0.0090,-0.085,0.020,0.0008]], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/paw-after-out, shape: limb, finish: polished-brass, limb: &paw [[0.447,0.0171,0.107,0.009,0.0007],[0.459,0.0166,0.107,0.014,0.0010],[0.472,0.0160,0.107,0.010,0.0007]], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/paw-after-in, shape: limb, finish: polished-brass, at: [0,0,-0.042], limb: *paw, repeat: 2, step: [0,3.75,0]}
+  - {name: landing/paw-fore-in, shape: limb, finish: polished-brass, at: [0.004,0,-0.172], limb: *paw, repeat: 2, step: [0,3.75,0]}
+  - {name: landing/paw-fore-out, shape: limb, finish: polished-brass, at: [0,0,-0.212], limb: *paw, repeat: 2, step: [0,3.75,0]}
+  - {name: landing/jamb-after, shape: box, finish: varnish, gloss: 0.4, at: [0.3580,0.2905,0.1875], size: [0.021,0.571,0.023], repeat: 2, step: [0,3.75,0], seed: 2440}
+  - {name: landing/jamb-fore, shape: box, finish: varnish, gloss: 0.4, at: [0.3580,0.2905,-0.1875], size: [0.021,0.571,0.023], repeat: 2, step: [0,3.75,0], seed: 2441}
+  - {name: landing/stile-after, shape: box, finish: varnish, gloss: 0.4, at: [0.3575,0.2905,0.3565], size: [0.020,0.571,0.015], repeat: 2, step: [0,3.75,0], seed: 2442}
+  - {name: landing/stile-fore, shape: box, finish: varnish, gloss: 0.4, at: [0.3575,0.2905,-0.3565], size: [0.020,0.571,0.015], repeat: 2, step: [0,3.75,0], seed: 2443}
+  - {name: landing/board-after, shape: box, finish: varnish, gloss: 0.4, at: [0.3535,0.1355,0.2740], size: [0.009,0.261,0.152], repeat: 2, step: [0,3.75,0], seed: 2444}
+  - {name: landing/board-fore, shape: box, finish: varnish, gloss: 0.4, at: [0.3535,0.1355,-0.2740], size: [0.009,0.261,0.152], repeat: 2, step: [0,3.75,0], seed: 2445}
+  - {name: landing/panel-after, shape: raised-panel, finish: varnish, gloss: 0.4, at: [0.3580,0.1360,0.2740], turn-deg: [0,90,0], size: [0.126,0.206,0.007], repeat: 2, step: [0,3.75,0], seed: 2446}
+  - {name: landing/panel-fore, shape: raised-panel, finish: varnish, gloss: 0.4, at: [0.3580,0.1360,-0.2740], turn-deg: [0,90,0], size: [0.126,0.206,0.007], repeat: 2, step: [0,3.75,0], seed: 2447}
+  - {name: landing/rail-after, shape: box, finish: varnish, gloss: 0.4, at: [0.3580,0.2710,0.2740], size: [0.020,0.012,0.152], repeat: 2, step: [0,3.75,0], seed: 2448}
+  - {name: landing/rail-fore, shape: box, finish: varnish, gloss: 0.4, at: [0.3580,0.2710,-0.2740], size: [0.020,0.012,0.152], repeat: 2, step: [0,3.75,0], seed: 2449}
+  - {name: landing/glass-after, shape: raised-panel, finish: screen-glass, at: [0.3535,0.4265,0.2740], turn-deg: [0,90,0], size: [0.152,0.301,0.0045], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/glass-fore, shape: raised-panel, finish: screen-glass, at: [0.3535,0.4265,-0.2740], turn-deg: [0,90,0], size: [0.152,0.301,0.0045], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/frame-after, shape: beam, finish: polished-brass, radius: 0.0035, at: [0.3585,0,0], points: &light [[0,0.2810,0.2245],[0,0.2810,0.3235],[0,0.2840,0.3345],[0,0.2920,0.3425],[0,0.3030,0.3455],[0,0.5490,0.3455],[0,0.5600,0.3425],[0,0.5680,0.3345],[0,0.5710,0.3235],[0,0.5710,0.2245],[0,0.5680,0.2135],[0,0.5600,0.2055],[0,0.5490,0.2025],[0,0.3030,0.2025],[0,0.2920,0.2055],[0,0.2840,0.2135],[0,0.2810,0.2245]], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/frame-fore, shape: beam, finish: polished-brass, radius: 0.0035, at: [0.3585,0,0], turn-deg: [0,180,0], points: *light, repeat: 2, step: [0,3.75,0]}
+  - {name: landing/header, shape: box, finish: varnish, gloss: 0.4, at: [0.3580,0.6380,0], size: [0.022,0.124,0.728], repeat: 2, step: [0,3.75,0], seed: 2450}
+  - {name: landing/header-panel, shape: raised-panel, finish: varnish, gloss: 0.4, at: [0.3690,0.6380,0], turn-deg: [0,90,0], size: [0.340,0.098,0.006], repeat: 2, step: [0,3.75,0], seed: 2451}
+  - {name: landing/header-panel-after, shape: raised-panel, finish: varnish, gloss: 0.4, at: [0.3690,0.6380,0.2670], turn-deg: [0,90,0], size: [0.166,0.098,0.006], repeat: 2, step: [0,3.75,0], seed: 2452}
+  - {name: landing/header-panel-fore, shape: raised-panel, finish: varnish, gloss: 0.4, at: [0.3690,0.6380,-0.2670], turn-deg: [0,90,0], size: [0.166,0.098,0.006], repeat: 2, step: [0,3.75,0], seed: 2453}
+  - {name: landing/cornice, shape: box, finish: varnish, gloss: 0.4, at: [0.3640,0.7060,0], size: [0.036,0.012,0.728], repeat: 2, step: [0,3.75,0], seed: 2454}
+  - {name: landing/cornice-line, shape: box, finish: polished-brass, at: [0.3822,0.7060,0], size: [0.0014,0.0040,0.728], repeat: 2, step: [0,3.75,0]}
+  # brass let into the arrises of the way in
+  - {name: landing/bead-after, shape: beam, finish: polished-brass, radius: 0.0022, points: [[0.3685,0.020,0.1785],[0.3685,0.5745,0.1785]], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/bead-fore, shape: beam, finish: polished-brass, radius: 0.0022, points: [[0.3685,0.020,-0.1785],[0.3685,0.5745,-0.1785]], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/bead-over, shape: beam, finish: polished-brass, radius: 0.0022, points: [[0.3685,0.5780,-0.1785],[0.3685,0.5780,0.1785]], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/track, shape: box, finish: polished-brass, at: [0.3410,0.5805,0], size: [0.0130,0.0080,0.700], repeat: 2, step: [0,3.75,0]}
+  # the call plate, with one ivory button
+  - {name: landing/call, shape: box, finish: polished-brass, at: [0.3692,0.3600,0.1870], size: [0.0016,0.062,0.017], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/call-collar, shape: turned, finish: polished-brass, at: [0.3700,0.3600,0.1870], turn-deg: [0,0,-90], outline: [[0,0],[0.0065,0],[0.0065,0.0012],[0.0052,0.0020],[0,0.0020]], repeat: 2, step: [0,3.75,0]}
+  - {name: landing/call-button, shape: turned, finish: lacquer, colour: [0.72,0.64,0.48], at: [0.3715,0.3600,0.1870], turn-deg: [0,0,-90], outline: [[0,0],[0.0044,0],[0.0044,0.0014],[0.0030,0.0022],[0,0.0025]], repeat: 2, step: [0,3.75,0]}
+  # the upper way is open to a drop, so a person has a rail there too
+  - {name: landing-high/post, shape: beam, finish: polished-brass, radius: 0.007, points: [[0.356,4.456,-0.356],[0.356,4.75,-0.356]], repeat: 2, step: [0,0,0.712]}
+  - {name: landing-high/rail, shape: beam, finish: polished-brass, radius: 0.008, points: [[0.360,4.75,-0.354],[0.360,4.75,0.354]]}
+
+  # ---- the shaft's foot, so that nobody lies down under the car: panelled as the
+  # car is, with glass over that, and a mahogany rail along the top
+  - {name: shaft/side, shape: box, finish: varnish, gloss: 0.4, at: [-0.0585,0.1325,-0.3550], size: [0.811,0.265,0.007], repeat: 2, step: [0,0,0.710], seed: 2460}
+  - {name: shaft/panel-after, shape: raised-panel, finish: varnish, gloss: 0.4, at: [-0.3230,0.1360,0.3585], size: [0.245,0.206,0.005], repeat: 3, step: [0.2645,0,0], seed: 2461}
+  - {name: shaft/panel-fore, shape: raised-panel, finish: varnish, gloss: 0.4, at: [-0.3230,0.1360,-0.3585], turn-deg: [0,180,0], size: [0.245,0.206,0.005], repeat: 3, step: [0.2645,0,0], seed: 2462}
+  - {name: shaft/back, shape: box, finish: varnish, gloss: 0.4, at: [-0.4670,0.1325,-0.1375], size: [0.007,0.265,0.443], seed: 2463}
+  - {name: shaft/panel-back, shape: raised-panel, finish: varnish, gloss: 0.4, at: [-0.4705,0.1360,-0.2450], turn-deg: [0,-90,0], size: [0.200,0.206,0.005], repeat: 2, step: [0,0,0.215], seed: 2464}
+  - {name: shaft/rail-side, shape: box, finish: varnish, gloss: 0.4, at: [-0.0585,0.2710,-0.3570], size: [0.811,0.012,0.012], repeat: 2, step: [0,0,0.714], seed: 2465}
+  - {name: shaft/rail-back, shape: box, finish: varnish, gloss: 0.4, at: [-0.4690,0.2710,-0.1375], size: [0.012,0.012,0.443], seed: 2466}
+  - {name: shaft/glass-after, shape: raised-panel, finish: screen-glass, at: [-0.0585,0.4500,0.3540], size: [0.811,0.348,0.0045]}
+  - {name: shaft/glass-fore, shape: raised-panel, finish: screen-glass, at: [-0.0585,0.4500,-0.3540], turn-deg: [0,180,0], size: [0.811,0.348,0.0045]}
+  - {name: shaft/glass-back, shape: raised-panel, finish: screen-glass, at: [-0.4660,0.4500,-0.1375], turn-deg: [0,-90,0], size: [0.443,0.348,0.0045]}
+  - {name: shaft/frame-side, shape: beam, finish: polished-brass, radius: 0.0032, points: [[-0.420,0.2805,-0.3567],[0.305,0.2805,-0.3567],[0.320,0.2845,-0.3567],[0.331,0.2955,-0.3567],[0.335,0.3105,-0.3567],[0.335,0.5900,-0.3567],[0.331,0.6050,-0.3567],[0.320,0.6160,-0.3567],[0.305,0.6200,-0.3567],[-0.420,0.6200,-0.3567],[-0.435,0.6160,-0.3567],[-0.446,0.6050,-0.3567],[-0.450,0.5900,-0.3567],[-0.450,0.3105,-0.3567],[-0.446,0.2955,-0.3567],[-0.435,0.2845,-0.3567],[-0.420,0.2805,-0.3567]], repeat: 2, step: [0,0,0.7134]}
+  - {name: shaft/frame-back, shape: beam, finish: polished-brass, radius: 0.0032, points: [[-0.4685,0.2805,-0.316],[-0.4685,0.2805,0.046],[-0.4685,0.2845,0.061],[-0.4685,0.2955,0.072],[-0.4685,0.3105,0.076],[-0.4685,0.5900,0.076],[-0.4685,0.6050,0.072],[-0.4685,0.6160,0.061],[-0.4685,0.6200,0.046],[-0.4685,0.6200,-0.316],[-0.4685,0.6160,-0.331],[-0.4685,0.6050,-0.342],[-0.4685,0.5900,-0.346],[-0.4685,0.3105,-0.346],[-0.4685,0.2955,-0.342],[-0.4685,0.2845,-0.331],[-0.4685,0.2805,-0.316]]}
+  - {name: shaft/top-side, shape: box, finish: varnish, gloss: 0.4, at: [-0.0585,0.6310,-0.3570], size: [0.811,0.014,0.012], repeat: 2, step: [0,0,0.714], seed: 2467}
+  - {name: shaft/top-back, shape: box, finish: varnish, gloss: 0.4, at: [-0.4690,0.6310,-0.1375], size: [0.012,0.014,0.443], seed: 2468}
+  - {name: shaft/corner, shape: box, finish: varnish, gloss: 0.4, at: [-0.4690,0.3190,-0.3570], size: [0.012,0.638,0.012], seed: 2469}
+
+  # ---- two guides from the sole to a head frame, tied to the upper posts
+  - {name: guide/rail, shape: beam, finish: polished-brass, radius: 0.008, points: [[-0.452,0,-0.30],[-0.452,4.75,-0.30]], repeat: 2, step: [0,0,0.60]}
+  - {name: guide/foot, shape: turned, finish: polished-brass, at: [-0.452,0,-0.30], outline: [[0,0],[0.011,0],[0.011,0.022],[0,0.022]], repeat: 2, step: [0,0,0.60]}
+  - {name: head/beam, shape: beam, finish: polished-brass, radius: 0.008, points: [[0.345,4.75,0.354],[-0.452,4.75,0.354],[-0.452,4.75,-0.354],[0.345,4.75,-0.354]]}
+  - {name: head/stirrup, shape: beam, finish: polished-brass, radius: 0.005, points: [[-0.4709,4.655,0.2104],[-0.4709,4.767,0.2104],[-0.5161,4.767,0.1846],[-0.5161,4.655,0.1846]]}
+  - {name: head/tie, shape: beam, finish: polished-brass, radius: 0.005, points: [[-0.4709,4.767,0.2104],[-0.452,4.752,0.2104]]}
+
+  # ---- the endless rope and its two wheels
+  - {name: rope/loop, shape: beam, finish: rubber, colour: [0.34,0.26,0.15], radius: 0.004, points: [[-0.535,0.14,0.270],[-0.535,4.66,0.270],[-0.5318,4.692,0.2644],[-0.5228,4.719,0.2487],[-0.5094,4.7371,0.2253],[-0.4935,4.7435,0.1975],[-0.4776,4.7371,0.1697],[-0.4642,4.719,0.1463],[-0.4552,4.692,0.1306],[-0.452,4.66,0.125],[-0.452,0.14,0.125],[-0.4552,0.108,0.1306],[-0.4642,0.081,0.1463],[-0.4776,0.0629,0.1697],[-0.4935,0.0565,0.1975],[-0.5094,0.0629,0.2253],[-0.5228,0.081,0.2487],[-0.5318,0.108,0.2644],[-0.535,0.14,0.270]]}
+  - {name: rope/wheel, shape: turned, finish: polished-brass, at: [-0.4935,0.14,0.1975], turn-deg: [90,60.2,0], outline: [[0,-0.026],[0.012,-0.026],[0.016,-0.022],[0.016,-0.003],[0.066,-0.003],[0.070,-0.008],[0.0915,-0.008],[0.0915,-0.006],[0.0790,-0.002],[0.0790,0.002],[0.0915,0.006],[0.0915,0.008],[0.070,0.008],[0.066,0.003],[0.016,0.003],[0.016,0.022],[0.012,0.026],[0,0.026]], repeat: 2, step: [0,4.52,0]}
+
+  # ---- the balance weight, a marrow bone in lead, in a glass tube they can see it in
+  - {name: bone/shaft, shape: limb, finish: gunmetal, colour: &lead [0.17,0.175,0.185], mount: bone, limb: [[0,-0.190,0,0.027,0.025],[0,-0.125,0,0.0220,0.0205],[0,-0.010,0,0.0200,0.0190],[0,0.110,0,0.0215,0.0200],[0,0.190,0,0.028,0.026]]}
+  - {name: bone/knuckle-top-after, shape: limb, finish: gunmetal, colour: *lead, mount: bone, limb: [[0,0.176,0.014,0.014,0.016],[0,0.212,0.0220,0.0262,0.0275],[0,0.243,0.0215,0.0130,0.0140]]}
+  - {name: bone/knuckle-top-fore, shape: limb, finish: gunmetal, colour: *lead, mount: bone, limb: [[0,0.176,-0.014,0.014,0.016],[0,0.208,-0.0220,0.0255,0.0265],[0,0.238,-0.0215,0.0125,0.0135]]}
+  - {name: bone/knuckle-foot-after, shape: limb, finish: gunmetal, colour: *lead, mount: bone, limb: [[0,-0.176,0.014,0.014,0.016],[0,-0.206,0.0210,0.0245,0.0265],[0,-0.234,0.0205,0.0120,0.0130]]}
+  - {name: bone/knuckle-foot-fore, shape: limb, finish: gunmetal, colour: *lead, mount: bone, limb: [[0,-0.176,-0.014,0.014,0.016],[0,-0.210,-0.0215,0.0255,0.0270],[0,-0.240,-0.0210,0.0125,0.0135]]}
+  - {name: bone/ferrule, shape: turned, finish: polished-brass, mount: bone, at: [0,-0.262,0], outline: [[0,0],[0.007,0],[0.009,0.004],[0.009,0.036],[0,0.036]], repeat: 2, step: [0,0.488,0]}
+  - {name: tube/glass, shape: turned, finish: screen-glass, at: [-0.535,0.235,0.270], outline: [[0.0560,0],[0.0585,0],[0.0585,4.330],[0.0560,4.330]]}
+  - {name: tube/ring, shape: turned, finish: polished-brass, at: [-0.535,0.228,0.270], outline: [[0.0572,0],[0.0635,0],[0.0635,0.012],[0.0572,0.012]], repeat: 5, step: [0,1.0830,0]}
+  - {name: tube/arm, shape: beam, finish: polished-brass, radius: 0.003, points: [[-0.4570,0.234,0.3000],[-0.4800,0.234,0.2960]], repeat: 5, step: [0,1.0830,0]}
+
+  # ---- the water engine: three brass cylinders on the lower wheel's shaft, in a
+  # glass case, since it is good to look at
+  - {name: engine/case, shape: turned, finish: gunmetal, at: [-0.4935,0.14,0.1975], turn-deg: [90,60.2,0], outline: [[0,-0.095],[0.022,-0.095],[0.030,-0.090],[0.036,-0.080],[0.036,-0.044],[0.030,-0.036],[0.012,-0.034],[0.012,-0.022],[0,-0.022]]}
+  - {name: engine/cylinder-up, shape: beam, finish: polished-brass, radius: 0.0165, points: [[-0.5473,0.14,0.1667],[-0.5473,0.202,0.1667]]}
+  - {name: engine/cylinder-fore, shape: beam, finish: polished-brass, radius: 0.0165, points: [[-0.5473,0.14,0.1667],[-0.5210,0.109,0.1207]]}
+  - {name: engine/cylinder-after, shape: beam, finish: polished-brass, radius: 0.0165, points: [[-0.5473,0.14,0.1667],[-0.5736,0.109,0.2127]]}
+  - {name: engine/cap-up, shape: beam, finish: polished-brass, radius: 0.0190, points: [[-0.5473,0.200,0.1667],[-0.5473,0.212,0.1667]]}
+  - {name: engine/cap-fore, shape: beam, finish: polished-brass, radius: 0.0190, points: [[-0.5215,0.110,0.1216],[-0.5163,0.104,0.1126]]}
+  - {name: engine/cap-after, shape: beam, finish: polished-brass, radius: 0.0190, points: [[-0.5731,0.110,0.2118],[-0.5783,0.104,0.2208]]}
+  - {name: engine/bed, shape: box, finish: gunmetal, at: [-0.535,0.012,0.165], size: [0.110,0.024,0.130]}
+  - {name: engine/leg, shape: box, finish: gunmetal, at: [-0.549,0.062,0.1660], turn-deg: [0,60.2,0], size: [0.036,0.090,0.026]}
+  # the case. Its fore side stops 26 mm over the sole, for the two pipes
+  - {name: case/plinth-back, shape: box, finish: varnish, gloss: 0.4, at: [-0.6015,0.0250,0.2235], size: [0.007,0.050,0.281], seed: 2470}
+  - {name: case/plinth-after, shape: box, finish: varnish, gloss: 0.4, at: [-0.5315,0.0250,0.3600], size: [0.133,0.050,0.008], seed: 2471}
+  - {name: case/plinth-fore, shape: box, finish: varnish, gloss: 0.4, at: [-0.5380,0.0380,0.0850], size: [0.127,0.024,0.006], seed: 2472}
+  - {name: case/glass-back, shape: box, finish: screen-glass, at: [-0.6025,0.3370,0.2235], size: [0.003,0.574,0.276]}
+  - {name: case/glass-after, shape: box, finish: screen-glass, at: [-0.5345,0.3370,0.3610], size: [0.135,0.574,0.003]}
+  - {name: case/glass-fore, shape: box, finish: screen-glass, at: [-0.5360,0.3370,0.0855], size: [0.133,0.574,0.003]}
+  - {name: case/top-back, shape: box, finish: varnish, gloss: 0.4, at: [-0.6015,0.6310,0.2235], size: [0.007,0.014,0.281], seed: 2473}
+  - {name: case/top-after, shape: box, finish: varnish, gloss: 0.4, at: [-0.5315,0.6310,0.3600], size: [0.147,0.014,0.008], seed: 2474}
+  - {name: case/top-fore, shape: box, finish: varnish, gloss: 0.4, at: [-0.5380,0.6310,0.0850], size: [0.127,0.014,0.006], seed: 2475}
+  - {name: case/corner, shape: beam, finish: polished-brass, radius: 0.0025, points: [[-0.6015,0.050,0.0865],[-0.6015,0.624,0.0865]], repeat: 2, step: [0,0,0.2735]}
+  # copper to it and away from it. What it has done with goes to the lemon tree
+  - {name: pipe/in, shape: beam, finish: copper, radius: 0.006, points: [[-0.5700,0.135,0.1500],[-0.5880,0.135,0.1230],[-0.5880,0.013,0.1230],[-0.5880,0.013,-0.355]]}
+  - {name: pipe/out, shape: beam, finish: copper, radius: 0.006, points: [[-0.5640,0.158,0.1530],[-0.5680,0.158,0.0980],[-0.5680,0.013,0.0980],[-0.5680,0.013,-0.355]]}
+  - {name: pipe/clip, shape: box, finish: polished-brass, at: [-0.578,0.010,-0.05], size: [0.044,0.020,0.012], repeat: 3, step: [0,0,-0.13]}
+
+  # ---- the dial over the lower way in: half a round, with a cut wheel round it, and
+  # a needle that goes over as the car does
+  - {name: dial/foot, shape: box, finish: polished-brass, at: [0.3550,0.7150,0], size: [0.012,0.006,0.252]}
+  - {name: dial/plate, shape: turned, finish: rubber, colour: [0.78,0.71,0.56], at: [0.351,0.727,0], turn-deg: [0,0,-90], arc: [86,274], outline: [[0,0],[0.106,0],[0.106,0.006],[0,0.006]]}
+  - {name: dial/rim, shape: turned, finish: polished-brass, at: [0.349,0.727,0], turn-deg: [0,0,-90], arc: [86,274], outline: [[0.100,0],[0.114,0],[0.116,0.007],[0.112,0.012],[0.105,0.012],[0.102,0.008],[0.100,0.007]]}
+  - {name: dial/tooth, shape: box, finish: polished-brass, at: [0.3535,0.8440,0], size: [0.007,0.007,0.0052], around: {count: 35, axis: x, centre: [0,0.727,0], from-deg: -86, to-deg: 86}}
+  - {name: dial/tick, shape: box, finish: rubber, colour: &ink [0.020,0.018,0.015], at: [0.3572,0.8210,0], size: [0.0006,0.010,0.0016], around: {count: 3, axis: x, centre: [0,0.727,0], from-deg: -56, to-deg: 56}}
+  - {name: dial/tick-small, shape: box, finish: rubber, colour: *ink, at: [0.3572,0.8235,0], size: [0.0006,0.005,0.0010], around: {count: 17, axis: x, centre: [0,0.727,0], from-deg: -56, to-deg: 56}}
+  # each letter is drawn at the top, between radius 0.070 and 0.084, and turned to
+  # its place: nine degrees apart, DOWN to the left, UP over, SUPPER to the right
+  - {name: dial/down-1-d, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [69.5,0,0], points: [[0,0.070,0.0042],[0,0.084,0.0042],[0,0.084,0.0002],[0,0.0805,-0.0040],[0,0.0735,-0.0040],[0,0.070,0.0002],[0,0.070,0.0042]]}
+  - {name: dial/down-2-o, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [60.5,0,0], points: [[0,0.0735,0.0042],[0,0.0805,0.0042],[0,0.084,0.0014],[0,0.084,-0.0014],[0,0.0805,-0.0042],[0,0.0735,-0.0042],[0,0.070,-0.0014],[0,0.070,0.0014],[0,0.0735,0.0042]]}
+  - {name: dial/down-3-w, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [51.5,0,0], points: [[0,0.084,0.0048],[0,0.070,0.0025],[0,0.080,0],[0,0.070,-0.0025],[0,0.084,-0.0048]]}
+  - {name: dial/down-4-n, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [42.5,0,0], points: [[0,0.070,0.0040],[0,0.084,0.0040],[0,0.070,-0.0040],[0,0.084,-0.0040]]}
+  - {name: dial/up-1-u, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [4.5,0,0], points: &u [[0,0.084,0.0040],[0,0.0735,0.0040],[0,0.070,0.0015],[0,0.070,-0.0015],[0,0.0735,-0.0040],[0,0.084,-0.0040]]}
+  - {name: dial/up-2-p, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [-4.5,0,0], points: &p [[0,0.070,0.0038],[0,0.084,0.0038],[0,0.084,-0.0012],[0,0.0822,-0.0038],[0,0.0784,-0.0038],[0,0.0766,-0.0012],[0,0.0766,0.0038]]}
+  - {name: dial/supper-1-s, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [-33.5,0,0], points: [[0,0.0815,-0.0038],[0,0.084,-0.0012],[0,0.084,0.0014],[0,0.0815,0.0038],[0,0.0785,0.0036],[0,0.0755,-0.0034],[0,0.0725,-0.0038],[0,0.070,-0.0014],[0,0.070,0.0012],[0,0.0725,0.0038]]}
+  - {name: dial/supper-2-u, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [-42.5,0,0], points: *u}
+  - {name: dial/supper-3-p, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [-51.5,0,0], points: *p}
+  - {name: dial/supper-4-p, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [-60.5,0,0], points: *p}
+  - {name: dial/supper-5-e, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [-69.5,0,0], points: [[0,0.084,-0.0038],[0,0.084,0.0038],[0,0.070,0.0038],[0,0.070,-0.0038]]}
+  - {name: dial/supper-5-e-bar, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [-69.5,0,0], points: [[0,0.077,0.0038],[0,0.077,-0.0022]]}
+  - {name: dial/supper-6-r, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [-78.5,0,0], points: *p}
+  - {name: dial/supper-6-r-leg, shape: beam, finish: rubber, colour: *ink, radius: 0.0011, at: [0.3572,0.727,0], turn-deg: [-78.5,0,0], points: [[0,0.0766,-0.0004],[0,0.070,-0.0040]]}
+  - {name: dial/pointer, shape: limb, finish: rubber, colour: [0.30,0.030,0.020], mount: pointer, limb: [[0.004,0,0,0.0044,0.0012],[0.004,0.018,0,0.0034,0.0012],[0.004,0.062,0,0.0010,0.0009]]}
+  - {name: dial/hub, shape: turned, finish: polished-brass, mount: pointer, at: [0,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.008,0],[0.008,0.005],[0.005,0.008],[0,0.0085]]}
+  # the bell that rings once, on the cornice beside the dial
+  - {name: bell/dome, shape: turned, finish: polished-brass, at: [0.353,0.7250,0.230], outline: [[0.0160,0],[0.0156,0.0025],[0.0130,0.008],[0.0107,0.0155],[0.0061,0.0192],[0,0.0196],[0,0.0170],[0.0053,0.0166],[0.0092,0.0130],[0.0118,0.0070],[0.0148,0]]}
+  - {name: bell/pin, shape: beam, finish: polished-brass, radius: 0.0025, points: [[0.353,0.7125,0.230],[0.353,0.7470,0.230]]}
+
+  # ---- the tin. It is too high for them, and they know which one it is
+  - {name: tin/shelf, shape: box, finish: varnish, at: [-0.5265,1.144,-0.262], size: [0.137,0.012,0.150], seed: 2402}
+  - {name: tin/body, shape: turned, finish: lacquer, colour: &tin [0.34,0.030,0.022], at: [-0.530,1.150,-0.262], outline: [[0,0],[0.050,0],[0.052,0.002],[0.052,0.082],[0,0.082]]}
+  - {name: tin/lid, shape: turned, finish: lacquer, colour: *tin, at: [-0.530,1.228,-0.262], outline: [[0,0],[0.0545,0],[0.0545,0.018],[0.0520,0.021],[0,0.0225]]}
+  - {name: tin/band, shape: turned, finish: polished-brass, at: [-0.530,1.232,-0.262], outline: [[0.0540,0],[0.0552,0.001],[0.0552,0.003],[0.0540,0.004]]}
+  - {name: tin/handle, shape: limb, finish: polished-brass, limb: [[-0.530,1.263,-0.281,0.0040,0.0030],[-0.530,1.263,-0.277,0.0070,0.0042],[-0.530,1.263,-0.269,0.0034,0.0030],[-0.530,1.263,-0.255,0.0034,0.0030],[-0.530,1.263,-0.247,0.0070,0.0042],[-0.530,1.263,-0.243,0.0040,0.0030]]}
+  - {name: tin/handle-foot, shape: beam, finish: polished-brass, radius: 0.0025, points: [[-0.530,1.248,-0.262],[-0.530,1.263,-0.262]]}

@@ -1,0 +1,23 @@
+version: gadget-assembly/v1
+name: architeuthis-command-deck-tubes
+title: "The command deck: its cold tubes, dark"
+fiction: true
+geometry-notes: "Metres, at the deck's nought. Rows of tubes, every numeral in each. What is lit is in the vehicle architeuthis-command-deck-nixies, which has the same places."
+libraries: [architeuthis-nixie-library.yaml]
+parts:
+  # along the top of his desk: fathoms, heading, knots, and the hour
+  - id: desk
+    at: [0, 1.1785, -1.765]
+    parts:
+      - {id: fathoms, at: [-0.665, 0, 0], repeat: {count: 4, step: [0.062, 0, 0]}, parts: [{id: t, use: nixie}]}
+      - {id: heading, at: [-0.320, 0, 0], repeat: {count: 3, step: [0.062, 0, 0]}, parts: [{id: t, use: nixie}]}
+      - {id: knots, at: [0.085, 0, 0], repeat: {count: 2, step: [0.062, 0, 0]}, parts: [{id: t, use: nixie}]}
+      - {id: hour, at: [0.445, 0, 0], repeat: {count: 4, step: [0.062, 0, 0]}, parts: [{id: t, use: nixie}]}
+  # a shelf over the starboard board, faced forward: miles from home, days under
+  - id: shelf
+    at: [1.85, 2.372, 4.855]
+    rotate-deg: [0, 180, 0]
+    parts:
+      # scaled outside the row, so that the step between them is scaled as well
+      - {id: miles, at: [-0.700, 0, 0], scale: 1.5, parts: [{id: row, repeat: {count: 4, step: [0.062, 0, 0]}, parts: [{id: t, use: nixie}]}]}
+      - {id: days, at: [0.240, 0, 0], scale: 1.5, parts: [{id: row, repeat: {count: 3, step: [0.062, 0, 0]}, parts: [{id: t, use: nixie}]}]}

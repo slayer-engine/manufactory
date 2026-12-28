@@ -1,0 +1,33 @@
+version: 1
+name: architeuthis-lounge-chair
+paint: [0.03,0.03,0.03]
+trim: [0.30,0.30,0.31]
+# A lounge chair and its stool, after the bent-ply loungers of 1956: three shells
+# of rosewood ply with a black leather pad in each, on a star of five cast feet, and a
+# stool on a star of four. It faces plus z and stands on y = 0. The seat tips
+# back 14 degrees and the back leans 28 from upright, so a sitter is held and not
+# propped.
+mounts:
+  seat: {at: [0,0.255,0.03], turn-deg: [-104,0,0]}
+  back: {at: [0,0.490,-0.330], turn-deg: [-28,0,0]}
+  head: {at: [0,0.775,-0.458], turn-deg: [-20,0,0]}
+  stool: {at: [0.02,0.285,0.76], turn-deg: [-90,0,0]}
+parts:
+  - {name: seat/shell, shape: bent-ply, finish: varnish, mount: seat, size: [0.66,0.55,0.0115], seed: 1101, ply: {curl: 0.085, foot: -0.035, head: 0.060, layers: 7, face: [0.115,0.034,0.014], core: [0.42,0.29,0.17], pad: {thick: 0.112, colour: [0.013,0.012,0.0125], buttons: [[-0.13,0.015],[0.13,0.015]], creases: [0.015]}}}
+  - {name: back/shell, shape: bent-ply, finish: varnish, mount: back, size: [0.66,0.345,0.0115], seed: 1102, ply: {curl: 0.095, foot: 0.018, head: -0.010, layers: 7, face: [0.115,0.034,0.014], core: [0.42,0.29,0.17], pad: {thick: 0.105, colour: [0.013,0.012,0.0125], buttons: [[-0.13,0],[0.13,0]], creases: [0]}}}
+  - {name: head/shell, shape: bent-ply, finish: varnish, mount: head, size: [0.62,0.245,0.0115], seed: 1103, ply: {curl: 0.090, foot: 0.006, head: 0.012, layers: 7, face: [0.115,0.034,0.014], core: [0.42,0.29,0.17], pad: {thick: 0.090, colour: [0.013,0.012,0.0125], buttons: [[-0.12,0],[0.12,0]], creases: [0]}}}
+  - {name: stool/shell, shape: bent-ply, finish: varnish, mount: stool, size: [0.64,0.52,0.0115], seed: 1104, ply: {curl: 0.070, foot: -0.020, head: -0.020, layers: 7, face: [0.115,0.034,0.014], core: [0.42,0.29,0.17], pad: {thick: 0.105, colour: [0.013,0.012,0.0125], buttons: [[-0.13,0],[0.13,0]], creases: [0]}}}
+  # two bars up the back carry the head rest, hard against both shells
+  - {name: back/bar, shape: beam, finish: dark, radius: 0.010, points: [[0.105,0.400,-0.2995],[0.105,0.585,-0.407],[0.105,0.715,-0.4545],[0.105,0.822,-0.4925]], mirror: true}
+  # padded arms, each on a bent strap from the back shell to the seat
+  - {name: arm/pad, shape: limb, finish: leather, colour: [0.013,0.012,0.0125], at: [0.352,0.462,-0.050], turn-deg: [0,90,0], limb: [[-0.185,-0.012,0,0.020,0.010],[-0.165,-0.006,0,0.033,0.020],[-0.080,0,0,0.038,0.026],[0.060,0.002,0,0.038,0.026],[0.150,0.010,0,0.033,0.022],[0.178,0.012,0,0.018,0.010]], mirror: true}
+  - {name: arm/strap, shape: beam, finish: dark, radius: 0.009, points: [[0.330,0.452,-0.215],[0.345,0.438,-0.110],[0.345,0.425,-0.020],[0.330,0.330,0.010]], mirror: true}
+  # the star of five, and the post the seat turns on
+  - {name: base/plate, shape: box, finish: dark, mount: seat, at: [0,0,-0.022], size: [0.26,0.26,0.016]}
+  - {name: base/post, shape: turned, finish: dark, at: [0,0,0.00], outline: [[0,0.075],[0.040,0.075],[0.040,0.105],[0.026,0.120],[0.026,0.225],[0,0.225]]}
+  - {name: base/foot, shape: limb, finish: chrome, limb: [[0.010,0.098,0,0.030,0.020],[0.100,0.090,0,0.024,0.018],[0.220,0.056,0,0.017,0.013],[0.310,0.026,0,0.014,0.009],[0.330,0.020,0,0.008,0.006]], around: {count: 5, axis: y, centre: [0,0,0]}}
+  - {name: base/glide, shape: turned, finish: dark, at: [0.308,0,0], outline: [[0,0],[0.018,0],[0.020,0.006],[0.012,0.020],[0,0.020]], around: {count: 5, axis: y, centre: [0,0,0]}}
+  - {name: stool/plate, shape: box, finish: dark, mount: stool, at: [0,0,-0.022], size: [0.24,0.24,0.016]}
+  - {name: stool/post, shape: turned, finish: dark, at: [0.02,0,0.76], outline: [[0,0.075],[0.036,0.075],[0.036,0.100],[0.024,0.115],[0.024,0.260],[0,0.260]]}
+  - {name: stool/foot, shape: limb, finish: chrome, at: [0.02,0,0.76], turn-deg: [0,45,0], limb: [[0.010,0.096,0,0.028,0.019],[0.090,0.088,0,0.022,0.017],[0.190,0.054,0,0.016,0.012],[0.270,0.026,0,0.013,0.009],[0.288,0.020,0,0.008,0.006]], around: {count: 4, axis: y, centre: [0.02,0,0.76]}}
+  - {name: stool/glide, shape: turned, finish: dark, at: [0.209,0,0.949], outline: [[0,0],[0.017,0],[0.019,0.006],[0.012,0.020],[0,0.020]], around: {count: 4, axis: y, centre: [0.02,0,0.76]}}

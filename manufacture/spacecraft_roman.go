@@ -79,12 +79,15 @@ func (row spacecraft) romanOpticalAssembly(a *instrumentAssembly,
 	secondaryAt := maths.V(spaceZero, spaceZero,
 		front+length*spacecraftValue("roman-secondary-position"))
 	secondaryRadius := aperture * spacecraftValue("roman-secondary-radius")
+	// Each vane ends on the back of the secondary, near its rim.
+	const grip = 0.9 // the share of the secondary's radius a vane meets
+	behind := aperture * spacecraftValue("roman-mirror-depth") * grip * grip
 	for spoke := range triangleCorners {
 		angle := fullTurn * float64(spoke) / triangleCorners
 		outer := maths.V(0.96*radius*math.Cos(angle),
 			0.96*radius*math.Sin(angle), secondaryAt.Z)
-		inner := maths.V(secondaryRadius*1.2*math.Cos(angle),
-			secondaryRadius*1.2*math.Sin(angle), secondaryAt.Z)
+		inner := maths.V(secondaryRadius*grip*math.Cos(angle),
+			secondaryRadius*grip*math.Sin(angle), secondaryAt.Z-behind)
 		a.rod(outer, inner, aperture*spacecraftValue("roman-spider-radius"),
 			spaceStructure)
 	}
@@ -384,7 +387,8 @@ func (row spacecraft) romanHighGainAntenna(a *instrumentAssembly,
 	size spacecraftSize,
 ) {
 	aperture := size.aperture
-	base := maths.V(aperture*spacecraftValue("roman-antenna-x"),
+	// The mast's foot is inside the barrel, and it leans out to the dish.
+	base := maths.V(aperture*spacecraftValue("roman-antenna-x")*spaceHalf,
 		aperture*spacecraftValue("roman-antenna-base-y"),
 		aperture*spacecraftValue("roman-antenna-base-z"))
 	centre := maths.V(aperture*spacecraftValue("roman-antenna-x"),
@@ -401,11 +405,14 @@ func (row spacecraft) romanHighGainAntenna(a *instrumentAssembly,
 		angle := fullTurn * float64(spoke) /
 			spacecraftValue("roman-antenna-spokes")
 		innerRadius := aperture * spacecraftValue("roman-antenna-spoke-inner")
-		start := centre.Add(maths.V(innerRadius*math.Cos(angle), spaceZero,
-			innerRadius*math.Sin(angle)))
-		end := centre.Add(maths.V(spacecraftValue("roman-antenna-radius")*aperture*
-			math.Cos(angle), spaceZero,
-			spacecraftValue("roman-antenna-radius")*aperture*math.Sin(angle)))
+		// The dish's axis is x, so its spokes turn about x and follow
+		// the curve of the bowl from near the middle out to the rim.
+		at := func(radius float64) maths.Vec {
+			share := radius / dish.radius
+			return centre.Add(maths.V(dish.depth*share*share,
+				radius*math.Cos(angle), radius*math.Sin(angle)))
+		}
+		start, end := at(innerRadius), at(dish.radius)
 		a.rod(start, end, aperture*spacecraftValue("roman-antenna-spoke-radius"),
 			spaceStructure)
 	}

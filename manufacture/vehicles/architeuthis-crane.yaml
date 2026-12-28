@@ -1,0 +1,91 @@
+version: 1
+name: architeuthis-crane
+paint: [0.05,0.085,0.07]
+trim: [0.44,0.31,0.14]
+# The garage's crane. It stands on the fore edge of the garage and turns on a
+# toothed ring: two lattice booms with a knuckle between them, so it folds, and a
+# reach past the side of the hull to the quay. Somebody has to work it, so it has
+# a seat. The mast is at the origin and the booms run along plus z; turn the
+# whole crane to swing it. The sling's beam lies across the booms.
+lamps:
+  - {name: tip, at: [0.000,5.562,9.869], aim: [0,-1,0.05], arc: 80, soft: 40, kelvin: 3200, strength: 12, beyond: 0.05}
+  - {name: seat, at: [0.80,4.42,0.02], aim: [0,-1,0.1], arc: 140, soft: 50, kelvin: 2400, strength: 0.8, beyond: 0.05}
+parts:
+  - {name: mast/foot, shape: turned, finish: gunmetal, outline: [[0,0],[0.52,0],[0.55,0.05],[0.55,0.20],[0.44,0.24],[0.40,0.40],[0,0.40]]}
+  - {name: mast/ring, shape: turned, finish: polished-brass, at: [0,0.20,0], outline: [[0,0],[0.600,0],[0.600,0.10],[0,0.10]]}
+  - {name: mast/tooth, shape: box, finish: polished-brass, at: [0.618,0.25,0], size: [0.050,0.090,0.040], around: {count: 48, axis: y, centre: [0,0,0]}}
+  - {name: mast/pinion, shape: turned, finish: old-brass, at: [0.74,0.18,0.10], outline: [[0,0],[0.10,0],[0.11,0.02],[0.11,0.12],[0.10,0.14],[0.04,0.15],[0.04,0.24],[0,0.24]]}
+  - {name: mast/motor, shape: turned, finish: gunmetal, at: [0.74,0.42,0.10], outline: [[0,0],[0.12,0],[0.15,0.04],[0.15,0.34],[0.10,0.40],[0,0.42]]}
+  - {name: mast/column, shape: turned, finish: body, at: [0,0.36,0], outline: [[0,0],[0.36,0],[0.31,0.12],[0.23,3.30],[0.27,3.40],[0.27,3.62],[0,3.62]]}
+  - {name: mast/band, shape: turned, finish: polished-brass, at: [0,1.10,0], outline: [[0,0],[0.315,0],[0.322,0.02],[0.322,0.06],[0.315,0.08],[0,0.08]], repeat: 3, step: [0,0.85,0]}
+  - {name: mast/cheek, shape: box, finish: gunmetal, at: [0.27,4.12,0.12], size: [0.050,0.62,0.62], mirror: true}
+  - {name: mast/pin, shape: turned, finish: polished-brass, at: [-0.360,4.150,0.300], turn-deg: [0,0,-90], outline: [[0,0],[0.075,0],[0.075,0.72],[0,0.72]]}
+  - {name: winch/flange, shape: turned, finish: polished-brass, at: [-0.360,3.050,-0.620], turn-deg: [0,0,-90], outline: [[0,0],[0.30,0],[0.31,0.015],[0.30,0.03],[0,0.03]], repeat: 2, step: [0.69,0,0]}
+  - {name: winch/drum, shape: turned, finish: dark, at: [-0.360,3.050,-0.620], turn-deg: [0,0,-90], outline: [[0,0.030],[0.205,0.0350],[0.222,0.0485],[0.205,0.0621],[0.222,0.0756],[0.205,0.0892],[0.222,0.1027],[0.205,0.1163],[0.222,0.1298],[0.205,0.1433],[0.222,0.1568],[0.205,0.1704],[0.222,0.1839],[0.205,0.1975],[0.222,0.2110],[0.205,0.2246],[0.222,0.2381],[0.205,0.2517],[0.222,0.2652],[0.205,0.2788],[0.222,0.2923],[0.205,0.3058],[0.222,0.3193],[0.205,0.3329],[0.222,0.3464],[0.205,0.3600],[0.222,0.3735],[0.205,0.3871],[0.222,0.4006],[0.205,0.4142],[0.222,0.4277],[0.205,0.4413],[0.222,0.4548],[0.205,0.4683],[0.222,0.4818],[0.205,0.4954],[0.222,0.5089],[0.205,0.5225],[0.222,0.5360],[0.205,0.5496],[0.222,0.5631],[0.205,0.5767],[0.222,0.5902],[0.205,0.6038],[0.222,0.6172],[0.205,0.6308],[0.222,0.6443],[0.205,0.6579],[0.222,0.6714],[0,0.690]]}
+  - {name: winch/bracket, shape: box, finish: gunmetal, at: [0.42,3.02,-0.42], size: [0.045,0.50,0.86], mirror: true}
+  - {name: winch/weight, shape: box, finish: gunmetal, at: [0,3.02,-1.10], size: [0.96,0.62,0.42]}
+  - {name: winch/strap, shape: box, finish: old-brass, at: [-0.30,3.02,-1.10], size: [0.07,0.64,0.44], repeat: 2, step: [0.60,0,0]}
+  - {name: inner/chord-0, shape: beam, finish: old-brass, radius: 0.032, points: [[0.084,4.238,0.255],[0.274,4.717,0.703],[0.228,6.651,4.619],[0.066,6.762,5.254]]}
+  - {name: inner/web-0, shape: beam, finish: old-brass, radius: 0.016, points: [[0.274,4.717,0.703],[-0.269,4.910,1.094],[0.265,5.104,1.486],[-0.260,5.297,1.878],[0.255,5.491,2.269],[-0.251,5.684,2.661],[0.246,5.877,3.053],[-0.241,6.071,3.444],[0.237,6.264,3.836],[-0.232,6.458,4.228],[0.228,6.651,4.619]]}
+  - {name: inner/chord-1, shape: beam, finish: old-brass, radius: 0.032, points: [[-0.084,4.238,0.255],[-0.274,4.717,0.703],[-0.228,6.651,4.619],[-0.066,6.762,5.254]]}
+  - {name: inner/web-1, shape: beam, finish: old-brass, radius: 0.016, points: [[-0.274,4.717,0.703],[-0.269,4.346,1.382],[-0.265,5.104,1.486],[-0.260,4.752,2.155],[-0.255,5.491,2.269],[-0.251,5.158,2.929],[-0.246,5.877,3.053],[-0.241,5.565,3.702],[-0.237,6.264,3.836],[-0.232,5.971,4.476],[-0.228,6.651,4.619]]}
+  - {name: inner/chord-2, shape: beam, finish: old-brass, radius: 0.032, points: [[-0.084,4.062,0.345],[-0.274,4.142,0.995],[-0.228,6.174,4.862],[-0.066,6.623,5.325]]}
+  - {name: inner/web-2, shape: beam, finish: old-brass, radius: 0.016, points: [[-0.274,4.142,0.995],[0.269,4.346,1.382],[-0.265,4.549,1.769],[0.260,4.752,2.155],[-0.255,4.955,2.542],[0.251,5.158,2.929],[-0.246,5.361,3.315],[0.241,5.565,3.702],[-0.237,5.768,4.089],[0.232,5.971,4.476],[-0.228,6.174,4.862]]}
+  - {name: inner/chord-3, shape: beam, finish: old-brass, radius: 0.032, points: [[0.084,4.062,0.345],[0.274,4.142,0.995],[0.228,6.174,4.862],[0.066,6.623,5.325]]}
+  - {name: inner/web-3, shape: beam, finish: old-brass, radius: 0.016, points: [[0.274,4.142,0.995],[0.269,4.910,1.094],[0.265,4.549,1.769],[0.260,5.297,1.878],[0.255,4.955,2.542],[0.251,5.684,2.661],[0.246,5.361,3.315],[0.241,6.071,3.444],[0.237,5.768,4.089],[0.232,6.458,4.228],[0.228,6.174,4.862]]}
+  - {name: inner/frame-0, shape: beam, finish: polished-brass, radius: 0.024, points: [[0.274,4.717,0.703],[-0.274,4.717,0.703],[-0.274,4.142,0.995],[0.274,4.142,0.995],[0.274,4.717,0.703]]}
+  - {name: inner/frame-1, shape: beam, finish: polished-brass, radius: 0.024, points: [[0.228,6.651,4.619],[-0.228,6.651,4.619],[-0.228,6.174,4.862],[0.228,6.174,4.862],[0.228,6.651,4.619]]}
+  - {name: outer/chord-0, shape: beam, finish: old-brass, radius: 0.032, points: [[0.064,6.766,5.301],[0.204,6.840,5.892],[0.144,6.136,9.887],[0.041,5.926,10.433]]}
+  - {name: outer/web-0, shape: beam, finish: old-brass, radius: 0.016, points: [[0.204,6.840,5.892],[-0.198,6.770,6.292],[0.192,6.699,6.691],[-0.186,6.629,7.091],[0.180,6.558,7.490],[-0.174,6.488,7.890],[0.168,6.418,8.289],[-0.162,6.347,8.689],[0.156,6.277,9.088],[-0.150,6.207,9.488],[0.144,6.136,9.887]]}
+  - {name: outer/chord-1, shape: beam, finish: old-brass, radius: 0.032, points: [[-0.064,6.766,5.301],[-0.204,6.840,5.892],[-0.144,6.136,9.887],[-0.041,5.926,10.433]]}
+  - {name: outer/web-1, shape: beam, finish: old-brass, radius: 0.016, points: [[-0.204,6.840,5.892],[-0.198,6.309,6.219],[-0.192,6.699,6.691],[-0.186,6.196,7.022],[-0.180,6.558,7.490],[-0.174,6.083,7.826],[-0.168,6.418,8.289],[-0.162,5.970,8.629],[-0.156,6.277,9.088],[-0.150,5.857,9.432],[-0.144,6.136,9.887]]}
+  - {name: outer/chord-2, shape: beam, finish: old-brass, radius: 0.032, points: [[-0.064,6.618,5.278],[-0.204,6.366,5.817],[-0.144,5.801,9.834],[-0.041,5.831,10.418]]}
+  - {name: outer/web-2, shape: beam, finish: old-brass, radius: 0.016, points: [[-0.204,6.366,5.817],[0.198,6.309,6.219],[-0.192,6.253,6.620],[0.186,6.196,7.022],[-0.180,6.140,7.424],[0.174,6.083,7.826],[-0.168,6.027,8.227],[0.162,5.970,8.629],[-0.156,5.914,9.031],[0.150,5.857,9.432],[-0.144,5.801,9.834]]}
+  - {name: outer/chord-3, shape: beam, finish: old-brass, radius: 0.032, points: [[0.064,6.618,5.278],[0.204,6.366,5.817],[0.144,5.801,9.834],[0.041,5.831,10.418]]}
+  - {name: outer/web-3, shape: beam, finish: old-brass, radius: 0.016, points: [[0.204,6.366,5.817],[0.198,6.770,6.292],[0.192,6.253,6.620],[0.186,6.629,7.091],[0.180,6.140,7.424],[0.174,6.488,7.890],[0.168,6.027,8.227],[0.162,6.347,8.689],[0.156,5.914,9.031],[0.150,6.207,9.488],[0.144,5.801,9.834]]}
+  - {name: outer/frame-0, shape: beam, finish: polished-brass, radius: 0.024, points: [[0.204,6.840,5.892],[-0.204,6.840,5.892],[-0.204,6.366,5.817],[0.204,6.366,5.817],[0.204,6.840,5.892]]}
+  - {name: outer/frame-1, shape: beam, finish: polished-brass, radius: 0.024, points: [[0.144,6.136,9.887],[-0.144,6.136,9.887],[-0.144,5.801,9.834],[0.144,5.801,9.834],[0.144,6.136,9.887]]}
+  - {name: luff-port/cylinder, shape: beam, finish: gunmetal, radius: 0.070, points: [[-0.200,2.350,0.300],[-0.200,3.802,1.459]]}
+  - {name: luff-port/gland, shape: beam, finish: polished-brass, radius: 0.082, points: [[-0.200,3.727,1.399],[-0.200,3.852,1.499]]}
+  - {name: luff-port/rod, shape: beam, finish: chrome, radius: 0.040, points: [[-0.200,3.802,1.459],[-0.200,4.854,2.298]]}
+  - {name: fold-port/cylinder, shape: beam, finish: gunmetal, radius: 0.070, points: [[-0.200,5.997,3.175],[-0.200,6.481,5.002]]}
+  - {name: fold-port/gland, shape: beam, finish: polished-brass, radius: 0.082, points: [[-0.200,6.456,4.907],[-0.200,6.498,5.065]]}
+  - {name: fold-port/rod, shape: beam, finish: chrome, radius: 0.040, points: [[-0.200,6.481,5.002],[-0.200,6.832,6.324]]}
+  - {name: luff-stbd/cylinder, shape: beam, finish: gunmetal, radius: 0.070, points: [[0.200,2.350,0.300],[0.200,3.802,1.459]]}
+  - {name: luff-stbd/gland, shape: beam, finish: polished-brass, radius: 0.082, points: [[0.200,3.727,1.399],[0.200,3.852,1.499]]}
+  - {name: luff-stbd/rod, shape: beam, finish: chrome, radius: 0.040, points: [[0.200,3.802,1.459],[0.200,4.854,2.298]]}
+  - {name: fold-stbd/cylinder, shape: beam, finish: gunmetal, radius: 0.070, points: [[0.200,5.997,3.175],[0.200,6.481,5.002]]}
+  - {name: fold-stbd/gland, shape: beam, finish: polished-brass, radius: 0.082, points: [[0.200,6.456,4.907],[0.200,6.498,5.065]]}
+  - {name: fold-stbd/rod, shape: beam, finish: chrome, radius: 0.040, points: [[0.200,6.481,5.002],[0.200,6.832,6.324]]}
+  - {name: knuckle/pin, shape: turned, finish: chrome, at: [-0.360,6.692,5.290], turn-deg: [0,0,-90], outline: [[0,0],[0.070,0],[0.070,0.72],[0,0.72]]}
+  - {name: knuckle/wheel, shape: turned, finish: polished-brass, at: [-0.330,6.692,5.290], turn-deg: [0,0,-90], outline: [[0,0],[0.34,0],[0.34,0.05],[0.27,0.05],[0.25,0.03],[0.13,0.03],[0.11,0.06],[0,0.06]], repeat: 2, step: [0.60,0,0]}
+  - {name: knuckle/tooth, shape: box, finish: polished-brass, at: [-0.305,7.044,5.290], size: [0.046,0.040,0.030], around: {count: 40, axis: x, centre: [0,6.692,5.290]}, mirror: true}
+  - {name: mast/gallows, shape: beam, finish: gunmetal, radius: 0.035, points: [[0.24,4.30,0.05],[0.09,4.78,0.05]], mirror: true}
+  - {name: knuckle/post, shape: beam, finish: gunmetal, radius: 0.030, points: [[0.100,6.692,5.290],[0.100,7.252,5.290]]}
+  - {name: knuckle/post-port, shape: beam, finish: gunmetal, radius: 0.030, points: [[-0.100,6.692,5.290],[-0.100,7.252,5.290]]}
+  - {name: mast/sheave, shape: turned, finish: polished-brass, at: [-0.050,4.780,0.050], turn-deg: [0,0,-90], outline: [[0,0],[0.170,0],[0.170,0.02],[0.136,0.04],[0.136,0.06],[0.170,0.08],[0.170,0.10],[0,0.10]]}
+  - {name: knuckle/sheave, shape: turned, finish: polished-brass, at: [-0.050,7.252,5.290], turn-deg: [0,0,-90], outline: [[0,0],[0.150,0],[0.150,0.02],[0.120,0.04],[0.120,0.06],[0.150,0.08],[0.150,0.10],[0,0.10]]}
+  - {name: tip/sheave, shape: turned, finish: polished-brass, at: [-0.050,5.879,10.426], turn-deg: [0,0,-90], outline: [[0,0],[0.190,0],[0.190,0.02],[0.152,0.04],[0.152,0.06],[0.190,0.08],[0.190,0.10],[0,0.10]]}
+  - {name: cable/up, shape: beam, finish: dark, radius: 0.013, points: [[0.000,3.050,-0.840],[0.000,4.880,-0.080],[0.000,4.930,0.050],[0.000,7.382,5.290],[0.000,6.039,10.466],[0.000,5.989,10.556],[0.000,-1.521,10.596]]}
+  - {name: hook/block, shape: turned, finish: polished-brass, at: [0.000,-1.741,10.596], outline: [[0,0],[0.06,0.02],[0.11,0.08],[0.11,0.18],[0.05,0.26],[0,0.28]]}
+  - {name: sling/beam, shape: beam, finish: polished-brass, radius: 0.045, points: [[-1.450,-1.791,10.596],[1.450,-1.791,10.596]]}
+  - {name: sling/bridle, shape: beam, finish: dark, radius: 0.013, points: [[-1.100,-1.791,10.596],[0.000,-1.721,10.596],[1.100,-1.791,10.596]]}
+  - {name: sling/yoke-0, shape: beam, finish: polished-brass, radius: 0.030, points: [[-1.420,-1.851,9.796],[-1.420,-1.851,11.396]]}
+  - {name: sling/line-00, shape: beam, finish: dark, radius: 0.011, points: [[-1.420,-1.851,9.816],[-1.420,-3.031,9.878]]}
+  - {name: sling/line-01, shape: beam, finish: dark, radius: 0.011, points: [[-1.420,-1.851,11.376],[-1.420,-3.031,11.313]]}
+  - {name: sling/yoke-1, shape: beam, finish: polished-brass, radius: 0.030, points: [[1.420,-1.851,9.796],[1.420,-1.851,11.396]]}
+  - {name: sling/line-10, shape: beam, finish: dark, radius: 0.011, points: [[1.420,-1.851,9.816],[1.420,-3.031,9.878]]}
+  - {name: sling/line-11, shape: beam, finish: dark, radius: 0.011, points: [[1.420,-1.851,11.376],[1.420,-3.031,11.313]]}
+  - {name: seat/deck, shape: box, finish: sole, at: [0.80,2.62,0.02], size: [0.92,0.045,1.10], seed: 31}
+  - {name: seat/knee, shape: beam, finish: gunmetal, radius: 0.035, points: [[0.24,1.95,0.02],[1.10,2.60,0.02]]}
+  - {name: seat/post, shape: turned, finish: polished-brass, at: [0.80,2.64,-0.12], outline: [[0,0],[0.14,0],[0.14,0.02],[0.04,0.04],[0.04,0.42],[0,0.42]]}
+  - {name: seat/pad, shape: cushion, finish: leather, at: [0.80,3.10,-0.12], turn-deg: [-90,0,0], size: [0.46,0.44,0.10], seed: 32}
+  - {name: seat/back, shape: cushion, finish: leather, at: [0.80,3.38,-0.36], size: [0.46,0.46,0.10], seed: 33}
+  - {name: seat/lever, shape: beam, finish: polished-brass, radius: 0.012, points: [[0.62,2.64,0.38],[0.62,3.36,0.30]], repeat: 2, step: [0.36,0,0]}
+  - {name: seat/knob, shape: turned, finish: varnish, at: [0.62,3.34,0.30], outline: [[0,0],[0.022,0.008],[0.032,0.032],[0.022,0.058],[0,0.066]], repeat: 2, step: [0.36,0,0]}
+  - {name: seat/rail, shape: beam, finish: polished-brass, radius: 0.017, points: [[0.38,3.52,0.54],[1.23,3.52,0.54],[1.23,3.52,-0.50],[0.38,3.52,-0.50]]}
+  - {name: seat/stanchion, shape: beam, finish: polished-brass, radius: 0.015, points: [[1.23,2.64,0.54],[1.23,4.62,0.54]], repeat: 2, step: [0,0,-1.04]}
+  - {name: seat/roof, shape: box, finish: body, at: [0.82,4.65,0.02], size: [1.02,0.035,1.24]}
+  - {name: seat/roof-edge, shape: beam, finish: old-brass, radius: 0.020, points: [[0.31,4.65,0.64],[1.33,4.65,0.64],[1.33,4.65,-0.60],[0.31,4.65,-0.60],[0.31,4.65,0.64]]}
+  - {name: tip/lamp, shape: turned, finish: old-brass, at: [0.000,5.512,9.869], outline: [[0.15,0],[0.16,0],[0.08,0.14],[0.05,0.20],[0,0.20]]}
+# load: the lines end at y -3.031, z 10.596; the booms reach 10.43 m

@@ -6,14 +6,14 @@ import "testing"
 
 // TestProfileLookupDoesNotExposeBookStations
 //
-//	tests: profiles
-//	behaviour: profile lookup does not expose book stations
+//	tests: Book.Get, Default
+//	behaviour: editing a looked-up orca's stations leaves the book's as they were
 //	ft:id=manufacture.profiles.profile_lookup_does_not_expose_book_stations
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestProfileLookupDoesNotExposeBookStations(t *testing.T) {
 	first, found := Default().Get("orca")
 	if !found || len(first.Stations) == 0 {

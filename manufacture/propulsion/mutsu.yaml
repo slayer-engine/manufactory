@@ -6,7 +6,7 @@ sources:
   - "https://www.jaea.go.jp/04/aomori/nuclear-power-ship/outline.html"
   - "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1242_prn.pdf"
 geometry-notes: "Japanese nuclear research/demonstration vessel, steam-turbine mechanical drive. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only. Secondary-side condenser and circulator cutaways are schematic machinery studies."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/steam-plant.yaml]
 mounts:
   sea-water-inlet: {at: [0, 0, 0.05394], on: condensate-and-seawater/sea-water-inlet}
   sea-water-return: {at: [0, 0, 0.062], on: condensate-and-seawater/sea-water-return}
@@ -20,6 +20,7 @@ parts:
     at: [0, 0.4505, -1.87]
     explode: [0, 0.425, -0.2295]
     parts:
+      - {id: plinth, use: reactor-plinth}
       - {id: shield-envelope, at: [0, 0, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: casting, radius: 0.4675, length: 1.156}}
       - {id: upper-cover, at: [0, 0.595, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: dark, radius: 0.493, length: 0.1105}}
       - {id: lower-mount-ring, at: [0, -0.5185, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.527, bore: 0.4165, length: 0.102}}
@@ -140,6 +141,7 @@ parts:
             parts:
               - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.22032, length: 0.06697728}}
               - {id: blade, at: [0, 0.2192184, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.0186048, 0.2703816, 0.093024], taper: 0.8}}
+  - {id: supports, use: turbine-supports}
   - id: feedwater-system
     at: [0.6715, 0.0935, -0.2635]
     explode: [0.2125, 0, 0]
@@ -171,6 +173,7 @@ parts:
     parts:
       - {id: reduction-housing, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.323, bore: 0.2635, length: 0.629, sweep-deg: 322}}
       - {id: output-shaft, at: [0, 0, 0.3655], joint: {kind: spin, drive: steam-shaft, ratio: 0.33333333}, solid: {kind: cylinder, finish: steel, radius: 0.06545, length: 1.377}}
+      - {id: saddle, use: drive-saddle}
       - {id: bearing-carrier, at: [0, 0, 0.527], solid: {kind: ring, finish: steel, radius: 0.136, bore: 0.0663, length: 0.1105}}
       - id: screw
         at: [0, 0, 1.003]

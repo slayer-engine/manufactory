@@ -31,14 +31,14 @@ func drawnPier(t *testing.T, seed Seed) []Rendered {
 
 // TestAPiersDeckStandsOverTheSeaAndItsPilesGoBelowIt
 //
-//	tests: pier
-//	behaviour: a piers deck stands over the sea and its piles go below it
+//	tests: drawer.fixed
+//	behaviour: each pier has one deck topped at deck height and ten or more piles reaching pile depth
 //	ft:id=manufacture.pier.a_piers_deck_stands_over_the_sea_and_its_piles_go_below_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAPiersDeckStandsOverTheSeaAndItsPilesGoBelowIt(t *testing.T) {
 	drawing := drawerOf(t, pierCulture, 1)
 	height := drawing.fixed("deck-height")
@@ -71,14 +71,14 @@ func TestAPiersDeckStandsOverTheSeaAndItsPilesGoBelowIt(t *testing.T) {
 
 // TestAPiersShedStandsOnItsDeckWithTheApronClear
 //
-//	tests: pier
-//	behaviour: a piers shed stands on its deck with the apron clear
+//	tests: drawer.fixed
+//	behaviour: a pier's shed sits on the deck, inside it, with the apron left clear at both ends along x
 //	ft:id=manufacture.pier.a_piers_shed_stands_on_its_deck_with_the_apron_clear
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAPiersShedStandsOnItsDeckWithTheApronClear(t *testing.T) {
 	apron := drawerOf(t, pierCulture, 1).fixed("shed-apron")
 	for seed := range Seed(pierSeeds) {
@@ -103,14 +103,14 @@ func TestAPiersShedStandsOnItsDeckWithTheApronClear(t *testing.T) {
 
 // TestPiersDifferBySeedAndRepeatBySeed
 //
-//	tests: pier
-//	behaviour: piers differ by seed and repeat by seed
+//	tests: Pier
+//	behaviour: one seed draws the same pier twice and another seed draws a different one
 //	ft:id=manufacture.pier.piers_differ_by_seed_and_repeat_by_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPiersDifferBySeedAndRepeatBySeed(t *testing.T) {
 	first, err := Pier(1)
 	if err != nil {

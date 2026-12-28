@@ -5,7 +5,7 @@ title: "GE XA102 adaptive-cycle concept display"
 sources:
   - "https://www.geaerospace.com/news/press-releases/ge-aerospace-advances-xa102-adaptive-cycle-engine-assembly-us-air-forces-next"
 geometry-notes: "Concept display with expressly invented internal stage rows, ratios, station positions and surface shapes. Training claims are limited to a public adaptive-cycle demonstrator and this authored model."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/augmentor-seats.yaml]
 mounts:
   mount-1: {on: mount-lugs/lug-1, at: [0, 0, 0]}
   mount-2: {on: mount-lugs/lug-2, at: [0, 0, 0]}
@@ -78,6 +78,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.338], solid: {kind: ring, finish: hot, radius: 0.6776, bore: 0.6545, length: 0.6604, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.338], solid: {kind: ring, finish: hot, radius: 0.3157, bore: 0.2926, length: 0.6604, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.5544, 0.0884], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.02926, length: 0.1716}}
+      - {id: dome, at: [0, 0, 0.0276], solid: {kind: ring, finish: hot, radius: 0.6776, bore: 0.2926, length: 0.0396}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -1.5488571], solid: {kind: ring, finish: steel, radius: 0.741356, bore: 0.69687464, length: 0.1456, sweep-deg: 265}}

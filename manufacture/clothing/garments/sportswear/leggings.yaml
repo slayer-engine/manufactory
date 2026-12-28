@@ -1,0 +1,115 @@
+says: high-waisted leggings to the ankle, close all the way, with a deep plain band
+cloth: stretch-230
+let:
+  # cut smaller than the wearer, and stretched on
+  close: 0.88
+  half: hip * close / 4
+  waisted: waist * 0.94 / 4
+  rise: body-rise
+  spread: max (thigh * close / 2 - half, 0.060)
+  knee-half: knee * close / 4
+  calf-half: calf * close / 4
+  calf-up: (ankle-down - knee-down) * 0.30
+  ankle-half: ankle * 0.96 / 4
+  hem: -ankle-down
+  band: 0.065
+pieces:
+  leg-front:
+    pair: true
+    lay: {on: leg, side: front}
+    points:
+      waist: [0, 0]
+      side: [waisted, 0]
+      hip: [half, -hip-down]
+      knee-out: [knee-aside + knee-half, -knee-down]
+      calf-out: [(knee-aside + ankle-aside) / 2 + calf-half, -knee-down - calf-up]
+      hem-out: [ankle-aside + ankle-half, hem]
+      hem-in: [ankle-aside - ankle-half, hem]
+      calf-in: [(knee-aside + ankle-aside) / 2 - calf-half, -knee-down - calf-up]
+      knee-in: [knee-aside - knee-half, -knee-down]
+      fork: [-spread * 0.40, -rise]
+    from: waist
+    edges:
+      - {edge: top, to: side}
+      - {edge: hip-out, to: hip, by: [[waisted + (half - waisted) * 0.7, -hip-down * 0.40]]}
+      - {edge: thigh-out, to: knee-out, by: [[half, -hip-down - 0.12], [knee-aside + knee-half + 0.010, 0.14 - knee-down]]}
+      - {edge: calf-out, to: calf-out}
+      - {edge: shin-out, to: hem-out, by: [[(knee-aside + ankle-aside) / 2 + calf-half, -knee-down - calf-up - 0.08], [ankle-aside + ankle-half, hem + 0.10]]}
+      - {edge: hem, to: hem-in}
+      - {edge: shin-in, to: calf-in, by: [[ankle-aside - ankle-half, hem + 0.10], [(knee-aside + ankle-aside) / 2 - calf-half, -knee-down - calf-up - 0.08]]}
+      - {edge: calf-in, to: knee-in}
+      - {edge: thigh-in, to: fork, by: [[knee-aside - knee-half - 0.004, 0.14 - knee-down], [0.004, -rise - 0.10]]}
+      - {edge: centre, to: waist, by: [[-0.002, 0.004 - rise], [0, 0.06 - rise]]}
+  leg-back:
+    pair: true
+    lay: {on: leg, side: back}
+    points:
+      waist: [0, 0.008]
+      side: [waisted, 0]
+      hip: [half, -hip-down]
+      knee-out: [knee-aside + knee-half, -knee-down]
+      calf-out: [(knee-aside + ankle-aside) / 2 + calf-half, -knee-down - calf-up]
+      hem-out: [ankle-aside + ankle-half, hem]
+      hem-in: [ankle-aside - ankle-half, hem]
+      calf-in: [(knee-aside + ankle-aside) / 2 - calf-half, -knee-down - calf-up]
+      knee-in: [knee-aside - knee-half, -knee-down]
+      fork: [-spread * 0.60, -rise]
+    from: waist
+    edges:
+      - {edge: top, to: side}
+      - {edge: hip-out, to: hip, by: [[waisted + (half - waisted) * 0.7, -hip-down * 0.40]]}
+      - {edge: thigh-out, to: knee-out, by: [[half, -hip-down - 0.12], [knee-aside + knee-half + 0.010, 0.14 - knee-down]]}
+      - {edge: calf-out, to: calf-out}
+      - {edge: shin-out, to: hem-out, by: [[(knee-aside + ankle-aside) / 2 + calf-half, -knee-down - calf-up - 0.08], [ankle-aside + ankle-half, hem + 0.10]]}
+      - {edge: hem, to: hem-in}
+      - {edge: shin-in, to: calf-in, by: [[ankle-aside - ankle-half, hem + 0.10], [(knee-aside + ankle-aside) / 2 - calf-half, -knee-down - calf-up - 0.08]]}
+      - {edge: calf-in, to: knee-in}
+      - {edge: thigh-in, to: fork, by: [[knee-aside - knee-half - 0.004, 0.14 - knee-down], [0.000, -rise - 0.10]]}
+      - {edge: centre, to: waist, by: [[-0.006, 0.002 - rise], [0, 0.09 - rise]]}
+  band-front:
+    fold: middle
+    lay: {on: trunk, side: front}
+    points:
+      low: [0, 0]
+      low-side: [waisted, 0]
+      high-side: [waisted + 0.002, band]
+      high: [0, band]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: side, to: high-side}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+  band-back:
+    fold: middle
+    lay: {on: trunk, side: back}
+    points:
+      low: [0, 0.008]
+      low-side: [waisted, 0]
+      high-side: [waisted + 0.002, band]
+      high: [0, band + 0.008]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: side, to: high-side}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+seams:
+  - [leg-front.centre, leg-front.centre]
+  - [leg-back.centre, leg-back.centre]
+  - [leg-front.hip-out, leg-back.hip-out]
+  - [leg-front.thigh-out, leg-back.thigh-out]
+  - [leg-front.calf-out, leg-back.calf-out]
+  - [leg-front.shin-out, leg-back.shin-out]
+  - [leg-front.thigh-in, leg-back.thigh-in]
+  - [leg-front.calf-in, leg-back.calf-in]
+  - [leg-front.shin-in, leg-back.shin-in]
+  - [leg-front.top, band-front.bottom]
+  - [leg-back.top, band-back.bottom]
+  - [band-front.side, band-back.side]
+held: {band-front.top: 0.94, band-back.top: 0.94}
+trim:
+  - {hem: [leg-front.hem, leg-back.hem], wide: 0.014}
+  - {hem: [band-front.top, band-back.top], wide: 0.006}
+  - {topstitch: [leg-front.hem, leg-back.hem], rows: 2, in: 0.011, apart: 0.004, colour: [0.030, 0.036, 0.050]}
+  - {topstitch: [band-front.bottom, band-back.bottom], rows: 2, in: 0.002, apart: 0.005}

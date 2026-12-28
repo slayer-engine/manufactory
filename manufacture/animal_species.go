@@ -33,6 +33,8 @@ func (book *AnimalBook) Species() []string {
 		return book.sauropod.book.Species()
 	case "bovid":
 		return book.bovid.book.Species()
+	case "canid":
+		return book.canid.book.Species()
 	}
 	return nil
 }

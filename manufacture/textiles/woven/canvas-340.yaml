@@ -1,0 +1,21 @@
+says: cotton duck canvas, plain weave, ten ounces a square yard, washed
+source: >-
+  Weight is ten ounces a square yard. Bend is near one measured denim's warp,
+  640 mg cm (Materials 2021, 14, 6259's table 8, read 2026-12-23), or 6.3e-5 N m. The rest
+  is picked: a woven gives about a fiftieth and then stops.
+weight: 0.340
+thickness: 0.0009
+give: [0.012, 0.020]
+pull: [900, 700]
+shear: 160
+bend: [6.3e-5, 5.0e-5]
+face:
+  weave: plain
+  colour: [0.33, 0.25, 0.15]
+  back: [0.42, 0.34, 0.23]
+  pitch: 0.0009
+  depth: 0.38
+  slub: 0.5
+  worn: 0.45
+  sheen: 0
+  satin: 0.9

@@ -24,14 +24,14 @@ const signedSeeds = 8
 
 // TestEachSignKindIsMadeAtEveryDetailAndLightsItsSurroundings
 //
-//	tests: signs
-//	behaviour: each sign kind is made at every detail and lights its surroundings
+//	tests: kindNamed, MakeWithComplexity
+//	behaviour: every sign kind is made at every detail with materials and at least one light
 //	ft:id=manufacture.signs.each_sign_kind_is_made_at_every_detail_and_lights_its_surroundings
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEachSignKindIsMadeAtEveryDetailAndLightsItsSurroundings(t *testing.T) {
 	for _, name := range signNames {
 		row, err := kindNamed(name)
@@ -55,14 +55,14 @@ func TestEachSignKindIsMadeAtEveryDetailAndLightsItsSurroundings(t *testing.T) {
 
 // TestTheLightsOfASignAreTintedHaveNoHeatAndAreOfAnotherSpectrumThanWarm
 //
-//	tests: signs
-//	behaviour: the lights of a sign are tinted have no heat and are of another spectrum than warm
+//	tests: newRelativeLight, light.Tint, light.bands
+//	behaviour: sign lights are tinted, with no heat and a spectrum unlike a 2700 K lamp's
 //	ft:id=manufacture.signs.the_lights_of_a_sign_are_tinted_have_no_heat_and_are_of_another_spectrum_than_warm
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheLightsOfASignAreTintedHaveNoHeatAndAreOfAnotherSpectrumThanWarm(t *testing.T) {
 	warm, err := newRelativeLight(measure.Kelvin(2700), 10)
 	if err != nil {
@@ -112,14 +112,14 @@ func sameSpectrum(one, other bands.Light) bool {
 
 // TestATintedLightIsNotABlackBodyAndAHeatLampStillIsOne
 //
-//	tests: signs
-//	behaviour: a tinted light is not a black body and a heat lamp still is one
+//	tests: newRelativeLight, newTintedLight, light.Tint, light.Relative
+//	behaviour: a 2700 K light has a black body's spectrum, and a pink one claims no heat
 //	ft:id=manufacture.signs.a_tinted_light_is_not_a_black_body_and_a_heat_lamp_still_is_one
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATintedLightIsNotABlackBodyAndAHeatLampStillIsOne(t *testing.T) {
 	warm, err := newRelativeLight(measure.Kelvin(2700), 10)
 	if err != nil {
@@ -149,14 +149,14 @@ func TestATintedLightIsNotABlackBodyAndAHeatLampStillIsOne(t *testing.T) {
 
 // TestATintedLightOfNoColourOrNoLuminanceIsRefused
 //
-//	tests: signs
-//	behaviour: a tinted light of no colour or no luminance is refused
+//	tests: newTintedLight
+//	behaviour: a tint of black, or of zero luminance, gives no light and an error
 //	ft:id=manufacture.signs.a_tinted_light_of_no_colour_or_no_luminance_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATintedLightOfNoColourOrNoLuminanceIsRefused(t *testing.T) {
 	if _, err := newTintedLight(maths.Light{}, 10); err == nil {
 		t.Error("a tinted light of no colour was made")
@@ -191,14 +191,14 @@ func luminanceAsWatts(t *testing.T, made light) float64 {
 
 // TestTwoTintsOfOneLuminanceAreOfOneLuminanceOnTheRoadsThatReadWatts
 //
-//	tests: signs
-//	behaviour: two tints of one luminance are of one luminance on the roads that read watts
+//	tests: newTintedLight
+//	behaviour: pink, green and blue tints of luminance 10 give the same luminance in watts
 //	ft:id=manufacture.signs.two_tints_of_one_luminance_are_of_one_luminance_on_the_roads_that_read_watts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTwoTintsOfOneLuminanceAreOfOneLuminanceOnTheRoadsThatReadWatts(t *testing.T) {
 	var got []float64
 	for _, colour := range []maths.Light{maths.RGB(1, 0.06, 0.5),
@@ -218,14 +218,14 @@ func TestTwoTintsOfOneLuminanceAreOfOneLuminanceOnTheRoadsThatReadWatts(t *testi
 
 // TestTwoTintsOfAnotherLuminanceAreOfAnotherLuminanceOnTheRoadsThatReadWatts
 //
-//	tests: signs
-//	behaviour: two tints of another luminance are of another luminance on the roads that read watts
+//	tests: newTintedLight
+//	behaviour: a green tint of luminance 20 gives twice the watts luminance of one of 10
 //	ft:id=manufacture.signs.two_tints_of_another_luminance_are_of_another_luminance_on_the_roads_that_read_watts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTwoTintsOfAnotherLuminanceAreOfAnotherLuminanceOnTheRoadsThatReadWatts(t *testing.T) {
 	dim, err := newTintedLight(maths.RGB(0, 1, 0), 10)
 	if err != nil {
@@ -243,14 +243,14 @@ func TestTwoTintsOfAnotherLuminanceAreOfAnotherLuminanceOnTheRoadsThatReadWatts(
 
 // TestASignNeedsASownSeed
 //
-//	tests: signs
-//	behaviour: a sign needs a sown seed
+//	tests: signRows, signRow.made
+//	behaviour: every sign row refuses an empty seed with errGood
 //	ft:id=manufacture.signs.a_sign_needs_a_sown_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestASignNeedsASownSeed(t *testing.T) {
 	for _, row := range signRows() {
 		if _, err := row.made(seed{}); !errors.Is(err, errGood) {
@@ -276,15 +276,16 @@ func towerLights(t *testing.T, number uint64, signs *bool) int {
 
 // TestATowerCarriesSignsOnlyWhenItsRecipePinsThemOn
 //
-//	tests: signs
-//	behaviour: a tower carries signs only when its recipe pins them on
+//	tests: Tower, makeOf
+//	behaviour: signs pinned off leave a tower's lights as unpinned, and pinned on add some
 //	ft:id=manufacture.signs.a_tower_carries_signs_only_when_its_recipe_pins_them_on
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATowerCarriesSignsOnlyWhenItsRecipePinsThemOn(t *testing.T) {
+	t.Parallel()
 	yes, no := true, false
 	var added int
 	for number := range uint64(signedSeeds) {

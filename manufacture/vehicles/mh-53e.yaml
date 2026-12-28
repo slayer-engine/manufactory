@@ -34,18 +34,15 @@ parts:
       - [5.37,1.5,0.83,3.85]
       - [6.5,1.02,1.375,3.69]
       - [7.63,0.54,1.92,3.53]
+  # The flight deck: a broad greenhouse over the nose, framed, with two
+  # crew side by side. The real one is flat panes; this is one curve.
+  - name: airframe/canopy
+    shape: canopy
+    finish: clear-glass
+    canopy: {body: airframe/cargo-fuselage, from: -11.15, peak: -9.30, to: -8.00, top: 4.96, wide: 1.20, screen: 2.6}
   - name: airframe/cockpit
-    shape: body
-    count: 8
-    finish: glass
-    sections:
-      - [-11.18,0.364,2.82,3.42]
-      - [-11.115,0.728,2.89,3.795]
-      - [-10.86,1.092,2.96,4.17]
-      - [-10.24,1.3208,2.945,4.55]
-      - [-9.62,1.5496,2.93,4.93]
-      - [-9.205,1.508,3.045,4.96]
-      - [-8.79,1.4664,3.16,4.99]
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/cargo-fuselage, seats: [-9.05], abreast: 2, seat: crew, panel: dials, throttles: 3, bows: [-10.55,-9.75,-8.75]}
   - name: airframe/side-sponsons
     shape: body
     panels: {along: 4, around: 18}

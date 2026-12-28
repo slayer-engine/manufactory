@@ -1,0 +1,12 @@
+says: plain black rectangles, heavy in the brow, straight in the arm
+lens: {wide: 52, high: 33, bridge: 18, base: 130, index: 1.53}
+outline: [[0, 1.0], [0.62, 0.99], [0.94, 0.86], [1.0, 0.30], [0.97, -0.50], [0.84, -0.90], [0.50, -1.0], [-0.40, -0.99], [-0.80, -0.84], [-0.96, -0.35], [-1.0, 0.40], [-0.92, 0.88], [-0.60, 0.99]]
+rim: {top: 4.6, outer: 4.4, bottom: 3.4, nose: 3.6, deep: 3.8}
+bridge: {high: 7, thick: 5.6, arch: 1.6}
+round: 0.8
+hinge: 11
+wrap: 480
+tilt: 7
+temple: {long: 144, high: 7.0, end: 4.8, thick: 3.6}
+made:
+  front: {colour: [0.006, 0.006, 0.007]}

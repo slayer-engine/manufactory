@@ -46,14 +46,14 @@ func summedPipe(parent plantAxis, children []plantAxis,
 // its tip by the pipe rule, within the tolerance, so no fork is a waist;
 // and they leave their parent at points apart, not from one knot.
 //
-//	tests: forking
-//	behaviour: the willow forks by the pipe rule and staggered
+//	tests: Profile.forkPoint
+//	behaviour: a willow forks into 3 at most, keeping cross-section, with children leaving at separate points
 //	ft:id=manufacture.forking.the_willow_forks_by_the_pipe_rule_and_staggered
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestTheWillowForksByThePipeRuleAndStaggered(t *testing.T) {
 	profile, plan := willowPlan(t)
 	parent := plan.axes[spaceZero]
@@ -85,14 +85,14 @@ func TestTheWillowForksByThePipeRuleAndStaggered(t *testing.T) {
 // and sum to far more than their parent's tip: a knot and a waist, what
 // the pipe rule and the stagger are for.
 //
-//	tests: forking
-//	behaviour: a willow forking as it was is a knot and a waist
+//	tests: Profile.forkPoint
+//	behaviour: without forking rules a willow's children leave one point with more cross-section than the parent
 //	ft:id=manufacture.forking.a_willow_forking_as_it_was_is_a_knot_and_a_waist
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestAWillowForkingAsItWasIsAKnotAndAWaist(t *testing.T) {
 	profile, plan := willowPlan(t)
 	exponent := profile.Forking.Exponent
@@ -154,14 +154,14 @@ const (
 // share of the drop under it: some clumps sweep near the ground and others
 // stop high, a ragged hem, not a clean one.
 //
-//	tests: forking
-//	behaviour: willow shoots hang in ragged clumps
+//	tests: Profile.Plan, Profile.clumpAt
+//	behaviour: willow clump hems sweep near the clearance and stand well over it, more ragged than even ones
 //	ft:id=manufacture.forking.willow_shoots_hang_in_ragged_clumps
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestWillowShootsHangInRaggedClumps(t *testing.T) {
 	profile, plan := willowPlan(t)
 	hems := hemsOf(t, profile, plan)
@@ -186,5 +186,42 @@ func TestWillowShootsHangInRaggedClumps(t *testing.T) {
 		plan)); ragged < flatHem+hemRagged {
 		t.Errorf("the clumped hem is %.2f m ragged, the even one %.2f",
 			ragged, flatHem)
+	}
+}
+
+// TestBladeTwist
+//
+//	tests: broadLeaf.station, broadLeaf.bounds
+//	behaviour: margins turn past each other without opening the tip or changing thickness
+//	ft:id=seasonal.blade.twist
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	ft:no-antitest=checks-both-directions-and-untwisted
+//	added: 2026-12-26
+func TestBladeTwist(t *testing.T) {
+	for _, turn := range []float64{-.35, 0, .35} {
+		blade := broadLeaf{twist: turn, length: .12, width: .05, thickness: .0003, camber: .004}
+		box := blade.bounds()
+		for i := range 9 {
+			top, back := blade.station(i, 8, true), blade.station(i, 8, false)
+			if top.left.Z > box.Max.Z || back.left.Z < box.Min.Z ||
+				top.right.Z > box.Max.Z || back.right.Z < box.Min.Z {
+				t.Fatalf("station %d outside its declared depth", i)
+			}
+			if math.Abs(top.left.Z-back.left.Z-blade.thickness) > 1e-12 ||
+				math.Abs(top.right.Z-back.right.Z-blade.thickness) > 1e-12 {
+				t.Fatalf("station %d changed blade thickness", i)
+			}
+			if (i == 0 || i == 8) && (top.left != top.middle || top.right != top.middle) {
+				t.Fatal("open pole")
+			}
+			delta := top.right.Z - top.left.Z
+			if i == 2 && delta*turn >= 0 && turn != 0 || i == 6 && delta*turn <= 0 && turn != 0 ||
+				turn == 0 && delta != 0 {
+				t.Fatalf("twist %v at station %d gave margin difference %v", turn, i, delta)
+			}
+		}
 	}
 }

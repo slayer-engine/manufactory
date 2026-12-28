@@ -18,14 +18,14 @@ func simpleComposition() Composition {
 
 // TestCompositionChecksContactsAndRoad
 //
-//	tests: composition
-//	behaviour: composition checks contacts and road
+//	tests: Composition.Validate
+//	behaviour: floating, unsupported, cyclic or unknown parts and bad roads are refused by name
 //	ft:id=manufacture.composition.composition_checks_contacts_and_road
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestCompositionChecksContactsAndRoad(t *testing.T) {
 	if err := simpleComposition().Validate(); err != nil {
 		t.Fatal(err)
@@ -58,14 +58,14 @@ func TestCompositionChecksContactsAndRoad(t *testing.T) {
 
 // TestCompositionDesignMakesCheckedParts
 //
-//	tests: composition
-//	behaviour: composition design makes checked parts
+//	tests: Composition.Design
+//	behaviour: a composition makes one element per part, and an unsupported one is refused
 //	ft:id=manufacture.composition.composition_design_makes_checked_parts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestCompositionDesignMakesCheckedParts(t *testing.T) {
 	c := simpleComposition()
 	d, err := c.Design()
@@ -83,14 +83,14 @@ func TestCompositionDesignMakesCheckedParts(t *testing.T) {
 
 // TestCompositionStayFanNeedsAnchoredEnds
 //
-//	tests: composition
-//	behaviour: composition stay fan needs anchored ends
+//	tests: Composition.Validate
+//	behaviour: a stay fan is refused if an end leaves the deck or the deck is also its tower
 //	ft:id=manufacture.composition.composition_stay_fan_needs_anchored_ends
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestCompositionStayFanNeedsAnchoredEnds(t *testing.T) {
 	c := simpleComposition()
 	c.Parts[2].RestsOn = nil
@@ -112,14 +112,14 @@ func TestCompositionStayFanNeedsAnchoredEnds(t *testing.T) {
 
 // TestCompositionStoreyBand
 //
-//	tests: composition
-//	behaviour: composition storey band
+//	tests: Composition.Design, Composition.Validate
+//	behaviour: a band of five storeys makes five elements, and one of none is refused
 //	ft:id=manufacture.composition.composition_storey_band
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestCompositionStoreyBand(t *testing.T) {
 	c := simpleComposition()
 	c.Parts[1].Type = "storey-band"
@@ -139,14 +139,14 @@ func TestCompositionStoreyBand(t *testing.T) {
 
 // TestCompositionWindowRibbon
 //
-//	tests: composition
-//	behaviour: composition window ribbon
+//	tests: Composition.DesignSeed, Composition.Validate
+//	behaviour: a window ribbon adds two windows, and one set off its wall or with no bay is refused
 //	ft:id=manufacture.composition.composition_window_ribbon
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestCompositionWindowRibbon(t *testing.T) {
 	c := simpleComposition()
 	c.Parts = append(c.Parts, CompositionPart{ID: "windows", Type: "window-ribbon", On: "body", Face: "north", At: [3]float64{0, 11, -.1}, Size: [3]float64{2, 2, .1}, BayWidth: 1, LitShare: .5, Heat: 3500, Glow: .3})
@@ -170,14 +170,14 @@ func TestCompositionWindowRibbon(t *testing.T) {
 
 // TestCompositionHangingBandNeedsContact
 //
-//	tests: composition
-//	behaviour: composition hanging band needs contact
+//	tests: Composition.Validate
+//	behaviour: a band hanging from the deck is refused once it no longer touches it
 //	ft:id=manufacture.composition.composition_hanging_band_needs_contact
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestCompositionHangingBandNeedsContact(t *testing.T) {
 	c := simpleComposition()
 	c.Parts = append(c.Parts, CompositionPart{ID: "hanging", Type: "storey-band", At: [3]float64{2, 13, 0}, Size: [3]float64{3, 2, 2}, Count: 2, HangsFrom: []string{"deck"}})
@@ -192,14 +192,14 @@ func TestCompositionHangingBandNeedsContact(t *testing.T) {
 
 // TestCompositionRampAndRoad
 //
-//	tests: composition
-//	behaviour: composition ramp and road
+//	tests: Composition.Design, Composition.Validate
+//	behaviour: a ramp carries its road, and too steep, detached, too wide or broken ones are refused
 //	ft:id=manufacture.composition.composition_ramp_and_road
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestCompositionRampAndRoad(t *testing.T) {
 	c := Composition{Version: 1, Name: "ramp", Parts: []CompositionPart{
 		{ID: "foot", Type: "leg", At: [3]float64{0, 0, 0}, Size: [3]float64{2, 1, 2}, Ground: true},
@@ -233,14 +233,14 @@ func TestCompositionRampAndRoad(t *testing.T) {
 
 // TestCompositionConnectedRoadSegments
 //
-//	tests: composition
-//	behaviour: composition connected road segments
+//	tests: Composition.Validate
+//	behaviour: roads may join end to end, and a gap, a cycle or a missing next road is refused
 //	ft:id=manufacture.composition.composition_connected_road_segments
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestCompositionConnectedRoadSegments(t *testing.T) {
 	c := simpleComposition()
 	c.Roads[0].To = [3]float64{5, 16, 1}

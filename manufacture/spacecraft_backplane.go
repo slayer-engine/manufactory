@@ -2,6 +2,10 @@ package manufacture
 
 import "github.com/slayer-engine/scrith/maths"
 
+// towerBeam is the girth of the beam to the tower, as a multiple of a
+// backplane member's. Picked by eye.
+const towerBeam = 3
+
 // backplane gives Webb's rear a braced frame around the retained instrument
 // module. NASA's backplane description establishes its location and role;
 // this frame's members and proportions are authored visual construction.
@@ -33,6 +37,18 @@ func (row spacecraft) backplane(a *instrumentAssembly, size spacecraftSize, stan
 	for _, depth := range []float64{front, back} {
 		a.frameRod(maths.V(-half, stand+height, depth), maths.V(half, stand+height, depth), thick, spaceStructure)
 	}
+	// The mirror is carried off the front of the truss on short mounts, and
+	// a beam at the foot joins the truss to the head of the tower. The
+	// flown mounts are hexapods under each segment; these are plain posts.
+	for level := range levels {
+		low := stand + height*float64(level)/float64(levels)
+		for _, side := range []float64{-half * spaceHalf, half * spaceHalf} {
+			a.rod(maths.V(side, low, front), maths.V(side, low, -size.radius),
+				thick, spaceStructure)
+		}
+	}
+	a.rod(maths.V(spaceZero, stand, back), maths.V(spaceZero, stand, spaceZero),
+		thick*towerBeam, spaceStructure)
 	// A broad radiator behind the module gives the back a legible surface
 	// against the slender frame. Its finish and dimensions are picked.
 	wide := aperture * spacecraftValue("backplane-radiator-width")

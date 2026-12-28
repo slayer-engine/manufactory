@@ -40,7 +40,7 @@ func carried(row []place, moved motion, right bool) []maths.Vec {
 		if !right {
 			line[i] = across(line[i])
 		}
-		line[i] = moved.frame.Apply(line[i])
+		line[i] = moved.Frame.Apply(line[i])
 	}
 	return line
 }
@@ -210,8 +210,8 @@ func (flesh *body) hair(row hairRow, moved motion, seed uint64) (*mesh.Mesh, err
 		rest.Z += row.Wide * (draw(2) + draw(3) - 1)
 		toward := vec(row.Toward).Add(maths.V(.34*(draw(4)-.5), .34*(draw(5)-.5),
 			.42*(draw(6)-.5)+rest.Z*9)).Unit()
-		way := moved.frame.Direction(toward)
-		root, ok := flesh.surface(moved.frame.Apply(rest), way)
+		way := moved.Frame.Direction(toward)
+		root, ok := flesh.Surface(moved.Frame.Apply(rest), way)
 		if !ok {
 			continue
 		}
@@ -239,37 +239,6 @@ func (flesh *body) hair(row hairRow, moved motion, seed uint64) (*mesh.Mesh, err
 	return made.closed(true)
 }
 
-// surface is where a line through p along way leaves the flesh: ahead of
-// p where p is in it, and behind where it is not. It is false where the
-// line has no skin within reach.
-func (flesh *body) surface(p, way maths.Vec) (maths.Vec, bool) {
-	const reach, steps = .11, 44
-	last, back := p, 0
-	for flesh.field(last) > 0 {
-		if back++; back > steps {
-			return maths.Vec{}, false
-		}
-		last = p.Sub(way.Scale(reach * float64(back) / steps))
-	}
-	start := last
-	for i := 1; i <= steps; i++ {
-		next := start.Add(way.Scale(reach * float64(i) / steps))
-		if flesh.field(next) > 0 {
-			for range 12 {
-				middle := last.Add(next).Scale(.5)
-				if flesh.field(middle) > 0 {
-					next = middle
-				} else {
-					last = middle
-				}
-			}
-			return last, true
-		}
-		last = next
-	}
-	return maths.Vec{}, false
-}
-
 // eye is one eye: a dark ball in its socket.
 func eye(row eyeRow, moved motion, right bool) thing.Thing {
 	at := vec(row.At)
@@ -278,5 +247,5 @@ func eye(row eyeRow, moved motion, right bool) thing.Thing {
 	}
 	return thing.Thing{Shape: shape.Sphere{Radius: row.Radius},
 		Material: &thing.Material{Name: "eye", Colour: light(row.Colour), Gloss: .6},
-		Motion:   thing.Still(maths.NewSubspace(moved.frame.Apply(at), maths.Identity, 1))}
+		Motion:   thing.Still(maths.NewSubspace(moved.Frame.Apply(at), maths.Identity, 1))}
 }

@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 
@@ -55,6 +55,11 @@ func (row *vehicleProfile) addBay(spec vehicleBaySpec) error {
 		!vehicleValues([]float64{spec.Clearance}, 1000) || spec.Clearance < 0 {
 		return fmt.Errorf("invalid name, host seat or cavity dimensions")
 	}
+	if row.moves[spec.HostMount] != nil {
+		return fmt.Errorf("its seat %q is moved by the clip, and an engine is "+
+			"fitted where it stands: seat it on a mount that stays still",
+			spec.HostMount)
+	}
 	cavity := maths.NewBox(vehicleVec(spec.Min), vehicleVec(spec.Max))
 	size := cavity.Max.Sub(cavity.Min)
 	if !vehicleDims(size.X, size.Y, size.Z) {
@@ -98,13 +103,13 @@ func (row *vehicleProfile) addBay(spec vehicleBaySpec) error {
 	pose := inside.Within(seat)
 	mate := fixed.Within(pose)
 	mate.Scale = 1 // datum orientation is rigid even for a display-scale guest
-	report := assembly.CheckReference(&assembly.Node{Name: "installation",
-		Children: []*assembly.Node{
-			{Name: "vehicle", Attachments: map[string]assembly.Attachment{"seat": {Frame: seat}}},
-			{Name: "gadget", Attachments: map[string]assembly.Attachment{"case": {Frame: mate}}},
+	report := assembly.CheckReference(&assembly.Assembly{Name: "installation",
+		Children: []*assembly.Assembly{
+			{Name: "vehicle", Mounts: map[string]assembly.Mount{"seat": {Frame: seat}}},
+			{Name: "gadget", Mounts: map[string]assembly.Mount{"case": {Frame: mate}}},
 		},
-		Mates: []assembly.Mate{{Name: "mount", A: assembly.AttachmentRef{Child: "vehicle", Name: "seat"},
-			B:         assembly.AttachmentRef{Child: "gadget", Name: "case"},
+		Mates: []assembly.Mate{{Name: "mount", A: assembly.MountRef{Child: "vehicle", Name: "seat"},
+			B:         assembly.MountRef{Child: "gadget", Name: "case"},
 			Tolerance: assembly.FrameTolerance{MaxPosErrM: 1e-7, MaxAngleRad: 1e-7}}},
 	})
 	if issue := report.FirstViolation(); issue != "" {

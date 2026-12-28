@@ -6,7 +6,7 @@ sources:
   - "https://www.geaerospace.com/news/tr/press-releases/regional-business-engines/ges-ct7-9c3-turboprop-engines-receives-faa-certification"
   - "https://ntrs.nasa.gov/api/citations/19840017536/downloads/19840017536.pdf"
 geometry-notes: "CN-235-300 CT7-9C3 with axial and centrifugal compression and free power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. The axial/radial transition is represented by a simplified impeller. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fuel-feed: {at: [-0.0249447, 0, 0], on: accessory-drive/fuel-feed-union}
   propeller-control-oil: {at: [0, 0, 0.0209535], on: propeller-control/oil-feed-flange}
@@ -85,6 +85,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.15925], solid: {kind: ring, finish: hot, radius: 0.3432, bore: 0.3315, length: 0.31115, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.15925], solid: {kind: ring, finish: hot, radius: 0.1599, bore: 0.1482, length: 0.31115, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.2808, 0.04165], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.01482, length: 0.08085}}
+      - {id: dome, at: [0, 0, 0.013], solid: {kind: ring, finish: hot, radius: 0.3432, bore: 0.1482, length: 0.0187}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -0.72070833], solid: {kind: ring, finish: steel, radius: 0.375492, bore: 0.35296248, length: 0.0686, sweep-deg: 265}}
@@ -128,8 +129,7 @@ parts:
       - id: compressor-stage-6
         at: [0, 0, -0.087791667]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: steel, radius: 0.12987, length: 0.0419244, bore: 0.069147}}
-          - {id: blade, at: [0, 0.12922065, 0], rotate-deg: [0, 50, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.0109668, 0.15937935, 0.058228333], taper: 0.8}}
+          - {id: wheel, solid: {kind: compressor-wheel, finish: steel, radius: 0.2886, length: 0.1}}
       - id: turbine-stage-1
         at: [0, 0, 0.4165]
         parts:
@@ -192,7 +192,7 @@ parts:
       - {id: gearcase-pad, at: [0.3338505, -0.1995573, -0.40425], cover: true, solid: {kind: box, finish: casting, size: [0.2195131, 0.2195131, 0.3791589]}}
       - {id: fuel-pump, use: external-gear-pump, at: [0.4895052, -0.1396901, -0.4940508], scale: 1.9955732, bind-drives: {input: gas-generator}}
       - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.4895052, -0.1396901, -0.3324094], scale: 1.9955732, bind-drives: {input: gas-generator}}
-      - {id: lube-filter, use: sealed-filter, at: [0.5992617, -0.2394688, -0.1448255], scale: 1.9955732}
+      - {id: lube-filter, use: sealed-filter, at: [0.5992617, -0.2394688, -0.22265], scale: 1.9955732}
       - {id: fuel-feed-union, at: [0.3857354, -0.1396901, -0.4940508], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0259425, bore: 0.0179602, length: 0.0498893}}
   - id: propeller-control
     explode: [0.2394688, -0.2195131, 0]

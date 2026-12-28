@@ -1,193 +1,144 @@
 version: 1
 name: architeuthis-sensor-bay
+# Built with straight lines between sections, as its looks were settled.
+as-authored: true
 paint: [0.06,0.065,0.075]
 trim: [0.44,0.31,0.14]
+# Hooded lamps at the feet, gas under the floor, a shaded lamp over each chair, and what the
+# tubes of the walls give the room, which glow but cast nothing themselves.
+lamps:
+  - {name: foot-1, at: [-1.12,-1.215,-2.65], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2300, strength: 1.1, beyond: 0.02}
+  - {name: foot-2, at: [1.12,-1.215,-2.65], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2300, strength: 1.1, beyond: 0.02}
+  - {name: foot-3, at: [-1.18,-1.215,-1.25], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2300, strength: 1.1, beyond: 0.02}
+  - {name: foot-4, at: [1.18,-1.215,-1.25], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2300, strength: 1.1, beyond: 0.02}
+  - {name: foot-5, at: [-1.22,-1.215,0.45], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2300, strength: 1.1, beyond: 0.02}
+  - {name: foot-6, at: [1.22,-1.215,0.45], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2300, strength: 1.1, beyond: 0.02}
+  - {name: foot-7, at: [-1.12,-1.215,2.25], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2300, strength: 1.1, beyond: 0.02}
+  - {name: foot-8, at: [1.12,-1.215,2.25], aim: [0,-1,0], arc: 165, soft: 40, kelvin: 2300, strength: 1.1, beyond: 0.02}
+  - {name: tubes-port-fore, at: [-1.7,0.6,-2.6], tint: [0.35,0.75,1.0], strength: 0.5, beyond: 0.05}
+  - {name: tubes-star-fore, at: [1.7,0.6,-2.6], tint: [1.0,0.62,0.30], strength: 0.4, beyond: 0.05}
+  - {name: tubes-port-aft, at: [-1.7,0.6,1.8], tint: [1.0,0.62,0.30], strength: 0.4, beyond: 0.05}
+  - {name: tubes-star-aft, at: [1.7,0.6,1.8], tint: [0.35,0.75,1.0], strength: 0.5, beyond: 0.05}
+  - {name: overhead, at: [0.2,1.46,-2.4], aim: [0,-1,0], arc: 120, soft: 40, kelvin: 2900, strength: 6.0, across: 0.40}
+  - {name: overhead-aft, at: [-0.25,1.46,1.75], aim: [0.1,-1,-0.35], arc: 120, soft: 40, kelvin: 2700, strength: 4.0, across: 0.40}
+  - {name: gas-0-port, at: [-1.02,-1.60,-3.40], aim: [0,1,0], arc: 170, soft: 30, tint: [0.16,0.34,1.0], strength: 0.30, beyond: 0.04}
+  - {name: gas-0-stbd, at: [1.02,-1.60,-3.40], aim: [0,1,0], arc: 170, soft: 30, tint: [0.55,0.18,1.0], strength: 0.30, beyond: 0.04}
+  - {name: gas-1-port, at: [-1.02,-1.60,-1.70], aim: [0,1,0], arc: 170, soft: 30, tint: [0.16,0.34,1.0], strength: 0.30, beyond: 0.04}
+  - {name: gas-1-stbd, at: [1.02,-1.60,-1.70], aim: [0,1,0], arc: 170, soft: 30, tint: [0.55,0.18,1.0], strength: 0.30, beyond: 0.04}
+  - {name: gas-2-port, at: [-1.02,-1.60,0.00], aim: [0,1,0], arc: 170, soft: 30, tint: [0.16,0.34,1.0], strength: 0.30, beyond: 0.04}
+  - {name: gas-2-stbd, at: [1.02,-1.60,0.00], aim: [0,1,0], arc: 170, soft: 30, tint: [0.55,0.18,1.0], strength: 0.30, beyond: 0.04}
+  - {name: gas-3-port, at: [-1.02,-1.60,1.70], aim: [0,1,0], arc: 170, soft: 30, tint: [0.16,0.34,1.0], strength: 0.30, beyond: 0.04}
+  - {name: gas-3-stbd, at: [1.02,-1.60,1.70], aim: [0,1,0], arc: 170, soft: 30, tint: [0.55,0.18,1.0], strength: 0.30, beyond: 0.04}
+  - {name: gas-4-port, at: [-1.02,-1.60,3.40], aim: [0,1,0], arc: 170, soft: 30, tint: [0.16,0.34,1.0], strength: 0.30, beyond: 0.04}
+  - {name: gas-4-stbd, at: [1.02,-1.60,3.40], aim: [0,1,0], arc: 170, soft: 30, tint: [0.55,0.18,1.0], strength: 0.30, beyond: 0.04}
 parts:
-  # 10.0 m x 5.2 m capsule ("lozenge / tic-tac") porcupine shell: aged oxidized
-  # brass cups, dim RGB EL trace lattice with rigged colored contact blotches,
-  # cable-holding J-hooks with draped braided cables, sewn harbor-seal hide
-  # floor runner, and low 2400 K Edison anchor lamps at the feet.
+  # 10.0 m x 5.2 m capsule ("lozenge / tic-tac") porcupine shell: iron
+  # panels held by brass bolts, their tubes lit from its own light rig, with hung cables on J-hooks.
   - name: hull/porcupine-dome
     shape: porcupine-shell
     size: [10.0,2.6,0.2]
-    count: 52
-    crowding: 60
+    count: 172
+    crowding: 244
     seed: 19001
     finish: dark
-  # Perforated-bronze grating island & under-floor ebonite/copper umbilical spine.
-  - name: deck/bronze-grating-island
-    shape: box
-    at: [0,-1.44,0]
-    size: [2.8,0.08,8.6]
-    finish: rubber
-    colour: [0.36,0.26,0.13]
-  - name: deck/underfloor-busbar
-    shape: beam
-    radius: 0.065
-    mirror: true
-    finish: rubber
-    colour: [0.56,0.30,0.14]
-    points:
-      - [0.58,-1.68,-4.2]
-      - [0.58,-1.68,4.2]
-  - name: deck/ebonite-trough
-    shape: box
-    at: [0,-1.72,0]
-    size: [0.95,0.18,8.2]
-    finish: dark
-  # Dogged brass floor hatch & riveted ladder with curved grab-rails.
-  - name: entry/hatch-ring
-    shape: duct
-    at: [0,-1.36,3.35]
-    turn-deg: [90,0,0]
-    size: [0.62,0.48,0.14]
-    count: 0
-    finish: rubber
-    colour: [0.42,0.30,0.14]
-  - name: entry/ladder-rail
-    shape: beam
-    radius: 0.032
-    mirror: true
-    finish: rubber
-    colour: [0.42,0.30,0.14]
-    points:
-      - [0.28,-2.15,2.85]
-      - [0.28,-0.55,2.85]
-      - [0.28,-0.25,2.55]
-  # Forward CO Captain's chair — oxidized brass & matte worn mahogany/leather,
-  # compact accreted Nixie/gauge pods mounted right onto the armrest ends.
-  - name: co/pedestal
-    shape: beam
-    radius: 0.14
-    finish: rubber
-    colour: [0.40,0.28,0.13]
-    points:
-      - [0,-1.36,-1.65]
-      - [0,-0.88,-1.65]
-  - name: co/seat-pan
-    shape: box
-    at: [0,-0.82,-1.65]
-    size: [0.70,0.12,0.62]
-    finish: rubber
-    colour: [0.24,0.10,0.05]
-  - name: co/backrest
-    shape: box
-    at: [0,-0.32,-1.34]
-    turn-deg: [-10,0,0]
-    size: [0.66,0.92,0.10]
-    finish: rubber
-    colour: [0.24,0.10,0.05]
-  - name: co/headrest-wing
-    shape: box
-    at: [0.35,0.08,-1.38]
-    size: [0.08,0.34,0.28]
-    mirror: true
-    finish: rubber
-    colour: [0.42,0.30,0.14]
-  - name: co/armrest
-    shape: box
-    at: [0.40,-0.56,-1.68]
-    size: [0.12,0.08,0.66]
-    mirror: true
-    finish: rubber
-    colour: [0.20,0.09,0.045]
-  - name: co/armrest-pod
-    shape: gauge-wall
-    at: [0.50,-0.38,-2.08]
-    turn-deg: [-28,-22,0]
-    size: [0.54,0.36,0.08]
-    habit: accreted
-    crowding: 1.2
-    seed: 19012
-    mirror: true
-    finish: dark
-  - name: co/backrest-brass-brace
-    shape: beam
-    radius: 0.022
-    mirror: true
-    finish: rubber
-    colour: [0.44,0.31,0.14]
-    points:
-      - [0.28,-0.74,-1.27]
-      - [0.28,0.14,-1.39]
-  - name: co/speaking-tube
-    shape: beam
-    radius: 0.030
-    mirror: true
-    finish: rubber
-    colour: [0.44,0.31,0.14]
-    points:
-      - [0.46,-0.70,-1.45]
-      - [0.68,-0.15,-2.10]
-      - [0.52,0.42,-2.75]
-  # Aft WSO elevated brass riser & Captain's chair with armrest Nixie pods.
-  - name: wso/riser-platform
-    shape: box
-    at: [0,-1.18,0.55]
-    size: [1.75,0.40,1.55]
-    finish: rubber
-    colour: [0.34,0.24,0.12]
-  - name: wso/pedestal
-    shape: beam
-    radius: 0.14
-    finish: rubber
-    colour: [0.40,0.28,0.13]
-    points:
-      - [0,-0.98,0.55]
-      - [0,-0.32,0.55]
-  - name: wso/seat-pan
-    shape: box
-    at: [0,-0.26,0.55]
-    size: [0.70,0.12,0.62]
-    finish: rubber
-    colour: [0.24,0.10,0.05]
-  - name: wso/backrest
-    shape: box
-    at: [0,0.26,0.86]
-    turn-deg: [-10,0,0]
-    size: [0.66,0.96,0.10]
-    finish: rubber
-    colour: [0.24,0.10,0.05]
-  - name: wso/headrest-wing
-    shape: box
-    at: [0.35,0.68,0.82]
-    size: [0.08,0.34,0.28]
-    mirror: true
-    finish: rubber
-    colour: [0.42,0.30,0.14]
-  - name: wso/armrest
-    shape: box
-    at: [0.40,0.02,0.52]
-    size: [0.12,0.08,0.66]
-    mirror: true
-    finish: rubber
-    colour: [0.20,0.09,0.045]
-  - name: wso/armrest-pod
-    shape: gauge-wall
-    at: [0.52,0.22,0.12]
-    turn-deg: [-28,-22,0]
-    size: [0.58,0.40,0.08]
-    habit: accreted
-    crowding: 1.2
-    seed: 19013
-    mirror: true
-    finish: dark
-  - name: wso/backrest-brass-brace
-    shape: beam
-    radius: 0.022
-    mirror: true
-    finish: rubber
-    colour: [0.44,0.31,0.14]
-    points:
-      - [0.28,-0.16,0.93]
-      - [0.28,0.72,0.81]
-  # Compact aged-brass capacitor drums tucked behind the riser flanks.
-  - name: wso/capacitor-drum
-    shape: duct
-    at: [1.12,-0.88,1.25]
-    turn-deg: [90,0,0]
-    size: [0.22,0.15,0.68]
-    count: 0
-    mirror: true
-    finish: rubber
-    colour: [0.42,0.30,0.14]
+  # An open grating of old brass, and under it what it was laid to cover: two
+  # copper busbars and a trough of dark varnished wood.
+  - {name: deck/grating-bar, shape: box, finish: old-brass, at: [0.66,-1.42,0], size: [0.012,0.040,8.6], repeat: 13, step: [0.06,0,0], mirror: true}
+  - {name: deck/grating-bar-fore, shape: box, finish: old-brass, at: [-0.60,-1.42,-0.775], size: [0.012,0.040,7.05], repeat: 21, step: [0.06,0,0]}
+  - {name: deck/grating-bar-aft, shape: box, finish: old-brass, at: [-0.60,-1.42,4.125], size: [0.012,0.040,0.35], repeat: 21, step: [0.06,0,0]}
+  # a thin bar between each two, so that a small dog's foot cannot go through
+  - {name: deck/grating-between, shape: box, finish: old-brass, at: [0.63,-1.416,0], size: [0.006,0.032,8.6], repeat: 13, step: [0.06,0,0], mirror: true}
+  - {name: deck/grating-between-fore, shape: box, finish: old-brass, at: [-0.57,-1.416,-0.775], size: [0.006,0.032,7.05], repeat: 20, step: [0.06,0,0]}
+  - {name: deck/grating-between-aft, shape: box, finish: old-brass, at: [-0.57,-1.416,4.125], size: [0.006,0.032,0.35], repeat: 20, step: [0.06,0,0]}
+  - {name: deck/grating-cross, shape: box, finish: old-brass, at: [0,-1.425,-4.26], size: [2.76,0.030,0.010], repeat: 59, step: [0,0,0.12]}
+  - {name: deck/grating-cross-hatch, shape: box, finish: old-brass, at: [0.99,-1.425,2.82], size: [0.78,0.030,0.010], repeat: 10, step: [0,0,0.12], mirror: true}
+  - {name: deck/grating-cross-aft, shape: box, finish: old-brass, at: [0,-1.425,4.02], size: [2.76,0.030,0.010], repeat: 3, step: [0,0,0.12]}
+  - {name: deck/grating-edge, shape: box, finish: polished-brass, at: [1.405,-1.42,0], size: [0.035,0.055,8.64], mirror: true}
+  # on edge along it, so that a small dog does not step off into the gutter
+  - {name: deck/grating-kerb, shape: box, finish: polished-brass, at: [1.418,-1.345,0], size: [0.008,0.110,8.64], mirror: true}
+  - {name: deck/underfloor-busbar, shape: beam, radius: 0.065, mirror: true, finish: copper, points: [[0.85,-1.66,-4.2],[0.85,-1.66,4.2]]}
+  - {name: deck/trough, shape: box, finish: varnish, at: [0,-1.72,-0.75], size: [0.95,0.18,6.7], seed: 5}
+  # Under the grating, gas: argon to port and a violet mixture to starboard, so that
+  # the floor is lit from beneath and nobody looks into a lamp.
+  - {name: under/argon, shape: gas-tube, finish: clear-glass, at: [-1.02,-1.560,-2.05], turn-deg: [0,90,0], size: [3.9,0.022,0], seed: 1101, glow: 0.55, repeat: 2, step: [0,0,4.1], gas: {edge: [0.02,0.03,0.60], heart: [0.20,0.42,1.0], ember: [0.90,0.24,0.03], band: 0.062, turns: 40}}
+  - {name: under/violet, shape: gas-tube, finish: clear-glass, at: [1.02,-1.560,-2.05], turn-deg: [0,90,0], size: [3.9,0.022,0], seed: 1102, glow: 0.55, repeat: 2, step: [0,0,4.1], gas: {edge: [0.12,0.01,0.55], heart: [0.62,0.13,1.0], ember: [0.90,0.24,0.03], band: 0.075, turns: 34}}
+  # The lamps at the feet, each under a brass hood on a short post.
+  - {name: foot/1-post, shape: turned, finish: old-brass, at: [-1.12,-1.40,-2.65], outline: [[0,0],[0.060,0],[0.062,0.008],[0.020,0.020],[0.010,0.040],[0.010,0.205],[0,0.205]]}
+  - {name: foot/1-hood, shape: turned, finish: old-brass, at: [-1.12,-1.225,-2.65], outline: [[0.092,-0.022],[0.096,-0.022],[0.090,0.010],[0.064,0.038],[0.024,0.050],[0,0.052],[0,0.047],[0.022,0.045],[0.060,0.034],[0.085,0.008]]}
+  - {name: foot/2-post, shape: turned, finish: old-brass, at: [1.12,-1.40,-2.65], outline: [[0,0],[0.060,0],[0.062,0.008],[0.020,0.020],[0.010,0.040],[0.010,0.205],[0,0.205]]}
+  - {name: foot/2-hood, shape: turned, finish: old-brass, at: [1.12,-1.225,-2.65], outline: [[0.092,-0.022],[0.096,-0.022],[0.090,0.010],[0.064,0.038],[0.024,0.050],[0,0.052],[0,0.047],[0.022,0.045],[0.060,0.034],[0.085,0.008]]}
+  - {name: foot/3-post, shape: turned, finish: old-brass, at: [-1.18,-1.40,-1.25], outline: [[0,0],[0.060,0],[0.062,0.008],[0.020,0.020],[0.010,0.040],[0.010,0.205],[0,0.205]]}
+  - {name: foot/3-hood, shape: turned, finish: old-brass, at: [-1.18,-1.225,-1.25], outline: [[0.092,-0.022],[0.096,-0.022],[0.090,0.010],[0.064,0.038],[0.024,0.050],[0,0.052],[0,0.047],[0.022,0.045],[0.060,0.034],[0.085,0.008]]}
+  - {name: foot/4-post, shape: turned, finish: old-brass, at: [1.18,-1.40,-1.25], outline: [[0,0],[0.060,0],[0.062,0.008],[0.020,0.020],[0.010,0.040],[0.010,0.205],[0,0.205]]}
+  - {name: foot/4-hood, shape: turned, finish: old-brass, at: [1.18,-1.225,-1.25], outline: [[0.092,-0.022],[0.096,-0.022],[0.090,0.010],[0.064,0.038],[0.024,0.050],[0,0.052],[0,0.047],[0.022,0.045],[0.060,0.034],[0.085,0.008]]}
+  - {name: foot/5-post, shape: turned, finish: old-brass, at: [-1.22,-1.40,0.45], outline: [[0,0],[0.060,0],[0.062,0.008],[0.020,0.020],[0.010,0.040],[0.010,0.205],[0,0.205]]}
+  - {name: foot/5-hood, shape: turned, finish: old-brass, at: [-1.22,-1.225,0.45], outline: [[0.092,-0.022],[0.096,-0.022],[0.090,0.010],[0.064,0.038],[0.024,0.050],[0,0.052],[0,0.047],[0.022,0.045],[0.060,0.034],[0.085,0.008]]}
+  - {name: foot/6-post, shape: turned, finish: old-brass, at: [1.22,-1.40,0.45], outline: [[0,0],[0.060,0],[0.062,0.008],[0.020,0.020],[0.010,0.040],[0.010,0.205],[0,0.205]]}
+  - {name: foot/6-hood, shape: turned, finish: old-brass, at: [1.22,-1.225,0.45], outline: [[0.092,-0.022],[0.096,-0.022],[0.090,0.010],[0.064,0.038],[0.024,0.050],[0,0.052],[0,0.047],[0.022,0.045],[0.060,0.034],[0.085,0.008]]}
+  - {name: foot/7-post, shape: turned, finish: old-brass, at: [-1.12,-1.40,2.25], outline: [[0,0],[0.060,0],[0.062,0.008],[0.020,0.020],[0.010,0.040],[0.010,0.205],[0,0.205]]}
+  - {name: foot/7-hood, shape: turned, finish: old-brass, at: [-1.12,-1.225,2.25], outline: [[0.092,-0.022],[0.096,-0.022],[0.090,0.010],[0.064,0.038],[0.024,0.050],[0,0.052],[0,0.047],[0.022,0.045],[0.060,0.034],[0.085,0.008]]}
+  - {name: foot/8-post, shape: turned, finish: old-brass, at: [1.12,-1.40,2.25], outline: [[0,0],[0.060,0],[0.062,0.008],[0.020,0.020],[0.010,0.040],[0.010,0.205],[0,0.205]]}
+  - {name: foot/8-hood, shape: turned, finish: old-brass, at: [1.12,-1.225,2.25], outline: [[0.092,-0.022],[0.096,-0.022],[0.090,0.010],[0.064,0.038],[0.024,0.050],[0,0.052],[0,0.047],[0.022,0.045],[0.060,0.034],[0.085,0.008]]}
+  # A brass shade on a stem over each chair, its globe up inside it.
+  - {name: shade/fore-stem, shape: beam, finish: old-brass, radius: 0.012, points: [[0.2,1.66,-2.4],[0.2,2.58,-2.4]]}
+  - {name: shade/fore, shape: turned, finish: old-brass, at: [0.2,1.50,-2.4], outline: [[0.262,-0.010],[0.270,-0.010],[0.262,0.020],[0.200,0.105],[0.090,0.155],[0.040,0.170],[0,0.172],[0,0.160],[0.038,0.158],[0.085,0.143],[0.192,0.095],[0.252,0.016]]}
+  - {name: shade/fore-globe, shape: turned, finish: lamp, at: [0.2,1.545,-2.4], outline: [[0,0],[0.030,0.006],[0.052,0.024],[0.060,0.050],[0.050,0.078],[0.026,0.096],[0,0.100]]}
+  - {name: shade/aft-stem, shape: beam, finish: old-brass, radius: 0.012, points: [[-0.25,1.66,1.75],[-0.25,2.57,1.75]]}
+  - {name: shade/aft, shape: turned, finish: old-brass, at: [-0.25,1.50,1.75], outline: [[0.262,-0.010],[0.270,-0.010],[0.262,0.020],[0.200,0.105],[0.090,0.155],[0.040,0.170],[0,0.172],[0,0.160],[0.038,0.158],[0.085,0.143],[0.192,0.095],[0.252,0.016]]}
+  - {name: shade/aft-globe, shape: turned, finish: lamp, at: [-0.25,1.545,1.75], outline: [[0,0],[0.030,0.006],[0.052,0.024],[0.060,0.050],[0.050,0.078],[0.026,0.096],[0,0.100]]}
+  # The floor is harbor seal: whole pelts laid over one another down the bay,
+  # hair up, each its own animal, dark down the back and pale at the edges.
+  - {name: pelt/fore, shape: harbor-seal-pelt, seed: 11, finish: leather, at: [-0.10,-1.398,-3.50], turn-deg: [0,74,0]}
+  - {name: pelt/fore-side, shape: harbor-seal-pelt, seed: 23, finish: leather, at: [0.28,-1.384,-2.55], turn-deg: [0,118,0]}
+  - {name: pelt/captain, shape: harbor-seal-pelt, seed: 37, finish: leather, at: [-0.30,-1.370,-1.95], turn-deg: [0,98,0]}
+  - {name: pelt/captain-side, shape: harbor-seal-pelt, seed: 41, finish: leather, at: [0.34,-1.356,-1.20], turn-deg: [0,66,0]}
+  - {name: pelt/step, shape: harbor-seal-pelt, seed: 59, finish: leather, at: [-0.30,-1.342,-0.85], turn-deg: [0,172,0]}
+  - {name: pelt/riser, shape: harbor-seal-pelt, seed: 67, finish: leather, at: [0.05,-0.978,0.45], turn-deg: [0,84,0]}
+  - {name: pelt/aft, shape: harbor-seal-pelt, seed: 73, finish: leather, at: [-0.15,-1.398,2.10], turn-deg: [0,12,0]}
+  # A brass floor hatch and the grab rails of its ladder.
+  - {name: entry/hatch-ring, shape: duct, finish: polished-brass, at: [0,-1.36,3.35], turn-deg: [90,0,0], size: [0.62,0.48,0.14], count: 0}
+  # and its lid, shut, with a ring to lift it by
+  - {name: entry/hatch-lid, shape: turned, finish: old-brass, at: [0,-1.345,3.35], outline: [[0,0],[0.495,0],[0.500,0.010],[0.495,0.020],[0.300,0.030],[0,0.034]], worn: {wear: 0.5, seed: 9301}}
+  - {name: entry/hatch-lift, shape: turned, finish: polished-brass, at: [0,-1.309,3.35], outline: [[0.062,-0.006],[0.070,0],[0.062,0.006],[0.054,0]]}
+  - {name: entry/ladder-rail, shape: beam, finish: polished-brass, radius: 0.032, mirror: true, points: [[0.28,-2.15,2.85],[0.28,-0.55,2.85],[0.28,-0.25,2.55]]}
+  # The after chair stands on a boarded step with a brass nosing.
+  - {name: wso/riser-platform, shape: box, finish: varnish, at: [0,-1.19,0.55], size: [1.75,0.38,1.55], seed: 14}
+  - {name: wso/riser-top, shape: box, finish: sole, at: [0,-0.99,0.55], size: [1.79,0.020,1.59], seed: 15}
+  - {name: wso/riser-nosing, shape: box, finish: polished-brass, at: [0,-0.995,-0.255], size: [1.80,0.034,0.020]}
+  - {name: wso/capacitor-drum, shape: duct, finish: copper, at: [1.12,-1.06,1.25], turn-deg: [90,0,0], size: [0.22,0.15,0.68], count: 0, mirror: true}
+  # The captain's chair: mahogany and buttoned oxblood leather on a brass pedestal.
+  # It leans back; it used to lean forward over whoever sat in it.
+  - {name: co/foot, shape: warp-tube, finish: polished-brass, start: [0.000,-1.420,-1.650], end: [0.000,-1.340,-1.650], start-radius: 0.27, end-radius: 0.10}
+  - {name: co/pedestal, shape: warp-tube, finish: old-brass, start: [0.000,-1.350,-1.650], end: [0.000,-0.880,-1.650], start-radius: 0.085, end-radius: 0.070}
+  - {name: co/seat-shell, shape: bent-ply, finish: varnish, at: [0.000,-0.820,-1.650], turn-deg: [-90,0,0], size: [0.78,0.72,0.0150], seed: 11, ply: {curl: 0.060, foot: -0.030, head: 0.030, layers: 9, face: [0.115,0.034,0.014], core: [0.42,0.29,0.17]}}
+  - {name: co/seat-spider, shape: turned, finish: gunmetal, at: [0.000,-0.888,-1.650], outline: [[0,0],[0.075,0],[0.080,0.012],[0.170,0.040],[0.170,0.052],[0,0.052]]}
+  - {name: co/seat, shape: cushion, finish: leather, at: [0.000,-0.813,-1.660], turn-deg: [-90,0,0], size: [0.66,0.62,0.13], seed: 12, upholstery: {buttons: [4,4], welt: 0.006, seats: 1, sat: 0.035, wear: 0.8}}
+  - {name: co/back-shell, shape: bent-ply, finish: varnish, at: [0.000,-0.270,-1.228], turn-deg: [-10,180,0], size: [0.80,1.06,0.0150], seed: 13, ply: {upright: true, curl: 0.150, foot: 0.020, head: 0.045, layers: 9, face: [0.115,0.034,0.014], core: [0.42,0.29,0.17]}}
+  - {name: co/back, shape: cushion, finish: leather, at: [0.000,-0.277,-1.258], turn-deg: [-10,180,0], size: [0.64,0.92,0.13], seed: 14, upholstery: {buttons: [4,6], welt: 0.006, wear: 0.6}}
+  - {name: co/arm-post, shape: beam, finish: polished-brass, radius: 0.016, mirror: true, points: [[0.400,-0.860,-1.880],[0.400,-0.600,-1.880]]}
+  - {name: co/arm-bracket, shape: box, finish: varnish, at: [0.400,-0.590,-1.660], size: [0.11,0.040,0.66], mirror: true, seed: 16}
+  - {name: co/arm-pad, shape: cushion, finish: leather, at: [0.400,-0.569,-1.560], turn-deg: [-90,0,0], size: [0.10,0.44,0.045], mirror: true, seed: 17, upholstery: {wear: 1}}
+  - {name: co/arm-pod, shape: gauge-wall, at: [0.510,-0.380,-2.080], turn-deg: [-28,-22,0], size: [0.54,0.36,0.08], habit: accreted, crowding: 1.2, seed: 19012, mirror: true, finish: dark}
+  # The after chair: mahogany and buttoned oxblood leather on a brass pedestal.
+  # It leans back; it used to lean forward over whoever sat in it.
+  - {name: wso/foot, shape: warp-tube, finish: polished-brass, start: [0.000,-0.980,0.550], end: [0.000,-0.900,0.550], start-radius: 0.27, end-radius: 0.10}
+  - {name: wso/pedestal, shape: warp-tube, finish: old-brass, start: [0.000,-0.910,0.550], end: [0.000,-0.440,0.550], start-radius: 0.085, end-radius: 0.070}
+  - {name: wso/seat-shell, shape: bent-ply, finish: varnish, at: [0.000,-0.380,0.550], turn-deg: [-90,0,0], size: [0.78,0.72,0.0150], seed: 21, ply: {curl: 0.060, foot: -0.030, head: 0.030, layers: 9, face: [0.115,0.034,0.014], core: [0.42,0.29,0.17]}}
+  - {name: wso/seat-spider, shape: turned, finish: gunmetal, at: [0.000,-0.448,0.550], outline: [[0,0],[0.075,0],[0.080,0.012],[0.170,0.040],[0.170,0.052],[0,0.052]]}
+  - {name: wso/seat, shape: cushion, finish: leather, at: [0.000,-0.373,0.540], turn-deg: [-90,0,0], size: [0.66,0.62,0.13], seed: 22, upholstery: {buttons: [4,4], welt: 0.006, seats: 1, sat: 0.035, wear: 0.8}}
+  - {name: wso/back-shell, shape: bent-ply, finish: varnish, at: [0.000,0.170,0.972], turn-deg: [-10,180,0], size: [0.80,1.06,0.0150], seed: 23, ply: {upright: true, curl: 0.150, foot: 0.020, head: 0.045, layers: 9, face: [0.115,0.034,0.014], core: [0.42,0.29,0.17]}}
+  - {name: wso/back, shape: cushion, finish: leather, at: [0.000,0.163,0.942], turn-deg: [-10,180,0], size: [0.64,0.92,0.13], seed: 24, upholstery: {buttons: [4,6], welt: 0.006, wear: 0.6}}
+  - {name: wso/arm-post, shape: beam, finish: polished-brass, radius: 0.016, mirror: true, points: [[0.400,-0.420,0.320],[0.400,-0.160,0.320]]}
+  - {name: wso/arm-bracket, shape: box, finish: varnish, at: [0.400,-0.150,0.540], size: [0.11,0.040,0.66], mirror: true, seed: 26}
+  - {name: wso/arm-pad, shape: cushion, finish: leather, at: [0.400,-0.129,0.640], turn-deg: [-90,0,0], size: [0.10,0.44,0.045], mirror: true, seed: 27, upholstery: {wear: 1}}
+  - {name: wso/arm-pod, shape: gauge-wall, at: [0.510,0.060,0.120], turn-deg: [-28,-22,0], size: [0.54,0.36,0.08], habit: accreted, crowding: 1.2, seed: 19013, mirror: true, finish: dark}
+  - {name: co/pod-back, shape: box, finish: varnish, at: [0.5325,-0.406,-2.129], turn-deg: [-28,-22,0], size: [0.56,0.38,0.03], mirror: true, seed: 31}
+  - {name: co/pod-panel, shape: raised-panel, finish: varnish, at: [0.5375,-0.419,-2.148], turn-deg: [28,158,0], size: [0.46,0.28,0.02], mirror: true, seed: 41}
+  # a speaking tube comes up beside the arm and turns its bell to the ear
+  - {name: co/speaking-tube, shape: warp-sweep, finish: polished-brass, radius: 0.013, knots: [{at: [0.475,-0.600,-1.450], tangent: [0,0.45,0]},{at: [0.44,0.020,-1.520], tangent: [-0.22,0.10,0.05]}]}
+  - {name: co/speaking-bell, shape: warp-tube, finish: polished-brass, start: [0.445,0.018,-1.521], end: [0.365,0.054,-1.503], start-radius: 0.014, end-radius: 0.048, inner-start-radius: 0.010, inner-end-radius: 0.044, open-ends: true}
+  - {name: wso/pod-back, shape: box, finish: varnish, at: [0.5325,0.034,0.071], turn-deg: [-28,-22,0], size: [0.56,0.38,0.03], mirror: true, seed: 32}
+  - {name: wso/pod-panel, shape: raised-panel, finish: varnish, at: [0.5375,0.021,0.052], turn-deg: [28,158,0], size: [0.46,0.28,0.02], mirror: true, seed: 42}
+  # a speaking tube comes up beside the arm and turns its bell to the ear
+  - {name: wso/speaking-tube, shape: warp-sweep, finish: polished-brass, radius: 0.013, knots: [{at: [0.475,-0.160,0.750], tangent: [0,0.45,0]},{at: [0.44,0.460,0.680], tangent: [-0.22,0.10,0.05]}]}
+  - {name: wso/speaking-bell, shape: warp-tube, finish: polished-brass, start: [0.445,0.458,0.679], end: [0.365,0.494,0.697], start-radius: 0.014, end-radius: 0.048, inner-start-radius: 0.010, inner-end-radius: 0.044, open-ends: true}

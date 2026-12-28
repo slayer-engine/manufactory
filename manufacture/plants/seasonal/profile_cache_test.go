@@ -9,14 +9,14 @@ import (
 
 // TestPlantCellCacheDistinguishesSameNamedProfiles
 //
-//	tests: profile_cache
-//	behaviour: plant cell cache distinguishes same named profiles
+//	tests: Profile.cell
+//	behaviour: two profiles of one name with different leaf length get different foliage cells
 //	ft:id=manufacture.profile_cache.plant_cell_cache_distinguishes_same_named_profiles
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestPlantCellCacheDistinguishesSameNamedProfiles(t *testing.T) {
 	first := plantProfiles["valley-oak"]
 	second := first
@@ -46,14 +46,14 @@ func TestPlantCellCacheDistinguishesSameNamedProfiles(t *testing.T) {
 
 // TestPlantCellsShareOnlyWithinBookAndByGeometry
 //
-//	tests: profile_cache
-//	behaviour: plant cells share only within book and by geometry
+//	tests: Read, Book.Get, Profile.cell
+//	behaviour: a cell is shared across name and date changes, but not between two books
 //	ft:id=manufacture.profile_cache.plant_cells_share_only_within_book_and_by_geometry
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestPlantCellsShareOnlyWithinBookAndByGeometry(t *testing.T) {
 	firstBook, err := Read("first.yaml", raw, testPolicy)
 	if err != nil {
@@ -95,14 +95,14 @@ func TestPlantCellsShareOnlyWithinBookAndByGeometry(t *testing.T) {
 
 // TestPlantProfilesRejectNumbersThatCannotBeGrown
 //
-//	tests: profile_cache
-//	behaviour: plant profiles reject numbers that cannot be grown
+//	tests: Profile.valid, Profile.Plan, Profile.Attachments
+//	behaviour: a huge scale or a vanishingly small cell spacing is refused
 //	ft:id=manufacture.profile_cache.plant_profiles_reject_numbers_that_cannot_be_grown
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestPlantProfilesRejectNumbersThatCannotBeGrown(t *testing.T) {
 	profile := plantProfiles["valley-oak"]
 	profile.Scale.Maximum = 1e300
@@ -125,14 +125,14 @@ func TestPlantProfilesRejectNumbersThatCannotBeGrown(t *testing.T) {
 
 // TestPlantBookSnapshotsPolicyAndRoots
 //
-//	tests: profile_cache
-//	behaviour: plant book snapshots policy and roots
+//	tests: Read, Book.Get, Profile.valid, Profile.cell
+//	behaviour: an incomplete policy is refused, and later changes to policy or roots leave the book alone
 //	ft:id=manufacture.profile_cache.plant_book_snapshots_policy_and_roots
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPlantBookSnapshotsPolicyAndRoots(t *testing.T) {
 	for _, policy := range []*Policy{nil, {}, {Value: plantValue}, {Sow: sow}} {
 		if _, err := Read("plants.yaml", raw, policy); err == nil {

@@ -1,0 +1,123 @@
+# What a cut looks like today. Every way of wearing it goes with every cut.
+#
+# lock is how wide a lock is where it grows, in millimetres, and gather how far
+# its hairs come together at their ends, 0 to 1. lift and body are times the
+# cut's own. mess turns each lock aside, in degrees. strays are the share of
+# hairs that keep to no lock. wave is times the texture's own, and roll adds
+# one big slow bend, in millimetres, as a round brush does. turn is added to
+# the cut's. pressed flattens one side, as a pillow does, 0 to 1.
+#
+# gloss and satin are the light on it: satin is low on a smooth shining head
+# and high on a dry one.
+worn:
+  brushed:
+    says: brushed, and nothing else done to it
+    lock: 10
+    gather: 0.3
+    lift: 1
+    body: 1
+    mess: 5
+    strays: 0.012
+    wave: 0.8
+    gloss: 0.12
+    satin: 0.48
+  sleek:
+    says: ironed flat, every hair beside the next, and a hard line of light across it
+    lock: 7
+    gather: 0.18
+    lift: 0.55
+    body: 0.75
+    mess: 1.5
+    strays: 0.003
+    wave: 0.1
+    gloss: 0.2
+    satin: 0.32
+  tousled:
+    says: a hand run through it, so that the locks part, cross and stand
+    lock: 14
+    gather: 0.62
+    lift: 1.3
+    body: 1.2
+    mess: 26
+    strays: 0.035
+    wave: 1.1
+    gloss: 0.11
+    satin: 0.5
+  air-dried:
+    says: washed and left, its own wave come back, the locks soft and separate
+    lock: 12
+    gather: 0.55
+    lift: 0.8
+    body: 1
+    mess: 10
+    strays: 0.02
+    wave: 1.25
+    gloss: 0.1
+    satin: 0.52
+  slept-on:
+    says: flat where the pillow was, up where it was not
+    lock: 15
+    gather: 0.58
+    lift: 1.15
+    body: 1.1
+    mess: 34
+    strays: 0.05
+    wave: 1
+    pressed: 0.85
+    gloss: 0.09
+    satin: 0.55
+  blown-out:
+    says: dried over a round brush, high at the root, in big smooth rolls
+    lock: 24
+    gather: 0.4
+    lift: 1.15
+    body: 1.15
+    mess: 7
+    strays: 0.008
+    wave: 0.3
+    roll: 24
+    turn: 0.3
+    gloss: 0.2
+    satin: 0.33
+
+# What grows. wide is how far a hair swings to either side of its way, and long
+# is one whole wave, in millimetres. loose is how much one lock's wave differs
+# from the next's, 0 to 1.
+#
+# winds is for real curls: each lock is a spiral with a hand and a size of its
+# own, and springs off the head. There wide is half how wide the spiral is, and
+# long how far along it one turn goes. The hair is some three times as long as
+# the curl it makes, and a cut's lengths are the hair's, pulled out straight.
+textures:
+  straight:
+    says: hangs as it falls
+    wide: 0.6
+    long: 140
+    loose: 0.5
+  wavy:
+    says: a bend every hand's breadth
+    wide: 6
+    long: 85
+    loose: 0.35
+  loose-curls:
+    says: big soft curls a thumb would fit in, that spring off the head and open as they fall
+    wide: 9
+    long: 34
+    loose: 0.45
+    winds: true
+  curly:
+    says: every lock a spiral a finger would fit in, no two alike, springing off the head and open at the ends
+    wide: 5.4
+    long: 15
+    loose: 0.5
+    winds: true
+
+# Where it is parted, in millimetres toward the head's own left. none falls
+# from the whorl all round.
+partings:
+  none: {at: 0, none: true}
+  middle: {at: 0}
+  left: {at: 24}
+  right: {at: -24}
+  deep-left: {at: 38}
+  deep-right: {at: -38}

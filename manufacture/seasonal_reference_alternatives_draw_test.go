@@ -49,14 +49,14 @@ func referenceAccepted(name string, seed uint64, detail, got, original string) b
 
 // TestChaparralReferenceAlternatesAreNarrow
 //
-//	tests: seasonal_reference_alternatives_draw
-//	behaviour: chaparral reference alternates are narrow
+//	tests: referenceAccepted
+//	behaviour: six chaparral alternate digests are each accepted only for their own name, seed and level
 //	ft:id=manufacture.seasonal_reference_alternatives_draw.chaparral_reference_alternates_are_narrow
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestChaparralReferenceAlternatesAreNarrow(t *testing.T) {
 	seen := map[string]bool{}
 	for _, line := range strings.Split(strings.TrimSpace(chaparralAlternates), "\n") {

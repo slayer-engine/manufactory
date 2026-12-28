@@ -13,6 +13,9 @@ type facetedShell struct {
 	sides                            int
 }
 
+// flats says its sides are the building's own.
+func (facetedShell) flats() {}
+
 // skin closes both wall faces, their top and bottom, and the slit ends.
 func (shape facetedShell) skin(cut) surface {
 	var skin surface

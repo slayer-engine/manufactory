@@ -40,14 +40,14 @@ const plainChannelCount = 9 + 4*(1+3)
 // The default is a lantern that makes: it is accepted as it is, and its
 // zeros become the lantern's own.
 //
-//	tests: design
-//	behaviour: default makes
+//	tests: New, Default
+//	behaviour: the default lantern has shell 6, lining gap 0.02, beyond 1.02 and its set metal and glass gloss
 //	ft:id=bdo.lantern.design.default_makes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestDefaultMakes(t *testing.T) {
 	made, err := lantern.New(lantern.Default())
 	if err != nil {
@@ -63,14 +63,14 @@ func TestDefaultMakes(t *testing.T) {
 // The default is a copy of its own: changing one changes no other, nor
 // the channels of the lantern made from it.
 //
-//	tests: design
-//	behaviour: default is a copy
+//	tests: Default, New
+//	behaviour: changing one default lantern design, or a lantern made from it, leaves the other designs alone
 //	ft:id=bdo.lantern.design.default_is_a_copy
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestDefaultIsACopy(t *testing.T) {
 	changed := lantern.Default()
 	changed.Orbits = twice
@@ -93,13 +93,14 @@ func TestDefaultIsACopy(t *testing.T) {
 // anti-tests: a design that would not draw is refused by what is wrong
 // with it, and nothing is made.
 //
-//	behaviour: new refuses what would not draw
+//	tests: New
+//	behaviour: a zero radius, wear of 1.5, a missing channel and other bad values are each refused by name
 //	ft:id=bdo.lantern.design.new_refuses_what_would_not_draw
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestNewRefusesWhatWouldNotDraw(t *testing.T) {
 	for _, wrong := range []struct {
 		says   string
@@ -136,14 +137,14 @@ func TestNewRefusesWhatWouldNotDraw(t *testing.T) {
 // The values New is given reach the lantern that draws: the ring
 // distance, the lining gap, where the beams begin, and the paints.
 //
-//	tests: design
-//	behaviour: the values reach the lantern
+//	tests: Default, New, Beamed.Lantern
+//	behaviour: a design's shell, gap, reach and materials reach the lantern, and with no glass the skin is metal
 //	ft:id=bdo.lantern.design.the_values_reach_the_lantern
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestTheValuesReachTheLantern(t *testing.T) {
 	design := lantern.Default()
 	design.Shell, design.LiningGap, design.Beyond = farShell, deepGap,
@@ -178,14 +179,14 @@ func TestTheValuesReachTheLantern(t *testing.T) {
 // anti-test of TestTheValuesReachTheLantern: with every zero left, the
 // lantern drawn keeps its own, and its first ring is where it has been.
 //
-//	tests: design
-//	behaviour: zero values leave the lanterns own
+//	tests: New, Default, Beamed.Lantern
+//	behaviour: the default lantern is drawn with shell 6, lining gap 0.02 and beyond 1.02
 //	ft:id=bdo.lantern.design.zero_values_leave_the_lanterns_own
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestZeroValuesLeaveTheLanternsOwn(t *testing.T) {
 	made, err := lantern.New(lantern.Default())
 	if err != nil {
@@ -204,14 +205,14 @@ func TestZeroValuesLeaveTheLanternsOwn(t *testing.T) {
 // constant: 15 degrees multiplied at run time lands a bit away, and the
 // picture would move.
 //
-//	tests: design
-//	behaviour: the beams are at the constants radians
+//	tests: Default, Beamed.Lantern
+//	behaviour: a beam offset given in degrees reaches the drawn lantern as the matching radians
 //	ft:id=bdo.lantern.design.the_beams_are_at_the_constants_radians
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestTheBeamsAreAtTheConstantsRadians(t *testing.T) {
 	design := lantern.Default()
 	design.Beams.Offset = offsetDegrees
@@ -228,14 +229,14 @@ func TestTheBeamsAreAtTheConstantsRadians(t *testing.T) {
 // anti-test: a beamed lantern with no clock is refused: its beams could
 // not be told the time, and nothing is placed.
 //
-//	tests: design
-//	behaviour: no clock is refused
+//	tests: Beamed.Place, Default
+//	behaviour: placing the default lantern with no clock is refused and adds nothing to the world
 //	ft:id=bdo.lantern.design.no_clock_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestNoClockIsRefused(t *testing.T) {
 	world := thing.NewWorld()
 	if _, err := lantern.Default().Place(world, nil); err == nil ||
@@ -248,14 +249,14 @@ func TestNoClockIsRefused(t *testing.T) {
 // The default lantern is placed and played: its star, two sheets to a
 // ring, its light and its beams, and its channels at rest.
 //
-//	tests: design
-//	behaviour: the default is placed and played
+//	tests: Design.Play, Default, Played.Channels, Played.Hold
+//	behaviour: the played default has a thing plus two per orbit, 2 lamps, and channels that can be held
 //	ft:id=bdo.lantern.design.the_default_is_placed_and_played
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestTheDefaultIsPlacedAndPlayed(t *testing.T) {
 	world := thing.NewWorld()
 	played, err := lantern.Default().Play(world, new(time.Duration))
@@ -276,14 +277,14 @@ func TestTheDefaultIsPlacedAndPlayed(t *testing.T) {
 // anti-test: a design that would not make is not played, and the world
 // is left as it was.
 //
-//	tests: design
-//	behaviour: a wrong design is not played
+//	tests: Default, Design.Play
+//	behaviour: a design with no channels is refused by Play and adds nothing to the world
 //	ft:id=bdo.lantern.design.a_wrong_design_is_not_played
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestAWrongDesignIsNotPlayed(t *testing.T) {
 	world := thing.NewWorld()
 	design := lantern.Default()

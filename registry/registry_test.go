@@ -94,57 +94,84 @@ func shortNames(entries []*Entry) []string {
 
 // TestFixedWingAircraft
 //
-//	tests: registry
-//	behaviour: fixed wing aircraft
+//	tests: Select, Registry.Under
+//	behaviour: selecting machines/aircraft/fixed-wing keeps a-12 and nothing else
 //	ft:id=registry.registry.fixed_wing_aircraft
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestFixedWingAircraft(t *testing.T) {
 	found := defaultRegistry(t)
-	got := Select(found.Under("machines/aircraft/fixed-wing"))
-	if want := []string{"a-12"}; !slices.Equal(shortNames(got.Kept), want) {
+	got := Select(found.Under("machines/vehicles/aircraft/fixed-wing"))
+	want := []string{"747-8", "a-12", "a380-800", "b-1", "d-21", "f-104",
+		"f-14", "f-15", "f-22", "mig-25", "mig-29", "mig-31", "su-34",
+		"su-57", "x-1", "x-15", "x-31", "xb-70", "yf-23"}
+	if !slices.Equal(shortNames(got.Kept), want) {
 		t.Fatalf("fixed-wing aircraft = %v, want %v",
 			shortNames(got.Kept), want)
 	}
 }
 
+// fixedWingPowerplants are the J58, and every engine a fixed-wing
+// vehicle file names as a power unit, sorted.
+var fixedWingPowerplants = []string{"f110-power-unit", "f119-power-unit",
+	"ge-f404-display", "ge-genx-2b-display", "ge-j79-display", "j58",
+	"j58-power-unit", "klimov-rd-33-display", "pwa-f100-eagle-display",
+	"pwa-tf30-tomcat-display", "pwa-yf119-display",
+	"rolls-royce-trent-900-display", "saturn-al-31f-display",
+	"saturn-al-41f1-display", "soloviev-d30f6-display",
+	"tumansky-r15b-300-display", "xlr11-display", "xlr99-display",
+	"yj93-power-unit"}
+
+// sortedNames are the short names of entries, sorted.
+func sortedNames(entries []*Entry) []string {
+	names := shortNames(entries)
+	slices.Sort(names)
+	return names
+}
+
 // TestPowerplantsOfFixedWingAircraft
 //
-//	tests: registry
-//	behaviour: powerplants of fixed wing aircraft
+//	tests: Select, Registry.Under, Registry.Powers
+//	behaviour: only the j58 powers fixed-wing aircraft, and every other engine is set aside
 //	ft:id=registry.registry.powerplants_of_fixed_wing_aircraft
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestPowerplantsOfFixedWingAircraft(t *testing.T) {
 	found := defaultRegistry(t)
 	got := Select(found.Under("machines/engines"),
-		found.Powers("machines/aircraft/fixed-wing"))
-	if want := []string{"j58"}; !slices.Equal(shortNames(got.Kept), want) {
-		t.Fatalf("powerplants = %v, want %v", shortNames(got.Kept), want)
+		found.Powers("machines/vehicles/aircraft/fixed-wing"))
+	if names := sortedNames(got.Kept); !slices.Equal(names,
+		fixedWingPowerplants) {
+		t.Fatalf("powerplants = %v, want %v", names, fixedWingPowerplants)
 	}
-	engines := Select(found.Under("machines/engines")).Kept
-	if want := len(engines) - len(got.Kept); got.SetAside != want {
-		t.Fatalf("set aside = %d, want the %d other engines, whose "+
-			"relation is unknown", got.SetAside, want)
+	unsaid := 0
+	for _, engine := range Select(found.Under("machines/engines")).Kept {
+		if engine.Powers().State == Unknown {
+			unsaid++
+		}
+	}
+	if got.SetAside != unsaid {
+		t.Fatalf("set aside = %d, want the %d engines whose relation is "+
+			"unknown", got.SetAside, unsaid)
 	}
 }
 
 // TestConifersFloweringAtAPlaceAndDate
 //
-//	tests: registry
-//	behaviour: conifers flowering at a place and date
+//	tests: Select, Registry.Under, Flowering
+//	behaviour: only abies alba flowers, and all conifers but two are set aside as unsure
 //	ft:id=registry.registry.conifers_flowering_at_a_place_and_date
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestConifersFloweringAtAPlaceAndDate(t *testing.T) {
 	found := seasonRegistry(t)
 	conifers := Select(found.Under("plants/conifers"))
@@ -162,14 +189,14 @@ func TestConifersFloweringAtAPlaceAndDate(t *testing.T) {
 
 // TestConifersLeafingInAStageAtAPlaceAndDate
 //
-//	tests: registry
-//	behaviour: conifers leafing in a stage at a place and date
+//	tests: Select, Registry.Under, Leafing
+//	behaviour: only picea glauca is dormant, and all conifers but two are set aside as unsure
 //	ft:id=registry.registry.conifers_leafing_in_a_stage_at_a_place_and_date
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestConifersLeafingInAStageAtAPlaceAndDate(t *testing.T) {
 	found := seasonRegistry(t)
 	got := Select(found.Under("plants/conifers"),
@@ -187,14 +214,14 @@ func TestConifersLeafingInAStageAtAPlaceAndDate(t *testing.T) {
 
 // TestNamedByShortAndScienceName
 //
-//	tests: registry
-//	behaviour: named by short and science name
+//	tests: Registry.Named, Entry.Kind
+//	behaviour: abies alba is one entry by either name, and j58 sits under turbojets
 //	ft:id=registry.registry.named_by_short_and_science_name
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestNamedByShortAndScienceName(t *testing.T) {
 	found := defaultRegistry(t)
 	short, shortFound := found.Named("abies-alba")
@@ -211,14 +238,14 @@ func TestNamedByShortAndScienceName(t *testing.T) {
 
 // TestBuiltThingsHaveNoSeason
 //
-//	tests: registry
-//	behaviour: built things have no season
+//	tests: Entry.Season, Flowering, Leafing, Select, Entry.Estimate
+//	behaviour: a machine's season and bloom are not applicable, and season filters drop it
 //	ft:id=registry.registry.built_things_have_no_season
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestBuiltThingsHaveNoSeason(t *testing.T) {
 	found := defaultRegistry(t)
 	engine, _ := found.Named("j58")
@@ -242,14 +269,14 @@ func TestBuiltThingsHaveNoSeason(t *testing.T) {
 
 // TestUnknownIsCountedAndReported
 //
-//	tests: registry
-//	behaviour: unknown is counted and reported
+//	tests: Select, LivesAt, Entry.Range
+//	behaviour: every living thing is set aside for an unknown range, which states a reason
 //	ft:id=registry.registry.unknown_is_counted_and_reported
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestUnknownIsCountedAndReported(t *testing.T) {
 	found := defaultRegistry(t)
 	living := len(Select(found.Under("plants")).Kept) +
@@ -269,14 +296,14 @@ func TestUnknownIsCountedAndReported(t *testing.T) {
 
 // TestSeasonIsUnknownWhereGophernologyHasNoSpecies
 //
-//	tests: registry
-//	behaviour: season is unknown where gophernology has no species
+//	tests: Default, GophernologyPhenology, Registry.Named, Entry.Season
+//	behaviour: abies alba's season is unknown because gophernology has no such species
 //	ft:id=registry.registry.season_is_unknown_where_gophernology_has_no_species
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestSeasonIsUnknownWhereGophernologyHasNoSpecies(t *testing.T) {
 	found, err := Default(GophernologyPhenology())
 	if err != nil {
@@ -292,14 +319,14 @@ func TestSeasonIsUnknownWhereGophernologyHasNoSpecies(t *testing.T) {
 
 // TestSeasonIsUnknownForAKnownSpeciesWithoutAClimate
 //
-//	tests: registry
-//	behaviour: season is unknown for a known species without a climate
+//	tests: newEntry, assemble, Entry.Season
+//	behaviour: a cherry gophernology knows has an unknown season for a reason other than species
 //	ft:id=registry.registry.season_is_unknown_for_a_known_species_without_a_climate
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestSeasonIsUnknownForAKnownSpeciesWithoutAClimate(t *testing.T) {
 	row := nameRow{ID: "Cherry", Short: "yoshino", Kind: "plants/cherry"}
 	row.Science = "Prunus × yedoensis"
@@ -317,14 +344,14 @@ func TestSeasonIsUnknownForAKnownSpeciesWithoutAClimate(t *testing.T) {
 
 // TestSeasonOfAnimalsIsUnknownForWantOfASource
 //
-//	tests: registry
-//	behaviour: season of animals is unknown for want of a source
+//	tests: newEntry, Entry.Season
+//	behaviour: an orca's season is unknown, for want of animal data
 //	ft:id=registry.registry.season_of_animals_is_unknown_for_want_of_a_source
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestSeasonOfAnimalsIsUnknownForWantOfASource(t *testing.T) {
 	row := nameRow{ID: "Orca", Short: "orca", Kind: "animals/orca"}
 	orca := newEntry(row, Attributes{Season: SeasonUnsourced}, nil)
@@ -336,14 +363,14 @@ func TestSeasonOfAnimalsIsUnknownForWantOfASource(t *testing.T) {
 
 // TestLivesAtKeepsTheKnownMatchesAndDropsTheRest
 //
-//	tests: registry
-//	behaviour: lives at keeps the known matches and drops the rest
+//	tests: newEntry, KnownAnswer, LivesAt
+//	behaviour: a known range and era keep a match, and drop the wrong place or time
 //	ft:id=registry.registry.lives_at_keeps_the_known_matches_and_drops_the_rest
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestLivesAtKeepsTheKnownMatchesAndDropsTheRest(t *testing.T) {
 	maastrichtian := Era{Name: "Maastrichtian", Start: 72.1e6, End: 66e6}
 	where := Range{South: 45, North: 46, West: 22, East: 23}
@@ -371,14 +398,14 @@ func TestLivesAtKeepsTheKnownMatchesAndDropsTheRest(t *testing.T) {
 
 // TestNothingIsBuiltUntilTheConstructorIsCalled
 //
-//	tests: registry
-//	behaviour: nothing is built until the constructor is called
+//	tests: assemble, newEntry, Entry.New
+//	behaviour: filtering builds nothing, and New builds exactly once
 //	ft:id=registry.registry.nothing_is_built_until_the_constructor_is_called
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestNothingIsBuiltUntilTheConstructorIsCalled(t *testing.T) {
 	made := 0
 	row := nameRow{ID: "Thing", Short: "thing", Kind: "machines/thing"}
@@ -401,14 +428,14 @@ func TestNothingIsBuiltUntilTheConstructorIsCalled(t *testing.T) {
 
 // TestEveryEntryBuildsWhatItWraps
 //
-//	tests: registry
-//	behaviour: every entry builds what it wraps
+//	tests: Registry.Named, Entry.New
+//	behaviour: eight entries, engines, aircraft and conifers, build with no options
 //	ft:id=registry.registry.every_entry_builds_what_it_wraps
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestEveryEntryBuildsWhatItWraps(t *testing.T) {
 	found := defaultRegistry(t)
 	for _, name := range []string{"j58", "a-12", "v12", "turbine-exhibit",
@@ -425,14 +452,14 @@ func TestEveryEntryBuildsWhatItWraps(t *testing.T) {
 
 // TestConiferSizeSaysWhereItCameFrom
 //
-//	tests: registry
-//	behaviour: conifer size says where it came from
+//	tests: Registry.Named, Answer.Get, Entry.Size
+//	behaviour: spruce size is 4 to 11 as authored, and abies alba's is measured with a citation
 //	ft:id=registry.registry.conifer_size_says_where_it_came_from
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestConiferSizeSaysWhereItCameFrom(t *testing.T) {
 	found := defaultRegistry(t)
 	spruce, _ := found.Named("spruce")
@@ -450,21 +477,25 @@ func TestConiferSizeSaysWhereItCameFrom(t *testing.T) {
 
 // TestPowersIsNotApplicableToThingsThatPowerNothing
 //
-//	tests: registry
-//	behaviour: powers is not applicable to things that power nothing
+//	tests: Registry.Powers, Entry.Powers, Select
+//	behaviour: only the j58 powers an aircraft, and a spruce powering is not applicable
 //	ft:id=registry.registry.powers_is_not_applicable_to_things_that_power_nothing
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestPowersIsNotApplicableToThingsThatPowerNothing(t *testing.T) {
 	found := defaultRegistry(t)
 	got := Select(found.Under("machines"),
-		found.Powers("machines/aircraft"))
-	if want := []string{"j58"}; !slices.Equal(shortNames(got.Kept), want) {
-		t.Fatalf("powers an aircraft = %v, want %v", shortNames(got.Kept),
-			want)
+		found.Powers("machines/vehicles/aircraft"))
+	// The rotorcraft's and the ground-effect craft's engines besides.
+	want := append([]string{"dobrynin-vd-7-display",
+		"ge-t64-sea-dragon-display", "ge-t700-401c-display",
+		"klimov-tv3-117vma-display"}, fixedWingPowerplants...)
+	slices.Sort(want)
+	if names := sortedNames(got.Kept); !slices.Equal(names, want) {
+		t.Fatalf("powers an aircraft = %v, want %v", names, want)
 	}
 	tree, _ := found.Named("spruce")
 	if tree.Powers().State != NotApplicable {
@@ -474,14 +505,14 @@ func TestPowersIsNotApplicableToThingsThatPowerNothing(t *testing.T) {
 
 // TestEveryRowOfTheTableIsAnEntryAndOnlyOnce
 //
-//	tests: registry
-//	behaviour: every row of the table is an entry and only once
+//	tests: Registry.Named, Entry.Kind
+//	behaviour: each table row is an entry at its own kind, and every name finds one
 //	ft:id=registry.registry.every_row_of_the_table_is_an_entry_and_only_once
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestEveryRowOfTheTableIsAnEntryAndOnlyOnce(t *testing.T) {
 	found := defaultRegistry(t)
 	kinds := map[string]bool{}

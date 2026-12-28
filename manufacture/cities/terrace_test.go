@@ -59,14 +59,14 @@ func digest(drawn []Rendered) string {
 
 // TestTheSameSeedMakesTheSameRowAndAnotherSeedAnotherRow
 //
-//	tests: terrace
-//	behaviour: the same seed makes the same row and another seed another row
+//	tests: Terrace, Design.Rendered
+//	behaviour: in three cultures seed 11 draws one row twice and seed 12 draws another
 //	ft:id=manufacture.terrace.the_same_seed_makes_the_same_row_and_another_seed_another_row
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSameSeedMakesTheSameRowAndAnotherSeedAnotherRow(t *testing.T) {
 	for _, culture := range []string{"groningen", "portofino", "midwest"} {
 		first := digest(drawnDesign(t, culture, 11))
@@ -81,14 +81,14 @@ func TestTheSameSeedMakesTheSameRowAndAnotherSeedAnotherRow(t *testing.T) {
 
 // TestNoTwoAdjacentBaysShareAColourWhenTheCultureSaysSo
 //
-//	tests: terrace
-//	behaviour: no two adjacent bays share a colour when the culture says so
+//	tests: drawer.row
+//	behaviour: in portofino and groningen no two neighbouring bays have the same colour
 //	ft:id=manufacture.terrace.no_two_adjacent_bays_share_a_colour_when_the_culture_says_so
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNoTwoAdjacentBaysShareAColourWhenTheCultureSaysSo(t *testing.T) {
 	for _, culture := range []string{"groningen", "portofino"} {
 		for seed := range Seed(seeds) {
@@ -107,14 +107,14 @@ func TestNoTwoAdjacentBaysShareAColourWhenTheCultureSaysSo(t *testing.T) {
 
 // TestWithTheRuleOffNeighboursMayShareAColour
 //
-//	tests: terrace
-//	behaviour: with the rule off neighbours may share a colour
+//	tests: drawer.row
+//	behaviour: a midwest row of several bays is all one colour
 //	ft:id=manufacture.terrace.with_the_rule_off_neighbours_may_share_a_colour
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestWithTheRuleOffNeighboursMayShareAColour(t *testing.T) {
 	_, plan := planOf(t, "midwest", 3)
 	for _, colour := range plan.colours {
@@ -129,14 +129,14 @@ func TestWithTheRuleOffNeighboursMayShareAColour(t *testing.T) {
 
 // TestEveryBayOfARowIsDrawnFromTheDistrictsPalette
 //
-//	tests: terrace
-//	behaviour: every bay of a row is drawn from the districts palette
+//	tests: drawer.row
+//	behaviour: every groningen row uses at least three colours
 //	ft:id=manufacture.terrace.every_bay_of_a_row_is_drawn_from_the_districts_palette
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryBayOfARowIsDrawnFromTheDistrictsPalette(t *testing.T) {
 	for seed := range Seed(seeds) {
 		_, plan := planOf(t, "groningen", seed)
@@ -153,14 +153,14 @@ func TestEveryBayOfARowIsDrawnFromTheDistrictsPalette(t *testing.T) {
 
 // TestAFlatRoofHasNoEavesAndBothFormsAreMet
 //
-//	tests: terrace
-//	behaviour: a flat roof has no eaves and both forms are met
+//	tests: rowPlan.shape, drawer.roof
+//	behaviour: portofino draws flat roofs without eaves and hips with them
 //	ft:id=manufacture.terrace.a_flat_roof_has_no_eaves_and_both_forms_are_met
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAFlatRoofHasNoEavesAndBothFormsAreMet(t *testing.T) {
 	seen := map[roofForm]bool{}
 	for seed := range Seed(seeds) {
@@ -184,14 +184,14 @@ func TestAFlatRoofHasNoEavesAndBothFormsAreMet(t *testing.T) {
 
 // TestATowerStandsOnlyAtAnEndOfTheRow
 //
-//	tests: terrace
-//	behaviour: a tower stands only at an end of the row
+//	tests: drawer.row
+//	behaviour: a groningen tower is at the first or last bay, and a midwest row has none
 //	ft:id=manufacture.terrace.a_tower_stands_only_at_an_end_of_the_row
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATowerStandsOnlyAtAnEndOfTheRow(t *testing.T) {
 	for seed := range Seed(seeds) {
 		_, plan := planOf(t, "groningen", seed)
@@ -208,14 +208,14 @@ func TestATowerStandsOnlyAtAnEndOfTheRow(t *testing.T) {
 
 // TestTheTallestPartOfAGroningenRowIsAtAnEnd
 //
-//	tests: terrace
-//	behaviour: the tallest part of a groningen row is at an end
+//	tests: drawer.row, Terrace
+//	behaviour: the highest drawn part of a groningen row is in its first or last bay
 //	ft:id=manufacture.terrace.the_tallest_part_of_a_groningen_row_is_at_an_end
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheTallestPartOfAGroningenRowIsAtAnEnd(t *testing.T) {
 	for seed := range Seed(seeds) {
 		_, plan := planOf(t, "groningen", seed)
@@ -235,14 +235,14 @@ func TestTheTallestPartOfAGroningenRowIsAtAnEnd(t *testing.T) {
 
 // TestAChimneyStandsOnAPartyWallAndNeverAtTheRowsEnd
 //
-//	tests: terrace
-//	behaviour: a chimney stands on a party wall and never at the rows end
+//	tests: drawer.row, Terrace
+//	behaviour: every chimney is centred on a boundary between two bays, never an end of the row
 //	ft:id=manufacture.terrace.a_chimney_stands_on_a_party_wall_and_never_at_the_rows_end
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAChimneyStandsOnAPartyWallAndNeverAtTheRowsEnd(t *testing.T) {
 	met := 0
 	for _, culture := range []string{"groningen", "midwest"} {
@@ -271,14 +271,14 @@ func TestAChimneyStandsOnAPartyWallAndNeverAtTheRowsEnd(t *testing.T) {
 
 // TestWindowsAreRecessedIntoTheWallNotStuckOnIt
 //
-//	tests: terrace
-//	behaviour: windows are recessed into the wall not stuck on it
+//	tests: drawer.fixed
+//	behaviour: each pane sits behind the wall face, more than half the recess but no more than all of it
 //	ft:id=manufacture.terrace.windows_are_recessed_into_the_wall_not_stuck_on_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestWindowsAreRecessedIntoTheWallNotStuckOnIt(t *testing.T) {
 	for seed := range Seed(8) {
 		drawing, plan := planOf(t, "portofino", seed)
@@ -299,14 +299,14 @@ func TestWindowsAreRecessedIntoTheWallNotStuckOnIt(t *testing.T) {
 
 // TestWindowsAreDrawnWithinTheCulturesSizesAndLightRange
 //
-//	tests: terrace
-//	behaviour: windows are drawn within the cultures sizes and light range
+//	tests: Terrace, Design.Rendered
+//	behaviour: lit panes burn between 2200 K and 6500 K, and dark panes are at least as many
 //	ft:id=manufacture.terrace.windows_are_drawn_within_the_cultures_sizes_and_light_range
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestWindowsAreDrawnWithinTheCulturesSizesAndLightRange(t *testing.T) {
 	lit, dark := 0, 0
 	for seed := range Seed(seeds) {
@@ -334,14 +334,14 @@ func TestWindowsAreDrawnWithinTheCulturesSizesAndLightRange(t *testing.T) {
 
 // TestPortofinoHasShuttersAndGroningenHasNone
 //
-//	tests: terrace
-//	behaviour: portofino has shutters and groningen has none
+//	tests: Terrace, Design.Rendered
+//	behaviour: at seed 2 the portofino terrace has shutter parts and the groningen one has not a single one
 //	ft:id=manufacture.terrace.portofino_has_shutters_and_groningen_has_none
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPortofinoHasShuttersAndGroningenHasNone(t *testing.T) {
 	count := func(culture string) int {
 		shutters := 0
@@ -362,14 +362,14 @@ func TestPortofinoHasShuttersAndGroningenHasNone(t *testing.T) {
 
 // TestADetachedMidwestHouseHasAGarageBesideIt
 //
-//	tests: terrace
-//	behaviour: a detached midwest house has a garage beside it
+//	tests: Terrace, drawer.row
+//	behaviour: a midwest row has at least one garage-sized low wall for each house
 //	ft:id=manufacture.terrace.a_detached_midwest_house_has_a_garage_beside_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestADetachedMidwestHouseHasAGarageBesideIt(t *testing.T) {
 	garages := 0
 	for _, one := range drawnDesign(t, "midwest", 4) {
@@ -388,14 +388,14 @@ func TestADetachedMidwestHouseHasAGarageBesideIt(t *testing.T) {
 
 // TestATerraceOfACultureThatIsNotOneIsRefused
 //
-//	tests: terrace
-//	behaviour: a terrace of a culture that is not one is refused
+//	tests: Terrace
+//	behaviour: a terrace of atlantis, the common file or the condominium culture is refused
 //	ft:id=manufacture.terrace.a_terrace_of_a_culture_that_is_not_one_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATerraceOfACultureThatIsNotOneIsRefused(t *testing.T) {
 	for _, name := range []string{"atlantis", commonCulture,
 		condominiumCulture} {
@@ -407,14 +407,14 @@ func TestATerraceOfACultureThatIsNotOneIsRefused(t *testing.T) {
 
 // TestARowIsAsWideAsItsBaysAtTheirPitch
 //
-//	tests: terrace
-//	behaviour: a row is as wide as its bays at their pitch
+//	tests: drawer.row, Terrace
+//	behaviour: a row reaches between one bay short of its bays' width and 1 m past it
 //	ft:id=manufacture.terrace.a_row_is_as_wide_as_its_bays_at_their_pitch
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestARowIsAsWideAsItsBaysAtTheirPitch(t *testing.T) {
 	_, plan := planOf(t, "groningen", 1)
 	var wide float64

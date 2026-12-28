@@ -4,87 +4,161 @@ paint: [0.11,0.12,0.14]
 trim: [0.07,0.08,0.10]
 mounts:
   installation/reactor: {at: [0,0.0,12.0]}
+# A deliberate departure: the real boat has one OK-650 reactor. An
+# icebreaker plant stands in, as the nearest plant modelled here.
 power-units:
   - {kind: arktika-ok900a, count: 1}
 bays:
   - {name: reactor, host-mount: installation/reactor, guest: arktika-ok900a, guest-mount: mount, min: [-3.5,-3.5,-6.5], max: [3.5,3.5,6.5], wall: 0.12, clearance: 0.05, display-scale: 0.55}
 parts:
+  # Read off a profile drawing: length 110, hull 12.6 deep and 13.6 wide.
   - name: hull/pressure-hull
     shape: body
     panels: {along: 2, around: 20}
+    cross-section:
+      - {at: 0}
+      - {at: 5, top: 2.6, bottom: 2.2}
+      - {at: 8, top: 2.4, bottom: 2.2}
+      - {at: 11}
     sections:
-      - [-55.15,0.45,-0.55,0.55]
-      - [-53.20,2.85,-2.65,2.95]
-      - [-48.50,5.20,-4.95,5.35]
-      - [-39.00,6.65,-6.45,6.75]
-      - [-22.00,6.80,-6.60,6.85]
-      - [4.00,6.75,-6.55,6.75]
-      - [24.00,5.95,-5.80,5.85]
-      - [39.50,4.10,-4.00,4.05]
-      - [49.80,2.05,-2.00,2.00]
-      - [54.60,0.85,-0.85,0.85]
+      - [-55.00,0.90,-0.85,0.85]
+      - [-54.00,2.80,-2.55,2.60]
+      - [-52.50,4.30,-3.90,4.00]
+      - [-50.00,5.60,-5.05,5.15]
+      - [-46.00,6.45,-5.85,5.95]
+      - [-38.00,6.80,-6.25,6.30]
+      - [-10.00,6.80,-6.25,6.30]
+      - [4.00,6.70,-6.20,6.20]
+      - [18.80,5.80,-5.45,5.50]
+      - [28.30,4.70,-4.55,4.55]
+      - [41.70,2.35,-2.20,2.50]
+      - [52.00,0.85,-0.80,0.80]
+      - [54.40,0.62,-0.60,0.60]
+  # The sail grows out of the deck: steep in front, a long slope aft.
   - name: hull/sail
-    shape: foil
-    panels: {along: 4, around: 14}
-    at: [0,5.95,0]
-    turn-deg: [0,0,90]
+    shape: body
+    panels: {along: 2, around: 16}
     finish: trim
+    cross-section:
+      - {at: 0, side: 3, waist: 0.15}
+      - {at: 7, side: 3, waist: 0.15}
     sections:
-      - [0,0,-29.50,18.20,3.20]
-      - [2.60,0,-27.40,14.80,2.45]
-      - [5.40,0,-24.60,11.60,1.75]
-      - [7.40,0,-22.50,9.40,1.35]
-  - name: hull/sail-cap
-    shape: box
-    at: [0,13.10,-17.80]
-    size: [1.32,0.55,9.30]
-    finish: dark
-  - name: surfaces/bow-planes
-    shape: foil
-    panels: {along: 3, around: 10}
-    mirror: true
-    sections:
-      - [5.80,0.60,-34.20,3.80,0.45]
-      - [9.80,0.60,-33.40,2.10,0.28]
+      - [-22.00,0.50,4.60,6.60]
+      - [-20.80,1.55,4.40,8.60]
+      - [-19.00,1.95,4.40,9.80]
+      - [-16.00,2.15,4.40,10.10]
+      - [-9.80,2.10,4.40,10.05]
+      - [-3.00,1.80,4.40,8.60]
+      - [3.50,1.25,4.40,7.00]
+      - [8.50,0.45,4.40,5.80]
+  - name: sensors/masts
+    shape: beam
+    radius: 0.24
+    finish: metal
+    points:
+      - [0.00,9.60,-8.10]
+      - [0.00,15.60,-8.10]
+  - name: sensors/mast-aft
+    shape: beam
+    radius: 0.18
+    repeat: 3
+    step: [0.00,-0.45,1.75]
+    finish: metal
+    points:
+      - [0.35,8.60,-6.40]
+      - [0.35,14.90,-6.40]
   - name: surfaces/stern-planes
     shape: foil
     panels: {along: 3, around: 10}
     mirror: true
     sections:
-      - [1.40,0.00,44.20,6.20,0.55]
-      - [10.40,0.00,46.00,2.80,0.28]
+      - [0.80,0.00,40.60,7.40,0.95]
+      - [3.20,0.00,43.00,4.90,0.62]
+      - [8.20,0.00,44.60,3.30,0.32]
   - name: surfaces/rudder-upper
     shape: foil
     panels: {along: 3, around: 10}
-    at: [0,1.20,0]
     turn-deg: [0,0,90]
     finish: trim
     sections:
-      - [0,0,42.50,7.80,0.65]
-      - [6.60,0,44.80,4.60,0.38]
-      - [9.40,0,46.20,3.20,0.28]
+      - [1.20,0,39.40,8.60,1.10]
+      - [3.20,0,42.60,5.00,0.80]
+      - [8.10,0,43.60,3.80,0.60]
   - name: surfaces/rudder-lower
     shape: foil
     panels: {along: 3, around: 10}
-    at: [0,-1.20,0]
     turn-deg: [0,0,-90]
     finish: trim
     sections:
-      - [0,0,43.00,6.80,0.60]
-      - [5.20,0,45.20,3.60,0.32]
+      - [1.00,0,40.20,7.60,1.00]
+      - [2.80,0,42.80,4.90,0.72]
+      - [6.20,0,43.90,3.70,0.45]
+  # The towed array's pod: a full round nose, and a point aft.
   - name: sensors/towed-array-pod
     shape: body
-    panels: {along: 3, around: 16}
+    panels: {along: 2, around: 16}
     finish: dark
     sections:
-      - [40.20,0.35,8.25,9.05]
-      - [42.50,1.05,7.55,9.75]
-      - [46.80,1.15,7.45,9.85]
-      - [51.80,0.65,7.95,9.35]
-      - [53.60,0.18,8.42,8.88]
-  - name: propulsion/screw-shroud
-    shape: duct
-    at: [0,0,54.80]
-    size: [2.45,2.05,2.80]
+      - [41.00,0.30,7.80,8.40]
+      - [41.70,0.95,7.15,9.05]
+      - [43.00,1.30,6.80,9.40]
+      - [45.00,1.35,6.75,9.45]
+      - [47.60,0.85,7.25,8.95]
+      - [50.30,0.10,8.00,8.20]
+  - name: propulsion/screw
+    shape: screw
+    at: [0,0,54.90]
+    size: [2.30,0.60,1.40]
     count: 7
-    finish: metal
+    screw: {pitch-ratio: 1.1, area-ratio: 0.6, skew-deg: 45}
+    finish: brass
+  # Laid on the skin: the bridge windows, the hatches, the flood slots and
+  # the torpedo doors. Their places are read off the profile drawing.
+  - name: fittings/bridge-windows
+    shape: patch
+    on: {part: hull/sail, z: -20.30, up: 8.60}
+    repeat: 3
+    step: [0,0,0.95]
+    size: [0.55,0.03,0.70]
+    radius: 0.10
+    mirror: true
+    finish: window-glass
+  - name: fittings/deck-hatch
+    shape: patch
+    on: {part: hull/pressure-hull, z: -29.00, out: 0}
+    size: [1.10,0.06,1.10]
+    radius: 0.55
+    finish: dark
+  - name: fittings/deck-hatch-aft
+    shape: patch
+    on: {part: hull/pressure-hull, z: 15.00, out: 0}
+    size: [1.10,0.06,1.10]
+    radius: 0.55
+    finish: dark
+  - name: fittings/flood-slots-high
+    shape: patch
+    on: {part: hull/pressure-hull, z: -30.00, up: 4.10}
+    repeat: 12
+    step: [0,0,4.20]
+    size: [0.42,0.02,1.30]
+    radius: 0.16
+    mirror: true
+    finish: dark
+  - name: fittings/flood-slots-low
+    shape: patch
+    on: {part: hull/pressure-hull, z: -40.00, up: -4.90}
+    repeat: 18
+    step: [0,0,2.60]
+    size: [0.36,0.02,1.40]
+    radius: 0.14
+    mirror: true
+    finish: dark
+  - name: fittings/torpedo-doors-high
+    shape: patch
+    on: {part: hull/pressure-hull, z: -52.20, up: 2.60}
+    repeat: 2
+    step: [0,-1.15,-0.25]
+    size: [0.80,0.03,2.20]
+    radius: 0.38
+    mirror: true
+    finish: dark

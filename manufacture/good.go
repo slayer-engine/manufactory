@@ -23,7 +23,9 @@ type good struct {
 	parts []part
 	// native keeps already indexed, locally placed surfaces intact, including
 	// their rest coordinates and material. They are immutable after making.
-	native     []thing.Thing
+	native []thing.Thing
+	// called is the name of each native surface, where its recipe gives one.
+	called     []string
 	volumes    []thing.Volume
 	humanPose  *primates.HumanPose
 	dressed    looks
@@ -54,6 +56,9 @@ type lit struct {
 	at, toward maths.Vec
 	beyond     measure.Length
 	name       string
+	// moves is what carries it from there through time, or nil for a light
+	// that stays where at has it.
+	moves *lightMotion
 }
 
 // lit is the thing carrying one more light.
@@ -173,6 +178,7 @@ func (made good) placed(space maths.Subspace) (good, error) {
 		one.at = space.Out(one.at)
 		one.toward = space.Orientation.Out(one.toward)
 		one.beyond = one.beyond.Times(scaleOf(space))
+		one.moves = one.moves.within(thing.Still(space))
 		shone[index] = one
 	}
 	made.parts, made.lights = moved, shone
@@ -267,18 +273,31 @@ func (made good) skins() map[slot]surface {
 	return skins
 }
 
-// faces is stored face cost: each prototype once within its material group.
+// faces is stored face cost: each mesh once, however many things or members of
+// groups are made of it.
 func (made good) faces() int {
-	faces := 0
-	for _, one := range made.native {
-		switch solid := one.Shape.(type) {
+	faces, seen := 0, map[shape.Shape]bool{}
+	count := func(one shape.Shape) {
+		cost := 0
+		switch solid := one.(type) {
 		case *shape.Mesh:
-			faces += len(solid.Faces)
-		case *shape.MeshGroup:
-			faces += solid.StoredFaces()
+			cost = len(solid.Faces)
 		case interface{ FaceCount() int }:
-			faces += solid.FaceCount()
+			cost = solid.FaceCount()
 		}
+		if cost > 0 && !seen[one] {
+			seen[one] = true
+			faces += cost
+		}
+	}
+	for _, one := range made.native {
+		if group, is := one.Shape.(*shape.MeshGroup); is {
+			for _, member := range group.Members() {
+				count(member.Mesh)
+			}
+			continue
+		}
+		count(one.Shape)
 	}
 	for of, skin := range made.skins() {
 		if made.groups[of] == nil {

@@ -18,6 +18,8 @@ type birdVaneColour struct {
 	vane, edge, under maths.Light
 	fringe            float64
 	long, half        float64
+	// mark is what is drawn over the plain colour; nil is nothing
+	mark *birdVaneMark
 }
 
 // birdVanePaint paints feathers by place: x down the shaft, from nought at
@@ -59,7 +61,9 @@ func (paint birdVanePaint) At(p maths.Vec) maths.Light {
 		float64(number)*7.3)
 	shade *= 1 - birdBarbDepth*math.Max(0, .5+wave)
 	shade *= .72 + .28*math.Min(1, t/.45) // the root lies in shadow
-	if out < birdShaftHalf {
+	if vane.mark != nil {
+		colour = vane.mark.over(colour, vane, paint.seed, number, t, s, under)
+	} else if out < birdShaftHalf {
 		shade *= birdShaftPale
 	}
 	if vane.fringe > 0 && !under {

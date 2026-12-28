@@ -8,14 +8,14 @@ import "testing"
 
 // Captured independently before the profile adapters were introduced.
 //
-//	tests: reptile_profiles_draw
-//	behaviour: reptile profiles retain the existing studies
+//	tests: ReadReptileProfiles, ReptileProfiles.NewReptile, Make
+//	behaviour: six reptile studies make their recorded part counts and mesh digests
 //	ft:id=manufacture.reptile_profiles_draw.reptile_profiles_retain_the_existing_studies
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestReptileProfilesRetainTheExistingStudies(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	book, err := ReadReptileProfiles(file, raw)

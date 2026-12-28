@@ -119,14 +119,14 @@ func treeOf(t *testing.T, colours []maths.Light) (Hierarchy, Looks) {
 // their mean colour, within the tolerances; and every layer opened keeps
 // scrooge's contract.
 //
-//	tests: scrooge
-//	behaviour: patch keeps its plants look
+//	tests: Hierarchy.Top
+//	behaviour: a patch's stated coverage and mean colour match what its plants drawn block and reflect
 //	ft:id=manufacture.scrooge.patch_keeps_its_plants_look
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestPatchKeepsItsPlantsLook(t *testing.T) {
 	tree, looks := treeOf(t, testColours(1))
 	at := scrooge.Footprint{From: maths.V(0, eyeHeight, 0), Spread: sharp}
@@ -146,14 +146,14 @@ func TestPatchKeepsItsPlantsLook(t *testing.T) {
 // TestPatchOfWrongColoursCaught works a hierarchy's aggregates from
 // colours twice what its plants are drawn in: the check finds it.
 //
-//	tests: scrooge
-//	behaviour: patch of wrong colours caught
+//	tests: Hierarchy.Top
+//	behaviour: a patch built from colours twice as bright as its plants' fails the comparison
 //	ft:id=manufacture.scrooge.patch_of_wrong_colours_caught
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestPatchOfWrongColoursCaught(t *testing.T) {
 	tree, looks := treeOf(t, testColours(wrongBrightness))
 	at := scrooge.Footprint{From: maths.V(0, eyeHeight, 0), Spread: sharp}

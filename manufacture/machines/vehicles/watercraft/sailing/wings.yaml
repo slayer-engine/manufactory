@@ -1,0 +1,72 @@
+# The numbers a wing sail may be given, wherever it stands. usual is what is taken
+# when the number is left out; least and most are what is allowed. A class of boat
+# may have a usual and a range of its own for the height and the area. The usual
+# area is for the usual height, and goes with the square of any other.
+
+wing:
+  height:
+    usual: 46
+    least: 1
+    most: 75
+    unit: m
+    says: from its foot to its head
+    from: >-
+      published: 40 for the catamarans of the 2013 cup, en.wikipedia.org/wiki/AC72,
+      and 67.97 for the trimaran of the 2010 one, boatinternational.com. Both read
+      2026-12-23
+  area:
+    usual: 400
+    least: 0.5
+    most: 900
+    unit: square metres
+    says: how big it is seen from the side, both elements
+    from: published, about 260 for the catamarans of 2013; the usual is picked
+  taper:
+    usual: 0.55
+    least: 0.2
+    most: 1
+    unit: of the foot
+    says: how long it is from nose to tail at the head
+    from: picked by eye
+  flap:
+    usual: 0.35
+    least: 0.15
+    most: 0.5
+    unit: of the chord
+    says: how much of it is the flap, the after element
+    from: picked by eye
+  slot:
+    usual: 0.04
+    least: 0.005
+    most: 0.4
+    unit: m
+    says: the gap between the two elements
+    from: a guess
+  thick:
+    usual: 0.19
+    least: 0.06
+    most: 0.3
+    unit: of its chord
+    says: how thick the first element is
+    from: a guess
+  camber:
+    usual: 8
+    least: 0
+    most: 14
+    unit: hundredths of the chord
+    says: how far the wing curves; the flap is turned to make it
+    from: a guess
+  twist:
+    usual: 6
+    least: 0
+    most: 25
+    unit: degrees
+    says: how much of the flap's turn is gone at the head
+    from: a guess
+  trim:
+    usual: 9
+    least: 0
+    most: 90
+    unit: degrees
+    says: how far the whole wing is let out from the middle
+    from: a guess

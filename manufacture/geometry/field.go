@@ -31,33 +31,51 @@ func FieldMeshFine(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec
 // box from -1.9 to 1.9 in x, -.75 to .75 in y and -1 to 1 in z, split into
 // nx by ny by nz cells, then moves every vertex through warp.
 func FieldMeshGrid(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, nx, ny, nz int) (*shape.Mesh, error) {
-	return fieldMesh(field, warp, nx, ny, nz, 1)
+	return fieldMesh(field, warp, nil, nx, ny, nz, 1)
 }
 
 // FieldMeshShared is FieldMeshGrid with the field sampled by several
 // goroutines at once, so the field must be safe to call from them. The
 // mesh is the same.
 func FieldMeshShared(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, nx, ny, nz int) (*shape.Mesh, error) {
-	return fieldMesh(field, warp, nx, ny, nz, max(1, runtime.GOMAXPROCS(0)/2))
+	return fieldMesh(field, warp, nil, nx, ny, nz, fieldHands())
 }
+
+// FieldMeshSparse is FieldMeshShared that passes by the blocks of cells no
+// surface crosses. sides says whether the field has one sign all through a
+// block, and any value of that sign; the block is given by its middle and by
+// half its size, in the box's own space. The mesh is the same.
+func FieldMeshSparse(field func(maths.Vec) float64,
+	warp func(maths.Vec) maths.Vec, sides Sides, nx, ny, nz int,
+) (*shape.Mesh, error) {
+	return fieldMesh(field, warp, sides, nx, ny, nz, fieldHands())
+}
+
+// fieldHands is how many goroutines sample a field at once.
+func fieldHands() int { return max(1, runtime.GOMAXPROCS(0)/2) }
 
 // fieldMesh samples the field over the box with the hands given, then
 // triangulates it.
-func fieldMesh(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, nx, ny, nz, hands int) (*shape.Mesh, error) {
+func fieldMesh(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, sides Sides, nx, ny, nz, hands int) (*shape.Mesh, error) {
 	sx, sy, sz := 3.8/float64(nx), 1.5/float64(ny), 2.0/float64(nz)
 	point := func(i, j, k int) maths.Vec {
 		return maths.V(-1.9+float64(i)*sx+.000137, -.75+float64(j)*sy+.000193, -1+float64(k)*sz+.000233)
 	}
 	index := func(i, j, k int) int { return (i*(ny+1)+j)*(nz+1) + k }
-	pts := make([]maths.Vec, (nx+1)*(ny+1)*(nz+1))
-	val := make([]float64, len(pts))
+	corner := func(q int) maths.Vec {
+		return point(q/((ny+1)*(nz+1)), q/(nz+1)%(ny+1), q%(nz+1))
+	}
+	passed := blocksOf(sides, point, [axes]int{nx, ny, nz}, hands)
+	val := make([]float64, (nx+1)*(ny+1)*(nz+1))
 	sample := func(hand int) {
 		for i := hand; i <= nx; i += hands {
 			for j := 0; j <= ny; j++ {
 				for k := 0; k <= nz; k++ {
-					q := index(i, j, k)
-					pts[q] = point(i, j, k)
-					val[q] = field(pts[q])
+					if value, clear := passed.corner(i, j, k); clear {
+						val[index(i, j, k)] = value
+						continue
+					}
+					val[index(i, j, k)] = field(point(i, j, k))
 				}
 			}
 		}
@@ -81,7 +99,7 @@ func fieldMesh(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, nx
 			return v
 		}
 		t := val[a] / (val[a] - val[b])
-		p := pts[a].Scale(1 - t).Add(pts[b].Scale(t))
+		p := corner(a).Scale(1 - t).Add(corner(b).Scale(t))
 		v := len(verts)
 		verts = append(verts, p)
 		edges[key] = v
@@ -91,13 +109,7 @@ func fieldMesh(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, nx
 		if a == b || b == c || a == c {
 			return
 		}
-		p, q, r := verts[a], verts[b], verts[c]
-		mid := p.Add(q).Add(r).Scale(1. / 3)
-		h := .0005
-		grad := maths.V(field(mid.Add(maths.V(h, 0, 0)))-field(mid.Add(maths.V(-h, 0, 0))), field(mid.Add(maths.V(0, h, 0)))-field(mid.Add(maths.V(0, -h, 0))), field(mid.Add(maths.V(0, 0, h)))-field(mid.Add(maths.V(0, 0, -h))))
-		if q.Sub(p).Cross(r.Sub(p)).Dot(grad) < 0 {
-			b, c = c, b
-		}
+		// wound either way: orientBioformFaces turns each closed piece out
 		faces = append(faces, [3]int{a, b, c})
 	}
 	tetra := func(v [4]int) {
@@ -125,6 +137,10 @@ func fieldMesh(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec, nx
 	for i := 0; i < nx; i++ {
 		for j := 0; j < ny; j++ {
 			for k := 0; k < nz; k++ {
+				if passed.cell(i, j, k) {
+					k += blockCells - 1 - k%blockCells
+					continue
+				}
 				p := [8]int{index(i, j, k), index(i+1, j, k), index(i, j+1, k), index(i+1, j+1, k), index(i, j, k+1), index(i+1, j, k+1), index(i, j+1, k+1), index(i+1, j+1, k+1)}
 				if !fieldCellCrosses(val, p) {
 					continue

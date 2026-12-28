@@ -41,6 +41,8 @@ parts:
     shape: body
     panels: {along: 1, around: 20}
     count: 12
+    # the hull's step, which the loft keeps as an edge
+    crease: [12, 14]
     sections:
       - [-46,0.2372,4.27,4.642]
       - [-44.482,1.0129,3.712,5.572]
@@ -64,18 +66,12 @@ parts:
       - [43.516,1.679,3.1075,6.9205]
       - [46,1.4235,3.433,6.595]
   - name: airframe/canopy
-    shape: body
-    finish: glass
-    sections:
-      - [-35.696,0.21,9.22,9.41]
-      - [-34.4724,0.861,9.22,10.056]
-      - [-33.2488,1.512,9.22,10.702]
-      - [-31.6581,1.806,9.22,10.911]
-      - [-30.0674,2.1,9.22,11.12]
-      - [-28.4768,1.953,9.22,11.0155]
-      - [-26.8861,1.806,9.22,10.911]
-      - [-25.173,1.029,9.22,10.1415]
-      - [-23.46,0.252,9.22,9.372]
+    shape: canopy
+    finish: clear-glass
+    canopy: {body: airframe/fuselage, from: -35.70, peak: -31.60, to: -24.00, top: 11.10, wide: 1.95, screen: 2.2}
+  - name: airframe/cockpit
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/fuselage, abreast: 2, seat: crew, stick: yoke, throttles: 8, bows: [-34.40,-32.60,-28.50], colour: [0.10,0.27,0.27]}
   - name: surfaces/ground-effect-plane
     shape: foil
     mirror: true
@@ -137,12 +133,20 @@ parts:
     count: 14
     mirror: true
     finish: body
+  # what holds the pair to the fin between them
+  - name: propulsion/tail-pylon
+    shape: foil
+    mirror: true
+    finish: body
+    sections:
+      - [0.05,15.4,29.6,5.4,0.42]
+      - [0.75,15.4,29.3,5.2,0.42]
   - name: hull/wingtip-floats
     shape: body
     mirror: true
     at: [17.94,0,0]
     finish: trim
-    count: 12
+    count: 24
     sections:
       - [-1.3,0.37,0.52,1.8]
       - [-0.125,0.555,0.26,2.805]

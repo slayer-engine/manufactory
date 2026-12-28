@@ -1,0 +1,31 @@
+says: sunflowers as big as plates, crowded on cobalt, with leaves between; our own drawing
+repeat: [0.40, 0.44]
+ground: [0.012, 0.045, 0.26]
+motifs:
+  sunflower:
+    - {petals: 19, from: 0.026, to: 0.088, wide: 0.021, turn: 6, colour: [0.80, 0.24, 0.010], shade: [0.52, 0.10, 0.006]}
+    - {petals: 19, from: 0.024, to: 0.080, wide: 0.021, turn: 15, colour: [0.92, 0.55, 0.018], shade: [0.80, 0.24, 0.010], vein: [0.62, 0.20, 0.010]}
+    - {disc: 0.034, colour: [0.10, 0.028, 0.012], shade: [0.055, 0.014, 0.008]}
+    - {seeds: 170, disc: 0.032, colour: [0.34, 0.11, 0.022], shade: [0.62, 0.27, 0.030]}
+    - {disc: 0.011, colour: [0.20, 0.17, 0.020]}
+  leaves:
+    - {leaf: [[-0.004, 0.0], [0.072, 0.036]], wide: 0.044, colour: [0.035, 0.20, 0.050], shade: [0.09, 0.34, 0.075], vein: [0.22, 0.48, 0.12]}
+    - {leaf: [[0.004, 0.0], [-0.066, 0.040]], wide: 0.040, colour: [0.025, 0.15, 0.065], shade: [0.06, 0.28, 0.080], vein: [0.18, 0.42, 0.12]}
+  bud:
+    - {petals: 9, from: 0.004, to: 0.030, wide: 0.014, turn: 0, colour: [0.92, 0.55, 0.018], shade: [0.80, 0.24, 0.010]}
+    - {disc: 0.010, colour: [0.11, 0.030, 0.012]}
+placed:
+  - {motif: leaves, at: [0.205, 0.050], turn: 25, size: 1.2}
+  - {motif: leaves, at: [0.010, 0.250], turn: -70, size: 1.2}
+  - {motif: leaves, at: [0.330, 0.370], turn: 130, size: 1.2}
+  - {motif: leaves, at: [0.185, 0.225], turn: 200, size: 1.2}
+  - {motif: leaves, at: [0.400, 0.130], turn: 70, size: 1.1}
+  - {motif: leaves, at: [0.215, 0.400], turn: 260, size: 1.2}
+  - {motif: leaves, at: [0.390, 0.390], turn: 10, size: 1.0}
+  - {motif: sunflower, at: [0.110, 0.110], turn: 10, size: 1.25}
+  - {motif: sunflower, at: [0.310, 0.250], turn: 47, size: 1.12}
+  - {motif: sunflower, at: [0.100, 0.345], turn: 80, size: 1.02}
+  - {motif: sunflower, at: [0.305, 0.032], turn: 25, size: 0.78}
+  - {motif: bud, at: [0.205, 0.395], turn: 30, size: 1.2}
+  - {motif: bud, at: [0.390, 0.395], turn: 75, size: 1.2}
+  - {motif: bud, at: [0.196, 0.226], turn: 5, size: 0.8}

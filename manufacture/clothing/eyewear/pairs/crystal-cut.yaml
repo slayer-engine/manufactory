@@ -1,0 +1,21 @@
+says: a large angular cat's eye in clear acetate, its face cut in big flats like cut glass, on slim gold arms from a small gold hinge
+lens: {wide: 50, high: 39, bridge: 16.5, base: 130, index: 1.53}
+outline: [[-0.55, 0.86], [0.30, 0.96], [1.0, 0.92], [0.98, 0.16], [0.62, -0.70], [0.05, -1.0], [-0.62, -0.88], [-0.97, -0.28], [-1.0, 0.34]]
+straight: true
+rim: {top: 8.6, outer: 6.2, bottom: 4.2, nose: 3.6, deep: 6.0}
+tip: {at: 40, more: 5.0, over: 24}
+bridge: {high: 6.5, thick: 6.0, arch: 1.2}
+bevel: 0.5
+facets: {sides: 13, slope: 0.68, points: 7.0, cut: 0.58}
+hinge: 11.5
+wrap: 420
+tilt: 7
+temple: {long: 142, high: 2.6, end: 2.0, thick: 1.7, tips: 36}
+made:
+  # a very little warm, as clear plastic is
+  front: {colour: [0.96, 0.955, 0.93], clear: true}
+  temple: {metal: gold}
+  tips: {colour: [0.90, 0.87, 0.80], clear: true}
+  hinge: {metal: gold}
+  block: {metal: gold}
+tint: {coat: [0.030, 0.018, 0.048]}

@@ -33,14 +33,14 @@ type yardProbe struct {
 
 // The fixture declares the physical space the scene can reserve for each kind.
 //
-//	tests: yard_equipment
-//	behaviour: yard equipment keeps closed parts inside its working envelope
+//	tests: yardProbe.check
+//	behaviour: yard equipment keeps set bounds and closed meshes within a face budget at every detail
 //	ft:id=manufacture.yard_equipment.yard_equipment_keeps_closed_parts_inside_its_working_envelope
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestYardEquipmentKeepsClosedPartsInsideItsWorkingEnvelope(test *testing.T) {
 	var data yardContract
 	if err := yamlfile.Read("yard-equipment.yaml", yardContractRaw,

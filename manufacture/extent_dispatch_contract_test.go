@@ -36,14 +36,14 @@ func (row dispatchBoundOnly) extent(seed) (maths.Box, error) {
 
 // TestExtentDispatchPreservesSpecializedMethodsAndErrorOrder
 //
-//	tests: extent_dispatch_contract
-//	behaviour: extent dispatch preserves specialized methods and error order
+//	tests: extentOf, seenOf
+//	behaviour: missing maker and unsown seed are refused first, then a kind's own errors come through
 //	ft:id=manufacture.extent_dispatch_contract.extent_dispatch_preserves_specialized_methods_and_error_order
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestExtentDispatchPreservesSpecializedMethodsAndErrorOrder(t *testing.T) {
 	made, extent, sight := 0, 0, 0
 	row := kind{name: "specialized", how: dispatchSpecialist{&made, &extent, &sight}}
@@ -74,14 +74,14 @@ func TestExtentDispatchPreservesSpecializedMethodsAndErrorOrder(t *testing.T) {
 
 // TestDefaultSightChecksEyeBeforeSpecializedExtent
 //
-//	tests: extent_dispatch_contract
-//	behaviour: default sight checks eye before specialized extent
+//	tests: seenOf
+//	behaviour: a blind eye is refused before the extent is asked, then the extent's own error shows
 //	ft:id=manufacture.extent_dispatch_contract.default_sight_checks_eye_before_specialized_extent
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestDefaultSightChecksEyeBeforeSpecializedExtent(t *testing.T) {
 	made, extent := 0, 0
 	row := kind{name: "bound-only", how: dispatchBoundOnly{&made, &extent}}
@@ -102,14 +102,14 @@ func TestDefaultSightChecksEyeBeforeSpecializedExtent(t *testing.T) {
 // A pointer had the same value-receiver object methods before dispatch was
 // centralized. It remains explicitly declared, with the same refusals.
 //
-//	tests: extent_dispatch_contract
-//	behaviour: declared greedy pointer keeps value behavior
+//	tests: declaredGreedy, makerExtent
+//	behaviour: a can and a pointer to it are both declared greedy and refuse an unsown seed alike
 //	ft:id=manufacture.extent_dispatch_contract.declared_greedy_pointer_keeps_value_behavior
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestDeclaredGreedyPointerKeepsValueBehavior(t *testing.T) {
 	value, pointer := can{}, &can{}
 	if !declaredGreedy(value) || !declaredGreedy(pointer) {
@@ -117,7 +117,7 @@ func TestDeclaredGreedyPointerKeepsValueBehavior(t *testing.T) {
 	}
 	_, valueErr := makerExtent(value, seed{})
 	_, pointerErr := makerExtent(pointer, seed{})
-	if !errors.Is(valueErr, geometry.ErrTubeLength) || !errors.Is(pointerErr, geometry.ErrTubeLength) || valueErr.Error() != pointerErr.Error() {
+	if !errors.Is(valueErr, geometry.ErrCut) || !errors.Is(pointerErr, geometry.ErrCut) || valueErr.Error() != pointerErr.Error() {
 		t.Fatalf("unsown value=%v pointer=%v", valueErr, pointerErr)
 	}
 }

@@ -5,7 +5,7 @@ title: "Kuznetsov NK-12 contra-rotating power unit"
 sources:
   - "https://www.cambridge.org/core/journals/aeronautical-journal/article/historical-development-of-the-coaxial-contrarotating-propeller/45DA106778D5FF8F7FDD3EB09ACC3479"
 geometry-notes: "Single shaft with fourteen compressor stages and five turbine stages. Both four-blade propellers share the engine clock and counter-rotate in this display. Teeth, shaft dimensions and governor logic are outside the model; the reduction rates are illustrative."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fore-output: {on: fore-propeller/spinner, at: [0, 0, -0.23], rotate-deg: [0, 180, 0]}
   aft-output: {on: aft-propeller/spinner, at: [0, 0, -0.23], rotate-deg: [0, 180, 0]}
@@ -123,6 +123,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.286], solid: {kind: ring, finish: hot, radius: 0.5016, bore: 0.4845, length: 0.5588, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.286], solid: {kind: ring, finish: hot, radius: 0.2337, bore: 0.2166, length: 0.5588, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.4104, 0.0748], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.02166, length: 0.1452}}
+      - {id: dome, at: [0, 0, 0.0234], solid: {kind: ring, finish: hot, radius: 0.5016, bore: 0.2166, length: 0.0335}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -1.3592857], solid: {kind: ring, finish: steel, radius: 0.548796, bore: 0.51586824, length: 0.1232, sweep-deg: 265}}
@@ -236,7 +237,7 @@ parts:
     at: [0, 0, -2.2]
     explode: [0, 0, -0.46512]
     parts:
-      - {id: outer-case, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.5814, bore: 0.529074, length: 0.273258}}
+      - {id: outer-case, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.5814, bore: 0.529074, length: 0.33}}
       - {id: input-bearing, at: [0, 0, 0.11628], solid: {kind: ring, finish: steel, radius: 0.197676, bore: 0.133722, length: 0.104652}}
       - {id: output-bearing, at: [0, 0, -0.11628], solid: {kind: ring, finish: steel, radius: 0.2907, bore: 0.186048, length: 0.104652}}
       - {id: input-shaft, at: [0, 0, 0], joint: {kind: spin, drive: core, ratio: 1}, solid: {kind: cylinder, finish: steel, radius: 0.127908, length: 0.488376}}
@@ -274,4 +275,4 @@ parts:
     parts:
       - {id: lube-pump, use: external-gear-pump, at: [0.62, -0.15, -0.5], scale: 2.2, bind-drives: {input: core}}
       - {id: fuel-pump, use: external-gear-pump, at: [0.61, -0.18, 0.15], scale: 2.1, bind-drives: {input: core}}
-      - {id: filter, use: sealed-filter, at: [0.74, -0.15, 0.39], scale: 2}
+      - {id: filter, use: sealed-filter, at: [0.72, -0.17, 0.25], scale: 2}

@@ -13,14 +13,14 @@ import (
 // Small fixed recipes must produce exact, finite, bounded output without
 // relying on fragile wall-clock timeouts.
 //
-//	tests: a_00_bounded_assembly_contracts
-//	behaviour: small manufactured assemblies finish
+//	tests: mirrorDish.panels, recursiveFoliage
+//	behaviour: a small segmented mirror and one level of foliage are built with no health violations
 //	ft:id=manufacture.a_00_bounded_assembly_contracts.small_manufactured_assemblies_finish
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestSmallManufacturedAssembliesFinish(t *testing.T) {
 	for _, mode := range []string{"mirror", "foliage"} {
 		t.Run(mode, func(t *testing.T) {

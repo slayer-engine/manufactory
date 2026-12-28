@@ -1,0 +1,32 @@
+# What a human face does for each shape of speech, by the actions of actions.yaml
+# and as far as each goes in quiet talk. The shapes and the sounds they stand for
+# are in bioforms/speech, and so is what the numbers mean. An action that a shape
+# does not name does as the sounds beside it do: the lips of an M are shut, and
+# still round if an OO comes next. One that it names at nought is held there.
+#
+# Picked by eye, and by saying each of them to a mirror.
+
+jaw: {control: jaw-open, talks: 0.3, most: 0.75}
+tongue: {reach: tongue-out, lift: tongue-up, share: 0.9}
+
+shapes:
+  shut: {lips-tight: 0.3, chin-up: 0.12, lips-part: 0, lower-lip-down: 0, lip-up: 0, funnel: 0, lip-bite: 0, stretch: 0}
+  bite: {lip-bite: 1, lips-part: 0, lower-lip-down: 0, lip-up: 0.12, funnel: 0, lips-tight: 0, chin-up: 0}
+  tongue: {lips-part: 0.8, lower-lip-down: 0.3, lip-up: 0.15, lip-bite: 0, lips-tight: 0, tongue-out: 1, tongue-up: 0}
+  ridge: {lips-part: 0.7, lower-lip-down: 0.2, lip-bite: 0, lips-tight: 0, tongue-up: 1, tongue-out: 0}
+  hiss: {lips-part: 0.75, lower-lip-down: 0.4, lip-up: 0.15, stretch: 0.2, lip-bite: 0, lips-tight: 0}
+  hush: {funnel: 0.7, pucker: 0.3, lips-part: 0.6, stretch: 0, lip-bite: 0, lips-tight: 0}
+  curl: {funnel: 0.35, pucker: 0.3, lips-part: 0.45, stretch: 0, lip-bite: 0, lips-tight: 0}
+  oo: {pucker: 1, funnel: 0.15, lips-part: 0.15, stretch: 0, lower-lip-down: 0, lip-up: 0, lip-bite: 0, lips-tight: 0}
+  oh: {funnel: 0.45, pucker: 0.62, lips-part: 0.3, stretch: 0, lower-lip-down: 0, lip-bite: 0, lips-tight: 0}
+  ee: {stretch: 0.45, lips-part: 0.8, lower-lip-down: 0.3, lip-up: 0.12, funnel: 0, pucker: 0, lip-bite: 0, lips-tight: 0}
+  eh: {stretch: 0.22, lips-part: 0.8, lower-lip-down: 0.25, lip-up: 0.12, funnel: 0, pucker: 0, lip-bite: 0, lips-tight: 0}
+  ah: {lips-part: 0.8, lower-lip-down: 0.25, lip-up: 0.12, stretch: 0, funnel: 0, pucker: 0, lip-bite: 0, lips-tight: 0}
+  uh: {lips-part: 0.6, lower-lip-down: 0.1, funnel: 0, lip-bite: 0, lips-tight: 0}
+  breath: {lips-part: 0.7, nostrils-wide: 0.4, lip-up: 0.08, funnel: 0, pucker: 0, lip-bite: 0, lips-tight: 0}
+
+lives:
+  stress: {brow-inner-up: 0.24, brow-outer-up: 0.3, lids-up: 0.12}
+  loud: {cheeks-up: 0.14, nostrils-wide: 0.12}
+  begins: {brow-outer-up: 0.16, lids-up: 0.18}
+  blink: {eyes-shut: 1}

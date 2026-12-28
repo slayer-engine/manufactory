@@ -18,14 +18,13 @@ import (
 // the quick detail, every measured number a sourced one from research,
 // and the one kind built of the most meshes counted as it was by hand.
 //
-//	tests: maturity_draw
-//	behaviour: maturity report covers the whole table
+//	tests: MaturityReport, research.Read
+//	behaviour: the maturity report names every kind, each with a family, a quick detail, geometry and real sources
 //	ft:id=manufacture.maturity_draw.maturity_report_covers_the_whole_table
 //	ft:role=correctness
 //	ft:inputs=inline
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestMaturityReportCoversTheWholeTable(t *testing.T) {
 	report, err := MaturityReport()
 	if err != nil {

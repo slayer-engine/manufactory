@@ -91,7 +91,7 @@ const (
 func macroLooks() looks {
 	return looks{macroStone: plain("macro pale structural ceramic", .55, .58, .57),
 		macroGlass: &thing.Material{Name: "macro blue glazing", Colour: maths.RGB(.045,
-			.12, .17), Gloss: .72},
+			.12, .17), Gloss: .72, Satin: .14},
 		macroMetal: plain("macro dark structural ribs", .13, .17, .2),
 		macroPark:  plain("macro elevated planted terraces", .09, .24, .12)}
 }
@@ -104,7 +104,11 @@ func macroRows() map[string]maker {
 		rows["macro-"+string(style)] = macrostructureMaker{DefaultMacrostructure(style)}
 	}
 	for _, style := range []LandformStyle{MountainMassif, CalderaVolcano} {
-		rows["landform-"+string(style)] = landformMaker{DefaultLandform(style)}
+		spec := DefaultLandform(style)
+		// The named scenery carries exposed strata and erosion. Leave
+		// explicitly smooth terrain available to elevation studies.
+		spec.Ruggedness = .78
+		rows["landform-"+string(style)] = landformMaker{spec}
 	}
 	return rows
 }

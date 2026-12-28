@@ -1,0 +1,651 @@
+# What the larder's labels are printed with. Colours are linear light. Every
+# drawing is ours and is drawn in a square a hundred on a side, from its lower
+# left; no maker's name or mark is on any of them.
+inks:
+  cream: [0.78, 0.70, 0.52]
+  white: [0.82, 0.80, 0.74]
+  buff: [0.62, 0.47, 0.27]
+  black: [0.014, 0.012, 0.011]
+  soot: [0.045, 0.034, 0.026]
+  navy: [0.012, 0.028, 0.110]
+  cobalt: [0.022, 0.070, 0.330]
+  sky: [0.170, 0.380, 0.560]
+  sea: [0.020, 0.175, 0.215]
+  bottle: [0.012, 0.075, 0.036]
+  leaf: [0.075, 0.190, 0.030]
+  moss: [0.180, 0.260, 0.050]
+  lime: [0.420, 0.520, 0.110]
+  red: [0.480, 0.022, 0.014]
+  oxblood: [0.170, 0.010, 0.012]
+  rose: [0.620, 0.130, 0.130]
+  salmon: [0.720, 0.200, 0.095]
+  orange: [0.740, 0.215, 0.012]
+  amber: [0.720, 0.360, 0.030]
+  yellow: [0.800, 0.560, 0.045]
+  lemon: [0.820, 0.700, 0.150]
+  gold: [0.560, 0.360, 0.080]
+  plum: [0.075, 0.014, 0.090]
+  berry: [0.040, 0.006, 0.030]
+  brown: [0.150, 0.060, 0.020]
+  silver: [0.460, 0.500, 0.520]
+  steel: [0.120, 0.170, 0.210]
+  clay: [0.360, 0.350, 0.315]
+  lacquer: [0.012, 0.008, 0.007]
+  vermilion: [0.420, 0.030, 0.010]
+drawings:
+  orange:
+    - {ink: brown, line: [[50,60],[52,72],[60,80]], wide: 3}
+    - {ink: leaf, loop: [[54,72],[66,92],[90,90],[78,74]]}
+    - {ink: bottle, line: [[55,73],[70,82],[88,89]], wide: 1.4}
+    - {ink: leaf, loop: [[48,70],[34,88],[12,82],[26,68]]}
+    - {ink: bottle, line: [[47,70],[32,77],[14,81]], wide: 1.4}
+    - {ink: orange, dot: [46,36,31]}
+    - {ink: amber, loop: [[30,40],[36,54],[48,58],[40,46],[34,34]]}
+    - {ink: brown, dot: [50,58,2.4]}
+  citrus:
+    - {ink: orange, dot: [50,50,46]}
+    - {ink: cream, dot: [50,50,41]}
+    - {ink: amber, loop: [[50,56],[61,82],[50,87],[39,82]], round: 9, about: [50,50]}
+    - {ink: cream, dot: [50,50,4]}
+  # yellow, thick in the peel, and few of its pieces alike
+  yuzu:
+    - {ink: yellow, dot: [50,50,46]}
+    - {ink: cream, dot: [50,50,39]}
+    - {ink: lemon, loop: [[50,57],[60,79],[50,84],[40,79]], round: 9, about: [50,50]}
+    - {ink: moss, dot: [50,50,4]}
+  blackberry:
+    - {ink: moss, loop: [[50,62],[66,88],[90,82],[80,66]]}
+    - {ink: leaf, line: [[52,64],[70,74],[88,81]], wide: 1.6}
+    - {ink: moss, line: [[48,66],[44,82],[34,94]], wide: 3}
+    - {ink: berry, dot: [34,56,10]}
+    - {ink: berry, dot: [50,60,11]}
+    - {ink: berry, dot: [64,54,10]}
+    - {ink: plum, dot: [27,43,10]}
+    - {ink: berry, dot: [42,45,11]}
+    - {ink: plum, dot: [57,43,11]}
+    - {ink: berry, dot: [71,41,9]}
+    - {ink: berry, dot: [32,29,10]}
+    - {ink: plum, dot: [47,30,11]}
+    - {ink: berry, dot: [62,28,10]}
+    - {ink: plum, dot: [40,16,9]}
+    - {ink: berry, dot: [54,15,9]}
+    - {ink: rose, dot: [39,48,2.4]}
+    - {ink: rose, dot: [54,46,2.4]}
+    - {ink: rose, dot: [44,33,2.4]}
+    - {ink: rose, dot: [29,46,2.2]}
+    - {ink: moss, loop: [[36,68],[48,64],[62,69],[52,75],[48,82],[44,75]]}
+  apricot:
+    - {ink: leaf, loop: [[56,76],[70,96],[92,88],[80,74]]}
+    - {ink: brown, line: [[50,66],[52,78],[60,84]], wide: 3}
+    - {ink: amber, dot: [36,42,27]}
+    - {ink: salmon, loop: [[16,34],[22,20],[36,16],[30,28],[24,42]]}
+    - {ink: orange, line: [[40,69],[46,50],[40,17]], wide: 1.8}
+    - {ink: orange, dot: [70,34,24]}
+    - {ink: yellow, dot: [70,34,21]}
+    - {ink: brown, loop: [[70,46],[78,36],[70,22],[62,34]]}
+  plum:
+    - {ink: brown, line: [[50,74],[51,86],[58,95]], wide: 3}
+    - {ink: leaf, loop: [[53,82],[66,97],[90,88],[74,78]]}
+    - {ink: plum, loop: [[50,78],[74,66],[78,38],[62,12],[42,10],[24,34],[28,66]]}
+    - {ink: rose, line: [[50,76],[58,48],[52,12]], wide: 1.8}
+    - {ink: silver, loop: [[34,60],[40,64],[38,46],[33,34],[30,48]]}
+  quince:
+    - {ink: brown, line: [[52,76],[54,86],[50,95]], wide: 3}
+    - {ink: moss, loop: [[54,84],[70,98],[92,86],[74,78]]}
+    - {ink: yellow, loop: [[52,80],[64,72],[70,54],[84,36],[74,12],[50,6],[26,12],[16,36],[32,56],[38,72]]}
+    - {ink: lemon, loop: [[34,40],[40,58],[46,66],[44,44],[36,26],[28,28]]}
+    - {ink: brown, loop: [[46,9],[50,14],[54,9],[50,4]]}
+  cherry:
+    - {ink: moss, line: [[32,42],[40,68],[60,92]], wide: 2.6}
+    - {ink: moss, line: [[70,36],[68,64],[60,92]], wide: 2.6}
+    - {ink: leaf, loop: [[60,92],[42,98],[18,86],[40,80]]}
+    - {ink: red, dot: [30,28,20]}
+    - {ink: red, dot: [70,22,20]}
+    - {ink: rose, loop: [[18,30],[24,40],[30,42],[26,32],[20,24]]}
+    - {ink: rose, loop: [[58,24],[64,34],[70,36],[66,26],[60,18]]}
+  gooseberry:
+    - {ink: brown, line: [[50,76],[50,90],[62,97]], wide: 2.6}
+    - {ink: moss, loop: [[54,88],[62,99],[80,94],[92,80],[76,80]]}
+    - {ink: lime, loop: [[50,78],[74,66],[80,42],[66,18],[50,12],[34,18],[20,42],[26,66]]}
+    - {ink: cream, line: [[50,77],[66,60],[68,38],[50,13]], wide: 1.5}
+    - {ink: cream, line: [[50,77],[34,60],[32,38],[50,13]], wide: 1.5}
+    - {ink: cream, line: [[50,77],[50,13]], wide: 1.5}
+    - {ink: brown, line: [[50,13],[46,5],[50,1]], wide: 3, taper: true}
+  currant:
+    - {ink: moss, line: [[50,98],[48,70],[52,40],[50,10]], wide: 2.6}
+    - {ink: leaf, loop: [[52,92],[66,99],[86,92],[88,74],[70,76]]}
+    - {ink: red, dot: [36,76,10]}
+    - {ink: red, dot: [62,66,10]}
+    - {ink: red, dot: [38,54,10.5]}
+    - {ink: red, dot: [64,44,10]}
+    - {ink: red, dot: [40,32,10]}
+    - {ink: red, dot: [60,22,9]}
+    - {ink: red, dot: [48,9,8]}
+    - {ink: rose, dot: [33,79,2.6]}
+    - {ink: rose, dot: [59,69,2.6]}
+    - {ink: rose, dot: [35,57,2.6]}
+    - {ink: rose, dot: [61,47,2.6]}
+  rhubarb:
+    - {ink: rose, line: [[26,4],[34,40],[38,66]], wide: 11}
+    - {ink: red, line: [[52,2],[52,40],[50,68]], wide: 11}
+    - {ink: rose, line: [[76,6],[68,40],[62,66]], wide: 11}
+    - {ink: leaf, loop: [[38,64],[24,74],[14,92],[34,98],[46,84]]}
+    - {ink: moss, loop: [[50,66],[40,80],[44,99],[60,98],[62,80]]}
+    - {ink: leaf, loop: [[62,64],[58,82],[70,97],[90,90],[80,72]]}
+  fig:
+    - {ink: moss, line: [[36,80],[34,92]], wide: 4}
+    - {ink: plum, loop: [[36,84],[48,64],[62,40],[54,14],[34,6],[14,16],[10,42],[26,64]]}
+    - {ink: rose, line: [[36,80],[24,50],[26,14]], wide: 1.4}
+    - {ink: cream, dot: [72,30,23]}
+    - {ink: rose, dot: [72,30,18]}
+    - {ink: amber, dot: [72,42,2], round: 11, about: [72,30]}
+    - {ink: amber, dot: [72,36,1.7], round: 6, about: [72,30]}
+  lemon:
+    - {ink: leaf, loop: [[62,72],[76,94],[96,86],[84,70]]}
+    - {ink: lemon, loop: [[92,60],[82,70],[56,74],[28,62],[14,42],[6,34],[20,26],[46,18],[72,30],[86,50]]}
+    - {ink: white, loop: [[34,52],[48,62],[60,64],[50,52],[38,42]]}
+  onion:
+    - {ink: brown, line: [[50,72],[48,86],[56,97]], wide: 5, taper: true}
+    - {ink: yellow, loop: [[50,78],[62,66],[84,50],[82,24],[62,10],[50,8],[38,10],[18,24],[16,50],[38,66]]}
+    - {ink: amber, line: [[50,76],[70,48],[52,9]], wide: 1.6}
+    - {ink: amber, line: [[50,76],[30,48],[48,9]], wide: 1.6}
+    - {ink: amber, line: [[50,76],[50,9]], wide: 1.6}
+    - {ink: cream, line: [[50,9],[44,3]], wide: 1.4}
+    - {ink: cream, line: [[50,9],[56,3]], wide: 1.4}
+  sardine:
+    - {ink: silver, loop: [[3,50],[12,58],[32,63],[56,61],[78,54],[86,52],[97,63],[92,50],[97,37],[86,48],[78,46],[56,39],[32,37],[12,42]]}
+    - {ink: navy, loop: [[5,52],[13,59],[32,64],[56,62],[79,54.5],[78,52],[56,54],[32,55],[14,52]]}
+    - {ink: steel, line: [[19,60],[22,50],[18,41]], wide: 1.4}
+    - {ink: steel, loop: [[44,62],[50,72],[60,61]]}
+    - {ink: steel, loop: [[46,39],[50,31],[56,39]]}
+    - {ink: black, dot: [11,51,2.4]}
+    - {ink: white, dot: [10.4,51.8,.8]}
+    - {ink: navy, dot: [30,51,1.3]}
+    - {ink: navy, dot: [38,51,1.3]}
+    - {ink: navy, dot: [46,50.6,1.3]}
+    - {ink: navy, dot: [54,50.4,1.2]}
+    - {ink: navy, dot: [62,50.2,1.1]}
+  herring:
+    - {ink: silver, loop: [[3,51],[12,60],[32,68],[56,64],[78,54],[86,52],[98,66],[92,50],[98,34],[86,48],[78,46],[56,34],[32,31],[12,41]]}
+    - {ink: sea, loop: [[4,53],[12,61],[32,69],[56,65],[79,54.5],[78,52],[56,56],[32,58],[14,54]]}
+    - {ink: steel, line: [[21,65],[25,50],[20,35]], wide: 1.4}
+    - {ink: steel, line: [[34,48],[40,42],[34,37]], wide: .9}
+    - {ink: steel, line: [[44,49],[50,43],[44,37]], wide: .9}
+    - {ink: steel, line: [[54,50],[60,45],[54,39]], wide: .9}
+    - {ink: steel, line: [[64,50],[69,47],[64,42]], wide: .9}
+    - {ink: steel, loop: [[46,66],[52,78],[62,62]]}
+    - {ink: steel, loop: [[54,35],[62,26],[66,39]]}
+    - {ink: black, dot: [11,53,2.8]}
+    - {ink: white, dot: [10.2,54,.9]}
+  tuna:
+    - {ink: silver, loop: [[2,50],[14,62],[34,71],[56,66],[78,54],[86,51],[86,49],[78,46],[56,34],[34,29],[14,39]]}
+    - {ink: navy, loop: [[3,52],[14,63],[34,72],[56,67],[79,54.5],[80,51],[56,55],[34,58],[14,54]]}
+    - {ink: navy, loop: [[84,52],[92,72],[99,80],[93,58],[90,50],[93,42],[99,20],[92,28],[84,48]]}
+    - {ink: navy, loop: [[36,71],[34,86],[44,71]]}
+    - {ink: yellow, loop: [[52,66],[60,88],[60,65]]}
+    - {ink: yellow, loop: [[52,35],[60,12],[60,36]]}
+    - {ink: yellow, loop: [[64,63],[67,67],[68,61]]}
+    - {ink: yellow, loop: [[70,59],[73,63],[74,57]]}
+    - {ink: yellow, loop: [[64,37],[67,33],[68,39]]}
+    - {ink: yellow, loop: [[70,41],[73,37],[74,43]]}
+    - {ink: navy, loop: [[24,50],[40,46],[50,40],[38,42],[26,46]]}
+    - {ink: black, dot: [11,52,2.6]}
+    - {ink: white, dot: [10.2,53,.8]}
+  trout:
+    - {ink: buff, loop: [[2,48],[12,58],[32,65],[56,62],[78,55],[88,55],[97,62],[96,50],[97,38],[88,45],[78,45],[56,37],[32,34],[12,40]]}
+    - {ink: moss, loop: [[4,51],[12,59],[32,66],[56,63],[78,56],[88,56],[96,62],[90,51],[56,54],[32,55],[14,52]]}
+    - {ink: rose, line: [[16,49],[50,50],[88,50]], wide: 5}
+    - {ink: moss, loop: [[40,65],[46,76],[58,62]]}
+    - {ink: buff, loop: [[74,57],[78,63],[81,56]]}
+    - {ink: buff, loop: [[62,39],[68,29],[74,43]]}
+    - {ink: soot, dot: [24,59,1.5]}
+    - {ink: soot, dot: [31,61,1.6]}
+    - {ink: soot, dot: [38,60,1.6]}
+    - {ink: soot, dot: [45,60,1.6]}
+    - {ink: soot, dot: [53,59,1.5]}
+    - {ink: soot, dot: [61,57,1.5]}
+    - {ink: soot, dot: [69,55,1.4]}
+    - {ink: soot, dot: [77,53,1.4]}
+    - {ink: soot, dot: [35,54,1.3]}
+    - {ink: soot, dot: [49,55,1.3]}
+    - {ink: soot, dot: [90,55,1.2]}
+    - {ink: soot, dot: [92,46,1.2]}
+    - {ink: soot, line: [[19,58],[22,49],[18,40]], wide: 1.3}
+    - {ink: black, dot: [10,51,2.3]}
+    - {ink: white, dot: [9.4,51.8,.8]}
+  salmon:
+    - {ink: silver, loop: [[1,50],[6,54],[16,62],[36,68],[60,62],[80,54],[88,54],[98,65],[95,50],[98,35],[88,46],[80,46],[60,37],[36,31],[16,38],[5,44],[3,47]]}
+    - {ink: steel, loop: [[4,53],[16,63],[36,69],[60,63],[80,55],[88,55],[80,52],[60,55],[36,58],[14,54]]}
+    - {ink: salmon, loop: [[18,42],[36,35],[60,41],[78,47],[60,47],[36,44]]}
+    - {ink: black, line: [[2,49],[8,48],[13,50]], wide: 1.3}
+    - {ink: steel, loop: [[42,68],[48,80],[60,63]]}
+    - {ink: steel, loop: [[74,57],[78,63],[81,56]]}
+    - {ink: steel, loop: [[60,38],[66,28],[74,43]]}
+    - {ink: black, dot: [26,61,1.4]}
+    - {ink: black, dot: [34,63,1.4]}
+    - {ink: black, dot: [44,62,1.4]}
+    - {ink: black, dot: [54,60,1.3]}
+    - {ink: black, dot: [64,57,1.3]}
+    - {ink: black, line: [[21,63],[25,51],[20,39]], wide: 1.3}
+    - {ink: black, dot: [11,53.5,2.3]}
+    - {ink: white, dot: [10.3,54.2,.8]}
+  eel:
+    - {ink: brown, line: [[8,60],[22,74],[40,66],[46,48],[56,30],[74,28],[86,42],[94,64]], wide: 13, taper: true}
+    - {ink: gold, line: [[10,55],[21,67],[35,60],[41,46],[52,26],[74,23],[89,40]], wide: 3.6, taper: true}
+    - {ink: brown, loop: [[2,58],[6,65],[14,68],[18,60],[12,54],[4,54]]}
+    - {ink: brown, loop: [[24,64],[33,56],[24,58]]}
+    - {ink: white, dot: [8.4,62,2]}
+    - {ink: black, dot: [8.2,62,1.2]}
+    - {ink: soot, line: [[3,58],[8,57],[12,58]], wide: 1}
+  waves:
+    - {ink: sea, line: [[0,30],[12,46],[25,30],[37,14],[50,30],[62,46],[75,30],[87,14],[100,30]], wide: 5}
+    - {ink: sea, line: [[0,54],[12,70],[25,54],[37,38],[50,54],[62,70],[75,54],[87,38],[100,54]], wide: 3}
+  sprig:
+    - {ink: cobalt, line: [[50,4],[46,34],[52,62],[50,92]], wide: 3.4}
+    - {ink: cobalt, loop: [[47,32],[22,30],[8,46],[30,46]]}
+    - {ink: cobalt, loop: [[50,44],[76,38],[92,52],[70,56]]}
+    - {ink: cobalt, loop: [[51,62],[30,62],[18,76],[38,76]]}
+    - {ink: cobalt, loop: [[51,66],[70,66],[82,80],[62,80]]}
+    - {ink: cobalt, loop: [[50,84],[60,92],[50,100],[40,92]]}
+  # the word for eel, and its first letter is one: a very old joke
+  unagi:
+    - {ink: gold, line: [[4,86],[12,82],[22,82]], wide: 5}
+    - {ink: gold, line: [[2,62],[14,70],[27,64],[27,46],[17,32],[6,24]], wide: 8, taper: true}
+    - {ink: lacquer, dot: [3.4,63,1.3]}
+    - {ink: gold, line: [[35,76],[45,79],[54,80]], wide: 4}
+    - {ink: gold, line: [[46,94],[43,72],[35,48]], wide: 4.4, taper: true}
+    - {ink: gold, line: [[58,78],[63,72],[65,64]], wide: 4, taper: true}
+    - {ink: gold, line: [[55,64],[55,46],[53,32],[45,26],[42,33],[50,38],[59,34],[66,27]], wide: 4}
+    - {ink: gold, line: [[72,76],[83,79],[92,82]], wide: 4}
+    - {ink: gold, line: [[71,60],[82,63],[94,67]], wide: 4}
+    - {ink: gold, line: [[80,94],[86,74],[93,52]], wide: 4.4}
+    - {ink: gold, line: [[78,48],[73,36],[78,27],[88,26],[93,30]], wide: 4}
+    - {ink: gold, line: [[95,96],[97,91]], wide: 3.4}
+    - {ink: gold, line: [[99,99],[101,94]], wide: 3.4}
+  yuzu-kana:
+    - {ink: soot, line: [[8,78],[5,54],[9,34],[16,56],[27,70],[39,62],[39,42],[27,34]], wide: 5}
+    - {ink: soot, line: [[25,90],[28,60],[25,32],[16,18]], wide: 5, taper: true}
+    - {ink: soot, line: [[50,74],[72,77],[94,76]], wide: 5}
+    - {ink: soot, line: [[73,92],[74,60],[69,44],[62,48],[65,58],[73,54],[73,36],[63,20]], wide: 5, taper: true}
+    - {ink: soot, line: [[88,94],[91,87]], wide: 4}
+    - {ink: soot, line: [[95,97],[98,90]], wide: 4}
+  kimchi-hangul:
+    - {ink: soot, line: [[4,88],[28,88],[25,70],[10,52]], wide: 6, sharp: true}
+    - {ink: soot, line: [[40,96],[40,46]], wide: 6}
+    - {ink: soot, line: [[9,36],[40,36],[40,8],[9,8],[9,36]], wide: 6, sharp: true}
+    - {ink: soot, line: [[64,96],[72,91]], wide: 6}
+    - {ink: soot, line: [[54,78],[82,78]], wide: 6}
+    - {ink: soot, line: [[69,78],[65,52],[52,32]], wide: 6}
+    - {ink: soot, line: [[67,58],[82,34]], wide: 6}
+    - {ink: soot, line: [[93,97],[93,6]], wide: 6}
+  chilli:
+    - {ink: red, line: [[22,82],[42,74],[62,52],[78,18]], wide: 19, taper: true}
+    - {ink: rose, line: [[28,82],[46,72],[62,54]], wide: 3, taper: true}
+    - {ink: leaf, line: [[8,94],[14,86],[22,82]], wide: 6}
+    - {ink: leaf, loop: [[14,90],[26,92],[30,78],[18,72],[12,80]]}
+  roe:
+    - {ink: gold, dot: [50,50,11]}
+    - {ink: gold, dot: [50,76,11], round: 6, about: [50,50]}
+    - {ink: gold, dot: [66,90,8], round: 6, about: [50,50]}
+    - {ink: cobalt, dot: [47,53,3]}
+    - {ink: cobalt, dot: [47,79,3], round: 6, about: [50,50]}
+  tobacco:
+    - {ink: brown, line: [[50,4],[50,34],[50,94]], wide: 3.4}
+    - {ink: leaf, loop: [[50,97],[62,82],[66,64],[58,46],[50,38],[42,46],[34,64],[38,82]]}
+    - {ink: moss, loop: [[49,34],[30,40],[8,58],[4,74],[24,66],[44,48]]}
+    - {ink: moss, loop: [[51,34],[70,40],[92,58],[96,74],[76,66],[56,48]]}
+    - {ink: leaf, loop: [[49,16],[30,18],[12,30],[8,42],[28,36],[46,26]]}
+    - {ink: leaf, loop: [[51,16],[70,18],[88,30],[92,42],[72,36],[54,26]]}
+    - {ink: bottle, line: [[50,40],[50,66],[50,92]], wide: 1.4}
+  stars:
+    - {ink: gold, loop: [[50,96],[56,56],[96,50],[56,44],[50,4],[44,44],[4,50],[44,56]], sharp: true}
+  # for stencils: one ink, and gaps in it, as the plate has to hold together
+  wheat:
+    - {ink: soot, line: [[46,2],[48,30],[50,58]], wide: 3}
+    - {ink: soot, loop: [[50,98],[56,88],[50,76],[44,88]]}
+    - {ink: soot, loop: [[53,76],[66,84],[68,94],[58,90]]}
+    - {ink: soot, loop: [[47,76],[34,84],[32,94],[42,90]]}
+    - {ink: soot, loop: [[53,63],[67,70],[70,81],[58,76]]}
+    - {ink: soot, loop: [[47,63],[33,70],[30,81],[42,76]]}
+    - {ink: soot, loop: [[52,50],[66,56],[70,67],[57,63]]}
+    - {ink: soot, loop: [[48,50],[34,56],[30,67],[43,63]]}
+    - {ink: soot, loop: [[49,24],[64,30],[78,48],[58,40]]}
+    - {ink: soot, loop: [[47,12],[30,20],[18,38],[38,28]]}
+  bone:
+    - {ink: soot, loop: [[24,44],[24,58],[76,58],[76,44]], sharp: true}
+    - {ink: soot, dot: [18,60,11]}
+    - {ink: soot, dot: [18,42,11]}
+    - {ink: soot, dot: [82,60,11]}
+    - {ink: soot, dot: [82,42,11]}
+  bean:
+    - {ink: soot, loop: [[47,92],[30,88],[16,66],[16,38],[30,14],[45,8],[42,28],[52,50],[42,70]]}
+    - {ink: soot, loop: [[54,92],[70,86],[84,64],[84,36],[70,12],[53,8],[50,28],[60,50],[50,70]]}
+  bottle:
+    - {ink: soot, loop: [[44,98],[56,98],[56,72],[70,56],[70,4],[30,4],[30,56],[44,72]], sharp: true}
+    - {ink: white, loop: [[36,42],[64,42],[64,18],[36,18]], sharp: true}
+  apple:
+    - {ink: brown, line: [[50,70],[52,84],[60,96]], wide: 4}
+    - {ink: leaf, loop: [[54,82],[70,98],[92,90],[76,78]]}
+    - {ink: red, loop: [[50,72],[64,80],[82,72],[88,48],[76,18],[60,8],[50,13],[40,8],[24,18],[12,48],[18,72],[36,80]]}
+    - {ink: rose, loop: [[24,64],[32,70],[34,56],[30,38],[22,46]]}
+  # a dial's marks, twelve long and sixty short
+  ticks:
+    - {ink: soot, line: [[50,98],[50,92]], wide: 1.3, round: 12, about: [50,50]}
+    - {ink: soot, line: [[50,98],[50,94.5]], wide: 0.6, round: 60, about: [50,50]}
+  ruling:
+    - {ink: sky, line: [[2,90],[98,90]], wide: .35}
+    - {ink: sky, line: [[2,82],[98,82]], wide: .35}
+    - {ink: sky, line: [[2,74],[98,74]], wide: .35}
+    - {ink: sky, line: [[2,66],[98,66]], wide: .35}
+    - {ink: sky, line: [[2,58],[98,58]], wide: .35}
+    - {ink: sky, line: [[2,50],[98,50]], wide: .35}
+    - {ink: sky, line: [[2,42],[98,42]], wide: .35}
+    - {ink: sky, line: [[2,34],[98,34]], wide: .35}
+    - {ink: sky, line: [[2,26],[98,26]], wide: .35}
+    - {ink: sky, line: [[2,18],[98,18]], wide: .35}
+    - {ink: red, line: [[74,2],[74,98]], wide: .5}
+# A hand that writes on jars. Seven to a tall letter.
+hand:
+  a: {wide: 4.8, strokes: ["3.6,3.3 2.4,4 .9,3.2 .4,1.5 1.2,.1 2.6,.5 3.6,2.4", "3.7,3.9 3.5,1.2 3.9,.1 4.8,.6"]}
+  b: {wide: 4.5, strokes: [".8,7.4 .6,3.5 .6,.6", ".6,2.2 1.6,3.8 3,3.6 3.7,2.1 3,.4 1.6,0 .6,.7"]}
+  c: {wide: 4.0, strokes: ["3.3,3.2 2.3,4 .9,3.3 .4,1.6 1.2,.1 2.6,.1 3.7,.9"]}
+  d: {wide: 4.8, strokes: ["3.5,3.3 2.3,4 .9,3.2 .4,1.5 1.2,.1 2.6,.5 3.5,2.2", "3.9,7.4 3.6,3 3.6,.9 4.6,.4"]}
+  e: {wide: 4.0, strokes: [".6,1.9 2,2.2 3.3,3 2.6,4 1.2,3.6 .4,1.8 1.2,.1 2.6,.1 3.8,1"]}
+  f: {wide: 3.3, strokes: ["3.6,6.8 2.7,7.5 1.8,6.4 1.5,2.5 1.2,-1.8 .3,-2.8", ".3,3.8 1.7,4 3,4.1"]}
+  g: {wide: 4.5, strokes: ["3.5,3.3 2.3,4 .9,3.2 .4,1.6 1.2,.3 2.6,.7 3.5,2.4", "3.7,3.9 3.4,.6 3,-2.2 1.8,-3.2 .4,-2.4"]}
+  h: {wide: 4.5, strokes: [".8,7.4 .6,3.4 .5,.1", ".6,2 1.8,3.7 3,3.8 3.3,2.6 3.2,.7 4.2,.3"]}
+  i: {wide: 2.2, strokes: [".7,3.9 .6,1.4 .9,.2 1.8,.5", ".9,5.7 1,5.4"]}
+  j: {wide: 2.3, strokes: ["1.4,3.9 1.2,.2 .9,-2.2 -.3,-3.1", "1.6,5.7 1.7,5.4"]}
+  k: {wide: 4.1, strokes: [".8,7.4 .5,.1", "3.2,3.9 1.6,2.6 .6,2", "1.4,2.4 2.4,1 3.7,.1"]}
+  l: {wide: 2.2, strokes: [".9,7.4 .6,2 .9,.3 1.9,.5"]}
+  m: {wide: 6.1, strokes: [".6,3.9 .5,.1", ".6,2.2 1.6,3.8 2.5,3.7 2.6,.1", "2.6,2.3 3.7,3.8 4.7,3.7 4.8,1 5.7,.3"]}
+  n: {wide: 4.5, strokes: [".6,3.9 .5,.1", ".6,2.1 1.8,3.8 3,3.7 3.2,1 4.1,.3"]}
+  o: {wide: 4.3, strokes: ["2.2,4 .9,3.4 .4,1.9 1,.3 2.2,0 3.4,.8 3.7,2.4 3.1,3.7 2.1,4"]}
+  p: {wide: 4.4, strokes: [".7,3.9 .5,.4 .3,-3", ".6,2.4 1.7,3.9 3.1,3.6 3.7,2.2 3,.4 1.6,0 .6,.6"]}
+  q: {wide: 4.5, strokes: ["3.5,3.3 2.3,4 .9,3.2 .4,1.6 1.2,.2 2.6,.6 3.5,2.3", "3.7,3.9 3.4,.4 3.3,-3 4.3,-2.2"]}
+  r: {wide: 3.2, strokes: [".6,3.9 .5,.1", ".6,2 1.6,3.6 2.9,3.9"]}
+  s: {wide: 3.4, strokes: ["3,3.4 1.9,4 .8,3.3 1.1,2.4 2.6,1.6 2.8,.6 1.6,0 .3,.6"]}
+  t: {wide: 3.1, strokes: ["1.4,6 1.1,1.5 1.5,.1 2.9,.5", ".2,3.9 1.6,4 2.8,4.1"]}
+  u: {wide: 4.6, strokes: [".6,3.9 .5,1.2 1.2,.1 2.5,.6 3.3,2.2", "3.5,3.9 3.3,1 4.4,.3"]}
+  v: {wide: 3.8, strokes: [".4,3.9 1.2,1.5 1.8,.1 2.6,1.7 3.5,3.9"]}
+  w: {wide: 5.3, strokes: [".4,3.9 .8,1.4 1.5,.1 2.6,3 3.5,.1 4.4,1.6 5,3.9"]}
+  x: {wide: 3.8, strokes: [".4,3.9 1.8,2 3.4,.1", "3.4,3.9 1.8,2 .3,.1"]}
+  y: {wide: 4.2, strokes: [".6,3.9 .7,1.6 1.6,.9 2.8,1.6 3.4,3.2", "3.6,3.9 3.1,.4 2.4,-2.2 1.1,-3.1 0,-2.5"]}
+  z: {wide: 3.8, strokes: [".6,3.7 3.2,3.8", "3.2,3.8 .4,.2", ".4,.2 3.5,.2"]}
+  "0": {wide: 4.4, strokes: ["2.2,6 .8,4.9 .4,2.8 1,.6 2.2,0 3.4,1 3.8,3.2 3.3,5.3 2.1,6"]}
+  "1": {wide: 2.7, strokes: [".6,4.6 1.9,6 1.7,0"]}
+  "2": {wide: 4.1, strokes: [".6,4.7 1.6,6 3.1,5.5 3,3.9 .4,.1", ".4,.1 3.7,.2"]}
+  "3": {wide: 4.0, strokes: [".6,5.4 2,6 3.2,5 2.6,3.6 1.6,3.2", "1.6,3.2 3.2,2.6 3.3,.9 1.8,0 .4,.8"]}
+  "4": {wide: 4.3, strokes: ["2.7,6 .3,1.9 3.9,1.9", "3,3.6 2.7,0"]}
+  "5": {wide: 4.0, strokes: ["3.4,5.9 1.1,5.9", "1.1,5.9 .8,3.5 2.5,3.7 3.4,2.2 2.6,.4 .5,.3"]}
+  "6": {wide: 4.1, strokes: ["3.1,5.9 1.4,4.6 .5,2.2 1.2,.2 2.7,.2 3.5,1.7 2.6,3.1 .8,2.3"]}
+  "7": {wide: 4.0, strokes: [".4,5.9 3.6,5.9", "3.6,5.9 2,3 1.3,0"]}
+  "8": {wide: 4.1, strokes: ["2,3.2 .8,4.5 2,6 3.2,4.7 2,3.2 .6,1.6 2,0 3.5,1.5 2,3.2"]}
+  "9": {wide: 4.0, strokes: ["3.3,4.2 1.6,3 .6,4.3 1.8,5.9 3.2,5 3,2.2 1.6,0"]}
+  "'": {wide: 1.4, strokes: [".9,7.2 .6,5.8"]}
+  "-": {wide: 3.4, strokes: [".5,2 1.8,2.2 2.9,2.1"]}
+  "&": {wide: 5.0, strokes: ["4.2,.1 1.6,4.4 2.2,6 3.2,5 1,2.4 .8,.6 2.2,0 3.8,1.4 4.4,2.8"]}
+  ",": {wide: 1.8, strokes: [".9,.5 .5,-1"]}
+  ".": {wide: 1.6, strokes: [".6,.3 .7,.1"]}
+arts:
+  # hers: what is in it, the month, and a small picture, on a schoolroom label
+  hers:
+    size: [58, 40]
+    ground: cream
+    edges: [{ink: navy, in: 1.6, wide: .7, corner: 4, hollowed: true}, {ink: navy, in: 2.9, wide: .25, corner: 3.6, hollowed: true}]
+    puts: [{drawing: "$", at: [29, 27], size: 19}]
+    lines: [{words: "$1", font: hand, ink: navy, at: [29, 10.5], high: 6.6, slope: 1.6, most: 48}, {words: "$2", font: hand, ink: navy, at: [45.5, 31], high: 3.4, slope: 5, most: 13}]
+  # the same, on a strip for a narrow jar
+  hers-tall:
+    size: [40, 56]
+    ground: cream
+    edges: [{ink: navy, in: 1.6, wide: .7, corner: 4, hollowed: true}]
+    puts: [{drawing: "$", at: [20, 37], size: 26}]
+    lines: [{words: "$1", font: hand, ink: navy, at: [20, 14], high: 6, slope: 2, most: 33}, {words: "$2", font: hand, ink: navy, at: [20, 6.5], high: 3.4, slope: 2, most: 28}]
+  # a tie-on card: writing and nothing else
+  card:
+    size: [46, 28]
+    ground: buff
+    edges: [{ink: soot, in: 1.4, wide: .3, corner: 3}]
+    lines: [{words: "$1", font: hand, ink: soot, at: [23, 13], high: 7, slope: 1, most: 38}, {words: "$2", font: hand, ink: soot, at: [23, 5], high: 3.2, slope: 1, most: 30}]
+  yuzu:
+    size: [58, 40]
+    ground: white
+    edges: [{ink: moss, in: 1.6, wide: .9, corner: 2}]
+    puts: [{drawing: yuzu, at: [15, 20], size: 22}, {drawing: yuzu-kana, at: [39, 27], size: 19}]
+    lines: [{words: "$1", font: hand, ink: bottle, at: [38, 9], high: 6, slope: 2, most: 28}]
+  kimchi:
+    size: [70, 46]
+    ground: buff
+    edges: [{ink: red, in: 1.5, wide: 1.1, corner: 2}]
+    puts: [{drawing: kimchi-hangul, at: [27, 26], size: 30}, {drawing: chilli, at: [54, 27], size: 24}]
+    lines: [{words: "$1", font: hand, ink: soot, at: [35, 5], high: 4.4, slope: 1, most: 54}]
+  # printed, for what a fishmonger puts up in glass
+  fish-glass:
+    size: [64, 46]
+    ground: white
+    edges: [{ink: navy, in: 1.4, wide: 1.2, corner: 3}, {ink: gold, in: 3, wide: .3, corner: 2}]
+    puts: [{drawing: "$", at: [32, 27], size: 46}]
+    lines: [{words: "$1", font: go-bold, ink: navy, at: [32, 9], high: 6.2, space: .12, most: 54}, {words: "$2", font: go-italic, ink: oxblood, at: [32, 38.5], high: 2.8, space: .06, most: 50}]
+  # lids of tins, seen from over them
+  sardine-lid:
+    size: [100, 55]
+    ground: navy
+    edges: [{ink: yellow, in: 5, corner: 12, filled: true}, {ink: red, in: 7, wide: .9, corner: 10}]
+    puts: [{drawing: sardine, at: [46, 38], size: 46, turn: 4}, {drawing: sardine, at: [55, 31.5], size: 46, turn: 0}, {drawing: sardine, at: [46, 25.5], size: 46, turn: -4}]
+    lines: [{words: SARDINES, font: go-bold, ink: red, at: [50, 9.6], high: 5.2, space: .28, most: 78}]
+  sardine-side:
+    size: [60, 21]
+    tiled: true
+    ground: navy
+    puts: [{drawing: stars, at: [3, 10.5], size: 5}, {drawing: stars, at: [57, 10.5], size: 5}]
+    lines: [{words: SARDINES, font: go-bold, ink: yellow, at: [30, 9.4], high: 6.4, space: .14, most: 46}, {words: in olive oil, font: go-italic, ink: cream, at: [30, 3.4], high: 2.8, most: 40}]
+  trout-lid:
+    size: [100, 71]
+    ground: bottle
+    edges: [{ink: cream, in: 6, corner: 24, filled: true}, {ink: bottle, in: 8, wide: .8, corner: 22}]
+    puts: [{drawing: waves, at: [36, 17.5], size: 28}, {drawing: waves, at: [64, 17.5], size: 28}, {drawing: trout, at: [50, 36], size: 60, turn: 5}]
+    lines: [{words: FOREL, font: go-bold, ink: bottle, at: [50, 54], high: 7, space: .3, most: 60}]
+  trout-side:
+    size: [52, 14]
+    tiled: true
+    ground: bottle
+    lines: [{words: FOREL, font: go-bold, ink: cream, at: [26, 6], high: 5.2, space: .3}, {words: gerookt over beuken, font: go-italic, ink: lime, at: [26, 1.8], high: 2.2}]
+  ventresca-lid:
+    size: [107, 56]
+    ground: gold
+    edges: [{ink: cream, in: 4, oval: true, filled: true}, {ink: navy, in: 6.5, wide: .8, oval: true}]
+    puts: [{drawing: tuna, at: [53.5, 33], size: 42, turn: 3}]
+    lines: [{words: VENTRESCA, font: go-bold, ink: navy, at: [53.5, 10.5], high: 6, space: .2, most: 62}]
+  ventresca-side:
+    size: [66, 13]
+    tiled: true
+    ground: gold
+    puts: [{drawing: tuna, at: [7, 6.5], size: 12}]
+    lines: [{words: VENTRESCA, font: go-bold, ink: navy, at: [38, 4], high: 5.4, space: .12, most: 46}]
+  paling-lid:
+    size: [188, 52]
+    ground: oxblood
+    edges: [{ink: buff, in: 4.5, corner: 21, filled: true}, {ink: oxblood, in: 6.5, wide: .8, corner: 19}]
+    puts: [{drawing: eel, at: [40, 26], size: 42}, {drawing: eel, at: [148, 26], size: 42, mirror: true}]
+    lines: [{words: PALING, font: go-bold, ink: oxblood, at: [94, 24], high: 9, space: .2, most: 56}, {words: gerookt, font: go-italic, ink: brown, at: [94, 14.5], high: 4, most: 40}]
+  paling-side:
+    size: [64, 17]
+    tiled: true
+    ground: oxblood
+    puts: [{drawing: eel, at: [9, 8.5], size: 15}]
+    lines: [{words: PALING, font: go-bold, ink: buff, at: [38, 5.4], high: 6.6, space: .2, most: 44}]
+  salmon-side:
+    size: [89, 42]
+    tiled: true
+    ground: salmon
+    edges: [{ink: white, in: 4, oval: true, filled: true}, {ink: navy, in: 5.2, wide: .7, oval: true}]
+    puts: [{drawing: salmon, at: [44.5, 26], size: 38, turn: 6}]
+    lines: [{words: ZALM, font: go-bold, ink: navy, at: [44.5, 8], high: 6.2, space: .3, most: 40}]
+  salmon-lid:
+    size: [80, 80]
+    ground: navy
+    edges: [{ink: salmon, in: 3, wide: 1.2, oval: true}]
+    puts: [{drawing: salmon, at: [40, 42], size: 58, turn: 12}]
+    lines: [{words: ZALM, font: go-bold, ink: salmon, at: [40, 18], high: 8, space: .3, most: 50}]
+  caviar-lid:
+    size: [107, 107]
+    ground: cobalt
+    edges: [{ink: gold, in: 6, wide: 1.6, oval: true}, {ink: gold, in: 9, wide: .4, oval: true}]
+    puts: [{drawing: roe, at: [53.5, 63], size: 46}]
+    lines: [{words: KAVIAAR, font: go-bold, ink: gold, at: [53.5, 27], high: 9, space: .16, most: 68}]
+  caviar-side:
+    size: [70, 25]
+    tiled: true
+    ground: cobalt
+    lines: [{words: KAVIAAR, font: go-bold, ink: gold, at: [35, 9.4], high: 7, space: .22, most: 56}]
+  tobacco:
+    size: [141, 78]
+    tiled: true
+    ground: cream
+    edges: [{ink: oxblood, in: 3, wide: 1.2, corner: 6, hollowed: true}]
+    puts: [{drawing: tobacco, at: [35, 39], size: 48}]
+    lines: [{words: "$1", font: go-bold, ink: oxblood, at: [97, 40], high: 13, space: .12, most: 68}, {words: "$2", font: hand, ink: soot, at: [97, 20], high: 9, slope: 1, most: 70}]
+  # a crock's blue, which is brushed on before the salt goes in
+  crock:
+    size: [118, 96]
+    tiled: true
+    ground: clay
+    puts: [{drawing: sprig, at: [59, 58], size: 50}, {drawing: sprig, at: [28, 46], size: 26, turn: 34}, {drawing: sprig, at: [90, 46], size: 26, turn: -34}]
+    lines: [{words: "$1", font: hand, ink: cobalt, at: [59, 10], high: 13, most: 100}]
+  # a keg's head, painted white, with its fish
+  keg:
+    size: [190, 190]
+    ground: white
+    edges: [{ink: cobalt, in: 7, wide: 3, oval: true}]
+    puts: [{drawing: herring, at: [95, 112], size: 126}]
+    lines: [{words: HARING, font: go-bold, ink: cobalt, at: [95, 58], high: 21, space: .12, most: 128}, {words: maatjes, font: go-italic, ink: red, at: [95, 34], high: 10, most: 90}]
+  # gold on black
+  unagi-lid:
+    size: [190, 130]
+    ground: lacquer
+    edges: [{ink: gold, in: 5, wide: .5, corner: 6}]
+    puts: [{drawing: unagi, at: [62, 74], size: 88}, {drawing: waves, at: [148, 30], size: 62}]
+  unagi-side:
+    size: [120, 26]
+    tiled: true
+    ground: lacquer
+    puts: [{drawing: waves, at: [15, 11], size: 30}, {drawing: waves, at: [45, 11], size: 30}, {drawing: waves, at: [75, 11], size: 30}, {drawing: waves, at: [105, 11], size: 30}]
+  # stencils: their white is the cloth or the wood. They are laid out small and
+  # brushed on as big as the thing has room for
+  sack:
+    size: [108, 19]
+    ground: white
+    lines: [{words: "$1", font: go-bold, ink: soot, at: [40, 3.4], high: 12, space: .16, most: 74}, {words: "$2", font: go-bold, ink: soot, at: [92, 5], high: 6, space: .1, most: 28}]
+  sack-top:
+    size: [108, 54]
+    ground: white
+    puts: [{drawing: "$", at: [20, 27], size: 36}]
+    lines: [{words: "$1", font: go-bold, ink: soot, at: [73, 26], high: 14, space: .14, most: 66}, {words: "$2", font: go-bold, ink: soot, at: [73, 10], high: 8, space: .1, most: 60}]
+  case:
+    size: [100, 39]
+    ground: white
+    puts: [{drawing: "$", at: [15, 20], size: 25}]
+    lines: [{words: "$1", font: go-bold, ink: soot, at: [64, 20], high: 11, space: .12, most: 68}, {words: "$2", font: go-bold, ink: oxblood, at: [64, 7], high: 6, space: .1, most: 60}]
+  # a cask's head, painted
+  cask:
+    size: [120, 120]
+    ground: white
+    edges: [{ink: oxblood, in: 4, wide: 2, oval: true}]
+    puts: [{drawing: "$", at: [60, 78], size: 46}]
+    lines: [{words: "$1", font: go-bold, ink: soot, at: [60, 36], high: 13, space: .14, most: 88}, {words: "$2", font: go-bold, ink: oxblood, at: [60, 21], high: 7, space: .1, most: 60}]
+  # pasted on a crate of fruit
+  fruit:
+    size: [93, 55]
+    ground: navy
+    edges: [{ink: cream, in: 2.4, wide: 1, corner: 2}]
+    puts: [{drawing: "$", at: [22, 30], size: 34}, {drawing: "$", at: [38, 14], size: 17, turn: 14}]
+    lines: [{words: "$1", font: go-bold, ink: yellow, at: [65.5, 28], high: 8, space: .1, most: 46}, {words: "$2", font: go-italic, ink: cream, at: [68, 14], high: 5, most: 36}]
+  # the stores book, both its pages
+  ledger:
+    size: [126, 90]
+    ground: cream
+    puts: [{drawing: ruling, at: [31, 41], size: 58}, {drawing: ruling, at: [95, 41], size: 58}]
+    lines:
+      - {words: stores, font: hand, ink: navy, at: [30, 79], high: 5, slope: 1.4}
+      - {words: day 3, font: hand, ink: navy, at: [98, 79], high: 4, slope: 1}
+      - {words: flour, font: hand, ink: navy, at: [14, 65], high: 3.2, slope: .8}
+      - {words: "45", font: hand, ink: navy, at: [52, 65], high: 3.2}
+      - {words: beans, font: hand, ink: navy, at: [14, 60.4], high: 3.2, slope: .8}
+      - {words: "9", font: hand, ink: navy, at: [52, 60.4], high: 3.2}
+      - {words: "coffee, green", font: hand, ink: navy, at: [22, 55.8], high: 3.2, slope: .6}
+      - {words: "2", font: hand, ink: navy, at: [52, 55.8], high: 3.2}
+      - {words: hams, font: hand, ink: navy, at: [14, 51.1], high: 3.2, slope: .8}
+      - {words: "24", font: hand, ink: navy, at: [52, 51.1], high: 3.2}
+      - {words: eggs, font: hand, ink: navy, at: [13.5, 46.5], high: 3.2, slope: .8}
+      - {words: "1416", font: hand, ink: navy, at: [53, 46.5], high: 3.2}
+      - {words: oranges, font: hand, ink: navy, at: [16, 41.8], high: 3.2, slope: .8}
+      - {words: "3 crates", font: hand, ink: navy, at: [51, 41.8], high: 2.8, most: 13}
+      - {words: "sardines, more", font: hand, ink: red, at: [82, 65], high: 3.2, slope: .8}
+      - {words: "dogs' biscuit", font: hand, ink: navy, at: [82, 60.4], high: 3.2, slope: .8}
+      - {words: "8", font: hand, ink: navy, at: [116, 60.4], high: 3.2}
+      - {words: "one missing", font: hand, ink: navy, at: [84, 55.8], high: 3.2, slope: .8}
+      - {words: beer, font: hand, ink: navy, at: [76, 51.1], high: 3.2, slope: .8}
+      - {words: "16", font: hand, ink: navy, at: [116, 51.1], high: 3.2}
+      - {words: "rye, always", font: hand, ink: navy, at: [83, 46.5], high: 3.2, slope: .8}
+      - {words: "10", font: hand, ink: navy, at: [116, 46.5], high: 3.2}
+  # a depth, or a room's air as the depth it would hold off: once round is
+  # sixty metres. And air in a bottle, which is once round for 240 bar
+  depth-dial:
+    size: [100, 100]
+    ground: white
+    edges: [{ink: soot, in: .6, wide: .8, oval: true}]
+    puts: [{drawing: ticks, at: [50, 50], size: 97}]
+    lines:
+      - {words: "$1", font: go-bold, ink: oxblood, at: [50, 64], high: 8, space: .12, most: 50}
+      - {words: metres, font: go-italic, ink: soot, at: [50, 28], high: 5}
+      - {words: "0", font: go-medium, ink: soot, at: [50, 81], high: 6}
+      - {words: "5", font: go-medium, ink: soot, at: [67, 76.5], high: 6}
+      - {words: "10", font: go-medium, ink: soot, at: [79, 64], high: 6}
+      - {words: "15", font: go-medium, ink: soot, at: [83, 47], high: 6}
+      - {words: "20", font: go-medium, ink: soot, at: [79, 30], high: 6}
+      - {words: "25", font: go-medium, ink: soot, at: [67, 17.5], high: 6}
+      - {words: "30", font: go-medium, ink: soot, at: [50, 12.5], high: 6}
+      - {words: "35", font: go-medium, ink: soot, at: [33, 17.5], high: 6}
+      - {words: "40", font: go-medium, ink: soot, at: [21, 30], high: 6}
+      - {words: "45", font: go-medium, ink: soot, at: [17, 47], high: 6}
+      - {words: "50", font: go-medium, ink: soot, at: [21, 64], high: 6}
+      - {words: "55", font: go-medium, ink: soot, at: [33, 76.5], high: 6}
+  bar-dial:
+    size: [60, 60]
+    ground: white
+    edges: [{ink: soot, in: .4, wide: .5, oval: true}]
+    puts: [{drawing: ticks, at: [30, 30], size: 58}]
+    lines:
+      - {words: "$1", font: go-bold, ink: oxblood, at: [30, 38], high: 5, space: .1, most: 34}
+      - {words: bar, font: go-italic, ink: soot, at: [30, 16], high: 3.4}
+      - {words: "0", font: go-medium, ink: soot, at: [30, 48.5], high: 3.8}
+      - {words: "60", font: go-medium, ink: soot, at: [49, 28.2], high: 3.8}
+      - {words: "120", font: go-medium, ink: soot, at: [30, 7.6], high: 3.8}
+      - {words: "180", font: go-medium, ink: soot, at: [12, 28.2], high: 3.8}
+  # chalk, on slate
+  last-dive:
+    size: [132, 96]
+    ground: steel
+    lines:
+      - {words: last dive, font: hand, ink: white, at: [36, 80], high: 8, slope: 1.5}
+      - {words: down 14.10, font: hand, ink: white, at: [36, 65], high: 6.2, slope: .8}
+      - {words: up 14.52, font: hand, ink: white, at: [94, 66], high: 6.2, slope: .6}
+      - {words: 18 metres, font: hand, ink: white, at: [35, 51.5], high: 6.2, slope: 1}
+      - {words: "water 7, and clear", font: hand, ink: white, at: [90, 52], high: 5.6, slope: .8, most: 72}
+      - {words: "two in, one on the line", font: hand, ink: white, at: [50, 37.5], high: 6, slope: .7, most: 92}
+      - {words: "one octopus, not to be moved", font: hand, ink: lemon, at: [62, 24], high: 6, slope: .7, most: 116}
+      - {words: "all back. cocoa", font: hand, ink: white, at: [40, 9.5], high: 6.2, slope: 1.1, most: 76}
+  # for bottles: what it is, and no house
+  wine:
+    size: [84, 72]
+    ground: cream
+    edges: [{ink: soot, in: 2, wide: .4, corner: 1}, {ink: gold, in: 3.2, wide: .8, corner: 1}]
+    puts: [{drawing: stars, at: [42, 55], size: 14}]
+    lines: [{words: "$1", font: go-medium, ink: soot, at: [42, 32], high: 7, space: .16, most: 70}, {words: "$2", font: go-italic, ink: oxblood, at: [42, 19], high: 4, most: 60}]
+  mead:
+    size: [84, 74]
+    ground: white
+    edges: [{ink: gold, in: 1.5, wide: 1, oval: true}]
+    puts: [{drawing: "$", at: [42, 50], size: 32}]
+    lines: [{words: "$1", font: hand, ink: oxblood, at: [42, 20], high: 10, slope: 1, most: 56}]

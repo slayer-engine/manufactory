@@ -110,14 +110,14 @@ var stageDays = map[string]struct {
 // and every point of its stalk's foot under it, though the ground rises
 // steeply both ways.
 //
-//	tests: field
-//	behaviour: every foot stands in the slope
+//	tests: Laid.Plants, Laid.Feet, Laid.Places
+//	behaviour: at every stage plants on a slope stand on the ground, with their feet below it
 //	ft:id=manufacture.field.every_foot_stands_in_the_slope
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestEveryFootStandsInTheSlope(t *testing.T) {
 	for stage, day := range stageDays {
 		laid := lay(t, testField(t, day.month, day.day), slope(t))
@@ -143,14 +143,14 @@ func TestEveryFootStandsInTheSlope(t *testing.T) {
 // The same field on the same ground lays the same plants in the same
 // places; another seed lays others.
 //
-//	tests: field
-//	behaviour: the same field lays the same
+//	tests: Laid.Places, Laid.Feet, Laid.Levels
+//	behaviour: a field laid twice stands the same, and another seed puts plants elsewhere
 //	ft:id=manufacture.field.the_same_field_lays_the_same
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestTheSameFieldLaysTheSame(t *testing.T) {
 	field := testField(t, time.July, 30)
 	one, again := lay(t, field, slope(t)), lay(t, field, slope(t))
@@ -170,14 +170,14 @@ func TestTheSameFieldLaysTheSame(t *testing.T) {
 // that came up say, every one inside its outline, a triangle's as well as
 // a rectangle's.
 //
-//	tests: field
-//	behaviour: plants stand in their rows inside the outline
+//	tests: Area, Laid.Plants, Laid.Places
+//	behaviour: the plant count matches area over row spacing, and all stay inside a triangular field
 //	ft:id=manufacture.field.plants_stand_in_their_rows_inside_the_outline
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestPlantsStandInTheirRowsInsideTheOutline(t *testing.T) {
 	field := testField(t, time.July, 10)
 	laid := lay(t, field, slope(t))
@@ -198,14 +198,14 @@ func TestPlantsStandInTheirRowsInsideTheOutline(t *testing.T) {
 // A field's plants are drawn at each level by their distance from the
 // eye: some at demo near it, some at quick, and the rest at hull.
 //
-//	tests: field
-//	behaviour: plants are drawn by their distance
+//	tests: Laid.Levels, Laid.Plants
+//	behaviour: a field uses every detail level by distance, and all demo when every plant is near
 //	ft:id=manufacture.field.plants_are_drawn_by_their_distance
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestPlantsAreDrawnByTheirDistance(t *testing.T) {
 	laid := lay(t, testField(t, time.July, 30), slope(t))
 	levels, total := laid.Levels(), 0
@@ -229,14 +229,14 @@ func TestPlantsAreDrawnByTheirDistance(t *testing.T) {
 // Anti: a bare field stands nothing and asks the ground nothing: its
 // ground is a mock told to expect no question.
 //
-//	tests: field
-//	behaviour: a bare field stands nothing
+//	tests: Laid.Plants, Laid.Feet
+//	behaviour: in May a bare field stands no plants, no feet and no groups
 //	ft:id=manufacture.field.a_bare_field_stands_nothing
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestABareFieldStandsNothing(t *testing.T) {
 	ground := mocks.NewMockGround(gomock.NewController(t))
 	laid := lay(t, testField(t, time.May, 5), ground)
@@ -253,14 +253,14 @@ func TestABareFieldStandsNothing(t *testing.T) {
 
 // Anti: where there is no ground there is no plant.
 //
-//	tests: field
-//	behaviour: no ground stands no plant
+//	tests: Laid.Plants
+//	behaviour: where there is no ground under them, no plants are stood
 //	ft:id=manufacture.field.no_ground_stands_no_plant
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestNoGroundStandsNoPlant(t *testing.T) {
 	ground := mocks.NewMockGround(gomock.NewController(t))
 	ground.EXPECT().Under(gomock.Any(), gomock.Any()).
@@ -274,14 +274,14 @@ func TestNoGroundStandsNoPlant(t *testing.T) {
 // fills times its places along it, and an outline's area is the ground it
 // holds.
 //
-//	tests: field
-//	behaviour: places counts the walk
+//	tests: Places, Area
+//	behaviour: a rectangle walked at unit rows and spacing has 55 places and 40 square metres
 //	ft:id=manufacture.field.places_counts_the_walk
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestPlacesCountsTheWalk(t *testing.T) {
 	box := [][2]float64{{0, 0}, {walkWide, 0}, {walkWide, walkDeep},
 		{0, walkDeep}}
@@ -298,14 +298,14 @@ func TestPlacesCountsTheWalk(t *testing.T) {
 // rows, rows no distance apart, or a far nearer than its near is refused,
 // and asks the ground nothing.
 //
-//	tests: field
-//	behaviour: a field that cannot be laid is refused
+//	tests: Lay, Places
+//	behaviour: a field past the plant cap, with two corners or no rows, spacing or way is refused with ErrField
 //	ft:id=manufacture.field.a_field_that_cannot_be_laid_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestAFieldThatCannotBeLaidIsRefused(t *testing.T) {
 	for name, spoil := range map[string]func(*cereals.Field){
 		"past the cap": func(field *cereals.Field) {

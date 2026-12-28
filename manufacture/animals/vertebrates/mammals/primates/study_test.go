@@ -14,14 +14,14 @@ import (
 // TestStudyMakesSkinEyesAndGroom checks that the neutral study is a skin,
 // two eyes and fibres, and that it keeps the pose it stands in.
 //
-//	tests: study
-//	behaviour: study makes skin eyes and groom
+//	tests: Study.Make
+//	behaviour: the default primate study has a pose and more than the skin and two eyes
 //	ft:id=manufacture.study.study_makes_skin_eyes_and_groom
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestStudyMakesSkinEyesAndGroom(t *testing.T) {
 	made, err := (Study{}).Make(1, Gaze{})
 	if err != nil {
@@ -35,14 +35,14 @@ func TestStudyMakesSkinEyesAndGroom(t *testing.T) {
 // TestBareScalpStudyHasNoFibres is the anti-test of the one above: a bare
 // scalp, and nothing else asked, is the skin and the two eyes only.
 //
-//	tests: study
-//	behaviour: bare scalp study has no fibres
+//	tests: Study.Make
+//	behaviour: a bare-scalp study is three things, the skin and two eyes
 //	ft:id=manufacture.study.bare_scalp_study_has_no_fibres
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestBareScalpStudyHasNoFibres(t *testing.T) {
 	made, err := (Study{BareScalp: true}).Make(1, Gaze{})
 	if err != nil {
@@ -56,14 +56,14 @@ func TestBareScalpStudyHasNoFibres(t *testing.T) {
 // TestStudyExtentGrowsWithTheMediumGroom checks that the medium groom is
 // given more room than the short one, on every side.
 //
-//	tests: study
-//	behaviour: study extent grows with the medium groom
+//	tests: Study.Extent
+//	behaviour: medium scalp hair makes the study wider than short hair on both sides
 //	ft:id=manufacture.study.study_extent_grows_with_the_medium_groom
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestStudyExtentGrowsWithTheMediumGroom(t *testing.T) {
 	short, err := (Study{}).Extent(1)
 	if err != nil {
@@ -81,14 +81,14 @@ func TestStudyExtentGrowsWithTheMediumGroom(t *testing.T) {
 // TestStudyRigPosesTheBody checks that the rig makes the skin and two eyes
 // at a pose, with the frames the bones stand in.
 //
-//	tests: study
-//	behaviour: study rig poses the body
+//	tests: Study.Rig, ReachPose
+//	behaviour: a bare-scalp rig posed to reach gives three things and the bone frames
 //	ft:id=manufacture.study.study_rig_poses_the_body
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestStudyRigPosesTheBody(t *testing.T) {
 	rig, err := (Study{BareScalp: true}).Rig(2)
 	if err != nil {
@@ -103,14 +103,14 @@ func TestStudyRigPosesTheBody(t *testing.T) {
 // TestIrisGazeMakesBothEyes checks that each colour gives a pair of eyes
 // from a seed, and that the eyes look through a study as it is made.
 //
-//	tests: study
-//	behaviour: iris gaze makes both eyes
+//	tests: IrisGaze, Study.Make
+//	behaviour: brown, hazel and blue gazes each make a bare-scalp study of skin and two eyes
 //	ft:id=manufacture.study.iris_gaze_makes_both_eyes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestIrisGazeMakesBothEyes(t *testing.T) {
 	for _, colour := range []ocular.Colour{ocular.Brown, ocular.Hazel, ocular.Blue} {
 		gaze, err := IrisGaze(colour, 3)
@@ -127,14 +127,14 @@ func TestIrisGazeMakesBothEyes(t *testing.T) {
 // TestChestStudiesAreNamedAndDistinct checks the three forms and the nine
 // pigments are all there, and no two of the pigments are the same skin.
 //
-//	tests: study
-//	behaviour: chest studies are named and distinct
+//	tests: ChestForms, ChestMaterials
+//	behaviour: three named chest forms exist, with nine chest pigments that all differ
 //	ft:id=manufacture.study.chest_studies_are_named_and_distinct
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestChestStudiesAreNamedAndDistinct(t *testing.T) {
 	forms := ChestForms()
 	for _, name := range []string{"adult-chest-study-broad", "adult-chest-study-long", "adult-chest-study-asymmetric"} {
@@ -161,14 +161,14 @@ func TestChestStudiesAreNamedAndDistinct(t *testing.T) {
 // TestTheSamePigmentStudyIsCaught is the anti-test of the check above: a
 // study compared with a copy of itself is equal, and with another is not.
 //
-//	tests: study
-//	behaviour: the same pigment study is caught
+//	tests: ChestMaterials
+//	behaviour: a copy of a pigment study compares equal, and another pigment does not
 //	ft:id=manufacture.study.the_same_pigment_study_is_caught
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestTheSamePigmentStudyIsCaught(t *testing.T) {
 	materials := ChestMaterials()
 	one := materials["adult-chest-medium-high-chroma"]
@@ -183,14 +183,14 @@ func TestTheSamePigmentStudyIsCaught(t *testing.T) {
 // TestChestSkinIsOneThing checks that a chest study makes one skin, and
 // that its box has volume.
 //
-//	tests: study
-//	behaviour: chest skin is one thing
+//	tests: ChestForms, ChestStudy.Skin, ChestStudy.Extent
+//	behaviour: the broad chest study's skin is one thing with an extent of some height
 //	ft:id=manufacture.study.chest_skin_is_one_thing
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestChestSkinIsOneThing(t *testing.T) {
 	study := ChestForms()["adult-chest-study-broad"]
 	skin, err := study.Skin(1)
@@ -207,14 +207,14 @@ func TestChestSkinIsOneThing(t *testing.T) {
 // without the scratches, and that the field of freckles is nothing away
 // from the face and arms.
 //
-//	tests: study
-//	behaviour: skin marks need nothing beyond a seed
+//	tests: SkinMarks, freckleRegion.Coverage, blemishRegion.Coverage
+//	behaviour: skin marks need only a seed, and cover nothing far from the body
 //	ft:id=manufacture.study.skin_marks_need_nothing_beyond_a_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestSkinMarksNeedNothingBeyondASeed(t *testing.T) {
 	for _, scarRake := range []bool{false, true} {
 		if _, err := SkinMarks(5, scarRake); err != nil {
@@ -230,14 +230,14 @@ func TestSkinMarksNeedNothingBeyondASeed(t *testing.T) {
 // TestReachClipMovesTheArm checks the clip at its start and at the reach:
 // the skin points are not the same.
 //
-//	tests: study
-//	behaviour: reach clip moves the arm
+//	tests: ReachClip, HumanPose.Points
+//	behaviour: the reach clip's body points differ between the start and the arrival
 //	ft:id=manufacture.study.reach_clip_moves_the_arm
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestReachClipMovesTheArm(t *testing.T) {
 	frame, err := ReachClip(1)
 	if err != nil {

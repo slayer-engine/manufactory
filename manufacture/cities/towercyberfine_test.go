@@ -20,14 +20,14 @@ func cyberPins() Pins {
 
 // TestTheDemoCyberpunkLayerAddsFineGreeblesAndTheQuickOneNone
 //
-//	tests: towercyberfine
-//	behaviour: the demo cyberpunk layer adds fine greebles and the quick one none
+//	tests: NewTower, Tower.Design
+//	behaviour: fine cyberpunk greebles appear at demo but not quick, with four bolt heads to a box
 //	ft:id=manufacture.towercyberfine.the_demo_cyberpunk_layer_adds_fine_greebles_and_the_quick_one_none
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheDemoCyberpunkLayerAddsFineGreeblesAndTheQuickOneNone(
 	t *testing.T) {
 	quickTower := towerOf(t, 3, 0, cyberPins())
@@ -48,14 +48,14 @@ func TestTheDemoCyberpunkLayerAddsFineGreeblesAndTheQuickOneNone(
 
 // TestATowerWithoutTheCyberpunkLayerHasNoFineGreebles
 //
-//	tests: towercyberfine
-//	behaviour: a tower without the cyberpunk layer has no fine greebles
+//	tests: NewTower, Tower.Design
+//	behaviour: a plain curtain tower at the demo level has none of the fine greebles
 //	ft:id=manufacture.towercyberfine.a_tower_without_the_cyberpunk_layer_has_no_fine_greebles
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATowerWithoutTheCyberpunkLayerHasNoFineGreebles(t *testing.T) {
 	demoTower := towerOf(t, 3, 0, plainPins(skinCurtain))
 	demo := counts(drawnTower(t, demoTower,
@@ -70,14 +70,14 @@ func TestATowerWithoutTheCyberpunkLayerHasNoFineGreebles(t *testing.T) {
 
 // TestFineGreeblesAreSteelSoTheWorldRustsThem
 //
-//	tests: towercyberfine
-//	behaviour: fine greebles are steel so the world rusts them
+//	tests: NewTower, Tower.Design
+//	behaviour: air conditioners, ducts and bolted boxes are all of a steel material
 //	ft:id=manufacture.towercyberfine.fine_greebles_are_steel_so_the_world_rusts_them
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestFineGreeblesAreSteelSoTheWorldRustsThem(t *testing.T) {
 	demoTower := towerOf(t, 3, 0, cyberPins())
 	drawn := drawnTower(t, demoTower, "demo", 0)
@@ -92,14 +92,14 @@ func TestFineGreeblesAreSteelSoTheWorldRustsThem(t *testing.T) {
 
 // TestEveryFineGreebleStaysOnItsFace
 //
-//	tests: towercyberfine
-//	behaviour: every fine greeble stays on its face
+//	tests: NewTower, Tower.Design
+//	behaviour: no fine greeble goes below the ground or above the top of the quick tower
 //	ft:id=manufacture.towercyberfine.every_fine_greeble_stays_on_its_face
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryFineGreebleStaysOnItsFace(t *testing.T) {
 	quickTower := towerOf(t, 3, 0, cyberPins())
 	_, outer := boundsOf(drawnTower(t, quickTower,

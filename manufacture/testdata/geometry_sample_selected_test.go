@@ -12,14 +12,14 @@ import (
 
 // TestSphereRecordKeepsRadius
 //
-//	tests: geometry_sample_selected
-//	behaviour: sphere record keeps radius
+//	tests: geometry
+//	behaviour: a unit sphere's geometry record has set bytes, and radius 2 records differently
 //	ft:id=manufacture.geometry_sample_selected.sphere_record_keeps_radius
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSphereRecordKeepsRadius(t *testing.T) {
 	// Fresh shape marker -1, sphere tag 4, IEEE-754 radius 1.0, little endian.
 	want := sha256.Sum256([]byte{
@@ -41,14 +41,14 @@ func TestSphereRecordKeepsRadius(t *testing.T) {
 
 // TestTubeRecordKeepsAllDimensions
 //
-//	tests: geometry_sample_selected
-//	behaviour: tube record keeps all dimensions
+//	tests: geometry
+//	behaviour: a tube's geometry record has set bytes, and changes with radius, thickness or height
 //	ft:id=manufacture.geometry_sample_selected.tube_record_keeps_all_dimensions
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestTubeRecordKeepsAllDimensions(t *testing.T) {
 	// Fresh shape marker, tube tag, then radius 1, thickness 2, height 3.
 	want := sha256.Sum256([]byte{

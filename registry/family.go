@@ -8,6 +8,7 @@ import (
 
 	"github.com/slayer-engine/manufactory/manufacture"
 	"github.com/slayer-engine/manufactory/manufacture/plants/cereals"
+	"github.com/slayer-engine/manufactory/manufacture/plants/citrus"
 )
 
 // familyKinds are the family words a scene says, each with the kind path
@@ -18,6 +19,7 @@ var familyKinds = map[string]string{
 	"bird":     "animals/vertebrates/dinosaurs/theropods/birds",
 	"pinniped": "animals/vertebrates/mammals/pinnipeds",
 	"seasonal": "plants/seasonal",
+	"citrus":   "plants/citrus",
 	"conifer":  "plants/conifers",
 	"cactus":   "plants/cacti",
 	"cereal":   "plants/cereals",
@@ -28,6 +30,7 @@ var familyKinds = map[string]string{
 	"snake":    "animals/vertebrates/reptiles/snakes",
 	"sauropod": "animals/vertebrates/dinosaurs/sauropods",
 	"bovid":    "animals/vertebrates/mammals/bovids",
+	"canid":    "animals/vertebrates/mammals/canids",
 	"fern":     "plants/ferns",
 	"kelp":     "algae/kelp",
 }
@@ -70,7 +73,7 @@ func InFamily(family string) bool {
 func Book(family string) (string, []byte, error) {
 	switch family {
 	case "fish", "bird", "pinniped", "theropod", "squid", "whale", "reptile",
-		"snake", "sauropod", "bovid":
+		"snake", "sauropod", "bovid", "canid":
 		return manufacture.EmbeddedAnimalBook(family)
 	case "seasonal", "conifer", "fern", "cactus":
 		return manufacture.EmbeddedPlantBook(family)
@@ -78,6 +81,8 @@ func Book(family string) (string, []byte, error) {
 		return manufacture.EmbeddedAlgaBook(family)
 	case "cereal":
 		return cereals.BookName, cereals.Embedded(), nil
+	case "citrus":
+		return citrus.BookName, citrus.Embedded(), nil
 	}
 	return "", nil, fmt.Errorf("registry: no book of the family %q", family)
 }

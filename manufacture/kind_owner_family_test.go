@@ -15,14 +15,14 @@ import (
 // says the primates package built it, and that the answer is the package's
 // own import path.
 //
-//	tests: kind_owner_family
-//	behaviour: kind owner names the family package
+//	tests: KindNames, KindOwner
+//	behaviour: every adult human and chest kind is owned by the mammals primates package
 //	ft:id=manufacture.kind_owner_family.kind_owner_names_the_family_package
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestKindOwnerNamesTheFamilyPackage(t *testing.T) {
 	want := packagePath[primates.Human]()
 	if !strings.HasSuffix(want, "/mammals/primates") {
@@ -46,14 +46,14 @@ func TestKindOwnerNamesTheFamilyPackage(t *testing.T) {
 // TestPackageOfFuncIsTheDeclaringPackage checks the owner of the packages
 // that offer functions and no types.
 //
-//	tests: kind_owner_family
-//	behaviour: package of func is the declaring package
+//	tests: packageOfFunc
+//	behaviour: a function's package is where it is declared, pliosaurs or crocodylians
 //	ft:id=manufacture.kind_owner_family.package_of_func_is_the_declaring_package
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestPackageOfFuncIsTheDeclaringPackage(t *testing.T) {
 	if got := packageOfFunc(pliosaurs.NewComposite); !strings.HasSuffix(got, "/reptiles/pliosaurs") {
 		t.Errorf("pliosaurs: %q", got)
@@ -66,14 +66,14 @@ func TestPackageOfFuncIsTheDeclaringPackage(t *testing.T) {
 // TestAnimalKindsNameTheirFamily checks that a kind made from an animal
 // book says the package of its family, species by species.
 //
-//	tests: kind_owner_family
-//	behaviour: animal kinds name their family
+//	tests: kind.Owner
+//	behaviour: orca, squid, three reptiles and the seal each name their own family's package
 //	ft:id=manufacture.kind_owner_family.animal_kinds_name_their_family
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestAnimalKindsNameTheirFamily(t *testing.T) {
 	must := func(row Kind, err error) Kind {
 		t.Helper()
@@ -109,14 +109,14 @@ func TestAnimalKindsNameTheirFamily(t *testing.T) {
 // TestTorsoMakerOwnerIsPrimates checks that the adult torso's row says the
 // primates package built it, both by its maker and through its kind.
 //
-//	tests: kind_owner_family
-//	behaviour: torso maker owner is primates
+//	tests: torsoMaker.owner, AdultTorso, kind.Owner
+//	behaviour: the torso maker and the adult torso kind are owned by primates
 //	ft:id=manufacture.kind_owner_family.torso_maker_owner_is_primates
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestTorsoMakerOwnerIsPrimates(t *testing.T) {
 	want := packagePath[primates.Human]()
 	if got := (torsoMaker{}).owner(); got != want || !strings.HasSuffix(got, "/mammals/primates") {
@@ -134,14 +134,14 @@ func TestTorsoMakerOwnerIsPrimates(t *testing.T) {
 // TestTorsoMakerOwnerIsNotManufacture is the anti-test of the torso's
 // owner: the answer is not the package that only declares the row.
 //
-//	tests: kind_owner_family
-//	behaviour: torso maker owner is not manufacture
+//	tests: torsoMaker.owner
+//	behaviour: the bare torsoMaker answers some package other than the one Kind is declared in
 //	ft:id=manufacture.kind_owner_family.torso_maker_owner_is_not_manufacture
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestTorsoMakerOwnerIsNotManufacture(t *testing.T) {
 	if got := (torsoMaker{}).owner(); got == packagePath[kind]() {
 		t.Errorf("torso maker owner %q is manufacture's own", got)
@@ -153,14 +153,14 @@ func TestTorsoMakerOwnerIsNotManufacture(t *testing.T) {
 // so that the guard on the owner of an animal sees them, and that each
 // names its own family's package.
 //
-//	tests: kind_owner_family
-//	behaviour: the owner guard covers the animals outside the table
+//	tests: familyOf
+//	behaviour: squid, theropod, coral and torso makers are animals not owned by manufacture
 //	ft:id=manufacture.kind_owner_family.the_owner_guard_covers_the_animals_outside_the_table
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestTheOwnerGuardCoversTheAnimalsOutsideTheTable(t *testing.T) {
 	for _, how := range []maker{squidKind{}, theropodKind{}, coralMaker{}, torsoMaker{}} {
 		if got := familyOf(how); got != "animal" {
@@ -177,14 +177,14 @@ func TestTheOwnerGuardCoversTheAnimalsOutsideTheTable(t *testing.T) {
 // called an animal, so that it is the family list that puts a maker under
 // the guard.
 //
-//	tests: kind_owner_family
-//	behaviour: a maker outside the animal family is not guarded
+//	tests: familyOf
+//	behaviour: an unknown maker is of family other and is not held to have a family owner
 //	ft:id=manufacture.kind_owner_family.a_maker_outside_the_animal_family_is_not_guarded
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestAMakerOutsideTheAnimalFamilyIsNotGuarded(t *testing.T) {
 	if got := familyOf(unownedAnimal{}); got != "other" {
 		t.Errorf("a maker nobody knows has the family %q", got)

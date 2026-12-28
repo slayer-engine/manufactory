@@ -28,14 +28,14 @@ func testAtmosphere() Atmosphere {
 
 // TestALayersBoxIsTheGroundWidenedAndTheMistsDepthOverIt
 //
-//	tests: atmosphere
-//	behaviour: a layers box is the ground widened and the mists depth over it
+//	tests: Atmosphere.Extent
+//	behaviour: a mist layer's box widens the ground by 100 a side and runs from 5 to 110 high
 //	ft:id=manufacture.atmosphere.a_layers_box_is_the_ground_widened_and_the_mists_depth_over_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-21
 func TestALayersBoxIsTheGroundWidenedAndTheMistsDepthOverIt(t *testing.T) {
 	box, err := testAtmosphere().Extent()
 	if err != nil {
@@ -49,14 +49,14 @@ func TestALayersBoxIsTheGroundWidenedAndTheMistsDepthOverIt(t *testing.T) {
 
 // TestALevelDeckIsHeldBetweenItsBaseAndItsDepthOverIt
 //
-//	tests: atmosphere
-//	behaviour: a level deck is held between its base and its depth over it
+//	tests: Atmosphere.Extent
+//	behaviour: a level deck based at 200 has a box from 200 to 250 high
 //	ft:id=manufacture.atmosphere.a_level_deck_is_held_between_its_base_and_its_depth_over_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-21
 func TestALevelDeckIsHeldBetweenItsBaseAndItsDepthOverIt(t *testing.T) {
 	deck := testAtmosphere()
 	deck.Level, deck.Base = true, 200
@@ -71,14 +71,14 @@ func TestALevelDeckIsHeldBetweenItsBaseAndItsDepthOverIt(t *testing.T) {
 
 // TestACloudIsHeldBetweenItsTwoHeights
 //
-//	tests: atmosphere
-//	behaviour: a cloud is held between its two heights
+//	tests: Atmosphere.Extent
+//	behaviour: a cloud with base 300 and top 420 has a box between those heights
 //	ft:id=manufacture.atmosphere.a_cloud_is_held_between_its_two_heights
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-21
 func TestACloudIsHeldBetweenItsTwoHeights(t *testing.T) {
 	cloud := testAtmosphere()
 	cloud.Cloud, cloud.CloudBase, cloud.CloudTop = true, 300, 420
@@ -93,14 +93,14 @@ func TestACloudIsHeldBetweenItsTwoHeights(t *testing.T) {
 
 // TestAnAtmosphereOverNoGroundHasNoBox
 //
-//	tests: atmosphere
-//	behaviour: an atmosphere over no ground has no box
+//	tests: Atmosphere.Extent
+//	behaviour: asking the box of an atmosphere over no ground is an error
 //	ft:id=manufacture.atmosphere.an_atmosphere_over_no_ground_has_no_box
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-21
 func TestAnAtmosphereOverNoGroundHasNoBox(t *testing.T) {
 	bare := testAtmosphere()
 	bare.Over = maths.Box{}
@@ -111,14 +111,14 @@ func TestAnAtmosphereOverNoGroundHasNoBox(t *testing.T) {
 
 // TestALayerStagesAsOneVolumeAndOneThinningTowardAMissingThingRefuses
 //
-//	tests: atmosphere
-//	behaviour: a layer stages as one volume and one thinning toward a missing thing refuses
+//	tests: Atmosphere.Staged
+//	behaviour: a layer adds one volume, and one set to thin toward an absent tower adds none
 //	ft:id=manufacture.atmosphere.a_layer_stages_as_one_volume_and_one_thinning_toward_a_missing_thing_refuses
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-21
 func TestALayerStagesAsOneVolumeAndOneThinningTowardAMissingThingRefuses(
 	t *testing.T) {
 	world := thing.NewWorld()
@@ -139,14 +139,14 @@ func TestALayerStagesAsOneVolumeAndOneThinningTowardAMissingThingRefuses(
 
 // TestGasThroughParticlesWithNoExtinctionIsRefused
 //
-//	tests: atmosphere
-//	behaviour: gas through particles with no extinction is refused
+//	tests: Atmosphere.Staged
+//	behaviour: nitrogen in an atmosphere of zero extinction is refused
 //	ft:id=manufacture.atmosphere.gas_through_particles_with_no_extinction_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-21
 func TestGasThroughParticlesWithNoExtinctionIsRefused(t *testing.T) {
 	gassed := testAtmosphere()
 	gassed.Weather.Extinction = 0

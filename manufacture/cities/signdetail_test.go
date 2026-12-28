@@ -40,14 +40,14 @@ func makeOf(design Design) string {
 
 // TestEveryMakeOfEveryKindOfSignTurnsUpAndNoOtherDoes
 //
-//	tests: signdetail
-//	behaviour: every make of every kind of sign turns up and no other does
+//	tests: drawer.options
+//	behaviour: over many seeds each kind of sign comes in every make the culture lists and no other
 //	ft:id=manufacture.signdetail.every_make_of_every_kind_of_sign_turns_up_and_no_other_does
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEveryMakeOfEveryKindOfSignTurnsUpAndNoOtherDoes(t *testing.T) {
 	drawing := drawerOf(t, signCulture, 1)
 	for _, kind := range signKinds {
@@ -74,14 +74,14 @@ func TestEveryMakeOfEveryKindOfSignTurnsUpAndNoOtherDoes(t *testing.T) {
 
 // TestANearSignHasWhatHoldsItAndFeedsItAndAFarOneHasNone
 //
-//	tests: signdetail
-//	behaviour: a near sign has what holds it and feeds it and a far one has none
+//	tests: FreeSign, Design.Rendered
+//	behaviour: a near sign has plates, bolts and, on roof, screen or blade, conduit; at the hull none do
 //	ft:id=manufacture.signdetail.a_near_sign_has_what_holds_it_and_feeds_it_and_a_far_one_has_none
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestANearSignHasWhatHoldsItAndFeedsItAndAFarOneHasNone(t *testing.T) {
 	held := []string{"sign plate", "sign bolt"}
 	fed := map[MountKind]string{MountRoof: "sign conduit",
@@ -111,14 +111,14 @@ func TestANearSignHasWhatHoldsItAndFeedsItAndAFarOneHasNone(t *testing.T) {
 
 // TestTubeLettersStandOffTheirBackingOnPostsAndEndInElectrodes
 //
-//	tests: signdetail
-//	behaviour: tube letters stand off their backing on posts and end in electrodes
+//	tests: FreeSign, Design.Rendered
+//	behaviour: tube signs have a post or more per tube, two electrodes per tube and only finite corners
 //	ft:id=manufacture.signdetail.tube_letters_stand_off_their_backing_on_posts_and_end_in_electrodes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTubeLettersStandOffTheirBackingOnPostsAndEndInElectrodes(t *testing.T) {
 	seen := 0
 	for seed := range Seed(makeSeeds) {
@@ -176,14 +176,14 @@ func distanceToPath(point maths.Vec, path []maths.Vec, closed bool) float64 {
 
 // TestASweptTubeWalksRoundACornerAndCapsAnOpenEnd
 //
-//	tests: signdetail
-//	behaviour: a swept tube walks round a corner and caps an open end
+//	tests: sweep, middle
+//	behaviour: a tube swept round a square has its set triangle count, capped if open, and faces out
 //	ft:id=manufacture.signdetail.a_swept_tube_walks_round_a_corner_and_caps_an_open_end
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestASweptTubeWalksRoundACornerAndCapsAnOpenEnd(t *testing.T) {
 	square := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0),
 		maths.V(1, 1, 0), maths.V(0, 1, 0)}
@@ -212,14 +212,14 @@ func TestASweptTubeWalksRoundACornerAndCapsAnOpenEnd(t *testing.T) {
 
 // TestAnOpenedRingHasItsEndsAGapApartOnItsLongestStep
 //
-//	tests: signdetail
-//	behaviour: an opened ring has its ends a gap apart on its longest step
+//	tests: opened
+//	behaviour: an opened ring's ends are the gap apart on a long side, and a short side bounds the gap
 //	ft:id=manufacture.signdetail.an_opened_ring_has_its_ends_a_gap_apart_on_its_longest_step
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAnOpenedRingHasItsEndsAGapApartOnItsLongestStep(t *testing.T) {
 	ring := []maths.Vec{maths.V(0, 0, 0), maths.V(4, 0, 0), maths.V(4, 1, 0),
 		maths.V(0, 1, 0)}
@@ -246,14 +246,14 @@ func TestAnOpenedRingHasItsEndsAGapApartOnItsLongestStep(t *testing.T) {
 
 // TestABarRunsBetweenItsEndsWhateverWayItPoints
 //
-//	tests: signdetail
-//	behaviour: a bar runs between its ends whatever way it points
+//	tests: strut
+//	behaviour: a strut is as long as the distance between its ends and centred between them, at any angle
 //	ft:id=manufacture.signdetail.a_bar_runs_between_its_ends_whatever_way_it_points
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestABarRunsBetweenItsEndsWhateverWayItPoints(t *testing.T) {
 	steel := &thing.Material{Name: "steel"}
 	for _, ends := range [][2]maths.Vec{
@@ -279,14 +279,14 @@ func TestABarRunsBetweenItsEndsWhateverWayItPoints(t *testing.T) {
 
 // TestWearIsOneThingOfOneKindAndNeverElsewhere
 //
-//	tests: signdetail
-//	behaviour: wear is one thing of one kind and never elsewhere
+//	tests: shareOf, facePlan.dark
+//	behaviour: only the worn kind, on the worn line, goes dark, and an unworn sign has nothing dark
 //	ft:id=manufacture.signdetail.wear_is_one_thing_of_one_kind_and_never_elsewhere
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWearIsOneThingOfOneKindAndNeverElsewhere(t *testing.T) {
 	if shareOf(0, 3) != 0 || shareOf(0.999, 3) != 2 || shareOf(1, 3) != 2 {
 		t.Errorf("shares of three: %d, %d, %d", shareOf(0, 3),
@@ -310,14 +310,14 @@ func TestWearIsOneThingOfOneKindAndNeverElsewhere(t *testing.T) {
 
 // TestAFewSignsAreWornAndAtMostOneThingOnEachIsOut
 //
-//	tests: signdetail
-//	behaviour: a few signs are worn and at most one thing on each is out
+//	tests: FreeSign, Design.Rendered
+//	behaviour: some roof signs but at most three quarters are worn, with no more than one solid part out
 //	ft:id=manufacture.signdetail.a_few_signs_are_worn_and_at_most_one_thing_on_each_is_out
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAFewSignsAreWornAndAtMostOneThingOnEachIsOut(t *testing.T) {
 	worn := 0
 	for seed := range Seed(makeSeeds) {
@@ -344,16 +344,24 @@ func TestAFewSignsAreWornAndAtMostOneThingOnEachIsOut(t *testing.T) {
 
 // TestEveryWordOfEveryTradeSetsInEveryFontASignUses
 //
-//	tests: signdetail
-//	behaviour: every word of every trade sets in every font a sign uses
+//	tests: drawer.options, newLetteredSigner, signer.sets, signer.trade
+//	behaviour: every trade's words are capitals, digits and spaces, and set in all five go fonts
 //	ft:id=manufacture.signdetail.every_word_of_every_trade_sets_in_every_font_a_sign_uses
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEveryWordOfEveryTradeSetsInEveryFontASignUses(t *testing.T) {
-	drawing := drawerOf(t, signCulture, 1)
+	signing, err := newLetteredSigner(1, ConstantLevel("quick"), Lettering{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	drawing := signing.drawing
+	picked := signing.trade(place{}, 0)
+	if len(drawing.options("sign-word-"+picked.Name)) == 0 {
+		t.Fatalf("trade %q has no words", picked.Name)
+	}
 	for _, trade := range drawing.options("sign-trade") {
 		for _, kind := range []string{"word", "short"} {
 			name := "sign-" + kind + "-" + trade.Name
@@ -370,6 +378,9 @@ func TestEveryWordOfEveryTradeSetsInEveryFontASignUses(t *testing.T) {
 				}
 				for _, font := range []string{"go", "go-bold", "go-medium",
 					"go-italic", "go-mono"} {
+					if !signing.sets(font, one.Name) {
+						t.Errorf("%q does not set in %s", one.Name, font)
+					}
 					face, err := typography.Named(font, "")
 					if err != nil {
 						t.Fatal(err)
@@ -386,14 +397,14 @@ func TestEveryWordOfEveryTradeSetsInEveryFontASignUses(t *testing.T) {
 
 // TestAnAwningHasStripesAValanceWithWordsAndLampsUnderIt
 //
-//	tests: signdetail
-//	behaviour: an awning has stripes a valance with words and lamps under it
+//	tests: FreeSign, Design.Rendered
+//	behaviour: a near awning has canopy, valance, ribs, two stays, words and lamps; far off, no ribs or words
 //	ft:id=manufacture.signdetail.an_awning_has_stripes_a_valance_with_words_and_lamps_under_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAnAwningHasStripesAValanceWithWordsAndLampsUnderIt(t *testing.T) {
 	for seed := range Seed(signSeeds) {
 		design, drawn := madeSign(t, MountAwning, seed, "quick")
@@ -413,14 +424,14 @@ func TestAnAwningHasStripesAValanceWithWordsAndLampsUnderIt(t *testing.T) {
 
 // TestSignsOfOneBuildingAreNotAllMadeTheSameWay
 //
-//	tests: signdetail
-//	behaviour: signs of one building are not all made the same way
+//	tests: Design.SignMounts, newSigner, ConstantLevel, signer.hang
+//	behaviour: the signs on a large box are made at least four different ways across the seeds
 //	ft:id=manufacture.signdetail.signs_of_one_building_are_not_all_made_the_same_way
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSignsOfOneBuildingAreNotAllMadeTheSameWay(t *testing.T) {
 	makes := map[string]bool{}
 	mounts, err := boxOf(120, 120, 120).SignMounts()

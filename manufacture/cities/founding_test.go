@@ -33,14 +33,14 @@ func designReach(t *testing.T, design Design) (low, high float64) {
 
 // TestADoorFoundsTheFloorAtTheGroundOutsideIt
 //
-//	tests: founding
-//	behaviour: a door founds the floor at the ground outside it
+//	tests: footingFounded, groundFooting.drop
+//	behaviour: on ground falling to the door, founding at it drops the floor to the front's height
 //	ft:id=manufacture.founding.a_door_founds_the_floor_at_the_ground_outside_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestADoorFoundsTheFloorAtTheGroundOutsideIt(t *testing.T) {
 	footprint := rect{0, 0, footWidth, footDepth}
 	falling := incline(0, -fallToDoor)
@@ -65,14 +65,14 @@ func TestADoorFoundsTheFloorAtTheGroundOutsideIt(t *testing.T) {
 
 // TestOnGroundThatRisesToTheDoorTheTwoFoundationsAreTheSame
 //
-//	tests: founding
-//	behaviour: on ground that rises to the door the two foundations are the same
+//	tests: footingFounded
+//	behaviour: on ground rising to the door, founding at the door equals founding at the highest
 //	ft:id=manufacture.founding.on_ground_that_rises_to_the_door_the_two_foundations_are_the_same
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestOnGroundThatRisesToTheDoorTheTwoFoundationsAreTheSame(t *testing.T) {
 	footprint := rect{0, 0, footWidth, footDepth}
 	rising := incline(0, fallToDoor)
@@ -86,14 +86,14 @@ func TestOnGroundThatRisesToTheDoorTheTwoFoundationsAreTheSame(t *testing.T) {
 
 // TestFootingOnIsTheHighestFoundingAndNothingElse
 //
-//	tests: founding
-//	behaviour: footing on is the highest founding and nothing else
+//	tests: footingOn, footingFounded
+//	behaviour: footingOn gives the same footing as founding at the highest ground
 //	ft:id=manufacture.founding.footing_on_is_the_highest_founding_and_nothing_else
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestFootingOnIsTheHighestFoundingAndNothingElse(t *testing.T) {
 	footprint := rect{0, 0, footWidth, footDepth}
 	ground := incline(0.1, -fallToDoor)
@@ -110,14 +110,14 @@ func TestFootingOnIsTheHighestFoundingAndNothingElse(t *testing.T) {
 
 // TestATerraceFoundedAtItsDoorsStandsLowerWhereTheGroundFallsToThem
 //
-//	tests: founding
-//	behaviour: a terrace founded at its doors stands lower where the ground falls to them
+//	tests: TerraceFounded, terraceAtDetail
+//	behaviour: over falling ground, founding at the doors tops out over 1 below founding at the highest
 //	ft:id=manufacture.founding.a_terrace_founded_at_its_doors_stands_lower_where_the_ground_falls_to_them
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestATerraceFoundedAtItsDoorsStandsLowerWhereTheGroundFallsToThem(t *testing.T) {
 	ground := incline(0, -fallToDoor)
 	highest, err := TerraceFounded("portofino", 3, ground, "", FoundHighest)
@@ -148,14 +148,14 @@ func TestATerraceFoundedAtItsDoorsStandsLowerWhereTheGroundFallsToThem(t *testin
 
 // TestATerracesRunIsTheRoomItsPlanTakes
 //
-//	tests: founding
-//	behaviour: a terraces run is the room its plan takes
+//	tests: TerraceRun
+//	behaviour: a terrace run repeats by seed, fits fourteen bays' length and is 10 deep or more
 //	ft:id=manufacture.founding.a_terraces_run_is_the_room_its_plan_takes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestATerracesRunIsTheRoomItsPlanTakes(t *testing.T) {
 	run, err := TerraceRun("portofino", 3)
 	if err != nil {
@@ -176,14 +176,14 @@ func TestATerracesRunIsTheRoomItsPlanTakes(t *testing.T) {
 
 // TestARunOfACultureNoOneKnowsIsRefused
 //
-//	tests: founding
-//	behaviour: a run of a culture no one knows is refused
+//	tests: TerraceRun
+//	behaviour: asking the run of an atlantis terrace is refused
 //	ft:id=manufacture.founding.a_run_of_a_culture_no_one_knows_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestARunOfACultureNoOneKnowsIsRefused(t *testing.T) {
 	if _, err := TerraceRun("atlantis", 3); err == nil {
 		t.Error("the room of a terrace of no culture was given")

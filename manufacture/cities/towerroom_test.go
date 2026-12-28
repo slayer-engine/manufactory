@@ -17,14 +17,14 @@ func useTower(t *testing.T, use Use) []Rendered {
 
 // TestOfficeAndHomeBandsDifferAtNightBehindTheGlass
 //
-//	tests: towerroom
-//	behaviour: office and home bands differ at night behind the glass
+//	tests: NewTower, Tower.Design
+//	behaviour: offices have desks and ceiling lights, homes couches and curtains, and both have lit walls
 //	ft:id=manufacture.towerroom.office_and_home_bands_differ_at_night_behind_the_glass
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestOfficeAndHomeBandsDifferAtNightBehindTheGlass(t *testing.T) {
 	offices, homes := counts(useTower(t, useOffice)),
 		counts(useTower(t, useHome))
@@ -51,14 +51,14 @@ func TestOfficeAndHomeBandsDifferAtNightBehindTheGlass(t *testing.T) {
 // An office has a back wall in front of the core, of the rooms' own
 // colour, which its lamp lights; a home has its own side walls and none.
 //
-//	tests: towerroom
-//	behaviour: an office has a back wall and a home none
+//	tests: NewTower, Tower.Design
+//	behaviour: office floors have back walls and home floors have none
 //	ft:id=manufacture.towerroom.an_office_has_a_back_wall_and_a_home_none
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestAnOfficeHasABackWallAndAHomeNone(t *testing.T) {
 	offices, homes := counts(useTower(t, useOffice)),
 		counts(useTower(t, useHome))
@@ -72,14 +72,14 @@ func TestAnOfficeHasABackWallAndAHomeNone(t *testing.T) {
 // lit wall that stands in for it in an office with no lamp glows.
 // anti-test of TestAnOfficeHasABackWallAndAHomeNone
 //
-//	tests: towerroom
-//	behaviour: an offices back wall does not glow
+//	tests: NewTower, Tower.Design
+//	behaviour: no office back wall is of a glowing material
 //	ft:id=manufacture.towerroom.an_offices_back_wall_does_not_glow
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestAnOfficesBackWallDoesNotGlow(t *testing.T) {
 	for _, wall := range named(useTower(t, useOffice), "back wall") {
 		if wall.Material != nil && wall.Material.Glow.Luminance() > 0 {
@@ -90,14 +90,14 @@ func TestAnOfficesBackWallDoesNotGlow(t *testing.T) {
 
 // TestEveryLampOfARoomIsALightAndOnlyOnALitFloorOrHome
 //
-//	tests: towerroom
-//	behaviour: every lamp of a room is a light and only on a lit floor or home
+//	tests: UseNames
+//	behaviour: each use has lamps that give light, and an office lamp is cooler in colour than a home's
 //	ft:id=manufacture.towerroom.every_lamp_of_a_room_is_a_light_and_only_on_a_lit_floor_or_home
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryLampOfARoomIsALightAndOnlyOnALitFloorOrHome(t *testing.T) {
 	for _, use := range UseNames() {
 		lamps := named(useTower(t, use), "lamp")
@@ -121,14 +121,14 @@ func TestEveryLampOfARoomIsALightAndOnlyOnALitFloorOrHome(t *testing.T) {
 
 // TestTheRoomsAreHollowBehindTheGlassOnlyAtTheDemoLevel
 //
-//	tests: towerroom
-//	behaviour: the rooms are hollow behind the glass only at the demo level
+//	tests: NewTower, Tower.Design
+//	behaviour: only the demo tower has floor slabs, and its body wall sits back inside the glass
 //	ft:id=manufacture.towerroom.the_rooms_are_hollow_behind_the_glass_only_at_the_demo_level
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheRoomsAreHollowBehindTheGlassOnlyAtTheDemoLevel(t *testing.T) {
 	pins := plainPins(skinCurtain)
 	quick := drawnTower(t, towerOf(t, 3, 0, pins), "quick", 0)
@@ -151,14 +151,14 @@ func TestTheRoomsAreHollowBehindTheGlassOnlyAtTheDemoLevel(t *testing.T) {
 
 // TestTheRoomsOfANarrowSegmentAreNeverDeeperThanAShareOfItsPlan
 //
-//	tests: towerroom
-//	behaviour: the rooms of a narrow segment are never deeper than a share of its plan
+//	tests: NewTower, Tower.Design
+//	behaviour: on a tower 8 m wide the rooms leave a core wall no narrower than the depth share allows
 //	ft:id=manufacture.towerroom.the_rooms_of_a_narrow_segment_are_never_deeper_than_a_share_of_its_plan
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheRoomsOfANarrowSegmentAreNeverDeeperThanAShareOfItsPlan(
 	t *testing.T) {
 	pins := plainPins(skinCurtain)

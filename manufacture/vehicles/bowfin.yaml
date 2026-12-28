@@ -5,6 +5,8 @@ trim: [0.12,0.13,0.15]
 mounts:
   installation/engine-fwd: {at: [0,0.0,2.0]}
   installation/engine-aft: {at: [0,0.0,10.0]}
+# A deliberate departure: the real boat had four large main diesels feeding
+# electric motors. Two Detroit Diesel displays stand in for them.
 power-units:
   - {kind: detroit-diesel-8v-71-power-unit, count: 2}
 bays:
@@ -63,12 +65,12 @@ parts:
   - name: surfaces/rudder
     shape: foil
     panels: {along: 2, around: 8}
-    at: [0,-0.40,0]
-    turn-deg: [0,0,90]
+    at: [0,-0.90,0]
+    turn-deg: [0,0,-90]
     finish: trim
     sections:
-      - [0,0,41.5,3.80,0.30]
-      - [2.90,0,42.5,2.40,0.20]
+      - [0,0,44.7,2.60,0.30]
+      - [2.60,0,45.0,1.90,0.20]
   - name: propulsion/screw
     shape: duct
     at: [1.65,-0.80,44.2]

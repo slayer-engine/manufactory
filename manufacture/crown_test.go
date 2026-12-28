@@ -12,14 +12,14 @@ import (
 // A branch can have correct needles yet leave a whole tree nearly bare.
 // Shoot rays across the foliage bounds from three sides, excluding lighting.
 //
-//	tests: crown
-//	behaviour: crown foliage coverage
+//	tests: MakeWithComplexity
+//	behaviour: redwood leaves stop a tenth of rays from two sides and a quarter from above
 //	ft:id=manufacture.crown.crown_foliage_coverage
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestCrownFoliageCoverage(t *testing.T) {
 	row, err := testKind("coast-redwood")
 	if err != nil {

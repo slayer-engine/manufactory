@@ -11,14 +11,14 @@ import (
 
 // TestQuadAreaFloorKeepsItsExactGeometricEndpoint
 //
-//	tests: a_quad_area_contracts
-//	behaviour: quad area floor keeps its exact geometric endpoint
+//	tests: quad
+//	behaviour: a rectangle of area at or under 1e-14 gets no faces, and one just above gets two
 //	ft:id=manufacture.a_quad_area_contracts.quad_area_floor_keeps_its_exact_geometric_endpoint
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestQuadAreaFloorKeepsItsExactGeometricEndpoint(t *testing.T) {
 	// A unit-height rectangle's triangle cross-product has magnitude
 	// equal to its width. These are real positive-area inputs at either

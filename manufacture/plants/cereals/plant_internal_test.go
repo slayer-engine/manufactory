@@ -44,14 +44,14 @@ const (
 // twists about its midrib by its tip as far as its roll, some of them by
 // more than half the profile's.
 //
-//	tests: plant_internal
-//	behaviour: leaves arch over and twist
+//	tests: maker.stalkOf, maker.leafOf, leafShape.angleAt, leafShape.sideAt
+//	behaviour: every maize leaf arches past level by its tip and turns by its roll, some well twisted
 //	ft:id=manufacture.plant_internal.leaves_arch_over_and_twist
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestLeavesArchOverAndTwist(t *testing.T) {
 	making := grownAt(t, carriedMaize(t).On(time.July, 30), Demo)
 	stalk, leaves := making.stalkOf(0), making.profile.Leaves
@@ -124,14 +124,14 @@ func faces(made plant) int {
 
 // A green ear stands up from its node and a ripe one hangs below it.
 //
-//	tests: plant_internal
-//	behaviour: ripe ears hang and green ears stand
+//	tests: Profile.On, maker.plant, Profile.nodeAt, maker.dried
+//	behaviour: a ripe ear's husk hangs below its node, and a tasselled plant's stands above it
 //	ft:id=manufacture.plant_internal.ripe_ears_hang_and_green_ears_stand
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestRipeEarsHangAndGreenEarsStand(t *testing.T) {
 	profile := carriedMaize(t)
 	for name, growth := range map[string]Growth{
@@ -156,14 +156,14 @@ func TestRipeEarsHangAndGreenEarsStand(t *testing.T) {
 // with the profile's spikelets at demo, a share of them at quick; anti: a
 // hull's tassel bears none.
 //
-//	tests: plant_internal
-//	behaviour: tassels are beaded with spikelets
+//	tests: Profile.On, maker.spikelet, maker.plant
+//	behaviour: spikelets add as many faces to a tassel as the level's count asks, none on a hull
 //	ft:id=manufacture.plant_internal.tassels_are_beaded_with_spikelets
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestTasselsAreBeadedWithSpikelets(t *testing.T) {
 	growth := carriedMaize(t).On(time.July, 30)
 	for _, level := range []int{Demo, Quick, Hull} {
@@ -192,14 +192,14 @@ func TestTasselsAreBeadedWithSpikelets(t *testing.T) {
 // with no flags the husk ends there; a ripe ear hangs on its shank, past
 // both.
 //
-//	tests: plant_internal
-//	behaviour: a green ear hugs its stalk and a ripe one hangs on its shank
+//	tests: Profile.On
+//	behaviour: a green husk stays near its node, its flags reaching a little past, and a ripe one farther
 //	ft:id=manufacture.plant_internal.a_green_ear_hugs_its_stalk_and_a_ripe_one_hangs_on_its_shank
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestAGreenEarHugsItsStalkAndARipeOneHangsOnItsShank(t *testing.T) {
 	profile := carriedMaize(t)
 	ears := profile.Ears
@@ -245,14 +245,14 @@ func farthestFromTheEarsNode(making maker) float64 {
 // Every silk the profile says is drawn at demo and half of them at quick;
 // anti: a hull draws none.
 //
-//	tests: plant_internal
-//	behaviour: silks are drawn as the profile says
+//	tests: maker.plant, arc, tube
+//	behaviour: a demo ear draws all its silks, a quick one half and a hull none
 //	ft:id=manufacture.plant_internal.silks_are_drawn_as_the_profile_says
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestSilksAreDrawnAsTheProfileSays(t *testing.T) {
 	growth := carriedMaize(t).On(time.July, 30)
 	for level, share := range map[int]float64{Demo: whole, Quick: half,
@@ -280,14 +280,14 @@ func TestSilksAreDrawnAsTheProfileSays(t *testing.T) {
 // when splayed past straight down. Anti: an ear with many flags splayed
 // as far as a profile may say makes one too.
 //
-//	tests: plant_internal
-//	behaviour: every plant makes a mesh
+//	tests: Profile.On
+//	behaviour: every skin with area, at four months, all levels and several seeds, makes a mesh
 //	ft:id=manufacture.plant_internal.every_plant_makes_a_mesh
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestEveryPlantMakesAMesh(t *testing.T) {
 	splayed := carriedMaize(t)
 	splayed.Ears.Flags, splayed.Ears.FlagSpread = manyFlags, mostAngle
@@ -327,14 +327,14 @@ func meshesOf(t *testing.T, making maker, variant int) {
 // A seedling shows a few leaves and stands a hand high, and has no
 // tassel and no ear.
 //
-//	tests: plant_internal
-//	behaviour: a seedling is small
+//	tests: maker.stalkOf, maker.plant
+//	behaviour: a seedling is short with few leaves and has no tassel, husk or silk
 //	ft:id=manufacture.plant_internal.a_seedling_is_small
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestASeedlingIsSmall(t *testing.T) {
 	making := grownAt(t, Growth{Stage: Seedling, Grown: shortGrowth}, Demo)
 	stalk := making.stalkOf(0)
@@ -355,14 +355,14 @@ func TestASeedlingIsSmall(t *testing.T) {
 // Stubble is a short stalk and its leaves, all of the stubble's colour,
 // standing no higher than its stalk and a leaf.
 //
-//	tests: plant_internal
-//	behaviour: stubble is short
+//	tests: maker.plant, Profile.On
+//	behaviour: December stubble has only stubble, no taller than its height, spread and leaf allow
 //	ft:id=manufacture.plant_internal.stubble_is_short
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestStubbleIsShort(t *testing.T) {
 	profile := carriedMaize(t)
 	made := grownAt(t, profile.On(time.December, 10), Demo).plant(0)
@@ -385,14 +385,14 @@ func TestStubbleIsShort(t *testing.T) {
 // A finer level draws more faces of the same plant, and every level's
 // stalk stands on its foot under the ground.
 //
-//	tests: plant_internal
-//	behaviour: finer levels draw more
+//	tests: Profile.On, maker.plant
+//	behaviour: each finer maize level draws more faces, with every foot sunk to the same depth
 //	ft:id=manufacture.plant_internal.finer_levels_draw_more
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestFinerLevelsDrawMore(t *testing.T) {
 	growth := carriedMaize(t).On(time.July, 30)
 	before := 0

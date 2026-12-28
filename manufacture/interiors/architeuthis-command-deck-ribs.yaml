@@ -1,0 +1,104 @@
+version: gadget-assembly/v1
+name: architeuthis-command-deck-ribs
+title: "The command deck: the ribs of the bow sphere, and what is cut to a circle"
+fiction: true
+geometry-notes: "Metres. Nought is on the sole under the middle of the sphere, x to starboard, y up, z aft. The sphere is the ship's own: 5.53 inside, its middle 1.79 up. Fourteen ribs, as the glass over the owner's cabin has them."
+paints:
+  caulk: {colour: "#0b0a09", gloss: 0.1}
+  bottle: {colour: "#33443a", gloss: 0.35}
+  margin: {colour: "#5b2a14", gloss: 0.45}
+parts:
+  # ---- the ribs of the sphere: a web, a flange on it, and rivets both sides
+  - id: sphere
+    at: [0, 1.79, 0]
+    parts:
+      - id: rib
+        repeat: {count: 14, turn-deg: 25.7142857}
+        parts:
+          - id: bent
+            rotate-deg: [-90, 0, 0]
+            parts:
+              - {id: web, solid: {kind: ring, radius: 5.505, bore: 5.36, length: 0.024, sweep-deg: 80.4, finish: old-brass}}
+              - {id: flange, solid: {kind: ring, radius: 5.366, bore: 5.346, length: 0.105, sweep-deg: 80.4, finish: old-brass}}
+              - {id: seat, solid: {kind: ring, radius: 5.528, bore: 5.505, length: 0.13, sweep-deg: 80.4, finish: old-brass}}
+              - id: rivets
+                repeat: {count: 27, turn-deg: 3}
+                parts:
+                  - {id: over, at: [5.344, 0.06, 0.036], rotate-deg: [0, -90, 0], solid: {kind: turned, finish: polished-brass, profile: &rivet [[0,-0.004],[0.011,-0.004],[0.010,0.002],[0.006,0.006],[0,0.0075]]}}
+                  - {id: under, at: [5.344, 0.06, -0.036], rotate-deg: [0, -90, 0], solid: {kind: turned, finish: polished-brass, profile: *rivet}}
+          # aft of the crown the glass runs straight, and so do they
+          - {id: straight-web, at: [5.355, 0, 2.50], solid: {kind: box, size: [0.15, 0.024, 5.0], finish: old-brass}}
+          - {id: straight-flange, at: [5.285, 0, 2.50], solid: {kind: box, size: [0.020, 0.105, 5.0], finish: old-brass}}
+          - {id: straight-over, at: [5.274, 0.036, 0.20], rotate-deg: [0, -90, 0], repeat: {count: 17, step: [0, 0, 0.28]}, solid: {kind: turned, finish: polished-brass, profile: *rivet}}
+          - {id: straight-under, at: [5.274, -0.036, 0.20], rotate-deg: [0, -90, 0], repeat: {count: 17, step: [0, 0, 0.28]}, solid: {kind: turned, finish: polished-brass, profile: *rivet}}
+      # ---- the hoops: at the ship's own three places, and two round the bow
+      - {id: hoop-crown, solid: {kind: ring, radius: 5.52, bore: 5.31, length: 0.050, finish: old-brass}}
+      - {id: hoop-crown-flange, solid: {kind: ring, radius: 5.330, bore: 5.305, length: 0.160, finish: old-brass}}
+      - {id: hoop-middle, at: [0, 0, 2.237], solid: {kind: ring, radius: 5.48, bore: 5.24, length: 0.036, finish: old-brass}}
+      - {id: hoop-middle-flange, at: [0, 0, 2.237], solid: {kind: ring, radius: 5.262, bore: 5.240, length: 0.120, finish: old-brass}}
+      - {id: hoop-aft, at: [0, 0, 4.457], solid: {kind: ring, radius: 5.43, bore: 5.20, length: 0.060, finish: old-brass}}
+      - {id: hoop-bow, at: [0, 0, -2.765], solid: {kind: ring, radius: 4.775, bore: 4.60, length: 0.030, finish: old-brass}}
+      - {id: hoop-bow-flange, at: [0, 0, -2.730], solid: {kind: ring, radius: 4.625, bore: 4.600, length: 0.100, finish: old-brass}}
+      - {id: hoop-nose, at: [0, 0, -4.690], solid: {kind: ring, radius: 2.915, bore: 2.72, length: 0.034, finish: old-brass}}
+      - {id: hoop-nose-flange, at: [0, 0, -4.655], solid: {kind: ring, radius: 2.750, bore: 2.715, length: 0.080, finish: old-brass}}
+      # the eye: a round light in her nose that can be unbolted, and never has been
+      - {id: eye, at: [0, 0, -5.40], solid: {kind: turned, finish: polished-brass, profile: [[0.86,-0.06],[1.06,-0.06],[1.08,-0.02],[1.06,0.05],[0.99,0.085],[0.92,0.075],[0.87,0.03]]}}
+      - {id: eye-bolt, repeat: {count: 24, turn-deg: 15}, parts: [{id: nut, at: [1.02, 0, -5.32], solid: {kind: turned, finish: old-brass, profile: [[0,0],[0.026,0],[0.026,0.018],[0.016,0.026],[0.014,0.042],[0,0.045]]}}]}
+  # ---- what the planks are laid in: pitch, seen as the caulking between them
+  - id: sole
+    rotate-deg: [-90, 0, 0]
+    parts:
+      - {id: pitch-bow, at: [0, 0, -0.024], solid: {kind: ring, radius: 4.97, bore: 0.001, length: 0.036, sweep-deg: 180, finish: caulk}}
+      - {id: pitch, at: [0, -2.50, -0.024], solid: {kind: pierced, size: [9.9, 5.0, 0.036], finish: caulk, holes: [{at: [0, 0.45], radius: 1.13}]}}
+      # the covering board round the bow, and the brass that ends it
+      - {id: covering, at: [0, 0, -0.020], solid: {kind: ring, radius: 5.0, bore: 4.60, length: 0.045, sweep-deg: 180, finish: margin}}
+      - {id: edge, at: [0, 0, -0.010], solid: {kind: ring, radius: 5.022, bore: 4.996, length: 0.110, sweep-deg: 180, finish: polished-brass}}
+      # Between that and the glass is a slot 0.2 m wide and 0.45 deep. Brass bars
+      # lie along it on bearers, 20 mm apart, which is less than a small dog's
+      # paw; the light still comes up. Six follow the bow, and six run aft.
+      - {id: slot-1, at: [0, 0, -0.020], solid: {kind: ring, radius: 5.054, bore: 5.042, length: 0.030, sweep-deg: 180, finish: old-brass}}
+      - {id: slot-2, at: [0, 0, -0.020], solid: {kind: ring, radius: 5.086, bore: 5.074, length: 0.030, sweep-deg: 180, finish: old-brass}}
+      - {id: slot-3, at: [0, 0, -0.020], solid: {kind: ring, radius: 5.118, bore: 5.106, length: 0.030, sweep-deg: 180, finish: old-brass}}
+      - {id: slot-4, at: [0, 0, -0.020], solid: {kind: ring, radius: 5.150, bore: 5.138, length: 0.030, sweep-deg: 180, finish: old-brass}}
+      - {id: slot-5, at: [0, 0, -0.020], solid: {kind: ring, radius: 5.182, bore: 5.170, length: 0.030, sweep-deg: 180, finish: old-brass}}
+      - {id: slot-6, at: [0, 0, -0.020], solid: {kind: ring, radius: 5.214, bore: 5.202, length: 0.030, sweep-deg: 180, finish: old-brass}}
+      - {id: slot-stbd, at: [5.048, -2.50, -0.020], repeat: {count: 6, step: [0.032, 0, 0]}, solid: {kind: box, size: [0.012, 5.0, 0.030], finish: old-brass}}
+      - {id: slot-port, at: [-5.048, -2.50, -0.020], repeat: {count: 6, step: [-0.032, 0, 0]}, solid: {kind: box, size: [0.012, 5.0, 0.030], finish: old-brass}}
+      - {id: slot-corner, at: [5.240, -4.72, -0.020], repeat: {count: 2, step: [0.032, 0, 0]}, solid: {kind: box, size: [0.012, 0.56, 0.030], finish: old-brass}}
+      - {id: slot-corner-port, at: [-5.240, -4.72, -0.020], repeat: {count: 2, step: [-0.032, 0, 0]}, solid: {kind: box, size: [0.012, 0.56, 0.030], finish: old-brass}}
+      - {id: bearer, repeat: {count: 13, turn-deg: 15}, parts: [{id: bar, at: [5.100, 0, -0.045], solid: {kind: box, size: [0.200, 0.030, 0.020], finish: old-brass}}]}
+      - {id: bearer-stbd, at: [5.105, -0.90, -0.045], repeat: {count: 5, step: [0, -0.90, 0]}, solid: {kind: box, size: [0.200, 0.030, 0.020], finish: old-brass}}
+      - {id: bearer-port, at: [-5.105, -0.90, -0.045], repeat: {count: 5, step: [0, -0.90, 0]}, solid: {kind: box, size: [0.200, 0.030, 0.020], finish: old-brass}}
+      # a rail along the glass, on short posts
+      - {id: rail, at: [0, 0, 0.92], solid: {kind: tube, finish: polished-brass, radius: 0.024, path: [[4.90,-4.90,0],[4.90,-2.6,0],[4.90,-0.6,0],[4.861,0.6,0],[4.64,1.575,0],[4.243,2.45,0],[3.674,3.242,0],[2.96,3.905,0],[2.126,4.415,0],[1.208,4.749,0],[0.40,4.884,0],[-0.40,4.884,0],[-1.208,4.749,0],[-2.126,4.415,0],[-2.96,3.905,0],[-3.674,3.242,0],[-4.243,2.45,0],[-4.64,1.575,0],[-4.861,0.6,0],[-4.90,-0.6,0],[-4.90,-2.6,0],[-4.90,-4.90,0]]}}
+      - id: posts
+        repeat: {count: 13, turn-deg: 15}
+        parts:
+          - {id: post, at: [4.90, 0, 0], solid: {kind: turned, finish: polished-brass, profile: &post [[0,0],[0.045,0],[0.045,0.012],[0.020,0.030],[0.014,0.10],[0.012,0.50],[0.014,0.82],[0.024,0.87],[0.020,0.90],[0,0.90]]}}
+      - {id: posts-stbd, at: [4.90, -1.20, 0], repeat: {count: 3, step: [0, -1.20, 0]}, solid: {kind: turned, finish: polished-brass, profile: *post}}
+      - {id: posts-port, at: [-4.90, -1.20, 0], repeat: {count: 4, step: [0, -1.20, 0]}, solid: {kind: turned, finish: polished-brass, profile: *post}}
+      # ---- the grating: a wheel of brass, level with the planks. No gap is over
+      # 26 mm, so that no paw goes through; the bars are 34 mm deep and 5 thick.
+      - id: grating
+        at: [0, -2.05, 0]
+        parts:
+          - {id: rim, at: [0, 0, -0.020], solid: {kind: ring, radius: 1.105, bore: 1.075, length: 0.046, finish: polished-brass}}
+          - {id: inner, at: [0, 0, -0.020], solid: {kind: ring, radius: 0.735, bore: 0.715, length: 0.040, finish: old-brass}}
+          - {id: heart, at: [0, 0, -0.020], solid: {kind: ring, radius: 0.375, bore: 0.355, length: 0.040, finish: old-brass}}
+          - {id: boss, at: [0, 0, -0.020], solid: {kind: turned, finish: polished-brass, profile: [[0,-0.02],[0.13,-0.02],[0.13,0.018],[0.10,0.021],[0,0.021]]}}
+          - {id: outer-bar, repeat: {count: 220, turn-deg: 1.6363636}, parts: [{id: bar, at: [0.905, 0, -0.019], solid: {kind: box, size: [0.345, 0.0050, 0.034], finish: polished-brass}}]}
+          - {id: middle-bar, repeat: {count: 144, turn-deg: 2.5}, parts: [{id: bar, at: [0.545, 0, -0.019], solid: {kind: box, size: [0.345, 0.0050, 0.034], finish: polished-brass}}]}
+          - {id: heart-bar, repeat: {count: 72, turn-deg: 5}, parts: [{id: bar, at: [0.242, 0, -0.019], solid: {kind: box, size: [0.235, 0.0050, 0.034], finish: polished-brass}}]}
+          - {id: under, repeat: {count: 6, turn-deg: 60}, parts: [{id: bar, at: [0.60, 0, -0.065], solid: {kind: box, size: [0.98, 0.030, 0.060], finish: old-brass}}]}
+  # ---- the after bulkhead, one plate, with a door in it either way. It stops
+  # under the forward deck's sole; over that the wall is the owner's cabin's own.
+  - id: bulkhead
+    at: [0, 1.79, 5.015]
+    solid:
+      kind: pierced
+      length: 0.030
+      finish: bottle
+      outline: [[5.168,1.881],[5.416,0.955],[5.5,0],[5.416,-0.955],[5.168,-1.881],[4.763,-2.75],[4.213,-3.535],[3.535,-4.213],[2.75,-4.763],[1.881,-5.168],[0.955,-5.416],[0,-5.5],[-0.955,-5.416],[-1.881,-5.168],[-2.75,-4.763],[-3.535,-4.213],[-4.213,-3.535],[-4.763,-2.75],[-5.168,-1.881],[-5.416,-0.955],[-5.5,0],[-5.416,0.955],[-5.168,1.881]]
+      holes:
+        - {at: [0, -0.735], size: [0.92, 1.89]}
+        - {at: [4.45, -0.735], size: [0.92, 1.89]}

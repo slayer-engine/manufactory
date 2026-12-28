@@ -1,0 +1,150 @@
+version: gadget-assembly/v1
+name: architeuthis-command-deck-reckoner
+title: "The command deck: the reckoner, and the chart"
+fiction: true
+geometry-notes: "Metres, at the deck's nought. A difference engine of seven columns that works out how far it is to home, printed counters on its front, a crank; and the chart he has on the table. The figure wheels stand on shafts between two brass plates, as the first ones were drawn."
+signals:
+  miles: {const: 281407}
+  suppers: {const: 37614}
+  dogs: {const: 2}
+  answer: {const: 42}
+  chrono: {const: 9.88}
+  chrono-minute: {const: 53}
+  nothing: {const: 0}
+drives:
+  slow: {hz: 0.05}
+  slower: {hz: -0.0166}
+paints:
+  enamel: {colour: "#e9dcbb", gloss: 0.4}
+  bakelite: {colour: "#15100d", gloss: 0.5}
+parts:
+  - id: engine
+    at: [3.62, 0.755, -1.20]
+    rotate-deg: [0, 12, 0]
+    parts:
+      # its front faces inboard, which is minus x here
+      - {id: bed, at: [0.02, 0.020, 0], solid: {kind: box, size: [0.44, 0.040, 1.24], finish: old-brass}}
+      - {id: roof, at: [0.02, 0.590, 0], solid: {kind: box, size: [0.40, 0.022, 1.20], finish: polished-brass}}
+      - {id: corner, at: [-0.155, 0.305, -0.575], rotate-deg: [90, 0, 0], repeat: {count: 2, step: [0, 0, 1.150]}, solid: {kind: cylinder, radius: 0.013, length: 0.55, finish: polished-brass}}
+      - {id: corner-out, at: [0.195, 0.305, -0.575], rotate-deg: [90, 0, 0], repeat: {count: 2, step: [0, 0, 1.150]}, solid: {kind: cylinder, radius: 0.013, length: 0.55, finish: polished-brass}}
+      - {id: finial, at: [-0.155, 0.601, -0.575], rotate-deg: [-90, 0, 0], repeat: {count: 2, step: [0, 0, 1.150]}, solid: {kind: turned, finish: polished-brass, profile: [[0,0],[0.018,0],[0.018,0.005],[0.009,0.011],[0.015,0.022],[0.013,0.034],[0,0.041]]}}
+      - {id: finial-out, at: [0.195, 0.601, -0.575], rotate-deg: [-90, 0, 0], repeat: {count: 2, step: [0, 0, 1.150]}, solid: {kind: turned, finish: polished-brass, profile: [[0,0],[0.018,0],[0.018,0.005],[0.009,0.011],[0.015,0.022],[0.013,0.034],[0,0.041]]}}
+      - id: columns
+        at: [-0.040, 0, -0.480]
+        repeat: {count: 7, step: [0, 0, 0.160]}
+        parts:
+          - {id: shaft, at: [0, 0.310, 0], rotate-deg: [90, 0, 0], solid: {kind: cylinder, radius: 0.0075, length: 0.55, finish: steel}}
+          - id: wheels
+            at: [0, 0.082, 0]
+            repeat: {count: 8, step: [0, 0.0640, 0]}
+            parts:
+              - {id: figures, at: [0, 0, 0], rotate-deg: [90, 0, 0], solid: {kind: cylinder, radius: 0.052, length: 0.0240, finish: enamel}}
+              - {id: rim, at: [0, 0.0150, 0], rotate-deg: [90, 0, 0], solid: {kind: ring, radius: 0.0560, bore: 0.040, length: 0.0050, finish: polished-brass}}
+              - {id: tooth, at: [0, 0.0265, 0], rotate-deg: [90, 0, 0], solid: {kind: gear, radius: 0.060, length: 0.0100, teeth: 40, bore: 0.0080, finish: cut-brass}}      # the carry: a second row of plain wheels behind, half the height
+      - id: carry
+        at: [0.105, 0, -0.400]
+        repeat: {count: 6, step: [0, 0, 0.160]}
+        parts:
+          - {id: shaft, at: [0, 0.310, 0], rotate-deg: [90, 0, 0], solid: {kind: cylinder, radius: 0.0065, length: 0.55, finish: steel}}
+          - {id: wheel, at: [0, 0.108, 0], rotate-deg: [90, 0, 0], repeat: {count: 8, step: [0, 0.0640, 0]}, solid: {kind: gear, radius: 0.052, length: 0.0090, teeth: 36, bore: 0.0070, finish: cut-steel}}
+      - id: crank
+        at: [-0.02, 0.30, 0.625]
+        parts:
+          - {id: boss, solid: {kind: cylinder, radius: 0.030, length: 0.060, finish: polished-brass}}
+          - {id: wheel, at: [0, 0, 0.040], solid: {kind: ring, radius: 0.150, bore: 0.132, length: 0.014, finish: polished-brass}}
+          - {id: arm, at: [0, 0, 0.040], repeat: {count: 5, turn-deg: 72}, parts: [{id: bar, at: [0.070, 0, 0], solid: {kind: box, size: [0.130, 0.012, 0.008], finish: old-brass}}]}
+          - {id: grip, at: [0.100, 0.100, 0.085], solid: {kind: turned, finish: bakelite, profile: [[0,-0.045],[0.010,-0.045],[0.014,-0.020],[0.013,0.020],[0.016,0.040],[0.010,0.048],[0,0.050]]}}
+      # what it has to say, on the front of the bed
+      - id: says
+        at: [-0.262, 0.045, 0]
+        rotate-deg: [0, -90, 0]
+        parts:
+          - {id: miles, at: [-0.390, 0.020, 0], instrument: {name: miles, scheme: &lacquer {name: lacquer, roles: {face: "#14100c", ink: "#e8cf96", needle: "#ff7a2a", bezel: "#a97a2c", drum: "#efe3c4", figure: "#17110b"}}, case: {width: 250, height: 100, depth: 70, bezel: 5}, faces: [{words: [{text: "MILES SINCE SHE WAS LAUNCHED", font: &caslon go-medium, tall: 8, at: {x: 0, y: 26}, anchor: 2}]}], counters: [{id: n, signal: miles, step: 1, drums: 6, at: {x: 0, y: -14}, wide: 13, tall: 20, ground: drum, ink: figure, font: &times go-bold}]}}
+          - {id: suppers, at: [0, 0.020, 0], instrument: {name: suppers, scheme: *lacquer, case: {width: 250, height: 100, depth: 70, bezel: 5}, faces: [{words: [{text: "SUPPERS SERVED", font: *caslon, tall: 9, at: {x: 0, y: 26}, anchor: 2}]}], counters: [{id: n, signal: suppers, step: 1, drums: 6, at: {x: 0, y: -14}, wide: 13, tall: 20, ground: drum, ink: figure, font: *times}]}}
+          - {id: dogs, at: [0.390, 0.020, 0], instrument: {name: dogs, scheme: *lacquer, case: {width: 250, height: 100, depth: 70, bezel: 5}, faces: [{words: [{text: "DOGS ABOARD", font: *caslon, tall: 9, at: {x: 0, y: 26}, anchor: 2}]}], counters: [{id: n, signal: dogs, step: 1, drums: 2, at: {x: 0, y: -14}, wide: 13, tall: 20, ground: drum, ink: figure, font: *times}]}}
+  # ---- the chart on his table: a coast, a course pencilled over it, home
+  - id: chart
+    at: [-3.66, 0.8035, -1.50]
+    rotate-deg: [0, -12, 0]
+    parts:
+      - id: sheet
+        at: [-0.02, 0, -0.05]
+        rotate-deg: [-90, 90, 0]
+        instrument:
+          name: sheet
+          scheme: {name: chart, roles: {face: "#e3d3ab", ink: "#2b2118", sea: "#e3d3ab", land: "#8a6d3c", pencil: "#8c2a1e", grey: "#7d6c50", blue: "#31566b"}}
+          case: {width: 1300, height: 860, depth: 2.4}
+          faces:
+            - words:
+                - {text: "SOUNDINGS IN FATHOMS, MORE OR LESS", font: *caslon, tall: 6, at: {x: 0, y: -420}, anchor: 2}
+          charts:
+            - id: map
+              signal: nothing
+              per: 1
+              at: {x: 0, y: 0}
+              wide: 1260
+              tall: 820
+              long: 820
+              ground: sea
+              ink: ink
+              grid: 140
+              grid-stroke: 0.7
+              lines:
+                - {from: {x: -600, y: 60}, to: {x: -520, y: 130}, stroke: 2.2, role: land}
+                - {from: {x: -520, y: 130}, to: {x: -470, y: 118}, stroke: 2.2, role: land}
+                - {from: {x: -470, y: 118}, to: {x: -430, y: 190}, stroke: 2.2, role: land}
+                - {from: {x: -430, y: 190}, to: {x: -455, y: 250}, stroke: 2.2, role: land}
+                - {from: {x: -455, y: 250}, to: {x: -390, y: 300}, stroke: 2.2, role: land}
+                - {from: {x: -390, y: 300}, to: {x: -330, y: 288}, stroke: 2.2, role: land}
+                - {from: {x: -330, y: 288}, to: {x: -300, y: 350}, stroke: 2.2, role: land}
+                - {from: {x: -300, y: 350}, to: {x: -345, y: 410}, stroke: 2.2, role: land}
+                - {from: {x: -345, y: 410}, to: {x: -310, y: 470}, stroke: 2.2, role: land}
+                - {from: {x: -310, y: 470}, to: {x: -350, y: 540}, stroke: 2.2, role: land}
+                - {from: {x: -350, y: 540}, to: {x: -300, y: 600}, stroke: 2.2, role: land}
+                - {from: {x: -300, y: 600}, to: {x: -340, y: 690}, stroke: 2.2, role: land}
+                - {from: {x: -340, y: 690}, to: {x: -290, y: 770}, stroke: 2.2, role: land}
+                - {from: {x: 330, y: 560}, to: {x: 390, y: 600}, stroke: 2, role: land}
+                - {from: {x: 390, y: 600}, to: {x: 450, y: 585}, stroke: 2, role: land}
+                - {from: {x: 450, y: 585}, to: {x: 470, y: 535}, stroke: 2, role: land}
+                - {from: {x: 470, y: 535}, to: {x: 420, y: 500}, stroke: 2, role: land}
+                - {from: {x: 420, y: 500}, to: {x: 350, y: 510}, stroke: 2, role: land}
+                - {from: {x: 350, y: 510}, to: {x: 330, y: 560}, stroke: 2, role: land}
+                - {from: {x: 560, y: 120}, to: {x: 300, y: 200}, stroke: 1.6, role: pencil}
+                - {from: {x: 300, y: 200}, to: {x: 130, y: 330}, stroke: 1.6, role: pencil}
+                - {from: {x: 130, y: 330}, to: {x: -20, y: 360}, stroke: 1.6, role: pencil}
+                - {from: {x: -20, y: 360}, to: {x: -160, y: 460}, stroke: 1.6, role: pencil}
+                - {from: {x: -160, y: 460}, to: {x: -285, y: 475}, stroke: 1.6, role: pencil}
+                - {from: {x: 520, y: 640}, to: {x: 520, y: 790}, stroke: 1.4, role: blue}
+                - {from: {x: 445, y: 715}, to: {x: 595, y: 715}, stroke: 1.4, role: blue}
+                - {from: {x: 485, y: 680}, to: {x: 555, y: 750}, stroke: 0.9, role: blue}
+                - {from: {x: 485, y: 750}, to: {x: 555, y: 680}, stroke: 0.9, role: blue}
+              marks:
+                - {at: {x: 560, y: 120}, radius: 4, role: pencil}
+                - {at: {x: 300, y: 200}, radius: 4, role: pencil}
+                - {at: {x: 130, y: 330}, radius: 4, role: pencil}
+                - {at: {x: -20, y: 360}, radius: 4, role: pencil}
+                - {at: {x: -160, y: 460}, radius: 4, role: pencil}
+                - {at: {x: -298, y: 476}, radius: 7, role: pencil}
+              words:
+                - {text: "CHART OF THE WAY HOME", font: *caslon, tall: 24, at: {x: 90, y: 745}, anchor: 2}
+                - {text: "corrected by hand, and again", font: &italic go-italic, tall: 10, at: {x: 90, y: 720}, anchor: 2, role: grey}
+                - {text: "HOME", font: *caslon, tall: 13, at: {x: -268, y: 490}, anchor: 1, role: pencil}
+                - {text: "kelp, very fine", font: *italic, tall: 10, at: {x: -230, y: 300}, anchor: 1, role: grey}
+                - {text: "THE LONG REACH", font: *caslon, tall: 18, at: {x: 160, y: 100}, anchor: 2, role: blue}
+                - {text: "the island that is not always there", font: *italic, tall: 9, at: {x: 400, y: 480}, anchor: 2, role: grey}
+                - {text: "whales, polite", font: *italic, tall: 10, at: {x: 160, y: 520}, anchor: 2, role: grey}
+                - {text: "whales, not", font: *italic, tall: 10, at: {x: 250, y: 420}, anchor: 2, role: grey}
+                - {text: "something. debris, maybe", font: *italic, tall: 10, at: {x: 30, y: 300}, anchor: 1, role: pencil}
+                - {text: "Tues.", font: *italic, tall: 10, at: {x: 540, y: 136}, anchor: 2, role: pencil}
+                - {text: "Weds., fog", font: *italic, tall: 10, at: {x: 310, y: 170}, anchor: 1, role: pencil}
+                - {text: "yachts, two, showing off", font: *italic, tall: 10, at: {x: -10, y: 385}, anchor: 1, role: pencil}
+                - {text: "N", font: *caslon, tall: 14, at: {x: 520, y: 796}, anchor: 2, role: blue}
+                - {text: "41", font: *times, tall: 9, at: {x: 60, y: 210}, anchor: 2}
+                - {text: "76", font: *times, tall: 9, at: {x: -60, y: 250}, anchor: 2}
+                - {text: "112", font: *times, tall: 9, at: {x: 200, y: 270}, anchor: 2}
+                - {text: "340", font: *times, tall: 9, at: {x: 430, y: 300}, anchor: 2}
+                - {text: "28", font: *times, tall: 9, at: {x: -180, y: 180}, anchor: 2}
+                - {text: "9", font: *times, tall: 9, at: {x: -240, y: 560}, anchor: 2}
+                - {text: "17", font: *times, tall: 9, at: {x: -150, y: 620}, anchor: 2}
+                - {text: "deep", font: *italic, tall: 10, at: {x: 480, y: 390}, anchor: 2, role: grey}
+                - {text: "deeper", font: *italic, tall: 10, at: {x: 560, y: 330}, anchor: 2, role: grey}

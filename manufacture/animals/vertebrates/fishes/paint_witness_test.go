@@ -13,14 +13,14 @@ import (
 // Captured from the root fish builder before the family move. These samples
 // exercise the seeded spots as well as the species' other skin colours.
 //
-//	tests: paint_witness
-//	behaviour: fish seeded paint retains its samples
+//	tests: fishPlan.outline, fishPlan.paint, fishOutline.surface, fishPaint.At
+//	behaviour: sardine and grouper paint from seeds 1 and 5 hashes to its recorded values
 //	ft:id=manufacture.paint_witness.fish_seeded_paint_retains_its_samples
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFishSeededPaintRetainsItsSamples(t *testing.T) {
 	for _, tc := range []struct {
 		name string

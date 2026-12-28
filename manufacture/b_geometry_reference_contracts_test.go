@@ -8,6 +8,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"hash"
+	"math"
 	"testing"
 
 	"github.com/slayer-engine/scrith/maths"
@@ -32,8 +33,18 @@ func referenceWrite(h hash.Hash, values any) {
 	}
 }
 func referenceVector(h hash.Hash, point maths.Vec) {
-	referenceWrite(h, [3]float64{point.X, point.Y, point.Z})
+	var buf [24]byte
+	h.Write(appendVector(buf[:0], point))
 }
+
+// appendVector preserves the record's little-endian float bits without
+// reflecting over an array and allocating a buffer for every mesh corner.
+func appendVector(buf []byte, point maths.Vec) []byte {
+	buf = binary.LittleEndian.AppendUint64(buf, math.Float64bits(point.X))
+	buf = binary.LittleEndian.AppendUint64(buf, math.Float64bits(point.Y))
+	return binary.LittleEndian.AppendUint64(buf, math.Float64bits(point.Z))
+}
+
 func referenceSpace(h hash.Hash, pose maths.Subspace) {
 	referenceVector(h, pose.Origin)
 	referenceWrite(h, pose.Scale)
@@ -53,31 +64,38 @@ func referenceGeometry(h hash.Hash, solid shape.Shape, seen map[shape.Shape]int)
 	case *mesh.Mesh:
 		referenceWrite(h, byte(1))
 		referenceCount(h, made.FaceCount())
+		var face [3*24 + 1 + 3*24]byte // corners, smooth flag, optional normals
 		for i := range made.FaceCount() {
 			a, b, c := made.Corners(i)
-			referenceVector(h, a)
-			referenceVector(h, b)
-			referenceVector(h, c)
+			buf := appendVector(face[:0], a)
+			buf = appendVector(buf, b)
+			buf = appendVector(buf, c)
 			normals, smooth := made.CornerNormals(i)
-			referenceWrite(h, smooth)
 			if smooth {
+				buf = append(buf, 1)
 				for _, normal := range normals {
-					referenceVector(h, normal)
+					buf = appendVector(buf, normal)
 				}
+			} else {
+				buf = append(buf, 0)
 			}
+			h.Write(buf)
 		}
 	case *shape.Mesh:
 		referenceWrite(h, byte(2))
 		referenceCount(h, len(made.Faces))
+		var triangle [3 * 24]byte
 		for _, face := range made.Faces {
+			buf := triangle[:0]
 			for _, corner := range face {
-				referenceVector(h, made.Vertices[corner])
+				buf = appendVector(buf, made.Vertices[corner])
 			}
+			h.Write(buf)
 		}
 		referenceWrite(h, made.Smooth)
 		referenceCount(h, len(made.Normals))
 		for _, normal := range made.Normals {
-			referenceVector(h, normal)
+			h.Write(appendVector(triangle[:0], normal))
 		}
 	case shape.Tube:
 		referenceWrite(h, byte(5))

@@ -19,14 +19,14 @@ import (
 // The main catalogue uses segmented mirrors. Hold the authored monolithic
 // shape separately, with the same material and geometry record format.
 //
-//	tests: b_01_monolithic_reference_contracts
-//	behaviour: authored monolithic mirror at every detail
+//	tests: Observatory, MakeWithComplexity, good.Things
+//	behaviour: an unsegmented observatory's geometry hashes to its record at all four details
 //	ft:id=manufacture.b_01_monolithic_reference_contracts.authored_monolithic_mirror_at_every_detail
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestAuthoredMonolithicMirrorAtEveryDetail(t *testing.T) {
 	file, err := os.Open("testdata/monolithic-reference-arm64.txt")
 	if err != nil {

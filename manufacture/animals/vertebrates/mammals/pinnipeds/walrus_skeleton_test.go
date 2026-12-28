@@ -12,14 +12,14 @@ import (
 
 // TestWalrusColumnHasItsCounts
 //
-//	tests: walrus_skeleton
-//	behaviour: walrus column has its counts
+//	tests: walrusSkeleton
+//	behaviour: the walrus spine has 7 neck, 14 thoracic, 6 lumbar, 3 sacral and 9 tail bones
 //	ft:id=manufacture.walrus_skeleton.walrus_column_has_its_counts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusColumnHasItsCounts(t *testing.T) {
 	body := walrusSkeleton()
 	for prefix, want := range map[string]int{
@@ -36,14 +36,14 @@ func TestWalrusColumnHasItsCounts(t *testing.T) {
 
 // TestWalrusHasARibPairToEachThoracicVertebra
 //
-//	tests: walrus_skeleton
-//	behaviour: walrus has a rib pair to each thoracic vertebra
+//	tests: walrusSkeleton
+//	behaviour: the walrus has 28 ribs, a pair hanging from each of its 14 thoracic bones
 //	ft:id=manufacture.walrus_skeleton.walrus_has_a_rib_pair_to_each_thoracic_vertebra
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusHasARibPairToEachThoracicVertebra(t *testing.T) {
 	body := walrusSkeleton()
 	for number := 1; number <= 14; number++ {
@@ -65,14 +65,14 @@ func TestWalrusHasARibPairToEachThoracicVertebra(t *testing.T) {
 
 // TestWalrusFlippersAreHandsOfBones
 //
-//	tests: walrus_skeleton
-//	behaviour: walrus flippers are hands of bones
+//	tests: walrusSkeleton
+//	behaviour: both walrus sides have their limb and foot bones, with 28 fore and 28 hind phalanges
 //	ft:id=manufacture.walrus_skeleton.walrus_flippers_are_hands_of_bones
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusFlippersAreHandsOfBones(t *testing.T) {
 	body := walrusSkeleton()
 	for _, side := range []string{"left", "right"} {
@@ -101,14 +101,14 @@ func TestWalrusFlippersAreHandsOfBones(t *testing.T) {
 
 // TestWalrusFirstDigitHasTwoPhalanges
 //
-//	tests: walrus_skeleton
-//	behaviour: walrus first digit has two phalanges
+//	tests: walrusSkeleton
+//	behaviour: the walrus's first fore digit has no third phalanx, and its second has one
 //	ft:id=manufacture.walrus_skeleton.walrus_first_digit_has_two_phalanges
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusFirstDigitHasTwoPhalanges(t *testing.T) {
 	body := walrusSkeleton()
 	if _, there := body.tree.Find("fore phalanx 1.3 right"); there {
@@ -121,14 +121,14 @@ func TestWalrusFirstDigitHasTwoPhalanges(t *testing.T) {
 
 // TestWalrusTuskIsItsLength
 //
-//	tests: walrus_skeleton
-//	behaviour: walrus tusk is its length
+//	tests: walrusSkullFrameAt, walrusCanine.at
+//	behaviour: a walrus tusk's curve is its set length to within 2%, with 80% of it exposed
 //	ft:id=manufacture.walrus_skeleton.walrus_tusk_is_its_length
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusTuskIsItsLength(t *testing.T) {
 	frame := walrusSkullFrameAt(maths.V(1.2, .35, 0))
 	canine := walrusCanine{frame: frame, side: 1}
@@ -148,14 +148,14 @@ func TestWalrusTuskIsItsLength(t *testing.T) {
 
 // TestWalrusTusksClearTheGroundAtRest
 //
-//	tests: walrus_skeleton
-//	behaviour: walrus tusks clear the ground at rest
+//	tests: walrusCanine.at
+//	behaviour: at rest both walrus tusk tips are above the floor
 //	ft:id=manufacture.walrus_skeleton.walrus_tusks_clear_the_ground_at_rest
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusTusksClearTheGroundAtRest(t *testing.T) {
 	for _, side := range []float64{-1, 1} {
 		if tip := walrusCanineOf(side).at(1); tip.Y <= walrusFloor {
@@ -166,14 +166,14 @@ func TestWalrusTusksClearTheGroundAtRest(t *testing.T) {
 
 // TestWalrusSkeletonDrawsClosed
 //
-//	tests: walrus_skeleton
-//	behaviour: walrus skeleton draws closed
+//	tests: WalrusSkeleton
+//	behaviour: the walrus skeleton is drawn as a single part without error
 //	ft:id=manufacture.walrus_skeleton.walrus_skeleton_draws_closed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusSkeletonDrawsClosed(t *testing.T) {
 	parts, err := WalrusSkeleton()
 	if err != nil {
@@ -186,14 +186,14 @@ func TestWalrusSkeletonDrawsClosed(t *testing.T) {
 
 // TestWalrusRestAnkleIsTurnedForwardWithinItsReach
 //
-//	tests: walrus_skeleton
-//	behaviour: walrus rest ankle is turned forward within its reach
+//	tests: walrusSkeleton, walrusAnkleTurn
+//	behaviour: at rest each walrus ankle is turned 1.5 radians or more, and no further than its reach
 //	ft:id=manufacture.walrus_skeleton.walrus_rest_ankle_is_turned_forward_within_its_reach
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusRestAnkleIsTurnedForwardWithinItsReach(t *testing.T) {
 	body := walrusSkeleton()
 	frames := body.tree.Frames(skeleton.Pose{})
@@ -207,14 +207,14 @@ func TestWalrusRestAnkleIsTurnedForwardWithinItsReach(t *testing.T) {
 
 // TestWalrusSkeletonLaysOutWithoutAFault
 //
-//	tests: walrus_skeleton
-//	behaviour: walrus skeleton lays out without a fault
+//	tests: walrusSkeleton
+//	behaviour: the walrus skeleton is laid out with no fault
 //	ft:id=manufacture.walrus_skeleton.walrus_skeleton_lays_out_without_a_fault
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusSkeletonLaysOutWithoutAFault(t *testing.T) {
 	if fault := walrusSkeleton().fault; fault != nil {
 		t.Fatal(fault)
@@ -223,14 +223,14 @@ func TestWalrusSkeletonLaysOutWithoutAFault(t *testing.T) {
 
 // TestWalrusBoneOfOneNameTwiceIsAFault
 //
-//	tests: walrus_skeleton
-//	behaviour: walrus bone of one name twice is a fault
+//	tests: walrusSkeleton, walrusBones.add
+//	behaviour: adding a second bone named skull faults the walrus skeleton
 //	ft:id=manufacture.walrus_skeleton.walrus_bone_of_one_name_twice_is_a_fault
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusBoneOfOneNameTwiceIsAFault(t *testing.T) {
 	body := walrusSkeleton()
 	from, to := maths.V(0, 0, 0), maths.V(.1, 0, 0)

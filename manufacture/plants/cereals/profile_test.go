@@ -38,14 +38,14 @@ func mustHold(t *testing.T, name string, err error, want string) {
 // The carried book reads, and holds maize by its kind and its binomial,
 // grown to the references' height and leaves.
 //
-//	tests: profile
-//	behaviour: the carried book holds maize
+//	tests: Read, Embedded, Book.Kinds
+//	behaviour: the embedded book holds only maize, Zea mays, 2.8 m with 20 leaves and a source
 //	ft:id=manufacture.profile.the_carried_book_holds_maize
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestTheCarriedBookHoldsMaize(t *testing.T) {
 	book, err := cereals.Read(cereals.BookName, cereals.Embedded())
 	if err != nil {
@@ -66,14 +66,14 @@ func TestTheCarriedBookHoldsMaize(t *testing.T) {
 // Anti: the carried book a caller is handed is the caller's own, and a
 // book with no profile of a kind says so.
 //
-//	tests: profile
-//	behaviour: the carried book is the callers own
+//	tests: Embedded, Read, Book.Get, Book.Kinds
+//	behaviour: changing the handed bytes leaves the carried book alone, and an unheld or nil kind is absent
 //	ft:id=manufacture.profile.the_carried_book_is_the_callers_own
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestTheCarriedBookIsTheCallersOwn(t *testing.T) {
 	handed := cereals.Embedded()
 	handed[0] = '!'
@@ -98,14 +98,14 @@ func TestTheCarriedBookIsTheCallersOwn(t *testing.T) {
 // of order or not days, a profile is not authored or shares its kind, or
 // the book is empty.
 //
-//	tests: profile
-//	behaviour: a book refuses what cannot be read
+//	tests: Embedded, Read
+//	behaviour: a book with an out of range, missing, unknown or duplicate entry is refused, saying which
 //	ft:id=manufacture.profile.a_book_refuses_what_cannot_be_read
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestABookRefusesWhatCannotBeRead(t *testing.T) {
 	text := string(cereals.Embedded())
 	profile := text[strings.Index(text, "- kind: "+maize):]

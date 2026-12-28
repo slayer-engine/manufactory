@@ -13,14 +13,14 @@ import (
 
 // TestTheGeneratorMakesATransamericaATaperToASpire
 //
-//	tests: towerfamily
-//	behaviour: the generator makes a transamerica a taper to a spire
+//	tests: Tower.height
+//	behaviour: a pinned single shaft tapers and carries exactly one spire above its top
 //	ft:id=manufacture.towerfamily.the_generator_makes_a_transamerica_a_taper_to_a_spire
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheGeneratorMakesATransamericaATaperToASpire(t *testing.T) {
 	for seed := range Seed(6) {
 		tower := towerOf(t, seed, 1, Pins{Plan: planRectangle, Shafts: 1,
@@ -45,14 +45,14 @@ func TestTheGeneratorMakesATransamericaATaperToASpire(t *testing.T) {
 
 // TestTheGeneratorMakesAPetronasTwoStarsStepsAndASkybridge
 //
-//	tests: towerfamily
-//	behaviour: the generator makes a petronas two stars steps and a skybridge
+//	tests: shaft.layer
+//	behaviour: two star shafts are joined by one bridge, and each segment steps in from the one below
 //	ft:id=manufacture.towerfamily.the_generator_makes_a_petronas_two_stars_steps_and_a_skybridge
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheGeneratorMakesAPetronasTwoStarsStepsAndASkybridge(t *testing.T) {
 	for seed := range Seed(6) {
 		tower := towerOf(t, seed, 1, Pins{Plan: planStar, Shafts: 2,
@@ -85,14 +85,14 @@ func TestTheGeneratorMakesAPetronasTwoStarsStepsAndASkybridge(t *testing.T) {
 
 // TestTheGeneratorMakesABurjAYWithItsWingsSteppingBackInTurn
 //
-//	tests: towerfamily
-//	behaviour: the generator makes a burj ay with its wings stepping back in turn
+//	tests: shaft.layer
+//	behaviour: some Y tower of six ends with its wings unlike their start and two of them unequal
 //	ft:id=manufacture.towerfamily.the_generator_makes_a_burj_ay_with_its_wings_stepping_back_in_turn
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheGeneratorMakesABurjAYWithItsWingsSteppingBackInTurn(t *testing.T) {
 	spiralled := 0
 	for seed := range Seed(6) {
@@ -117,14 +117,14 @@ func TestTheGeneratorMakesABurjAYWithItsWingsSteppingBackInTurn(t *testing.T) {
 
 // TestTheGeneratorMakesAMarinaBayThreeSlabsAndADeckAcrossTheirTops
 //
-//	tests: towerfamily
-//	behaviour: the generator makes a marina bay three slabs and a deck across their tops
+//	tests: Tower.height
+//	behaviour: one deck spans from the first to the last of three slabs, at or above their tops
 //	ft:id=manufacture.towerfamily.the_generator_makes_a_marina_bay_three_slabs_and_a_deck_across_their_tops
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheGeneratorMakesAMarinaBayThreeSlabsAndADeckAcrossTheirTops(t *testing.T) {
 	for seed := range Seed(6) {
 		tower := towerOf(t, seed, 1, Pins{Plan: planRectangle, Shafts: 3,

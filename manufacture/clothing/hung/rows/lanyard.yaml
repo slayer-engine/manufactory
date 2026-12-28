@@ -1,0 +1,7 @@
+says: a woven lanyard with a plain card on it
+strand:
+  long: [2.45]
+  wide: 15
+  colour: [0.030, 0.10, 0.16]
+  satin: 0.85
+  card: {wide: 56, high: 88, colour: [0.60, 0.59, 0.55], gloss: 0.6, satin: 0.2}

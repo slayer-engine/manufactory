@@ -9,14 +9,14 @@ import "testing"
 // Upper wood must remain longer than its diameter. The original
 // whole-trunk radius floor made short crown branches wider than they were long.
 //
-//	tests: redwoods_draw
-//	behaviour: redwood upper wood tapers with branch length
+//	tests: makeOf
+//	behaviour: in a redwood's top quarter, every branch is longer than twice its foot radius
 //	ft:id=manufacture.redwoods_draw.redwood_upper_wood_tapers_with_branch_length
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestRedwoodUpperWoodTapersWithBranchLength(t *testing.T) {
 	for _, name := range []string{"coast-redwood", "giant-sequoia"} {
 		for number := range uint64(20) {

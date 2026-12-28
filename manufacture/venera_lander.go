@@ -639,6 +639,7 @@ func (row veneraLander) madeAt(from seed, detail string) (good, error) {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err
 	}
+	assembly.roundOff()
 	object, err := assembly.finish(size.extent())
 	if err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one

@@ -9,14 +9,14 @@ import "testing"
 // Captured from the original registered studies before profile selection,
 // at seed 407 and quick detail on Darwin/ARM64.
 //
-//	tests: pinniped_study_witness_draw
-//	behaviour: pinniped study baseline witness
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.NewPinnipedStudy, MakeWithComplexity, pinnipedWitness
+//	behaviour: the wet, dry and bay seal studies at seed 407 match their pre-profile digests
 //	ft:id=manufacture.pinniped_study_witness_draw.pinniped_study_baseline_witness
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedStudyBaselineWitness(t *testing.T) {
 	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
 	if err != nil {

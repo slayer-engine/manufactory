@@ -1,0 +1,9 @@
+says: a coil of laid rope at the hip, on a steel carabiner
+rope:
+  hand: right
+  thick: 9
+  turns: 6
+  long: 250
+  colour: [0.42, 0.32, 0.19]
+  satin: 0.95
+  clip: {metal: steel, colour: [0.40, 0.40, 0.40], gloss: 0.85, satin: 0.2}

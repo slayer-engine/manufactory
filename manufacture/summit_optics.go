@@ -37,25 +37,26 @@ func (row summitInstrument) reflector(assembly *instrumentAssembly) {
 	primary := mirrorDish{radius: aperture * spaceHalf,
 		depth: aperture * groundValue("mirror-sag")}
 	assembly.add(primary, pose, spaceMirror)
+	base.mirrorCell(assembly, pose,
+		rim-aperture*groundValue("rim-thickness")*spaceHalf)
 	if row.Family != "camera" {
 		base.secondaryOn(assembly, pose, rim, row.Length)
 	}
 	if row.Family == "camera" || row.Family == "ranging" {
-		row.corrector(assembly, pose)
+		bore := rim - aperture*groundValue("rim-thickness")*spaceHalf
+		row.corrector(assembly, pose, bore)
 	}
 }
 
 // corrector is an opaque display surface, not a refractive prescription.
+// It sits in the mouth of the tube, out to the radius that holds it.
 func (row summitInstrument) corrector(assembly *instrumentAssembly,
-	pose maths.Subspace,
+	pose maths.Subspace, bore float64,
 ) {
-	aperture := row.aperture()
-	gap := aperture * summitValue("lens-gap")
-	local := maths.NewSubspace(maths.YAxis.Scale(row.Length+gap),
+	thickness := row.aperture() * personalValue("objective-thickness")
+	local := maths.NewSubspace(maths.YAxis.Scale(row.Length-thickness*spaceHalf),
 		maths.Identity, spaceOne).Within(pose)
-	thickness := aperture * personalValue("objective-thickness")
-	assembly.add(groundDrum(aperture*spaceHalf, spaceZero, thickness),
-		local, summitLens)
+	assembly.add(groundDrum(bore, spaceZero, thickness), local, summitLens)
 }
 
 // offAxis leaves the clear pupil free of a central secondary or spider.
@@ -135,7 +136,9 @@ func (row summitInstrument) solarTube(assembly *instrumentAssembly) {
 	radius := aperture * personalValue("tube-radius")
 	wall := aperture * personalValue("tube-wall")
 	assembly.add(groundDrum(radius, radius-wall, row.Length), pose, leaf)
-	row.corrector(assembly, pose)
+	row.corrector(assembly, pose, radius-wall*spaceHalf)
+	groundObservatory{aperture: aperture}.mirrorCell(assembly, pose,
+		radius-wall*spaceHalf)
 	rear := pose.Out(maths.YAxis.Scale(-aperture))
 	assembly.rod(rear, pose.Origin,
 		aperture*personalValue("focuser-radius"), spaceStructure)

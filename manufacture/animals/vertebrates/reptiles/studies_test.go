@@ -7,14 +7,14 @@ import "testing"
 // TestCheckStudyChoosesWhatEachScaffoldOffers checks the study an empty
 // name selects and a name each scaffold offers.
 //
-//	tests: studies
-//	behaviour: check study chooses what each scaffold offers
+//	tests: Profile.CheckStudy
+//	behaviour: each reptile scaffold takes its named studies and has its own default when none is named
 //	ft:id=manufacture.studies.check_study_chooses_what_each_scaffold_offers
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestCheckStudyChoosesWhatEachScaffoldOffers(t *testing.T) {
 	for _, test := range []struct {
 		scaffold, study, want string
@@ -35,14 +35,14 @@ func TestCheckStudyChoosesWhatEachScaffoldOffers(t *testing.T) {
 // a scaffold the book does not have, and a bank on a study that cannot
 // bank are each refused, and none of them names a study.
 //
-//	tests: studies
-//	behaviour: check study refusals
+//	tests: Profile.CheckStudy
+//	behaviour: a study from another scaffold, an unknown scaffold, or a bank on a composite is refused
 //	ft:id=manufacture.studies.check_study_refusals
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestCheckStudyRefusals(t *testing.T) {
 	for _, test := range []struct {
 		profile Profile

@@ -9,14 +9,14 @@ import (
 
 // TestPlantBookSpeciesEnumeratesCheckedContents
 //
-//	tests: plant_species
-//	behaviour: plant book species enumerates checked contents
+//	tests: EmbeddedPlantBook, ReadPlantBook, PlantBook.Species, PlantBook.HasSpecies
+//	behaviour: a plant book lists its species sorted, all present, in a copy the caller cannot alter it by
 //	ft:id=manufacture.plant_species.plant_book_species_enumerates_checked_contents
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPlantBookSpeciesEnumeratesCheckedContents(t *testing.T) {
 	for _, tc := range []struct{ family, species string }{
 		{"seasonal", "valley-oak"}, {"conifer", "norway"},

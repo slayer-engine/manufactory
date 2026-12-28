@@ -24,6 +24,11 @@ drives:
   crank: {hz: 0.5}
   reverse-crank: {hz: -0.5}
   pump-timing: {hz: 1}
+brackets:
+  - {hold: coolant-and-oil/water-pump/casing, on: crankcases/bottom/upper-cover}
+  - {hold: fuel-system/fuel-filter/shell, on: fuel-system/circulating-pump/end-plate}
+  - {hold: scavenge-blower/bellmouth-1, on: scavenge-blower/main-casing}
+  - {hold: scavenge-blower/main-casing, on: coolant-and-oil/coolant-return}
 parts:
   - id: crankcases
     parts:
@@ -88,8 +93,6 @@ parts:
               - {id: liner, at: [0, 0.9047818473, -0.445], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 270]}
               - {id: inlet-seat, at: [-0.238, 0.9047818473, -0.445], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.238, 0.9047818473, -0.445], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.125, 1.0237818473, -0.445], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.124, 0.7967818473, -0.445], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0, 0.9047818473, -0.511], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0, 0.9047818473, -0.379], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.349, 0.9047818473, -0.511], rotate-deg: [90, 0, 270], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -105,8 +108,6 @@ parts:
               - {id: liner, at: [0, 0.9047818473, -0.267], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 270]}
               - {id: inlet-seat, at: [-0.238, 0.9047818473, -0.267], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.238, 0.9047818473, -0.267], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.125, 1.0237818473, -0.267], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.124, 0.7967818473, -0.267], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0, 0.9047818473, -0.333], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0, 0.9047818473, -0.201], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.349, 0.9047818473, -0.333], rotate-deg: [90, 0, 270], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -122,8 +123,6 @@ parts:
               - {id: liner, at: [0, 0.9047818473, -0.089], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 270]}
               - {id: inlet-seat, at: [-0.238, 0.9047818473, -0.089], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.238, 0.9047818473, -0.089], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.125, 1.0237818473, -0.089], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.124, 0.7967818473, -0.089], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0, 0.9047818473, -0.155], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0, 0.9047818473, -0.023], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.349, 0.9047818473, -0.155], rotate-deg: [90, 0, 270], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -139,8 +138,6 @@ parts:
               - {id: liner, at: [0, 0.9047818473, 0.089], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 270]}
               - {id: inlet-seat, at: [-0.238, 0.9047818473, 0.089], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.238, 0.9047818473, 0.089], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.125, 1.0237818473, 0.089], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.124, 0.7967818473, 0.089], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0, 0.9047818473, 0.023], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0, 0.9047818473, 0.155], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.349, 0.9047818473, 0.023], rotate-deg: [90, 0, 270], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -156,8 +153,6 @@ parts:
               - {id: liner, at: [0, 0.9047818473, 0.267], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 270]}
               - {id: inlet-seat, at: [-0.238, 0.9047818473, 0.267], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.238, 0.9047818473, 0.267], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.125, 1.0237818473, 0.267], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.124, 0.7967818473, 0.267], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0, 0.9047818473, 0.201], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0, 0.9047818473, 0.333], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.349, 0.9047818473, 0.201], rotate-deg: [90, 0, 270], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -173,8 +168,6 @@ parts:
               - {id: liner, at: [0, 0.9047818473, 0.445], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 270]}
               - {id: inlet-seat, at: [-0.238, 0.9047818473, 0.445], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.238, 0.9047818473, 0.445], rotate-deg: [90, 0, 270], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.125, 1.0237818473, 0.445], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.124, 0.7967818473, 0.445], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0, 0.9047818473, 0.379], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0, 0.9047818473, 0.511], rotate-deg: [90, 0, 270], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.349, 0.9047818473, 0.379], rotate-deg: [90, 0, 270], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -186,8 +179,8 @@ parts:
               - {id: tie-rod-2-end-2-washer, at: [-0.349, 0.9047818473, 0.511], rotate-deg: [90, 0, 270], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
               - {id: tie-rod-2-end-2-nut, at: [-0.357, 0.9047818473, 0.511], rotate-deg: [90, 0, 270], cover: true, solid: {kind: ring, finish: steel, radius: 0.0115, bore: 0.0072, length: 0.012}}
           - {id: bank-jacket, at: [0, 0.9997818473, 0], rotate-deg: [0, 0, 180], cover: true, solid: {kind: box, finish: casting, size: [0.63, 0.026, 1.068]}}
-          - {id: inlet-gallery, at: [-0.124, 0.7477818473, 0], solid: {kind: ring, finish: fin, radius: 0.062, bore: 0.05, length: 1.178, sweep-deg: 288}}
-          - {id: water-jacketed-exhaust, at: [0.125, 1.0887818473, 0], solid: {kind: ring, finish: hot, radius: 0.065, bore: 0.049, length: 1.215, sweep-deg: 300}}
+          - {id: inlet-manifold, solid: {kind: manifold, finish: fin, radius: 0.038, trunk-m: 0.062, mouth-m: 0.062, leave: [0.000000, -1.000000, 0], ports: [[-0.1240, 0.8478, -0.4450], [-0.1240, 0.8478, -0.2670], [-0.1240, 0.8478, -0.0890], [-0.1240, 0.8478, 0.0890], [-0.1240, 0.8478, 0.2670], [-0.1240, 0.8478, 0.4450]], path: [[-0.1240, 0.7478, -0.5890], [-0.1240, 0.7478, 0.5600], [-0.1240, 0.7478, 0.6070]]}}
+          - {id: exhaust-manifold, solid: {kind: manifold, finish: hot, radius: 0.033, trunk-m: 0.065, mouth-m: 0.065, leave: [0.000000, 1.000000, 0], ports: [[0.1250, 0.9563, -0.4450], [0.1250, 0.9563, -0.2670], [0.1250, 0.9563, -0.0890], [0.1250, 0.9563, 0.0890], [0.1250, 0.9563, 0.2670], [0.1250, 0.9563, 0.4450]], path: [[0.1250, 1.0888, -0.5890], [0.1250, 1.0888, 0.5600], [0.1250, 1.0888, 0.6070]]}}
           - {id: manifold-end-1, at: [0.125, 1.0887818473, -0.6075], solid: {kind: ring, finish: steel, radius: 0.077, bore: 0.049, length: 0.022}}
           - {id: manifold-end-2, at: [0.125, 1.0887818473, 0.6075], solid: {kind: ring, finish: steel, radius: 0.077, bore: 0.049, length: 0.022}}
       - id: right-bank
@@ -198,8 +191,6 @@ parts:
               - {id: liner, at: [0.215, 0.5323909236, -0.445], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 150]}
               - {id: inlet-seat, at: [0.334, 0.7385049697, -0.445], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.096, 0.3262768775, -0.445], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.2555570231, 0.3646377482, -0.445], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [0.1834692564, 0.6937780737, -0.445], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0.215, 0.5323909236, -0.511], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0.215, 0.5323909236, -0.379], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.0405, 0.2301480577, -0.511], rotate-deg: [90, 0, 150], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -215,8 +206,6 @@ parts:
               - {id: liner, at: [0.215, 0.5323909236, -0.267], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 150]}
               - {id: inlet-seat, at: [0.334, 0.7385049697, -0.267], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.096, 0.3262768775, -0.267], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.2555570231, 0.3646377482, -0.267], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [0.1834692564, 0.6937780737, -0.267], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0.215, 0.5323909236, -0.333], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0.215, 0.5323909236, -0.201], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.0405, 0.2301480577, -0.333], rotate-deg: [90, 0, 150], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -232,8 +221,6 @@ parts:
               - {id: liner, at: [0.215, 0.5323909236, -0.089], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 150]}
               - {id: inlet-seat, at: [0.334, 0.7385049697, -0.089], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.096, 0.3262768775, -0.089], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.2555570231, 0.3646377482, -0.089], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [0.1834692564, 0.6937780737, -0.089], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0.215, 0.5323909236, -0.155], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0.215, 0.5323909236, -0.023], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.0405, 0.2301480577, -0.155], rotate-deg: [90, 0, 150], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -249,8 +236,6 @@ parts:
               - {id: liner, at: [0.215, 0.5323909236, 0.089], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 150]}
               - {id: inlet-seat, at: [0.334, 0.7385049697, 0.089], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.096, 0.3262768775, 0.089], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.2555570231, 0.3646377482, 0.089], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [0.1834692564, 0.6937780737, 0.089], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0.215, 0.5323909236, 0.023], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0.215, 0.5323909236, 0.155], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.0405, 0.2301480577, 0.023], rotate-deg: [90, 0, 150], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -266,8 +251,6 @@ parts:
               - {id: liner, at: [0.215, 0.5323909236, 0.267], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 150]}
               - {id: inlet-seat, at: [0.334, 0.7385049697, 0.267], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.096, 0.3262768775, 0.267], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.2555570231, 0.3646377482, 0.267], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [0.1834692564, 0.6937780737, 0.267], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0.215, 0.5323909236, 0.201], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0.215, 0.5323909236, 0.333], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.0405, 0.2301480577, 0.201], rotate-deg: [90, 0, 150], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -283,8 +266,6 @@ parts:
               - {id: liner, at: [0.215, 0.5323909236, 0.445], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 150]}
               - {id: inlet-seat, at: [0.334, 0.7385049697, 0.445], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [0.096, 0.3262768775, 0.445], rotate-deg: [90, 0, 150], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [0.2555570231, 0.3646377482, 0.445], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [0.1834692564, 0.6937780737, 0.445], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [0.215, 0.5323909236, 0.379], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [0.215, 0.5323909236, 0.511], rotate-deg: [90, 0, 150], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [0.0405, 0.2301480577, 0.379], rotate-deg: [90, 0, 150], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -296,8 +277,8 @@ parts:
               - {id: tie-rod-2-end-2-washer, at: [0.3895, 0.8346337895, 0.511], rotate-deg: [90, 0, 150], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
               - {id: tie-rod-2-end-2-nut, at: [0.3935, 0.8415619928, 0.511], rotate-deg: [90, 0, 150], cover: true, solid: {kind: ring, finish: steel, radius: 0.0115, bore: 0.0072, length: 0.012}}
           - {id: bank-jacket, at: [0.2972724134, 0.4848909236, 0], rotate-deg: [0, 0, 60], cover: true, solid: {kind: box, finish: casting, size: [0.63, 0.026, 1.068]}}
-          - {id: inlet-gallery, at: [0.1410340116, 0.7182780737, 0], solid: {kind: ring, finish: fin, radius: 0.062, bore: 0.05, length: 1.178, sweep-deg: 288}}
-          - {id: water-jacketed-exhaust, at: [0.3118486743, 0.3321377482, 0], solid: {kind: ring, finish: hot, radius: 0.065, bore: 0.049, length: 1.215, sweep-deg: 300}}
+          - {id: inlet-manifold, solid: {kind: manifold, finish: fin, radius: 0.038, trunk-m: 0.062, mouth-m: 0.062, leave: [-0.866025, 0.500000, 0], ports: [[0.2276, 0.6683, -0.4450], [0.2276, 0.6683, -0.2670], [0.2276, 0.6683, -0.0890], [0.2276, 0.6683, 0.0890], [0.2276, 0.6683, 0.2670], [0.2276, 0.6683, 0.4450]], path: [[0.1410, 0.7183, -0.5890], [0.1410, 0.7183, 0.5600], [0.1410, 0.7183, 0.6070]]}}
+          - {id: exhaust-manifold, solid: {kind: manifold, finish: hot, radius: 0.033, trunk-m: 0.065, mouth-m: 0.065, leave: [0.866025, -0.500000, 0], ports: [[0.1971, 0.3984, -0.4450], [0.1971, 0.3984, -0.2670], [0.1971, 0.3984, -0.0890], [0.1971, 0.3984, 0.0890], [0.1971, 0.3984, 0.2670], [0.1971, 0.3984, 0.4450]], path: [[0.3118, 0.3321, -0.5890], [0.3118, 0.3321, 0.5600], [0.3118, 0.3321, 0.6070]]}}
           - {id: manifold-end-1, at: [0.3118486743, 0.3321377482, -0.6075], solid: {kind: ring, finish: steel, radius: 0.077, bore: 0.049, length: 0.022}}
           - {id: manifold-end-2, at: [0.3118486743, 0.3321377482, 0.6075], solid: {kind: ring, finish: steel, radius: 0.077, bore: 0.049, length: 0.022}}
       - id: left-bank
@@ -308,8 +289,6 @@ parts:
               - {id: liner, at: [-0.215, 0.5323909236, -0.445], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 30]}
               - {id: inlet-seat, at: [-0.096, 0.3262768775, -0.445], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [-0.334, 0.7385049697, -0.445], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [-0.3805570231, 0.5811440991, -0.445], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.0594692564, 0.4790037736, -0.445], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [-0.215, 0.5323909236, -0.511], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [-0.215, 0.5323909236, -0.379], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [-0.3895, 0.8346337895, -0.511], rotate-deg: [90, 0, 30], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -325,8 +304,6 @@ parts:
               - {id: liner, at: [-0.215, 0.5323909236, -0.267], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 30]}
               - {id: inlet-seat, at: [-0.096, 0.3262768775, -0.267], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [-0.334, 0.7385049697, -0.267], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [-0.3805570231, 0.5811440991, -0.267], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.0594692564, 0.4790037736, -0.267], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [-0.215, 0.5323909236, -0.333], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [-0.215, 0.5323909236, -0.201], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [-0.3895, 0.8346337895, -0.333], rotate-deg: [90, 0, 30], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -342,8 +319,6 @@ parts:
               - {id: liner, at: [-0.215, 0.5323909236, -0.089], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 30]}
               - {id: inlet-seat, at: [-0.096, 0.3262768775, -0.089], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [-0.334, 0.7385049697, -0.089], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [-0.3805570231, 0.5811440991, -0.089], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.0594692564, 0.4790037736, -0.089], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [-0.215, 0.5323909236, -0.155], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [-0.215, 0.5323909236, -0.023], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [-0.3895, 0.8346337895, -0.155], rotate-deg: [90, 0, 30], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -359,8 +334,6 @@ parts:
               - {id: liner, at: [-0.215, 0.5323909236, 0.089], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 30]}
               - {id: inlet-seat, at: [-0.096, 0.3262768775, 0.089], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [-0.334, 0.7385049697, 0.089], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [-0.3805570231, 0.5811440991, 0.089], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.0594692564, 0.4790037736, 0.089], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [-0.215, 0.5323909236, 0.023], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [-0.215, 0.5323909236, 0.155], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [-0.3895, 0.8346337895, 0.023], rotate-deg: [90, 0, 30], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -376,8 +349,6 @@ parts:
               - {id: liner, at: [-0.215, 0.5323909236, 0.267], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 30]}
               - {id: inlet-seat, at: [-0.096, 0.3262768775, 0.267], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [-0.334, 0.7385049697, 0.267], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [-0.3805570231, 0.5811440991, 0.267], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.0594692564, 0.4790037736, 0.267], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [-0.215, 0.5323909236, 0.201], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [-0.215, 0.5323909236, 0.333], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [-0.3895, 0.8346337895, 0.201], rotate-deg: [90, 0, 30], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -393,8 +364,6 @@ parts:
               - {id: liner, at: [-0.215, 0.5323909236, 0.445], use: opposed-diesel-wet-liner, rotate-deg: [90, 0, 30]}
               - {id: inlet-seat, at: [-0.096, 0.3262768775, 0.445], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: fin, radius: 0.091, bore: 0.074, length: 0.015, sweep-deg: 186}}
               - {id: exhaust-seat, at: [-0.334, 0.7385049697, 0.445], rotate-deg: [90, 0, 30], solid: {kind: ring, finish: hot, radius: 0.093, bore: 0.076, length: 0.014, sweep-deg: 178}}
-              - {id: exhaust-runner, at: [-0.3805570231, 0.5811440991, 0.445], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: hot, radius: 0.037, bore: 0.028, length: 0.135}}
-              - {id: inlet-runner, at: [-0.0594692564, 0.4790037736, 0.445], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: fin, radius: 0.044, bore: 0.032, length: 0.102}}
               - {id: tie-rod-1, at: [-0.215, 0.5323909236, 0.379], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-2, at: [-0.215, 0.5323909236, 0.511], rotate-deg: [90, 0, 30], cover: true, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.728}}
               - {id: tie-rod-1-end-1-washer, at: [-0.3895, 0.8346337895, 0.379], rotate-deg: [90, 0, 30], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
@@ -406,8 +375,8 @@ parts:
               - {id: tie-rod-2-end-2-washer, at: [-0.0405, 0.2301480577, 0.511], rotate-deg: [90, 0, 30], cover: true, solid: {kind: ring, finish: fin, radius: 0.013, bore: 0.0072, length: 0.003}}
               - {id: tie-rod-2-end-2-nut, at: [-0.0365, 0.2232198545, 0.511], rotate-deg: [90, 0, 30], cover: true, solid: {kind: ring, finish: steel, radius: 0.0115, bore: 0.0072, length: 0.012}}
           - {id: bank-jacket, at: [-0.2972724134, 0.4848909236, 0], rotate-deg: [0, 0, -60], cover: true, solid: {kind: box, finish: casting, size: [0.63, 0.026, 1.068]}}
-          - {id: inlet-gallery, at: [-0.0170340116, 0.5035037736, 0], solid: {kind: ring, finish: fin, radius: 0.062, bore: 0.05, length: 1.178, sweep-deg: 288}}
-          - {id: water-jacketed-exhaust, at: [-0.4368486743, 0.5486440991, 0], solid: {kind: ring, finish: hot, radius: 0.065, bore: 0.049, length: 1.215, sweep-deg: 300}}
+          - {id: inlet-manifold, solid: {kind: manifold, finish: fin, radius: 0.038, trunk-m: 0.062, mouth-m: 0.062, leave: [0.866025, 0.500000, 0], ports: [[-0.1036, 0.4535, -0.4450], [-0.1036, 0.4535, -0.2670], [-0.1036, 0.4535, -0.0890], [-0.1036, 0.4535, 0.0890], [-0.1036, 0.4535, 0.2670], [-0.1036, 0.4535, 0.4450]], path: [[-0.0170, 0.5035, -0.5890], [-0.0170, 0.5035, 0.5600], [-0.0170, 0.5035, 0.6070]]}}
+          - {id: exhaust-manifold, solid: {kind: manifold, finish: hot, radius: 0.033, trunk-m: 0.065, mouth-m: 0.065, leave: [-0.866025, -0.500000, 0], ports: [[-0.3221, 0.6149, -0.4450], [-0.3221, 0.6149, -0.2670], [-0.3221, 0.6149, -0.0890], [-0.3221, 0.6149, 0.0890], [-0.3221, 0.6149, 0.2670], [-0.3221, 0.6149, 0.4450]], path: [[-0.4368, 0.5486, -0.5890], [-0.4368, 0.5486, 0.5600], [-0.4368, 0.5486, 0.6070]]}}
           - {id: manifold-end-1, at: [-0.4368486743, 0.5486440991, -0.6075], solid: {kind: ring, finish: steel, radius: 0.077, bore: 0.049, length: 0.022}}
           - {id: manifold-end-2, at: [-0.4368486743, 0.5486440991, 0.6075], solid: {kind: ring, finish: steel, radius: 0.077, bore: 0.049, length: 0.022}}
   - id: crankshafts
@@ -784,9 +753,10 @@ parts:
         joint: {kind: spin, drive: crank, ratio: 3}
         parts:
           - {id: shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.03, length: 0.267}}
-          - {id: centre-disc, at: [0, 0, 0], solid: {kind: ring, finish: steel, radius: 0.242, bore: 0.0295, length: 0.014}}
-          - {id: impeller-vane-1, at: [0, 0.054, -0.02], repeat: {count: 18, turn-deg: 20}, rotate-deg: [0, -35, 0], solid: {kind: blade, finish: steel, size: [0.012, 0.19, 0.035], taper: 0.68}}
-          - {id: impeller-vane-2, at: [0, 0.054, 0.02], repeat: {count: 18, turn-deg: 20}, rotate-deg: [0, 35, 0], solid: {kind: blade, finish: steel, size: [0.012, 0.19, 0.035], taper: 0.68}}
+          # The Deltic's scavenge blower is one double-sided centrifugal
+          # wheel: two eyes, fore and aft, back to back.
+          - {id: forward-face, at: [0, 0, -0.045], solid: {kind: compressor-wheel, finish: steel, radius: 0.244, length: 0.09}}
+          - {id: after-face, at: [0, 0, 0.045], rotate-deg: [0, 180, 0], solid: {kind: compressor-wheel, finish: steel, radius: 0.244, length: 0.09}}
       - {id: top-bank-discharge, at: [0, 0.9295212315, 0], rotate-deg: [90, 0, 180], solid: {kind: ring, finish: fin, radius: 0.068, bore: 0.051, length: 0.121}}
       - {id: right-bank-discharge, at: [0.2364249352, 0.5200212315, 0], rotate-deg: [90, 0, 60], solid: {kind: ring, finish: fin, radius: 0.068, bore: 0.051, length: 0.121}}
       - {id: left-bank-discharge, at: [-0.2364249352, 0.5200212315, 0], rotate-deg: [90, 0, 300], solid: {kind: ring, finish: fin, radius: 0.068, bore: 0.051, length: 0.121}}

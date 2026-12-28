@@ -12,17 +12,18 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
-// Captured from unmodified 9fabd006 on Darwin/arm64, using the actual
-// rejection loop and a PRNG initialized with the cluster stream.
+// Draw order captured from 9fabd006 on Darwin/arm64, using the actual
+// rejection loop and a PRNG initialized with the cluster stream. Mees and Mariner finishes
+// recaptured on 2026-12-26 with the same accepted parts and next draws.
 //
-//	tests: scavenged_retirement_draw
-//	behaviour: scavenged retirement keeps seeded geometry
+//	tests: drawKind, scavengedModel, drawPart
+//	behaviour: at four seeds the drawn kinds, refusals, geometry and next random number match records
 //	ft:id=manufacture.scavenged_retirement_draw.scavenged_retirement_keeps_seeded_geometry
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestScavengedRetirementKeepsSeededGeometry(t *testing.T) {
 	plan, err := cities.Scavenged()
 	if err != nil {
@@ -33,12 +34,12 @@ func TestScavengedRetirementKeepsSeededGeometry(t *testing.T) {
 		detail, first, firstError, accepted, digest string
 		next                                        uint64
 	}{
-		{5, "hull", "california-barracuda-glide", "manufacture: california-barracuda-glide has no hull representation", "mees-solar", "7f6452e9ff39692a63c28d33c5217be0d024156f50be746c417ad7038ef864fa", 17300719576760621809},
-		{5, "clumps", "california-barracuda-glide", "manufacture: california-barracuda-glide has no clumps representation", "mees-solar", "d6a1c6a459c700f9f4531c79a8dea23eaed446d199b64f6a52c3920ec76ee862", 17300719576760621809},
+		{5, "hull", "california-barracuda-glide", "manufacture: california-barracuda-glide has no hull representation", "mees-solar", "7b2291ac6fb59cebbd102b89cfbdfe0f32ce714a3a9eb1d4e33b7c1f0cf28a48", 17300719576760621809},
+		{5, "clumps", "california-barracuda-glide", "manufacture: california-barracuda-glide has no clumps representation", "mees-solar", "148de8643618e8bbb58c29916b46d9e490daf9f5bd6c2056be6ffc934ed59023", 17300719576760621809},
 		{6, "hull", "saguaro", "", "saguaro", "ad6c6665d0a0908110dea39fcacaa1b07d2b94e04b318d7e56ac8fe05589a487", 7547635388514683346},
 		{6, "clumps", "saguaro", "", "saguaro", "121fb1a7d3e3846e0786e91d3988ce611b66b59feaa1342423252adfbbd3bbf0", 7547635388514683346},
-		{12, "hull", "walrus-fresh-5", "manufacture: walrus-fresh-5 has no hull representation", "mariner-10", "12e2650859d0d731b4aa8eda6708d94e49b2bf586705d5ac9c908dfd110eecc3", 6737662187949293555},
-		{12, "clumps", "walrus-fresh-5", "manufacture: walrus-fresh-5 has no clumps representation", "mariner-10", "12e2650859d0d731b4aa8eda6708d94e49b2bf586705d5ac9c908dfd110eecc3", 6737662187949293555},
+		{12, "hull", "walrus-fresh-5", "manufacture: walrus-fresh-5 has no hull representation", "mariner-10", "b3b106d22bb1b705329355482befca2d48fd76b95dc84276cdea057b0bf1e557", 6737662187949293555},
+		{12, "clumps", "walrus-fresh-5", "manufacture: walrus-fresh-5 has no clumps representation", "mariner-10", "b3b106d22bb1b705329355482befca2d48fd76b95dc84276cdea057b0bf1e557", 6737662187949293555},
 		{15, "hull", "bird-grey-heron-standing", "manufacture: bird-grey-heron-standing has no hull representation", "new-horizons", "fec2fa7a89aa06ca97333963843e0d1184cc49dbb00c79d4acb95ca0bf0a42d6", 6364569876147732996},
 		{15, "clumps", "bird-grey-heron-standing", "manufacture: bird-grey-heron-standing has no clumps representation", "new-horizons", "fec2fa7a89aa06ca97333963843e0d1184cc49dbb00c79d4acb95ca0bf0a42d6", 6364569876147732996},
 	}

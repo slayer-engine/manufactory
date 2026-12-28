@@ -18,6 +18,9 @@ type birdHide struct {
 	// runs is, for each column of points, the distance over the skin from
 	// the first ring to each ring.
 	runs [][]float64
+	// mirrored is whether the rings are wound the other way from a body's, as
+	// a left wing's are: a feather laid on them is turned over to face out.
+	mirrored bool
 }
 
 // newBirdHide is the hide over rings, each of the same count of points.
@@ -108,6 +111,9 @@ type birdQuill struct {
 	stand, lean    float64
 	number         int
 	rise, ruffling float64
+	// flat is how much of its arch across the vane it lacks. An arched
+	// feather's tip sinks under the arch of the next, which hides a rim.
+	flat float64
 }
 
 // The grid one feather is drawn on: steps down its shaft, and the places
@@ -121,26 +127,37 @@ var birdVaneAcross = []float64{-1, -.72, -.38, -.09, 0, .09, .38, .72, 1}
 type birdSheet struct {
 	points, places []maths.Vec
 	faces          [][3]int
+	far            bool // the sheets are cut coarser, to be seen from far off
 }
+
+// A far feather's steps along it and places across it: enough for its bow and
+// its round end, which is all that shows of it across a room.
+const birdFarSteps = 5
+
+var birdFarAcross = []float64{-1, 0, 1}
 
 // grid adds one sheet of steps by len(birdVaneAcross) corners, each placed
 // by where and painted as feather number; under marks an underside.
 func (sheet *birdSheet) grid(number int, under bool,
 	where func(t, s float64) maths.Vec) {
-	first, across := len(sheet.points), len(birdVaneAcross)
+	steps, columns := birdVaneSteps, birdVaneAcross
+	if sheet.far {
+		steps, columns = birdFarSteps, birdFarAcross
+	}
+	first, across := len(sheet.points), len(columns)
 	face := 0.0
 	if under {
 		face = birdUnderside
 	}
-	for i := 0; i <= birdVaneSteps; i++ {
-		t := float64(i) / birdVaneSteps
-		for _, s := range birdVaneAcross {
+	for i := 0; i <= steps; i++ {
+		t := float64(i) / float64(steps)
+		for _, s := range columns {
 			sheet.points = append(sheet.points, where(t, s))
 			sheet.places = append(sheet.places,
 				maths.V(t+face, s, float64(number)))
 		}
 	}
-	for i := 0; i < birdVaneSteps; i++ {
+	for i := 0; i < steps; i++ {
 		for j := 0; j+1 < across; j++ {
 			a := first + i*across + j
 			b, c, d := a+1, a+across, a+across+1
@@ -184,6 +201,11 @@ func (sheet *birdSheet) lay(hide birdHide, quill birdQuill) {
 		lift := quill.rise + quill.long*quill.stand*math.Pow(t, 1.4) +
 			quill.half*camber*(1-s*s)*birdContourShape(t) +
 			quill.ruffling*quill.half*s*t
+		if quill.flat > 0 {
+			// taken off after, so that a feather that keeps its arch is the
+			// same to the last bit; the witness holds it
+			lift -= quill.flat * quill.half * camber * (1 - s*s) * birdContourShape(t)
+		}
 		return point.Add(out.Scale(lift))
 	})
 }

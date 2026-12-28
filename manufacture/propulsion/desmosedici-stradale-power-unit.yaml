@@ -6,7 +6,7 @@ sources:
   - "https://www.ducati.com/us/en/company/product-innovation/engines/desmosedici-stradale"
   - "https://www.ducati.com/ww/en/bikes/panigale/panigale-v4/engine"
 geometry-notes: "Desmosedici Stradale 90-degree V4 with 70-degree crankpin offset and counter-rotating crankshaft. Public specifications establish configuration. Chosen display geometry, rod/seat details and rates; no service clearances, ignition events, valve timing or flow inferred. Desmodromic opening and closing rocker geometry is schematic; valve lift and Twin Pulse ignition timing are outside the study. Added engine-side fuel, ignition, lubrication and cooling hardware uses functional cutaways and illustrative routing. Injection phases are display witnesses."
-libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml, libraries/long-block-vee.yaml]
 mounts:
   crank-output: {at: [0, 0, 0.00648], on: cranktrain/crankshaft/flywheel}
   fuel-feed: {at: [0, 0, 0.007], on: fuel-system/right-rail/rail-end-fitting}
@@ -14,6 +14,8 @@ mounts:
   coolant-inlet: {at: [0, 0, -0.01], on: cooling/coolant-neck, rotate-deg: [0, 180, 0]}
 drives:
   crank: {hz: -1}
+brackets:
+  - {hold: engine-management/control-module/die-cast-base, on: short-block/right-cylinder-bank/long-block/bell-bolt-6}
 parts:
   - id: cranktrain
     explode: [0.1, -0.17, 0]
@@ -397,16 +399,11 @@ parts:
   - id: exhaust
     explode: [0.12, 0, 0]
     parts:
-      - {id: right-header-runner-1, at: [0.15740904, 0.14844557, -0.071685], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.009315, length: 0.03483}}
-      - {id: right-header-runner-2, at: [0.15740904, 0.14844557, 0.029565], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.009315, length: 0.03483}}
-      - {id: left-header-runner-1, at: [-0.15740904, 0.14844557, -0.029565], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.009315, length: 0.03483}}
-      - {id: left-header-runner-2, at: [-0.15740904, 0.14844557, 0.071685], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.009315, length: 0.03483}}
-      - {id: collector-1, at: [0.1711552, 0.13469941, 0], solid: {kind: cylinder, finish: hot, radius: 0.01215, length: 0.17415}}
-      - {id: collector-2, at: [-0.1711552, 0.13469941, 0], solid: {kind: cylinder, finish: hot, radius: 0.01215, length: 0.17415}}
+      - {id: left-manifold, solid: {kind: manifold, finish: hot, radius: 0.0126, trunk-m: 0.0205, mouth-m: 0.0168, gather: true, leave: [-0.7071, -0.7071, 0], ports: [[-0.1451, 0.1608, -0.0296], [-0.1451, 0.1608, 0.0717]], path: [[-0.1813, 0.0919, 0.0211], [-0.1906, 0.036, 0.049], [-0.1934, 0.0081, 0.1328]]}}
+      - {id: right-manifold, solid: {kind: manifold, finish: hot, radius: 0.0126, trunk-m: 0.0205, mouth-m: 0.0168, gather: true, leave: [0.7071, -0.7071, 0], ports: [[0.1451, 0.1608, -0.0717], [0.1451, 0.1608, 0.0296]], path: [[0.1813, 0.0919, -0.0211], [0.1906, 0.036, 0.0069], [0.1934, 0.0081, 0.0907]]}}
   - id: intake
     explode: [-0.14, 0.05, 0]
     parts:
-      - {id: plenum, at: [0, 0.261085, 0], cover: true, solid: {kind: box, finish: fin, size: [0.08019, 0.02268, 0.16605]}}
       - {id: right-throttle-1, at: [0.0823779, 0.2435231, -0.071685], rotate-deg: [0, 90, -45], scale: 0.74, use: intake-throttle}
       - {id: right-throttle-2, at: [0.0823779, 0.2435231, 0.029565], rotate-deg: [0, 90, -45], scale: 0.74, use: intake-throttle}
       - {id: left-throttle-1, at: [-0.0823779, 0.2435231, -0.029565], rotate-deg: [0, 90, 45], scale: 0.74, use: intake-throttle}
@@ -473,4 +470,5 @@ parts:
     explode: [0, 0, -0.078]
     parts:
       - {id: charging-machine, use: rotating-electrical-machine, at: [0.185, 0.15495, -0.1199275], bind-drives: {input: crank}}
-      - {id: crank-drive-pulley, at: [0, 0.07695, -0.1309275], joint: {kind: spin, drive: crank}, solid: {kind: ring, finish: steel, radius: 0.048, bore: 0.017, length: 0.019}}
+      - {id: brackets, use: accessory-brackets, at: [0, 0.07695, -0.1309275]}
+      - {id: crank-drive-pulley,at: [0, 0.07695, -0.1309275], joint: {kind: spin, drive: crank}, solid: {kind: ring, finish: steel, radius: 0.048, bore: 0.017, length: 0.019}}

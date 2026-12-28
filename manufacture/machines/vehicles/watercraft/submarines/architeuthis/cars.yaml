@@ -1,0 +1,9 @@
+# The cars in her garage, and where each stands in her, in metres: the ship's own
+# place of the car's nought, on the track under its wheels. All face forward.
+# The open two are below and leave by the stern door; the two above leave by the
+# roof, on the crane.
+- {car: auto-union-type-c, at: [-1.32, 5.66, 17.72]}
+- {car: bentley-old-number-one-special, at: [1.32, 5.66, 17.72]}
+- {car: wolseley-hornet-special, at: [-1.32, 7.52, 17.72], high: true}
+# the Cobra coupe, with a roof, for when it rains
+- {car: shelby-daytona-coupe, at: [1.32, 7.52, 17.72], high: true}

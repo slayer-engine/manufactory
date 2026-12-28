@@ -6,14 +6,14 @@ import "testing"
 
 // TestTheSealOnItsBonesHasItsOwnKinds
 //
-//	tests: harbor_seal_bound
-//	behaviour: the seal on its bones has its own kinds
+//	tests: pinnipeds.Loft.Build
+//	behaviour: the hauled and swimming harbor seals are lofted forms whose poses build
 //	ft:id=manufacture.harbor_seal_bound.the_seal_on_its_bones_has_its_own_kinds
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheSealOnItsBonesHasItsOwnKinds(t *testing.T) {
 	for _, name := range []string{"harbor-seal-hauled",
 		"harbor-seal-swimming"} {
@@ -33,14 +33,14 @@ func TestTheSealOnItsBonesHasItsOwnKinds(t *testing.T) {
 
 // TestTheBaySealIsNotTheSealOnItsBones
 //
-//	tests: harbor_seal_bound
-//	behaviour: the bay seal is not the seal on its bones
+//	tests: table
+//	behaviour: bay-seal is still the bay's own form, and no bay-seal-swimming is listed
 //	ft:id=manufacture.harbor_seal_bound.the_bay_seal_is_not_the_seal_on_its_bones
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheBaySealIsNotTheSealOnItsBones(t *testing.T) {
 	bay, err := referencePinnipedKind("bay-seal")
 	if err != nil {

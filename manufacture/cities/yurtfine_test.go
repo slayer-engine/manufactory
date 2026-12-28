@@ -41,14 +41,14 @@ func outermost(one Rendered) (out, in float64) {
 
 // TestTheDemoYurtIsDrawnInMorePartsThanTheQuickOne
 //
-//	tests: yurtfine
-//	behaviour: the demo yurt is drawn in more parts than the quick one
+//	tests: YurtAt, Design.Rendered
+//	behaviour: YurtAt gives a longer list of parts for demo than for quick
 //	ft:id=manufacture.yurtfine.the_demo_yurt_is_drawn_in_more_parts_than_the_quick_one
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheDemoYurtIsDrawnInMorePartsThanTheQuickOne(t *testing.T) {
 	quick, demo := drawnYurt(t, "quick"), drawnYurt(t, "demo")
 	if len(demo) <= len(quick) {
@@ -59,14 +59,14 @@ func TestTheDemoYurtIsDrawnInMorePartsThanTheQuickOne(t *testing.T) {
 
 // TestTheYurtBelowTheDemoLevelIsTheYurtAsItWas
 //
-//	tests: yurtfine
-//	behaviour: the yurt below the demo level is the yurt as it was
+//	tests: yurt, Design.Rendered, material
+//	behaviour: at hull, clumps and quick the yurt draws as the plain design, in untextured materials
 //	ft:id=manufacture.yurtfine.the_yurt_below_the_demo_level_is_the_yurt_as_it_was
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheYurtBelowTheDemoLevelIsTheYurtAsItWas(t *testing.T) {
 	old, err := yurt()
 	if err != nil {
@@ -99,14 +99,14 @@ func TestTheYurtBelowTheDemoLevelIsTheYurtAsItWas(t *testing.T) {
 
 // TestEveryPartOfTheDemoYurtIsInsideTheYurtsEnvelope
 //
-//	tests: yurtfine
-//	behaviour: every part of the demo yurt is inside the yurts envelope
+//	tests: YurtAt, Design.Rendered
+//	behaviour: no demo part goes below ground, above the set top or out past the set reach
 //	ft:id=manufacture.yurtfine.every_part_of_the_demo_yurt_is_inside_the_yurts_envelope
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryPartOfTheDemoYurtIsInsideTheYurtsEnvelope(t *testing.T) {
 	out := mustChoose(t, "wall-radius") + mustChoose(t, "yurt-reach")
 	top := mustChoose(t, "roof-top") + mustChoose(t, "crown-rise") +
@@ -125,14 +125,14 @@ func TestEveryPartOfTheDemoYurtIsInsideTheYurtsEnvelope(t *testing.T) {
 
 // TestTheSameYurtIsDrawnEachTime
 //
-//	tests: yurtfine
-//	behaviour: the same yurt is drawn each time
+//	tests: YurtAt, Design.Rendered
+//	behaviour: two draws of the demo yurt have the same digest
 //	ft:id=manufacture.yurtfine.the_same_yurt_is_drawn_each_time
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSameYurtIsDrawnEachTime(t *testing.T) {
 	if first, second := digest(drawnYurt(t, "demo")), digest(drawnYurt(t, "demo")); first != second {
 		t.Error("two draws of the demo yurt differ")
@@ -141,14 +141,14 @@ func TestTheSameYurtIsDrawnEachTime(t *testing.T) {
 
 // TestTheDemoYurtHasEveryPartOfItsDecomposition
 //
-//	tests: yurtfine
-//	behaviour: the demo yurt has every part of its decomposition
+//	tests: YurtAt, Design.Rendered
+//	behaviour: the demo yurt has the data's count of poles, ropes, spokes and other parts
 //	ft:id=manufacture.yurtfine.the_demo_yurt_has_every_part_of_its_decomposition
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheDemoYurtHasEveryPartOfItsDecomposition(t *testing.T) {
 	drawn := drawnYurt(t, "demo")
 	sectors := int(mustChoose(t, "cover-sectors"))
@@ -182,14 +182,14 @@ func TestTheDemoYurtHasEveryPartOfItsDecomposition(t *testing.T) {
 
 // TestEveryPartOfTheDemoYurtIsAClosedSolidWoundOutward
 //
-//	tests: yurtfine
-//	behaviour: every part of the demo yurt is a closed solid wound outward
+//	tests: YurtAt, Design.Rendered
+//	behaviour: each demo yurt mesh is closed and has positive volume
 //	ft:id=manufacture.yurtfine.every_part_of_the_demo_yurt_is_a_closed_solid_wound_outward
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryPartOfTheDemoYurtIsAClosedSolidWoundOutward(t *testing.T) {
 	for index, one := range drawnYurt(t, "demo") {
 		if !closed(one.Mesh) || volume(one.Mesh) <= 0 {
@@ -201,14 +201,14 @@ func TestEveryPartOfTheDemoYurtIsAClosedSolidWoundOutward(t *testing.T) {
 
 // TestTheDemoYurtHasNoSolidRoofOrWallAndSoItsCrownIsOpen
 //
-//	tests: yurtfine
-//	behaviour: the demo yurt has no solid roof or wall and so its crown is open
+//	tests: YurtAt, Design.Rendered
+//	behaviour: the demo yurt has no solid wall or roof, and no felt or canvas over the crown opening
 //	ft:id=manufacture.yurtfine.the_demo_yurt_has_no_solid_roof_or_wall_and_so_its_crown_is_open
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheDemoYurtHasNoSolidRoofOrWallAndSoItsCrownIsOpen(t *testing.T) {
 	drawn := drawnYurt(t, "demo")
 	for _, part := range []string{"wall", "roof", "lining", "crown"} {
@@ -232,14 +232,14 @@ func TestTheDemoYurtHasNoSolidRoofOrWallAndSoItsCrownIsOpen(t *testing.T) {
 
 // TestTheKhanaStandsInsideTheCover
 //
-//	tests: yurtfine
-//	behaviour: the khana stands inside the cover
+//	tests: YurtAt, Design.Rendered
+//	behaviour: the canvas on the wall begins further out than any lattice slat reaches
 //	ft:id=manufacture.yurtfine.the_khana_stands_inside_the_cover
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheKhanaStandsInsideTheCover(t *testing.T) {
 	drawn := drawnYurt(t, "demo")
 	widest := math.Inf(-1)
@@ -259,14 +259,14 @@ func TestTheKhanaStandsInsideTheCover(t *testing.T) {
 
 // TestTheRoofPolesRunFromTheWallsTopToTheCrownAndNoFurther
 //
-//	tests: yurtfine
-//	behaviour: the roof poles run from the walls top to the crown and no further
+//	tests: YurtAt, Design.Rendered
+//	behaviour: each pole runs from the wall's top to the roof top, within its thickness
 //	ft:id=manufacture.yurtfine.the_roof_poles_run_from_the_walls_top_to_the_crown_and_no_further
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheRoofPolesRunFromTheWallsTopToTheCrownAndNoFurther(t *testing.T) {
 	thickness := mustChoose(t, "pole-thickness")
 	height := mustChoose(t, "wall-height")
@@ -284,14 +284,14 @@ func TestTheRoofPolesRunFromTheWallsTopToTheCrownAndNoFurther(t *testing.T) {
 
 // TestTheStovepipeRisesThroughTheCrownRing
 //
-//	tests: yurtfine
-//	behaviour: the stovepipe rises through the crown ring
+//	tests: YurtAt, Design.Rendered
+//	behaviour: one stovepipe runs from the stove to its set rise above the crown, inside the ring
 //	ft:id=manufacture.yurtfine.the_stovepipe_rises_through_the_crown_ring
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheStovepipeRisesThroughTheCrownRing(t *testing.T) {
 	pipes := named(drawnYurt(t, "demo"), "pipe")
 	if len(pipes) != 1 {
@@ -311,14 +311,14 @@ func TestTheStovepipeRisesThroughTheCrownRing(t *testing.T) {
 
 // TestTheDoorStandsOpenIntoTheYurtAndTheDoorwayIsClear
 //
-//	tests: yurtfine
-//	behaviour: the door stands open into the yurt and the doorway is clear
+//	tests: YurtAt, Design.Rendered
+//	behaviour: the one door swings inward and no lattice slat stands in the doorway
 //	ft:id=manufacture.yurtfine.the_door_stands_open_into_the_yurt_and_the_doorway_is_clear
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheDoorStandsOpenIntoTheYurtAndTheDoorwayIsClear(t *testing.T) {
 	radius := mustChoose(t, "wall-radius")
 	doors := named(drawnYurt(t, "demo"), "door")
@@ -343,14 +343,14 @@ func TestTheDoorStandsOpenIntoTheYurtAndTheDoorwayIsClear(t *testing.T) {
 
 // TestEveryMaterialAtTheDemoLevelThatSaysItIsTexturedIsAndOthersAreNot
 //
-//	tests: yurtfine
-//	behaviour: every material at the demo level that says it is textured is and others are not
+//	tests: material
+//	behaviour: listed demo yurt parts are textured, while the plain role materials are not
 //	ft:id=manufacture.yurtfine.every_material_at_the_demo_level_that_says_it_is_textured_is_and_others_are_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryMaterialAtTheDemoLevelThatSaysItIsTexturedIsAndOthersAreNot(
 	t *testing.T) {
 	drawn := drawnYurt(t, "demo")

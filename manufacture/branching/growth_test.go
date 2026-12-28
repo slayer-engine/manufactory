@@ -43,14 +43,14 @@ func (a traceArrangement) At(_ Size, row, index int, from Draws) (Place, error) 
 
 // TestGrowthKeepsDepthFirstPartsAndSeedOrder
 //
-//	tests: growth
-//	behaviour: growth keeps depth first parts and seed order
+//	tests: NewSleeve, NewLimb, NewGrowth, Parts
+//	behaviour: growth makes parts depth first with a set order of draws, and a refusal returns none
 //	ft:id=manufacture.growth.growth_keeps_depth_first_parts_and_seed_order
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestGrowthKeepsDepthFirstPartsAndSeedOrder(t *testing.T) {
 	skin, err := NewSleeve([]Joint{{OfGirth: 1}, {OfGirth: .5}}, 4, 0)
 	if err != nil {

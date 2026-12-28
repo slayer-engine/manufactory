@@ -32,6 +32,7 @@ func (row groundObservatory) subaruEnclosure(assembly *instrumentAssembly) {
 	assembly.add(slitCylinder{outer: drum, inner: 0,
 		height: wall, opening: opening}, at(row.height-wall), spaceFoil)
 	assembly.turnSince(firstTurn)
+	assembly.floor(foot, wall)
 	row.subaruCladding(assembly, drum, shoulder, opening)
 	row.subaruWalkway(assembly, radius, belt, base)
 	// The side tower is part of the fixed service base, not the rotating drum.
@@ -75,10 +76,22 @@ func (row groundObservatory) subaruCladding(assembly *instrumentAssembly,
 	bottom := row.height * groundValue("cylinder-base")
 	for index := range int(groundValue("subaru-vent-count")) {
 		angle := fullTurn * float64(index) / groundValue("subaru-vent-count")
+		if row.inTower(maths.V(belt*math.Sin(angle), spaceZero,
+			-belt*math.Cos(angle))) {
+			continue
+		}
 		subaruPanel(assembly, belt, angle, bottom+groundValue("subaru-vent-floor"),
 			groundValue("subaru-vent-width"), groundValue("subaru-vent-height"),
 			gap, spaceStructure)
 	}
+}
+
+// inTower is whether a point of the plan is inside the side tower, where
+// nothing of the drum's own is seen.
+func (row groundObservatory) inTower(at maths.Vec) bool {
+	radius := row.diameter * spaceHalf
+	return at.X > radius-radius*groundValue("subaru-tower-width") &&
+		math.Abs(at.Z) < radius*groundValue("subaru-tower-depth")*spaceHalf
 }
 
 // subaruPanel puts a closed box tangential to the enclosure, facing outward.
@@ -110,6 +123,9 @@ func (row groundObservatory) subaruWalkway(assembly *instrumentAssembly,
 	for index := range count {
 		angle := fullTurn * float64(index) / float64(count)
 		x, z := (rim-girth)*math.Sin(angle), -(rim-girth)*math.Cos(angle)
+		if row.inTower(maths.V(x, spaceZero, z)) {
+			continue
+		}
 		assembly.rod(maths.V(x, floor+thickness+gap, z),
 			maths.V(x, rail-gap, z), girth, spaceFoil)
 	}

@@ -6,7 +6,7 @@ sources:
   - "https://www.rolls-royce.com/products-and-services/defence/naval/gas-turbines/mt30-marine-gas-turbine.aspx"
   - "https://www.rolls-royce.com/~/media/Files/R/Rolls-Royce/documents/defence-aerospace/MT30-brochure_REFVCOMB3258.pdf"
 geometry-notes: "Rolls-Royce MT30 with twin-spool gas generator and free power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fuel-feed: {at: [0, 0, -0.0699025], on: accessory-drive/fuel-feed-union}
   power-output: {at: [0, 0, -0.05418], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
@@ -135,6 +135,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.38025], solid: {kind: ring, finish: hot, radius: 0.7568, bore: 0.731, length: 0.74295, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.38025], solid: {kind: ring, finish: hot, radius: 0.3526, bore: 0.3268, length: 0.74295, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.6192, 0.09945], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.03268, length: 0.19305}}
+      - {id: dome, at: [0, 0, 0.0311], solid: {kind: ring, finish: hot, radius: 0.7568, bore: 0.3268, length: 0.0446}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -1.8072321], solid: {kind: ring, finish: steel, radius: 0.828008, bore: 0.77832752, length: 0.1638, sweep-deg: 265}}
@@ -241,7 +242,7 @@ parts:
     joint: {kind: spin, drive: power-turbine, ratio: 1}
     explode: [0.2838, 1.7028, 0]
     parts:
-      - {id: drive-shaft, at: [0, 0, 2.1645], solid: {kind: ring, finish: steel, radius: 0.1548, bore: 0.1247, length: 1.521}}
+      - {id: drive-shaft, at: [0, 0, 2.1645], solid: {kind: ring, finish: steel, radius: 0.1548, bore: 0.1247, length: 1.66}}
       - id: turbine-stage-3
         at: [0, 0, 1.404]
         parts:
@@ -292,5 +293,5 @@ parts:
       - {id: gearcase-pad, at: [0.6956653, -0.5592196, -0.96525], cover: true, solid: {kind: box, finish: casting, size: [0.6151416, 0.6151416, 1.0625173]}}
       - {id: fuel-pump, use: external-gear-pump, at: [1.1318566, -0.3914538, -1.2168988], scale: 5.5921965, bind-drives: {input: ip-spool}}
       - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [1.1318566, -0.3914538, -0.7639309], scale: 5.5921965, bind-drives: {input: ip-spool}}
-      - {id: lube-filter, use: sealed-filter, at: [1.4394275, -0.6710636, -0.2382645], scale: 5.5921965}
+      - {id: lube-filter, use: sealed-filter, at: [1.4394275, -0.6710636, -0.45636], scale: 5.5921965}
       - {id: fuel-feed-union, at: [0.8410624, -0.3914538, -1.2168988], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0726986, bore: 0.0503298, length: 0.1398049}}

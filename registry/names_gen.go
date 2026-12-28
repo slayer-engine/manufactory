@@ -12,6 +12,68 @@ const (
 	shortA12                                = "a-12"
 	shortV12                                = "v12"
 	shortTurbineExhibit                     = "turbine-exhibit"
+	shortBoeing7478                         = "747-8"
+	shortAirbusA380800                      = "a380-800"
+	shortB1                                 = "b-1"
+	shortD21                                = "d-21"
+	shortF104                               = "f-104"
+	shortF14                                = "f-14"
+	shortF15                                = "f-15"
+	shortF22                                = "f-22"
+	shortMig25                              = "mig-25"
+	shortMig29                              = "mig-29"
+	shortMig31                              = "mig-31"
+	shortSu34                               = "su-34"
+	shortSu57                               = "su-57"
+	shortX1                                 = "x-1"
+	shortX15                                = "x-15"
+	shortX31                                = "x-31"
+	shortXb70                               = "xb-70"
+	shortYf23                               = "yf-23"
+	shortAh1z                               = "ah-1z"
+	shortKa50                               = "ka-50"
+	shortMh53e                              = "mh-53e"
+	shortCaspianSeaMonster                  = "caspian-sea-monster"
+	shortTomahawkDisplay                    = "tomahawk-display"
+	shortArielAtom4Chassis                  = "ariel-atom-4-chassis"
+	shortAutoUnionTypeC                     = "auto-union-type-c"
+	shortBentleyOldNumberOneSpecial         = "bentley-old-number-one-special"
+	shortDallaraF312Chassis                 = "dallara-f312-chassis"
+	shortFiatS76                            = "fiat-s76"
+	shortPackardBentleyMavis                = "packard-bentley-mavis"
+	shortPorsche959                         = "porsche-959"
+	shortShadowMk1                          = "shadow-mk1"
+	shortShelbyDaytonaCoupe                 = "shelby-daytona-coupe"
+	shortWolseleyHornetSpecial              = "wolseley-hornet-special"
+	shortArchiteuthisOrnithopter            = "architeuthis-ornithopter"
+	shortDafXf                              = "daf-xf"
+	shortHemtt                              = "hemtt"
+	shortKamaz                              = "kamaz"
+	shortScaniaR                            = "scania-r"
+	shortTatra                              = "tatra"
+	shortUnimog                             = "unimog"
+	shortAkula                              = "akula"
+	shortAlfa                               = "alfa"
+	shortBowfin                             = "bowfin"
+	shortOhio                               = "ohio"
+	shortOscar                              = "oscar"
+	shortSeawolf                            = "seawolf"
+	shortSkipjack                           = "skipjack"
+	shortTyphoon                            = "typhoon"
+	shortVirginia                           = "virginia"
+	shortAlvin                              = "alvin"
+	shortDeepseaChallenger                  = "deepsea-challenger"
+	shortTrieste                            = "trieste"
+	shortTriton360002                       = "triton-36000-2"
+	shortTriton75003                        = "triton-7500-3"
+	shortArcticTender                       = "arctic-tender"
+	shortFerry                              = "ferry"
+	shortFishingBoat                        = "fishing-boat"
+	shortSampan                             = "sampan"
+	shortBlackJ                             = "black-j"
+	shortEndeavour1934                      = "endeavour-1934"
+	shortSideScanSonar                      = "side-scan-sonar"
+	shortComanche100                        = "comanche-100"
 	shortSpruce                             = "spruce"
 	shortNorway                             = "norway"
 	shortCoastRedwood                       = "coast-redwood"
@@ -90,6 +152,8 @@ const (
 	scienceTsugaCanadensis                  = "Tsuga canadensis"
 	shortTsugaHeterophylla                  = "tsuga-heterophylla"
 	scienceTsugaHeterophylla                = "Tsuga heterophylla"
+	shortCitrusLimon                        = "citrus-limon"
+	scienceCitrusLimon                      = "Citrus limon"
 	shortAcaciaGaumeri                      = "acacia-gaumeri"
 	scienceAcaciaGaumeri                    = "Acacia gaumeri"
 	shortAcaciaMangium                      = "acacia-mangium"
@@ -1320,12 +1384,19 @@ const (
 	scienceWhiteTern                        = "Gygis alba"
 	shortYellowLeggedGull                   = "yellow-legged-gull"
 	scienceYellowLeggedGull                 = "Larus michahellis"
+	shortKea                                = "kea"
+	scienceKea                              = "Nestor notabilis"
+	shortKeaYoung                           = "kea-young"
 	shortHarborSeal                         = "harbor-seal"
 	shortHawaiianMonkSeal                   = "hawaiian-monk-seal"
 	shortWalrus                             = "walrus"
 	shortAllosaurus                         = "allosaurus"
 	shortHumboldtSquid                      = "humboldt-squid"
 	shortOrca                               = "orca"
+	shortCommonDolphin                      = "common-dolphin"
+	scienceCommonDolphin                    = "Delphinus delphis"
+	shortBottlenoseDolphin                  = "bottlenose-dolphin"
+	scienceBottlenoseDolphin                = "Tursiops truncatus"
 	shortPliosaur                           = "pliosaur"
 	shortPurussaurus                        = "purussaurus"
 	shortHatzegopteryx                      = "hatzegopteryx"
@@ -1357,6 +1428,10 @@ const (
 	scienceBrachiosaurusAltithorax          = "Brachiosaurus altithorax"
 	shortNilgai                             = "nilgai"
 	scienceNilgai                           = "Boselaphus tragocamelus"
+	shortMiniaturePinscherBlack             = "miniature-pinscher-black"
+	scienceMiniaturePinscherBlack           = "Canis familiaris"
+	shortMiniaturePinscherRed               = "miniature-pinscher-red"
+	shortAdultHumanMaleCaptain              = "adult-human-male-captain"
 	shortFern                               = "fern"
 	shortMacrocystisPyrifera                = "macrocystis-pyrifera"
 	scienceMacrocystisPyrifera              = "Macrocystis pyrifera"
@@ -1452,9 +1527,71 @@ const (
 // nameRows is every thing in the list, in order.
 var nameRows = []nameRow{
 	{ID: "J58", Short: shortJ58, Science: "", Kind: "machines/engines/gas-turbine/turbojet/j58"},
-	{ID: "A12", Short: shortA12, Science: "", Kind: "machines/aircraft/fixed-wing/a-12"},
+	{ID: "A12", Short: shortA12, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/a-12"},
 	{ID: "V12", Short: shortV12, Science: "", Kind: "machines/engines/piston/v12"},
 	{ID: "TurbineExhibit", Short: shortTurbineExhibit, Science: "", Kind: "machines/turbines/axial/turbine-exhibit"},
+	{ID: "Boeing7478", Short: shortBoeing7478, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/747-8"},
+	{ID: "AirbusA380800", Short: shortAirbusA380800, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/a380-800"},
+	{ID: "B1", Short: shortB1, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/b-1"},
+	{ID: "D21", Short: shortD21, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/d-21"},
+	{ID: "F104", Short: shortF104, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/f-104"},
+	{ID: "F14", Short: shortF14, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/f-14"},
+	{ID: "F15", Short: shortF15, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/f-15"},
+	{ID: "F22", Short: shortF22, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/f-22"},
+	{ID: "Mig25", Short: shortMig25, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/mig-25"},
+	{ID: "Mig29", Short: shortMig29, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/mig-29"},
+	{ID: "Mig31", Short: shortMig31, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/mig-31"},
+	{ID: "Su34", Short: shortSu34, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/su-34"},
+	{ID: "Su57", Short: shortSu57, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/su-57"},
+	{ID: "X1", Short: shortX1, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/x-1"},
+	{ID: "X15", Short: shortX15, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/x-15"},
+	{ID: "X31", Short: shortX31, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/x-31"},
+	{ID: "Xb70", Short: shortXb70, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/xb-70"},
+	{ID: "Yf23", Short: shortYf23, Science: "", Kind: "machines/vehicles/aircraft/fixed-wing/yf-23"},
+	{ID: "Ah1z", Short: shortAh1z, Science: "", Kind: "machines/vehicles/aircraft/rotary-wing/ah-1z"},
+	{ID: "Ka50", Short: shortKa50, Science: "", Kind: "machines/vehicles/aircraft/rotary-wing/ka-50"},
+	{ID: "Mh53e", Short: shortMh53e, Science: "", Kind: "machines/vehicles/aircraft/rotary-wing/mh-53e"},
+	{ID: "CaspianSeaMonster", Short: shortCaspianSeaMonster, Science: "", Kind: "machines/vehicles/aircraft/ground-effect/caspian-sea-monster"},
+	{ID: "TomahawkDisplay", Short: shortTomahawkDisplay, Science: "", Kind: "machines/missiles/tomahawk-display"},
+	{ID: "ArielAtom4Chassis", Short: shortArielAtom4Chassis, Science: "", Kind: "machines/vehicles/road/cars/ariel-atom-4-chassis"},
+	{ID: "AutoUnionTypeC", Short: shortAutoUnionTypeC, Science: "", Kind: "machines/vehicles/road/cars/auto-union-type-c"},
+	{ID: "BentleyOldNumberOneSpecial", Short: shortBentleyOldNumberOneSpecial, Science: "", Kind: "machines/vehicles/road/cars/bentley-old-number-one-special"},
+	{ID: "DallaraF312Chassis", Short: shortDallaraF312Chassis, Science: "", Kind: "machines/vehicles/road/cars/dallara-f312-chassis"},
+	{ID: "FiatS76", Short: shortFiatS76, Science: "", Kind: "machines/vehicles/road/cars/fiat-s76"},
+	{ID: "PackardBentleyMavis", Short: shortPackardBentleyMavis, Science: "", Kind: "machines/vehicles/road/cars/packard-bentley-mavis"},
+	{ID: "Porsche959", Short: shortPorsche959, Science: "", Kind: "machines/vehicles/road/cars/porsche-959"},
+	{ID: "ShadowMk1", Short: shortShadowMk1, Science: "", Kind: "machines/vehicles/road/cars/shadow-mk1"},
+	{ID: "ShelbyDaytonaCoupe", Short: shortShelbyDaytonaCoupe, Science: "", Kind: "machines/vehicles/road/cars/shelby-daytona-coupe"},
+	{ID: "WolseleyHornetSpecial", Short: shortWolseleyHornetSpecial, Science: "", Kind: "machines/vehicles/road/cars/wolseley-hornet-special"},
+	{ID: "ArchiteuthisOrnithopter", Short: shortArchiteuthisOrnithopter, Science: "", Kind: "machines/vehicles/aircraft/ornithopters/architeuthis-ornithopter"},
+	{ID: "DafXf", Short: shortDafXf, Science: "", Kind: "machines/vehicles/road/trucks/daf-xf"},
+	{ID: "Hemtt", Short: shortHemtt, Science: "", Kind: "machines/vehicles/road/trucks/hemtt"},
+	{ID: "Kamaz", Short: shortKamaz, Science: "", Kind: "machines/vehicles/road/trucks/kamaz"},
+	{ID: "ScaniaR", Short: shortScaniaR, Science: "", Kind: "machines/vehicles/road/trucks/scania-r"},
+	{ID: "Tatra", Short: shortTatra, Science: "", Kind: "machines/vehicles/road/trucks/tatra"},
+	{ID: "Unimog", Short: shortUnimog, Science: "", Kind: "machines/vehicles/road/trucks/unimog"},
+	{ID: "Akula", Short: shortAkula, Science: "", Kind: "machines/vehicles/watercraft/submarines/akula"},
+	{ID: "Alfa", Short: shortAlfa, Science: "", Kind: "machines/vehicles/watercraft/submarines/alfa"},
+	{ID: "Bowfin", Short: shortBowfin, Science: "", Kind: "machines/vehicles/watercraft/submarines/bowfin"},
+	{ID: "Ohio", Short: shortOhio, Science: "", Kind: "machines/vehicles/watercraft/submarines/ohio"},
+	{ID: "Oscar", Short: shortOscar, Science: "", Kind: "machines/vehicles/watercraft/submarines/oscar"},
+	{ID: "Seawolf", Short: shortSeawolf, Science: "", Kind: "machines/vehicles/watercraft/submarines/seawolf"},
+	{ID: "Skipjack", Short: shortSkipjack, Science: "", Kind: "machines/vehicles/watercraft/submarines/skipjack"},
+	{ID: "Typhoon", Short: shortTyphoon, Science: "", Kind: "machines/vehicles/watercraft/submarines/typhoon"},
+	{ID: "Virginia", Short: shortVirginia, Science: "", Kind: "machines/vehicles/watercraft/submarines/virginia"},
+	{ID: "Alvin", Short: shortAlvin, Science: "", Kind: "machines/vehicles/watercraft/submersibles/alvin"},
+	{ID: "DeepseaChallenger", Short: shortDeepseaChallenger, Science: "", Kind: "machines/vehicles/watercraft/submersibles/deepsea-challenger"},
+	{ID: "Trieste", Short: shortTrieste, Science: "", Kind: "machines/vehicles/watercraft/submersibles/trieste"},
+	{ID: "Triton360002", Short: shortTriton360002, Science: "", Kind: "machines/vehicles/watercraft/submersibles/triton-36000-2"},
+	{ID: "Triton75003", Short: shortTriton75003, Science: "", Kind: "machines/vehicles/watercraft/submersibles/triton-7500-3"},
+	{ID: "ArcticTender", Short: shortArcticTender, Science: "", Kind: "machines/vehicles/watercraft/surface/arctic-tender"},
+	{ID: "Ferry", Short: shortFerry, Science: "", Kind: "machines/vehicles/watercraft/surface/ferry"},
+	{ID: "FishingBoat", Short: shortFishingBoat, Science: "", Kind: "machines/vehicles/watercraft/surface/fishing-boat"},
+	{ID: "Sampan", Short: shortSampan, Science: "", Kind: "machines/vehicles/watercraft/surface/sampan"},
+	{ID: "BlackJ", Short: shortBlackJ, Science: "", Kind: "machines/vehicles/watercraft/yachts/black-j"},
+	{ID: "Endeavour1934", Short: shortEndeavour1934, Science: "", Kind: "machines/vehicles/watercraft/yachts/endeavour-1934"},
+	{ID: "SideScanSonar", Short: shortSideScanSonar, Science: "", Kind: "machines/instruments/sonar/side-scan-sonar"},
+	{ID: "Comanche100", Short: shortComanche100, Science: "", Kind: "machines/vehicles/watercraft/yachts/comanche-100"},
 	{ID: "Spruce", Short: shortSpruce, Science: "", Kind: "plants/conifers/spruce"},
 	{ID: "Norway", Short: shortNorway, Science: "", Kind: "plants/conifers/norway"},
 	{ID: "CoastRedwood", Short: shortCoastRedwood, Science: "", Kind: "plants/conifers/coast-redwood"},
@@ -1496,6 +1633,7 @@ var nameRows = []nameRow{
 	{ID: "PseudotsugaMenziesii", Short: shortPseudotsugaMenziesii, Science: sciencePseudotsugaMenziesii, Kind: "plants/conifers/pseudotsuga-menziesii"},
 	{ID: "TsugaCanadensis", Short: shortTsugaCanadensis, Science: scienceTsugaCanadensis, Kind: "plants/conifers/tsuga-canadensis"},
 	{ID: "TsugaHeterophylla", Short: shortTsugaHeterophylla, Science: scienceTsugaHeterophylla, Kind: "plants/conifers/tsuga-heterophylla"},
+	{ID: "CitrusLimon", Short: shortCitrusLimon, Science: scienceCitrusLimon, Kind: "plants/citrus/citrus-limon"},
 	{ID: "AcaciaGaumeri", Short: shortAcaciaGaumeri, Science: scienceAcaciaGaumeri, Kind: "plants/seasonal/acacia-gaumeri"},
 	{ID: "AcaciaMangium", Short: shortAcaciaMangium, Science: scienceAcaciaMangium, Kind: "plants/seasonal/acacia-mangium"},
 	{ID: "AcaciaMearnsii", Short: shortAcaciaMearnsii, Science: scienceAcaciaMearnsii, Kind: "plants/seasonal/acacia-mearnsii"},
@@ -2119,12 +2257,16 @@ var nameRows = []nameRow{
 	{ID: "WhiteTailedTropicbird", Short: shortWhiteTailedTropicbird, Science: scienceWhiteTailedTropicbird, Kind: "animals/vertebrates/dinosaurs/theropods/birds/white-tailed-tropicbird"},
 	{ID: "WhiteTern", Short: shortWhiteTern, Science: scienceWhiteTern, Kind: "animals/vertebrates/dinosaurs/theropods/birds/white-tern"},
 	{ID: "YellowLeggedGull", Short: shortYellowLeggedGull, Science: scienceYellowLeggedGull, Kind: "animals/vertebrates/dinosaurs/theropods/birds/yellow-legged-gull"},
+	{ID: "Kea", Short: shortKea, Science: scienceKea, Kind: "animals/vertebrates/dinosaurs/theropods/birds/kea"},
+	{ID: "KeaYoung", Short: shortKeaYoung, Science: "", Kind: "animals/vertebrates/dinosaurs/theropods/birds/kea-young"},
 	{ID: "HarborSeal", Short: shortHarborSeal, Science: "", Kind: "animals/vertebrates/mammals/pinnipeds/harbor-seal"},
 	{ID: "HawaiianMonkSeal", Short: shortHawaiianMonkSeal, Science: "", Kind: "animals/vertebrates/mammals/pinnipeds/hawaiian-monk-seal"},
 	{ID: "Walrus", Short: shortWalrus, Science: "", Kind: "animals/vertebrates/mammals/pinnipeds/walrus"},
 	{ID: "Allosaurus", Short: shortAllosaurus, Science: "", Kind: "animals/vertebrates/dinosaurs/theropods/allosaurus"},
 	{ID: "HumboldtSquid", Short: shortHumboldtSquid, Science: "", Kind: "animals/molluscs/squid/humboldt-squid"},
 	{ID: "Orca", Short: shortOrca, Science: "", Kind: "animals/vertebrates/mammals/whales/orca"},
+	{ID: "CommonDolphin", Short: shortCommonDolphin, Science: scienceCommonDolphin, Kind: "animals/vertebrates/mammals/whales/common-dolphin"},
+	{ID: "BottlenoseDolphin", Short: shortBottlenoseDolphin, Science: scienceBottlenoseDolphin, Kind: "animals/vertebrates/mammals/whales/bottlenose-dolphin"},
 	{ID: "Pliosaur", Short: shortPliosaur, Science: "", Kind: "animals/vertebrates/reptiles/pliosaurs/pliosaur"},
 	{ID: "Purussaurus", Short: shortPurussaurus, Science: "", Kind: "animals/vertebrates/reptiles/crocodylians/purussaurus"},
 	{ID: "Hatzegopteryx", Short: shortHatzegopteryx, Science: "", Kind: "animals/vertebrates/reptiles/pterosaurs/hatzegopteryx"},
@@ -2142,6 +2284,9 @@ var nameRows = []nameRow{
 	{ID: "ApatosaurusLouisae", Short: shortApatosaurusLouisae, Science: scienceApatosaurusLouisae, Kind: "animals/vertebrates/dinosaurs/sauropods/apatosaurus-louisae"},
 	{ID: "BrachiosaurusAltithorax", Short: shortBrachiosaurusAltithorax, Science: scienceBrachiosaurusAltithorax, Kind: "animals/vertebrates/dinosaurs/sauropods/brachiosaurus-altithorax"},
 	{ID: "Nilgai", Short: shortNilgai, Science: scienceNilgai, Kind: "animals/vertebrates/mammals/bovids/nilgai"},
+	{ID: "MiniaturePinscherBlack", Short: shortMiniaturePinscherBlack, Science: scienceMiniaturePinscherBlack, Kind: "animals/vertebrates/mammals/canids/miniature-pinscher-black"},
+	{ID: "MiniaturePinscherRed", Short: shortMiniaturePinscherRed, Science: "", Kind: "animals/vertebrates/mammals/canids/miniature-pinscher-red"},
+	{ID: "AdultHumanMaleCaptain", Short: shortAdultHumanMaleCaptain, Science: "", Kind: "animals/vertebrates/mammals/primates/human/adult-human-male-captain"},
 	{ID: "Fern", Short: shortFern, Science: "", Kind: "plants/ferns/fern"},
 	{ID: "MacrocystisPyrifera", Short: shortMacrocystisPyrifera, Science: scienceMacrocystisPyrifera, Kind: "algae/kelp/macrocystis-pyrifera"},
 	{ID: "AllisonT56", Short: shortAllisonT56, Science: "", Kind: "machines/engines/gas-turbine/turboprop/allison-t56"},
@@ -2239,6 +2384,68 @@ var nameTable = map[string]string{
 	shortA12:                                "A12",
 	shortV12:                                "V12",
 	shortTurbineExhibit:                     "TurbineExhibit",
+	shortBoeing7478:                         "Boeing7478",
+	shortAirbusA380800:                      "AirbusA380800",
+	shortB1:                                 "B1",
+	shortD21:                                "D21",
+	shortF104:                               "F104",
+	shortF14:                                "F14",
+	shortF15:                                "F15",
+	shortF22:                                "F22",
+	shortMig25:                              "Mig25",
+	shortMig29:                              "Mig29",
+	shortMig31:                              "Mig31",
+	shortSu34:                               "Su34",
+	shortSu57:                               "Su57",
+	shortX1:                                 "X1",
+	shortX15:                                "X15",
+	shortX31:                                "X31",
+	shortXb70:                               "Xb70",
+	shortYf23:                               "Yf23",
+	shortAh1z:                               "Ah1z",
+	shortKa50:                               "Ka50",
+	shortMh53e:                              "Mh53e",
+	shortCaspianSeaMonster:                  "CaspianSeaMonster",
+	shortTomahawkDisplay:                    "TomahawkDisplay",
+	shortArielAtom4Chassis:                  "ArielAtom4Chassis",
+	shortAutoUnionTypeC:                     "AutoUnionTypeC",
+	shortBentleyOldNumberOneSpecial:         "BentleyOldNumberOneSpecial",
+	shortDallaraF312Chassis:                 "DallaraF312Chassis",
+	shortFiatS76:                            "FiatS76",
+	shortPackardBentleyMavis:                "PackardBentleyMavis",
+	shortPorsche959:                         "Porsche959",
+	shortShadowMk1:                          "ShadowMk1",
+	shortShelbyDaytonaCoupe:                 "ShelbyDaytonaCoupe",
+	shortWolseleyHornetSpecial:              "WolseleyHornetSpecial",
+	shortArchiteuthisOrnithopter:            "ArchiteuthisOrnithopter",
+	shortDafXf:                              "DafXf",
+	shortHemtt:                              "Hemtt",
+	shortKamaz:                              "Kamaz",
+	shortScaniaR:                            "ScaniaR",
+	shortTatra:                              "Tatra",
+	shortUnimog:                             "Unimog",
+	shortAkula:                              "Akula",
+	shortAlfa:                               "Alfa",
+	shortBowfin:                             "Bowfin",
+	shortOhio:                               "Ohio",
+	shortOscar:                              "Oscar",
+	shortSeawolf:                            "Seawolf",
+	shortSkipjack:                           "Skipjack",
+	shortTyphoon:                            "Typhoon",
+	shortVirginia:                           "Virginia",
+	shortAlvin:                              "Alvin",
+	shortDeepseaChallenger:                  "DeepseaChallenger",
+	shortTrieste:                            "Trieste",
+	shortTriton360002:                       "Triton360002",
+	shortTriton75003:                        "Triton75003",
+	shortArcticTender:                       "ArcticTender",
+	shortFerry:                              "Ferry",
+	shortFishingBoat:                        "FishingBoat",
+	shortSampan:                             "Sampan",
+	shortBlackJ:                             "BlackJ",
+	shortEndeavour1934:                      "Endeavour1934",
+	shortSideScanSonar:                      "SideScanSonar",
+	shortComanche100:                        "Comanche100",
 	shortSpruce:                             "Spruce",
 	shortNorway:                             "Norway",
 	shortCoastRedwood:                       "CoastRedwood",
@@ -2317,6 +2524,8 @@ var nameTable = map[string]string{
 	scienceTsugaCanadensis:                  "TsugaCanadensis",
 	shortTsugaHeterophylla:                  "TsugaHeterophylla",
 	scienceTsugaHeterophylla:                "TsugaHeterophylla",
+	shortCitrusLimon:                        "CitrusLimon",
+	scienceCitrusLimon:                      "CitrusLimon",
 	shortAcaciaGaumeri:                      "AcaciaGaumeri",
 	scienceAcaciaGaumeri:                    "AcaciaGaumeri",
 	shortAcaciaMangium:                      "AcaciaMangium",
@@ -3547,12 +3756,19 @@ var nameTable = map[string]string{
 	scienceWhiteTern:                        "WhiteTern",
 	shortYellowLeggedGull:                   "YellowLeggedGull",
 	scienceYellowLeggedGull:                 "YellowLeggedGull",
+	shortKea:                                "Kea",
+	scienceKea:                              "Kea",
+	shortKeaYoung:                           "KeaYoung",
 	shortHarborSeal:                         "HarborSeal",
 	shortHawaiianMonkSeal:                   "HawaiianMonkSeal",
 	shortWalrus:                             "Walrus",
 	shortAllosaurus:                         "Allosaurus",
 	shortHumboldtSquid:                      "HumboldtSquid",
 	shortOrca:                               "Orca",
+	shortCommonDolphin:                      "CommonDolphin",
+	scienceCommonDolphin:                    "CommonDolphin",
+	shortBottlenoseDolphin:                  "BottlenoseDolphin",
+	scienceBottlenoseDolphin:                "BottlenoseDolphin",
 	shortPliosaur:                           "Pliosaur",
 	shortPurussaurus:                        "Purussaurus",
 	shortHatzegopteryx:                      "Hatzegopteryx",
@@ -3584,6 +3800,10 @@ var nameTable = map[string]string{
 	scienceBrachiosaurusAltithorax:          "BrachiosaurusAltithorax",
 	shortNilgai:                             "Nilgai",
 	scienceNilgai:                           "Nilgai",
+	shortMiniaturePinscherBlack:             "MiniaturePinscherBlack",
+	scienceMiniaturePinscherBlack:           "MiniaturePinscherBlack",
+	shortMiniaturePinscherRed:               "MiniaturePinscherRed",
+	shortAdultHumanMaleCaptain:              "AdultHumanMaleCaptain",
 	shortFern:                               "Fern",
 	shortMacrocystisPyrifera:                "MacrocystisPyrifera",
 	scienceMacrocystisPyrifera:              "MacrocystisPyrifera",

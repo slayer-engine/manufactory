@@ -77,14 +77,14 @@ func wordsOfScript(t *testing.T, suffix string) map[string][]string {
 
 // TestAZeroLetteringIsTheSignsSignsDraws
 //
-//	tests: signscript
-//	behaviour: a zero lettering is the signs signs draws
+//	tests: NewTower, signs, ConstantLevel, SignsIn
+//	behaviour: an empty or Latin lettering draws the very signs that signs draws
 //	ft:id=manufacture.signscript.a_zero_lettering_is_the_signs_signs_draws
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAZeroLetteringIsTheSignsSignsDraws(t *testing.T) {
 	for seed := range Seed(signSeeds) {
 		tower, err := NewTower(seed, Irregularity{Value: 0.3}, Pins{})
@@ -112,14 +112,14 @@ func TestAZeroLetteringIsTheSignsSignsDraws(t *testing.T) {
 
 // TestNoWeightDrawsHerTradesInAnyScript
 //
-//	tests: signscript
-//	behaviour: no weight draws her trades in any script
+//	tests: drawer.options
+//	behaviour: neither weighted trade list, Latin or Chinese, holds the women's shelter or dog boutique
 //	ft:id=manufacture.signscript.no_weight_draws_her_trades_in_any_script
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestNoWeightDrawsHerTradesInAnyScript(t *testing.T) {
 	drawing := drawerOf(t, signCulture, 1)
 	for _, name := range []string{"sign-trade", "sign-trade-hans"} {
@@ -133,14 +133,14 @@ func TestNoWeightDrawsHerTradesInAnyScript(t *testing.T) {
 
 // TestEveryTradeOfEveryScriptHasLongAndShortWordsAndEveryTradeHasBoth
 //
-//	tests: signscript
-//	behaviour: every trade of every script has long and short words and every trade has both
+//	tests: drawer.options, carryable
+//	behaviour: every trade has long and short words in each script, and both scripts list the same trades
 //	ft:id=manufacture.signscript.every_trade_of_every_script_has_long_and_short_words_and_every_trade_has_both
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEveryTradeOfEveryScriptHasLongAndShortWordsAndEveryTradeHasBoth(t *testing.T) {
 	drawing := drawerOf(t, signCulture, 1)
 	for _, suffix := range scriptSuffix {
@@ -178,14 +178,14 @@ func TestEveryTradeOfEveryScriptHasLongAndShortWordsAndEveryTradeHasBoth(t *test
 
 // TestNoWordOfTheSimplifiedScriptIsTraditionalOrNotAHanCharacter
 //
-//	tests: signscript
-//	behaviour: no word of the simplified script is traditional or not a han character
+//	tests: newDrawer
+//	behaviour: simplified words use only Han characters, plain letters and digits, none of them traditional
 //	ft:id=manufacture.signscript.no_word_of_the_simplified_script_is_traditional_or_not_a_han_character
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestNoWordOfTheSimplifiedScriptIsTraditionalOrNotAHanCharacter(t *testing.T) {
 	for name, words := range wordsOfScript(t, "-hans") {
 		for _, word := range words {
@@ -207,14 +207,13 @@ func TestNoWordOfTheSimplifiedScriptIsTraditionalOrNotAHanCharacter(t *testing.T
 
 // TestEverySignOfTheSimplifiedScriptSetsWholeInOneFaceTheCultureNames
 //
-//	tests: signscript
-//	behaviour: every sign of the simplified script sets whole in one face the culture names
+//	tests: newLetteredSigner, ScriptFaces, signer.sets
+//	behaviour: each simplified word, and each set of words one sign says, sets whole in a single named face
 //	ft:id=manufacture.signscript.every_sign_of_the_simplified_script_sets_whole_in_one_face_the_culture_names
 //	ft:role=correctness
 //	ft:inputs=inline
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEverySignOfTheSimplifiedScriptSetsWholeInOneFaceTheCultureNames(t *testing.T) {
 	faces := shelfFaces(t)
 	signing, err := newLetteredSigner(1, ConstantLevel("quick"),
@@ -267,14 +266,13 @@ func TestEverySignOfTheSimplifiedScriptSetsWholeInOneFaceTheCultureNames(t *test
 
 // TestACharacterIsSquareAndItsInkStandsOnTheLineItIsSetBy
 //
-//	tests: signscript
-//	behaviour: a character is square and its ink stands on the line it is set by
+//	tests: drawer.fixed
+//	behaviour: every Han glyph in every face is one em wide with its raised ink inside the cap height
 //	ft:id=manufacture.signscript.a_character_is_square_and_its_ink_stands_on_the_line_it_is_set_by
 //	ft:role=correctness
 //	ft:inputs=inline
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestACharacterIsSquareAndItsInkStandsOnTheLineItIsSetBy(t *testing.T) {
 	faces := shelfFaces(t)
 	drawing := drawerOf(t, signCulture, 1)
@@ -326,14 +324,13 @@ func TestACharacterIsSquareAndItsInkStandsOnTheLineItIsSetBy(t *testing.T) {
 // The Latin half needs no file; the Chinese half skips by itself where the
 // shelf lacks the faces, and does not take the Latin half with it.
 //
-//	tests: signscript
-//	behaviour: every building carries each trade it is asked to once
+//	tests: NewTower, Tower.SignMounts, signsSaying
+//	behaviour: a tower with room says the shelter and the boutique once each, in Latin and in Chinese
 //	ft:id=manufacture.signscript.every_building_carries_each_trade_it_is_asked_to_once
 //	ft:role=correctness
 //	ft:inputs=inline
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEveryBuildingCarriesEachTradeItIsAskedToOnce(t *testing.T) {
 	for _, script := range []Script{scriptSimplifiedChinese, scriptLatin} {
 		t.Run(string(script)+"script", func(t *testing.T) {
@@ -389,14 +386,14 @@ func everyBuildingCarriesEachTradeOnce(t *testing.T, lettering Lettering,
 // at a seed, drawn again after other seeds and the other script, are the
 // same. A draw that kept something between draws would differ.
 //
-//	tests: signscript
-//	behaviour: a seed says the same words in any company
+//	tests: NewTower, signsSaying, ConstantLevel
+//	behaviour: a seed's signs say the same words again after other seeds and letterings are drawn
 //	ft:id=manufacture.signscript.a_seed_says_the_same_words_in_any_company
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestASeedSaysTheSameWordsInAnyCompany(t *testing.T) {
 	draw := func(seed Seed, lettering Lettering) []string {
 		tower, err := NewTower(seed, Irregularity{Value: 0.3}, Pins{})
@@ -428,14 +425,14 @@ func TestASeedSaysTheSameWordsInAnyCompany(t *testing.T) {
 
 // TestCarriedTradesAreGivenBladesThenAwningsThenRoofs
 //
-//	tests: signscript
-//	behaviour: carried trades are given blades then awnings then roofs
+//	tests: owing
+//	behaviour: carried trades take blades, then awnings, then roofs, never screens, and extras get none
 //	ft:id=manufacture.signscript.carried_trades_are_given_blades_then_awnings_then_roofs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestCarriedTradesAreGivenBladesThenAwningsThenRoofs(t *testing.T) {
 	mounts := []signMount{{Kind: MountRoof}, {Kind: MountScreen},
 		{Kind: MountBlade}, {Kind: MountAwning}, {Kind: MountBlade},
@@ -453,14 +450,14 @@ func TestCarriedTradesAreGivenBladesThenAwningsThenRoofs(t *testing.T) {
 
 // TestALetteringIsRefusedForWhatTheCultureDoesNotHave
 //
-//	tests: signscript
-//	behaviour: a lettering is refused for what the culture does not have
+//	tests: Lettering.Check, ScriptFaces
+//	behaviour: an unknown script or trade, a doubled trade or a suffixed trade name is refused
 //	ft:id=manufacture.signscript.a_lettering_is_refused_for_what_the_culture_does_not_have
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestALetteringIsRefusedForWhatTheCultureDoesNotHave(t *testing.T) {
 	for _, lettering := range []Lettering{
 		{Script: "klingon"},
@@ -487,14 +484,14 @@ func TestALetteringIsRefusedForWhatTheCultureDoesNotHave(t *testing.T) {
 
 // TestASignOnItsOwnCarriesOneTradeAndNotOnAScreen
 //
-//	tests: signscript
-//	behaviour: a sign on its own carries one trade and not on a screen
+//	tests: FreeSignIn, Design.Rendered
+//	behaviour: a free sign can carry one trade on a trade mount, but not two, and none on a screen
 //	ft:id=manufacture.signscript.a_sign_on_its_own_carries_one_trade_and_not_on_a_screen
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestASignOnItsOwnCarriesOneTradeAndNotOnAScreen(t *testing.T) {
 	if _, err := FreeSignIn(MountScreen, 1, "quick",
 		Lettering{Carries: herTrades[:1]}); err == nil {
@@ -518,14 +515,14 @@ func TestASignOnItsOwnCarriesOneTradeAndNotOnAScreen(t *testing.T) {
 
 // TestAScriptWithNoFileForItsFaceIsRefusedNamingTheFace
 //
-//	tests: signscript
-//	behaviour: a script with no file for its face is refused naming the face
+//	tests: FreeSignIn
+//	behaviour: a Chinese sign with no face file is an error that names a noto face
 //	ft:id=manufacture.signscript.a_script_with_no_file_for_its_face_is_refused_naming_the_face
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAScriptWithNoFileForItsFaceIsRefusedNamingTheFace(t *testing.T) {
 	_, err := FreeSignIn(MountBlade, 1, "quick",
 		Lettering{Script: scriptSimplifiedChinese})
@@ -537,14 +534,13 @@ func TestAScriptWithNoFileForItsFaceIsRefusedNamingTheFace(t *testing.T) {
 
 // TestAFreeSignOfEachKindIsDrawnInSimplifiedChineseWithLettersAndLamps
 //
-//	tests: signscript
-//	behaviour: a free sign of each kind is drawn in simplified chinese with letters and lamps
+//	tests: FreeSignIn, Design.Rendered
+//	behaviour: every kind of free sign in simplified Chinese draws with letters and lit lamps
 //	ft:id=manufacture.signscript.a_free_sign_of_each_kind_is_drawn_in_simplified_chinese_with_letters_and_lamps
 //	ft:role=correctness
 //	ft:inputs=inline
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAFreeSignOfEachKindIsDrawnInSimplifiedChineseWithLettersAndLamps(t *testing.T) {
 	faces := shelfFaces(t)
 	for _, kind := range signKinds {
@@ -569,14 +565,13 @@ func TestAFreeSignOfEachKindIsDrawnInSimplifiedChineseWithLettersAndLamps(t *tes
 
 // TestASignKeepsItsTradeInEveryScriptThatHasTheTrade
 //
-//	tests: signscript
-//	behaviour: a sign keeps its trade in every script that has the trade
+//	tests: newLetteredSigner, ConstantLevel, signer.trade
+//	behaviour: a seed's sign is for the same trade in Latin and in simplified Chinese
 //	ft:id=manufacture.signscript.a_sign_keeps_its_trade_in_every_script_that_has_the_trade
 //	ft:role=correctness
 //	ft:inputs=inline
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestASignKeepsItsTradeInEveryScriptThatHasTheTrade(t *testing.T) {
 	faces := shelfFaces(t)
 	for seed := range Seed(signSeeds) {
@@ -601,14 +596,13 @@ func TestASignKeepsItsTradeInEveryScriptThatHasTheTrade(t *testing.T) {
 
 // TestAHansCharacterSignStandsWithTheRiseOfItsScriptAndALatinOneDoesNot
 //
-//	tests: signscript
-//	behaviour: a hans character sign stands with the rise of its script and a latin one does not
+//	tests: newSigner, ConstantLevel, newLetteredSigner, signer.job
+//	behaviour: a simplified Chinese roof sign is raised by a tenth and a Latin one not at all
 //	ft:id=manufacture.signscript.a_hans_character_sign_stands_with_the_rise_of_its_script_and_a_latin_one_does_not
 //	ft:role=correctness
 //	ft:inputs=inline
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAHansCharacterSignStandsWithTheRiseOfItsScriptAndALatinOneDoesNot(t *testing.T) {
 	faces := shelfFaces(t)
 	latin, err := newSigner(1, ConstantLevel("quick"))

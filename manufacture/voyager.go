@@ -75,6 +75,7 @@ func (maker voyagerMaker) assembled(from seed, detail string) (*good, error) {
 	if err := ask.refusal(); err != nil {
 		return nil, err
 	}
+	assembly.roundOff()
 	return assembly.finish(bounds)
 }
 
@@ -192,7 +193,40 @@ func (maker voyagerMaker) highGainAntenna(assembly *instrumentAssembly,
 	assembly.add(radioDish{radius: radius, depth: depth,
 		thickness: thickness}, pose, spaceMirror)
 	maker.dishRibs(assembly, ask, centre, radius, depth)
-	maker.dishSupport(assembly, ask, centre)
+	maker.dishStruts(assembly, ask, centre, radius, depth)
+	maker.dishFeed(assembly, ask, centre)
+}
+
+// hubCover is how far the drum behind the dish reaches past the ribs'
+// inner ends, all round and behind, so that every rib ends inside it.
+const hubCover = 0.03
+
+// dishStruts builds the truss that holds the dish off the bus: at each
+// corner of the back of the dish, a pair of struts from two feet on the
+// bus, so that no two struts run alike.
+func (voyagerMaker) dishStruts(assembly *instrumentAssembly, ask *asking,
+	centre maths.Vec, radius, depth float64,
+) {
+	corners := ask.count("dish-arms")
+	foot := ask.number("dish-arm-start-radius")
+	height := ask.number("dish-arm-start-height")
+	reach := ask.number("dish-arm-end-radius")
+	girth := ask.number("dish-arm-radius")
+	back := centre.Z + depth*(reach/radius)*(reach/radius) -
+		ask.number("dish-thickness")*spaceHalf
+	around := func(corner int, offset float64) (float64, float64) {
+		turn := fullTurn * (float64(corner) + offset) / float64(corners)
+		return math.Cos(turn), math.Sin(turn)
+	}
+	for corner := range corners {
+		x, y := around(corner, spaceHalf)
+		head := maths.V(reach*x, centre.Y+reach*y, back)
+		for _, beside := range []int{corner, corner + 1} {
+			east, south := around(beside, 0)
+			assembly.rod(maths.V(foot*east, height, foot*south), head,
+				girth, spaceStructure)
+		}
+	}
 }
 
 // dishRibs builds the ribs behind the reflector. They expose its depth
@@ -216,25 +250,15 @@ func (voyagerMaker) dishRibs(assembly *instrumentAssembly, ask *asking,
 	}
 }
 
-// dishSupport builds the support tower, the central feed and the circular
-// subreflector that keep the dish readable as a communication antenna.
-func (voyagerMaker) dishSupport(assembly *instrumentAssembly, ask *asking,
+// dishFeed builds the drum the ribs spring from, the central feed and the
+// circular subreflector that keep the dish readable as an antenna.
+func (voyagerMaker) dishFeed(assembly *instrumentAssembly, ask *asking,
 	centre maths.Vec,
 ) {
-	arms := ask.count("dish-arms")
-	for arm := range arms {
-		angle := fullTurn * float64(arm) / float64(arms)
-		startRadius := ask.number("dish-arm-start-radius")
-		start := maths.V(startRadius*math.Cos(angle),
-			ask.number("dish-arm-start-height"),
-			startRadius*math.Sin(angle))
-		endRadius := ask.number("dish-arm-end-radius")
-		end := maths.V(endRadius*math.Cos(angle),
-			centre.Y-ask.number("dish-arm-end-drop"),
-			centre.Z-ask.number("dish-arm-end-back"))
-		assembly.rod(start, end, ask.number("dish-arm-radius"),
-			spaceStructure)
-	}
+	hubBack := centre.Z - ask.number("dish-hub-back") - hubCover
+	assembly.rod(maths.V(spaceZero, centre.Y, hubBack),
+		maths.V(spaceZero, centre.Y, centre.Z),
+		ask.number("dish-hub-radius")+hubCover, spaceStructure)
 	feedStart := maths.V(spaceZero, centre.Y,
 		centre.Z-ask.number("dish-feed-back"))
 	feedEnd := maths.V(spaceZero, centre.Y,
@@ -249,39 +273,46 @@ func (voyagerMaker) dishSupport(assembly *instrumentAssembly, ask *asking,
 		spaceSecondary)
 }
 
-// magnetometerBoom builds the lattice boom and the instrument heads on it.
+// mastSides is the sides of each member of Voyager's masts: they are thin
+// and shaded round, and at the craft's own count the hundreds of them
+// would pass the face limit.
+const mastSides = 28
+
+// mastSeated is how far the mast's root stands inside its canister.
+const mastSeated = 0.01
+
+// tipPlate is how thick the plate is that closes the mast's far end.
+const tipPlate = 0.05
+
+// magnetometerBoom builds the coilable mast, the canister it came out of,
+// the plate at its tip and the instrument heads on it.
 func (maker voyagerMaker) magnetometerBoom(assembly *instrumentAssembly,
 	ask *asking,
 ) {
 	length := research.Value("voyager-magnetometer-boom-metres")
-	start, end := -research.Value("voyager-bus-diameter-metres")*spaceHalf,
-		-research.Value("voyager-bus-diameter-metres")*spaceHalf-length
-	halfWidth := ask.number("boom-half-width")
-	halfHeight := ask.number("boom-half-height")
-	for _, y := range []float64{-halfHeight, halfHeight} {
-		for _, z := range []float64{-halfWidth, halfWidth} {
-			assembly.rod(maths.V(start, y, z), maths.V(end, y, z),
-				ask.number("boom-rail-radius"), spaceStructure)
-		}
-	}
-	bays := ask.count("boom-bays")
-	step := length / float64(bays)
-	inset := ask.number("boom-diagonal-inset")
-	for bay := range bays {
-		// Shorten each diagonal just inside the longitudinal rails. The
-		// small visual gap avoids coincident edges between capped struts.
-		back := start - float64(bay)*step - inset
-		front := start - float64(bay+spaceOne)*step + inset
-		for _, side := range []float64{-spaceOne, spaceOne} {
-			for _, face := range []float64{-spaceOne, spaceOne} {
-				rear := maths.V(back, side*halfHeight, face*halfWidth)
-				forward := maths.V(front, side*halfHeight,
-					-face*halfWidth)
-				assembly.rod(rear, forward,
-					ask.number("boom-diagonal-radius"), spaceStructure)
-			}
-		}
-	}
+	start := -research.Value("voyager-bus-diameter-metres") * spaceHalf
+	end := start - length
+	radius := ask.number("boom-radius")
+	can := ask.number("boom-can-radius")
+	// The canister stands on the bus and the mast runs out of its mouth.
+	mouth := start - ask.number("boom-can-length")
+	assembly.rod(maths.V(start+can*spaceHalf, spaceZero, spaceZero),
+		maths.V(mouth, spaceZero, spaceZero), can, spaceFoil)
+	root := maths.V(mouth+mastSeated, spaceZero, spaceZero)
+	tip := maths.V(end, spaceZero, spaceZero)
+	assembly.openTruss(openTruss{
+		from: root, to: tip,
+		corners:  triangleSection(tip.Sub(root), radius),
+		bays:     ask.count("boom-bays"),
+		longeron: ask.number("boom-rail-radius"),
+		batten:   ask.number("boom-batten-radius"),
+		diagonal: ask.number("boom-diagonal-radius"),
+		crossed:  true, around: mastSides,
+		rails: spaceStructure, braces: spaceStructure,
+		joints: spaceSecondary,
+	})
+	assembly.rod(tip, tip.Sub(maths.V(tipPlate, spaceZero, spaceZero)),
+		radius+ask.number("boom-rail-radius"), spaceSecondary)
 	maker.instrumentHeads(assembly, ask, end, length)
 }
 
@@ -332,25 +363,34 @@ func (voyagerMaker) radioAntennae(assembly *instrumentAssembly, ask *asking) {
 	}
 }
 
-// rtgBoom builds the generator boom with its outer rods and the generator
-// cans along it.
+// rtgBoom builds the generator boom: a short open truss off the bus, and
+// the generator cans bolted end to end beyond it.
 func (maker voyagerMaker) rtgBoom(assembly *instrumentAssembly, ask *asking) {
 	length := research.Value("voyager-rtg-boom-metres")
 	base := ask.point("rtg-base")
-	end := base.Add(maths.V(length, spaceZero, spaceZero))
-	assembly.rod(base, end, ask.number("rtg-rod-radius"), spaceStructure)
-	for _, side := range []float64{-spaceOne, spaceOne} {
-		shift := maths.V(spaceZero, spaceZero,
-			side*ask.number("rtg-outrigger-offset"))
-		assembly.rod(base.Add(shift), end.Add(shift),
-			ask.number("rtg-outrigger-radius"), spaceStructure)
-	}
+	reach := ask.number("rtg-truss-length")
+	first := base.Add(maths.V(reach, spaceZero, spaceZero))
 	cans := ask.count("rtg-count")
-	segment := length / float64(cans)
+	segment := (length - reach) / float64(cans)
 	inset := ask.number("rtg-can-inset")
+	rail := ask.number("rtg-rail-radius")
+	assembly.openTruss(openTruss{
+		from: base, to: first.Add(maths.V(inset, spaceZero, spaceZero)),
+		corners: triangleSection(first.Sub(base), ask.number("rtg-radius")),
+		bays:    ask.count("rtg-bays"), longeron: rail, batten: rail,
+		diagonal: rail, around: mastSides,
+		rails: spaceStructure, braces: spaceStructure,
+		joints: spaceStructure,
+	})
+	// Only a coupling shows between one generator and the next.
+	joined := first.X + inset
 	for unit := range cans {
-		startX := base.X + float64(unit)*segment + inset
-		stopX := base.X + float64(unit+spaceOne)*segment - inset
+		startX := first.X + float64(unit)*segment + inset
+		stopX := first.X + float64(unit+spaceOne)*segment - inset
+		assembly.rod(maths.V(joined-inset*spaceHalf, base.Y, spaceZero),
+			maths.V(startX+inset*spaceHalf, base.Y, spaceZero),
+			ask.number("rtg-rod-radius"), spaceStructure)
+		joined = stopX
 		assembly.rod(maths.V(startX, base.Y, spaceZero),
 			maths.V(stopX, base.Y, spaceZero),
 			ask.number("rtg-can-radius"), spaceSecondary)
@@ -400,8 +440,18 @@ func (maker voyagerMaker) scienceBoom(assembly *instrumentAssembly,
 	length := research.Value("voyager-science-boom-metres")
 	base := ask.point("science-base")
 	end := base.Add(maths.V(spaceZero, spaceZero, -length))
-	assembly.rod(base, end, ask.number("science-rod-radius"),
-		spaceStructure)
+	// A stiff open truss, not a coiled mast: it holds cameras steady.
+	rail := ask.number("science-rail-radius")
+	assembly.openTruss(openTruss{
+		from: base, to: end,
+		corners:  triangleSection(end.Sub(base), ask.number("science-radius")),
+		bays:     ask.count("science-bays"),
+		longeron: rail, batten: rail,
+		diagonal: ask.number("science-brace-radius"),
+		around:   mastSides,
+		rails:    spaceStructure, braces: spaceStructure,
+		joints: spaceSecondary,
+	})
 	// Movable scan platform with independent camera and spectrometer heads.
 	platform := maths.V(end.X, end.Y+ask.number("platform-rise"), end.Z)
 	placeBoxOn(assembly, ask, platform, "platform-size",

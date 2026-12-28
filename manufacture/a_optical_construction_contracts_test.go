@@ -12,14 +12,14 @@ import (
 // A small segmented enclosure catches a broken panel walk before detailed
 // catalogue fixtures can spend the suite timeout expanding that walk.
 //
-//	tests: a_optical_construction_contracts
-//	behaviour: optical hull finishes with its three materials
+//	tests: Observatory, MakeWithComplexity, good.Things
+//	behaviour: an observatory's hull is built within a second as three things
 //	ft:id=manufacture.a_optical_construction_contracts.optical_hull_finishes_with_its_three_materials
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
-//	ft:constraints=deterministic;clock-sensitive
+//	ft:constraints=clock-sensitive
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestOpticalHullFinishesWithItsThreeMaterials(t *testing.T) {
 	row, err := Observatory(opticalSpec())
 	if err != nil {

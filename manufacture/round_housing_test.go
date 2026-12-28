@@ -66,14 +66,14 @@ const rimNormalTolerance = 1e-9 // picked: rounding, far under a strip
 // nearly the same. On 733bdc72 it turned by the whole 3.75 degrees, and
 // a mirrored ray by twice that.
 //
-//	tests: round_housing
-//	behaviour: round housing turns smoothly across its strips
+//	tests: manufacture.Spacecraft, manufacture.MakeWithComplexity
+//	behaviour: the Hubble and Spitzer housings' shading normal barely turns across a strip edge
 //	ft:id=manufacture.round_housing.round_housing_turns_smoothly_across_its_strips
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestRoundHousingTurnsSmoothlyAcrossItsStrips(test *testing.T) {
 	for _, design := range []string{"hubble", "spitzer"} {
 		shading, _ := housingTurns(test, design)
@@ -92,14 +92,14 @@ func TestRoundHousingTurnsSmoothlyAcrossItsStrips(test *testing.T) {
 // witness is not passing on one face; and the rim stays a sharp corner,
 // its top facing straight up, not blended with the wall below it.
 //
-//	tests: round_housing
-//	behaviour: round housing keeps its flat strips
+//	tests: manufacture.Spacecraft, manufacture.MakeWithComplexity
+//	behaviour: those housings' faces still turn at strip edges, and the rim's normal points straight up
 //	ft:id=manufacture.round_housing.round_housing_keeps_its_flat_strips
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestRoundHousingKeepsItsFlatStrips(test *testing.T) {
 	for _, design := range []string{"hubble", "spitzer"} {
 		_, faces := housingTurns(test, design)

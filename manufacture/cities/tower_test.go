@@ -98,14 +98,14 @@ func tower1Every(t *testing.T) int {
 
 // TestAPlainBlockHasOneWindowPerModuleAcrossEachFaceAndOnePerStoreyUp
 //
-//	tests: tower
-//	behaviour: a plain block has one window per module across each face and one per storey up
+//	tests: NewTower, Tower.Design
+//	behaviour: a plain block has a window per module across its faces and spandrels on all but plant storeys
 //	ft:id=manufacture.tower.a_plain_block_has_one_window_per_module_across_each_face_and_one_per_storey_up
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAPlainBlockHasOneWindowPerModuleAcrossEachFaceAndOnePerStoreyUp(
 	t *testing.T) {
 	tower := towerOf(t, 1, 0, Pins{})
@@ -140,14 +140,14 @@ const leanSlack = 0.05
 
 // TestMechanicalFloorsAreLouvresAndAreNeverLit
 //
-//	tests: tower
-//	behaviour: mechanical floors are louvres and are never lit
+//	tests: NewTower, Tower.Design
+//	behaviour: every tower has louvres, and no pane overlaps the height of a plant floor
 //	ft:id=manufacture.tower.mechanical_floors_are_louvres_and_are_never_lit
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestMechanicalFloorsAreLouvresAndAreNeverLit(t *testing.T) {
 	sawPlant, sawLit := false, false
 	for seed := range Seed(6) {
@@ -193,14 +193,14 @@ func inside(corner outlineCorner, polygon []outlineCorner) bool {
 
 // TestASetbackOutlineIsInsideTheOneBelowIt
 //
-//	tests: tower
-//	behaviour: a setback outline is inside the one below it
+//	tests: shaft.layer
+//	behaviour: the foot of each setback segment lies inside the top of the segment below
 //	ft:id=manufacture.tower.a_setback_outline_is_inside_the_one_below_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestASetbackOutlineIsInsideTheOneBelowIt(t *testing.T) {
 	steps := 0
 	for seed := range Seed(12) {
@@ -232,14 +232,14 @@ func TestASetbackOutlineIsInsideTheOneBelowIt(t *testing.T) {
 
 // TestWithoutSetbacksOrTaperEachSegmentStandsOnTheLastOnesTop
 //
-//	tests: tower
-//	behaviour: without setbacks or taper each segment stands on the last ones top
+//	tests: NewTower
+//	behaviour: with no setbacks or taper each segment keeps the outline of the top below, foot to head
 //	ft:id=manufacture.tower.without_setbacks_or_taper_each_segment_stands_on_the_last_ones_top
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestWithoutSetbacksOrTaperEachSegmentStandsOnTheLastOnesTop(t *testing.T) {
 	tower := towerOf(t, 3, 1, Pins{Plan: planRectangle, Setbacks: &no,
 		Taper: &no, Stack: &no, Nest: &no})
@@ -254,14 +254,14 @@ func TestWithoutSetbacksOrTaperEachSegmentStandsOnTheLastOnesTop(t *testing.T) {
 
 // TestTheShaftsOfATowerDoNotOverlap
 //
-//	tests: tower
-//	behaviour: the shafts of a tower do not overlap
+//	tests: shaft.layer
+//	behaviour: each of three shafts ends along x before the next one begins
 //	ft:id=manufacture.tower.the_shafts_of_a_tower_do_not_overlap
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheShaftsOfATowerDoNotOverlap(t *testing.T) {
 	for seed := range Seed(10) {
 		tower := towerOf(t, seed, 1, Pins{Shafts: 3})
@@ -294,14 +294,14 @@ func TestTheShaftsOfATowerDoNotOverlap(t *testing.T) {
 
 // TestAnOverlappingPairOfShaftsIsRefused
 //
-//	tests: tower
-//	behaviour: an overlapping pair of shafts is refused
+//	tests: Tower.check
+//	behaviour: a tower with two shafts moved to one centre fails its check
 //	ft:id=manufacture.tower.an_overlapping_pair_of_shafts_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAnOverlappingPairOfShaftsIsRefused(t *testing.T) {
 	tower := towerOf(t, 1, 1, Pins{Shafts: 2})
 	tower.Shafts[1].Centre = tower.Shafts[0].Centre
@@ -318,14 +318,14 @@ func xRange(one Rendered) (float64, float64) {
 
 // TestASkybridgeTouchesBothShafts
 //
-//	tests: tower
-//	behaviour: a skybridge touches both shafts
+//	tests: Tower.baseHeight, Tower.storeyHeight, shaft.extent
+//	behaviour: two shafts get exactly one bridge, which reaches both of them at its storey
 //	ft:id=manufacture.tower.a_skybridge_touches_both_shafts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestASkybridgeTouchesBothShafts(t *testing.T) {
 	for seed := range Seed(8) {
 		tower := towerOf(t, seed, 1, Pins{Shafts: 2, Span: SpanSkybridge})
@@ -351,14 +351,14 @@ func TestASkybridgeTouchesBothShafts(t *testing.T) {
 
 // TestSpanPinsAreKeptAndAreNothingForOneShaft
 //
-//	tests: tower
-//	behaviour: span pins are kept and are nothing for one shaft
+//	tests: NewTower, Tower.Design
+//	behaviour: a pinned deck gives one deck, a pinned none gives no span, and one shaft has no span
 //	ft:id=manufacture.tower.span_pins_are_kept_and_are_nothing_for_one_shaft
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestSpanPinsAreKeptAndAreNothingForOneShaft(t *testing.T) {
 	deck := drawnTower(t, towerOf(t, 2, 1, Pins{Shafts: 3, Span: SpanDeck}),
 		"hull", 0)
@@ -378,14 +378,14 @@ func TestSpanPinsAreKeptAndAreNothingForOneShaft(t *testing.T) {
 
 // TestBeaconsStandOnlyOverTheCulturesHeight
 //
-//	tests: tower
-//	behaviour: beacons stand only over the cultures height
+//	tests: Tower.looks, Tower.beacons
+//	behaviour: no beacon is set just under the beacon height and one is set at it
 //	ft:id=manufacture.tower.beacons_stand_only_over_the_cultures_height
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBeaconsStandOnlyOverTheCulturesHeight(t *testing.T) {
 	tower := towerOf(t, 1, 0, Pins{})
 	looks, err := tower.looks()
@@ -404,14 +404,14 @@ func TestBeaconsStandOnlyOverTheCulturesHeight(t *testing.T) {
 
 // TestEveryTowerHasABeaconExactlyWhenItsTopIsOverTheHeight
 //
-//	tests: tower
-//	behaviour: every tower has a beacon exactly when its top is over the height
+//	tests: NewTower, Tower.Design
+//	behaviour: a tower has beacons only if its top reaches the beacon height, and always then
 //	ft:id=manufacture.tower.every_tower_has_a_beacon_exactly_when_its_top_is_over_the_height
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryTowerHasABeaconExactlyWhenItsTopIsOverTheHeight(t *testing.T) {
 	least := towerNumber(t, "beacon-height")
 	for seed := range Seed(30) {
@@ -431,14 +431,14 @@ func TestEveryTowerHasABeaconExactlyWhenItsTopIsOverTheHeight(t *testing.T) {
 
 // TestACrownsLightTravelsAndIsTheSameAtTheSameTime
 //
-//	tests: tower
-//	behaviour: a crowns light travels and is the same at the same time
+//	tests: crownLight
+//	behaviour: the crown's band moves six panels in six steps, repeats each period and stays 0 to 1
 //	ft:id=manufacture.tower.a_crowns_light_travels_and_is_the_same_at_the_same_time
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACrownsLightTravelsAndIsTheSameAtTheSameTime(t *testing.T) {
 	const panels, period, band = 24, 20.0, 3.0
 	if crownLight(0, panels, 0, period, band) != 1 {
@@ -478,14 +478,14 @@ func glowNames(drawn []Rendered) string {
 
 // TestALitCrownChangesWithTimeAndAnUnlitOneDoesNot
 //
-//	tests: tower
-//	behaviour: a lit crown changes with time and an unlit one does not
+//	tests: NewTower, Tower.Design
+//	behaviour: a lit crown glows differently at time 7 than at time 0, and an unlit one does not
 //	ft:id=manufacture.tower.a_lit_crown_changes_with_time_and_an_unlit_one_does_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestALitCrownChangesWithTimeAndAnUnlitOneDoesNot(t *testing.T) {
 	lit := towerOf(t, 4, 0, Pins{Spire: &no, LitCrown: &yes})
 	first := glowNames(drawnTower(t, lit, "hull", 0))
@@ -504,14 +504,14 @@ func TestALitCrownChangesWithTimeAndAnUnlitOneDoesNot(t *testing.T) {
 
 // TestAtNoIrregularityEveryTowerIsAPlainBlock
 //
-//	tests: tower
-//	behaviour: at no irregularity every tower is a plain block
+//	tests: NewTower
+//	behaviour: at irregularity 0 every tower is one straight rectangular shaft with a crown and no spire
 //	ft:id=manufacture.tower.at_no_irregularity_every_tower_is_a_plain_block
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAtNoIrregularityEveryTowerIsAPlainBlock(t *testing.T) {
 	for seed := range Seed(40) {
 		tower := towerOf(t, seed, 0, Pins{})
@@ -528,14 +528,14 @@ func TestAtNoIrregularityEveryTowerIsAPlainBlock(t *testing.T) {
 
 // TestAtFullIrregularityTheGeneratorReachesEveryFamily
 //
-//	tests: tower
-//	behaviour: at full irregularity the generator reaches every family
+//	tests: NewTower
+//	behaviour: at irregularity 1 towers reach five plans, three shafts, twists, spires and both span kinds
 //	ft:id=manufacture.tower.at_full_irregularity_the_generator_reaches_every_family
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAtFullIrregularityTheGeneratorReachesEveryFamily(t *testing.T) {
 	plans, shafts, tapered, twisted, spired, lit := map[Plan]bool{}, 0, 0,
 		0, 0, 0
@@ -572,14 +572,14 @@ func btoi(is bool) int {
 
 // TestTheSkylinesIrregularityIsMostlyLowAndSometimesHigh
 //
-//	tests: tower
-//	behaviour: the skylines irregularity is mostly low and sometimes high
+//	tests: NewTower
+//	behaviour: most of 300 drawn irregularities are under 0.25, and some but at most a quarter over 0.6
 //	ft:id=manufacture.tower.the_skylines_irregularity_is_mostly_low_and_sometimes_high
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSkylinesIrregularityIsMostlyLowAndSometimesHigh(t *testing.T) {
 	low, high := 0, 0
 	const towers = 300
@@ -599,14 +599,14 @@ func TestTheSkylinesIrregularityIsMostlyLowAndSometimesHigh(t *testing.T) {
 
 // TestPinsOverrideTheDraw
 //
-//	tests: tower
-//	behaviour: pins override the draw
+//	tests: NewTower
+//	behaviour: at irregularity 0, a pinned star plan, two shafts and a taper are all kept
 //	ft:id=manufacture.tower.pins_override_the_draw
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPinsOverrideTheDraw(t *testing.T) {
 	for seed := range Seed(6) {
 		tower := towerOf(t, seed, 0, Pins{Plan: planStar, Shafts: 2,
@@ -624,14 +624,14 @@ func TestPinsOverrideTheDraw(t *testing.T) {
 
 // TestATowerThatCannotBeDrawnIsRefused
 //
-//	tests: tower
-//	behaviour: a tower that cannot be drawn is refused
+//	tests: NewTower
+//	behaviour: irregularity outside 0 to 1, an unknown plan, or -1 or 99 shafts is refused
 //	ft:id=manufacture.tower.a_tower_that_cannot_be_drawn_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATowerThatCannotBeDrawnIsRefused(t *testing.T) {
 	flawed := map[string]struct {
 		irregularity Irregularity
@@ -652,14 +652,14 @@ func TestATowerThatCannotBeDrawnIsRefused(t *testing.T) {
 
 // TestTheSameSeedIsTheSameTowerAndAnotherSeedAnother
 //
-//	tests: tower
-//	behaviour: the same seed is the same tower and another seed another
+//	tests: NewTower, Tower.Design
+//	behaviour: seed 5 draws one tower twice and seed 6 draws a different one
 //	ft:id=manufacture.tower.the_same_seed_is_the_same_tower_and_another_seed_another
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSameSeedIsTheSameTowerAndAnotherSeedAnother(t *testing.T) {
 	digestOf := func(seed Seed) string {
 		tower := towerOf(t, seed, 0.6, Pins{})
@@ -676,14 +676,14 @@ func TestTheSameSeedIsTheSameTowerAndAnotherSeedAnother(t *testing.T) {
 
 // TestTheHullIsOnlyTheMassingAndTheQuickLevelHasTheFaces
 //
-//	tests: tower
-//	behaviour: the hull is only the massing and the quick level has the faces
+//	tests: NewTower, Tower.Design
+//	behaviour: a tower's hull has no mullions, and its quick drawing has mullions and more parts
 //	ft:id=manufacture.tower.the_hull_is_only_the_massing_and_the_quick_level_has_the_faces
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheHullIsOnlyTheMassingAndTheQuickLevelHasTheFaces(t *testing.T) {
 	tower := towerOf(t, 2, 0.4, Pins{})
 	hull := drawnTower(t, tower, "hull", 0)
@@ -696,14 +696,14 @@ func TestTheHullIsOnlyTheMassingAndTheQuickLevelHasTheFaces(t *testing.T) {
 
 // TestATallerTowerNeedsAMoreSpaciousCore
 //
-//	tests: tower
-//	behaviour: a taller tower needs a more spacious core
+//	tests: coreSide
+//	behaviour: the core's side grows from 10 to 30 to 60 to 120 storeys
 //	ft:id=manufacture.tower.a_taller_tower_needs_a_more_spacious_core
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATallerTowerNeedsAMoreSpaciousCore(t *testing.T) {
 	previous := 0.0
 	for _, storeys := range []int{10, 30, 60, 120} {
@@ -718,14 +718,14 @@ func TestATallerTowerNeedsAMoreSpaciousCore(t *testing.T) {
 
 // TestEveryPlanHasConvexPartsThatAScalingKeepsCornerForCorner
 //
-//	tests: tower
-//	behaviour: every plan has convex parts that a scaling keeps corner for corner
+//	tests: PlanNames, footprintShape.parts, footprintShape.scaled
+//	behaviour: every plan is convex parts wound one way that keep their corner counts when halved
 //	ft:id=manufacture.tower.every_plan_has_convex_parts_that_a_scaling_keeps_corner_for_corner
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryPlanHasConvexPartsThatAScalingKeepsCornerForCorner(t *testing.T) {
 	shape := footprintShape{Width: 40, Depth: 30, Round: 5, Bow: 4, Sides: 6, Steps: 3,
 		Lobe: 6, Wings: [wingCount]float64{20, 18, 16}, WingWidth: 12}
@@ -755,14 +755,14 @@ func TestEveryPlanHasConvexPartsThatAScalingKeepsCornerForCorner(t *testing.T) {
 
 // TestAStarIsTwoSquaresAndAYIsThreeWings
 //
-//	tests: tower
-//	behaviour: a star is two squares and ay is three wings
+//	tests: footprintShape.parts
+//	behaviour: a star is two parts with eight distinct corners, and a Y is three parts
 //	ft:id=manufacture.tower.a_star_is_two_squares_and_ay_is_three_wings
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAStarIsTwoSquaresAndAYIsThreeWings(t *testing.T) {
 	star, err := (footprintShape{Plan: planStar, Width: 30}).parts()
 	if err != nil || len(star) != 2 {
@@ -786,14 +786,14 @@ func TestAStarIsTwoSquaresAndAYIsThreeWings(t *testing.T) {
 
 // TestAnEdgeCoveredByAnotherPartIsLeftOnlyWhatShows
 //
-//	tests: tower
-//	behaviour: an edge covered by another part is left only what shows
+//	tests: boxCorners, moved, spans
+//	behaviour: a half-covered edge keeps only its first half, and an uncovered one stays whole
 //	ft:id=manufacture.tower.an_edge_covered_by_another_part_is_left_only_what_shows
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAnEdgeCoveredByAnotherPartIsLeftOnlyWhatShows(t *testing.T) {
 	square := boxCorners(10, 10)
 	other := moved(boxCorners(10, 20), outlineCorner{X: 5})

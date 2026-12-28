@@ -57,6 +57,7 @@ func (row summitInstrument) clamshell(assembly *instrumentAssembly) {
 	wall := radius * groundValue("wall-share")
 	base := row.height() - radius
 	assembly.add(groundDrum(radius, radius-wall, base), maths.Local(), body)
+	assembly.floor(radius, wall)
 	gap := groundValue("enclosure-joint-gap")
 	pose := maths.NewSubspace(maths.YAxis.Scale(base+gap),
 		maths.Identity, spaceOne)
@@ -71,6 +72,7 @@ func (row summitInstrument) calotte(assembly *instrumentAssembly) {
 	wall := radius * groundValue("wall-share")
 	base := row.height() - radius
 	assembly.add(groundDrum(radius, radius-wall, base), maths.Local(), body)
+	assembly.floor(radius, wall)
 	pose := row.frame()
 	pose.Origin = maths.YAxis.Scale(base)
 	cap := calotteCap{radius: radius, wall: wall,
@@ -93,6 +95,10 @@ func (row summitInstrument) retracted(assembly *instrumentAssembly) {
 			sign*(width*spaceHalf-wall)-wall*spaceHalf)
 		assembly.box(width, height, wall, corner, body)
 	}
+	// The floor ends inside the walls, so the mount stands in the house.
+	inside := width - wall
+	assembly.box(inside, groundValue("floor-metres"), inside,
+		maths.V(-inside*spaceHalf, spaceZero, -inside*spaceHalf), body)
 }
 
 // slidingRoof keeps the authored Mees/SOLARC housing open above its instrument.
@@ -112,11 +118,16 @@ func (row summitInstrument) screenedHouse(assembly *instrumentAssembly) {
 	base := row.height() * summitValue("screen-base-height")
 	wall := radius * groundValue("wall-share")
 	assembly.add(groundDrum(radius, radius-wall, base), maths.Local(), body)
+	assembly.floor(radius, wall)
 	opening := summitValue("screen-opening-deg") * maths.Degree
-	frame := maths.NewSubspace(maths.YAxis.Scale(base+wall),
+	// The turning house is seated on the drum and reaches up into its roof.
+	seat := base - wall*spaceHalf
+	frame := maths.NewSubspace(maths.YAxis.Scale(seat),
 		maths.Identity, spaceOne)
-	upper := facetedShell{base: radius, top: radius, wall: wall,
-		height: row.height() - base - wall/spaceHalf, opening: opening,
+	// Its corners stand just inside the drum, so no two skins coincide.
+	inside := radius - wall/groundValue("seat-inset")
+	upper := facetedShell{base: inside, top: inside, wall: wall,
+		height: row.height() - seat - wall*spaceHalf, opening: opening,
 		sides: int(summitValue("screen-facets"))}
 	assembly.add(upper, frame, body)
 	frame.Origin.Y = row.height() - wall

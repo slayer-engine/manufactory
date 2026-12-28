@@ -1,0 +1,15 @@
+# The beams her outside lamps throw, in the ship's own metres: x to starboard, y
+# up from the middle of the hull, z aft from amidships. Each begins at the mouth
+# of a lamp that architeuthis-outer-hull has, and goes where that lamp points; a
+# test holds the two together.
+#
+# They are here and not in the recipe's own `lamps` because the sea will only
+# scatter a scene's `spots`: a lamp carried by a vehicle is refused there. Write
+# each as a spot, at the ship's place: east is x, north is -z, up is y; cone is
+# half of arc. Every one of them aims far enough down for the sea to take it.
+- {name: search-stbd, at: [8.200,-6.711,-34.442], aim: [0,-0.342,-0.940], arc: 13, soft: 5, kelvin: 2900, strength: 24000}
+- {name: search-port, at: [-8.200,-6.711,-34.442], aim: [0,-0.342,-0.940], arc: 13, soft: 5, kelvin: 2900, strength: 24000}
+# on the forward arm's elbow, on her own flank, where the scar is
+- {name: work-arm, at: [14.370,9.700,-16.600], aim: [-0.677,-0.736,0], arc: 44, soft: 10, kelvin: 2500, strength: 3000}
+# over the garage's stern door, on the landing
+- {name: work-stern, at: [0,8.653,20.723], aim: [0,-0.819,0.574], arc: 66, soft: 16, kelvin: 2500, strength: 900}

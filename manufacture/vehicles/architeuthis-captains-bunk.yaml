@@ -1,0 +1,119 @@
+version: 1
+name: architeuthis-captains-bunk
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The captain's berth, lower deck, port side, 6.8 m long, as a naval man keeps
+# it: one bunk, one lamp, one glass, and a great deal of swept floor. Minus z
+# is forward, minus x the sea; the sole is at y = 0, and the hull's own middle
+# runs along x = 2.8, y = 1.79.
+lamps:
+  - {name: sea, at: [-4.3,3.0,-3.2], tint: [0.03,0.36,0.62], strength: 16, beyond: 0.1}
+  - {name: sea-on-the-bunk, at: [-1.92,1.28,-2.225], aim: [0.45,-1,0.05], arc: 34, soft: 42, tint: [0.05,0.42,0.62], strength: 0.30, beyond: 0.02}
+  - {name: desk, at: [0.72,1.42,-2.86], aim: [0,-1,0.10], arc: 118, soft: 40, kelvin: 2700, strength: 1.5, beyond: 0.02}
+  - {name: off-the-desk, at: [0.62,1.12,-2.45], aim: [-0.75,0.5,0.1], arc: 170, soft: 40, kelvin: 2700, strength: 1.5, beyond: 0.02}
+  - {name: off-the-sole, at: [-0.2,0.9,-0.6], kelvin: 2700, strength: 0.7, beyond: 0.05}
+  - {name: from-the-passage, at: [1.35,1.85,2.75], aim: [-0.55,-0.45,-1], arc: 120, soft: 40, kelvin: 2600, strength: 2.2, beyond: 0.05}
+parts:
+  - {name: sole/boards, shape: box, finish: sole, at: [-0.1,-0.03,0], size: [4.7,0.06,7.0], seed: 411}
+  # The hull, bare: painted iron plates and her frames, with a small square
+  # left open where the port is let through.
+  - {name: hull/skin-fore, shape: turned, finish: rubber, colour: [0.24,0.27,0.23], at: [2.8,1.79,0], turn-deg: [90,0,0], outline: [[5.30,-3.6],[5.30,-2.45],[5.36,-2.45],[5.36,-3.6]], worn: {wear: 0.4, seed: 421, plates: true}}
+  - {name: hull/skin-aft, shape: turned, finish: rubber, colour: [0.24,0.27,0.23], at: [2.8,1.79,0], turn-deg: [90,0,0], outline: [[5.30,-2.0],[5.30,3.6],[5.36,3.6],[5.36,-2.0]], worn: {wear: 0.4, seed: 422, plates: true}}
+  - {name: hull/over-the-port, shape: box, finish: rubber, colour: [0.24,0.27,0.23], at: [-2.525,1.94,-2.225], size: [0.05,0.74,0.47], worn: {wear: 0.4, seed: 423}}
+  - {name: hull/under-the-port, shape: box, finish: rubber, colour: [0.24,0.27,0.23], at: [-2.365,0.55,-2.225], turn-deg: [0,0,13.5], size: [0.05,1.18,0.47], worn: {wear: 0.4, seed: 424}}
+  - {name: hull/frame, shape: turned, finish: rubber, colour: [0.18,0.20,0.17], at: [2.8,1.79,-2.80], turn-deg: [90,0,0], outline: [[5.32,-0.035],[5.17,-0.035],[5.17,-0.075],[5.145,-0.075],[5.145,0.075],[5.17,0.075],[5.17,0.035],[5.32,0.035]], repeat: 6, step: [0,0,1.15], worn: {wear: 0.4, seed: 425}}
+  - {name: hull/frame-rivets, shape: stud, finish: rubber, colour: [0.18,0.20,0.17], radius: 0.018, at: [-2.345,1.79,-2.75], turn-deg: [0,90,0], around: {count: 17, axis: z, centre: [2.8,1.79,0], from-deg: -6, to-deg: 20}, repeat: 6, step: [0,0,1.15]}
+  - {name: port/doubler, shape: turned, finish: rubber, colour: [0.18,0.20,0.17], at: [-2.480,1.35,-2.225], turn-deg: [90,90,0], outline: [[0.17,-0.08],[0.40,-0.08],[0.40,0.028],[0.388,0.040],[0.17,0.040]], worn: {wear: 0.4, seed: 426}}
+  - {name: port/rivets, shape: stud, finish: rubber, colour: [0.18,0.20,0.17], radius: 0.015, at: [-2.440,1.705,-2.225], turn-deg: [0,90,0], around: {count: 20, axis: x, centre: [0,1.35,-2.225]}}
+  - {name: port/ring, shape: turned, finish: polished-brass, at: [-2.480,1.35,-2.225], turn-deg: [90,90,0], outline: [[0.165,-0.05],[0.19,-0.05],[0.265,0.04],[0.270,0.060],[0.255,0.082],[0.215,0.090],[0.180,0.085],[0.165,0.055]]}
+  - {name: port/pane, shape: turned, finish: clear-glass, at: [-2.480,1.35,-2.225], turn-deg: [90,90,0], outline: [[0,0],[0.170,0],[0.170,0.020],[0,0.020]]}
+  - {name: port/dogs, shape: turned, finish: old-brass, at: [-2.394,1.583,-2.225], turn-deg: [90,90,0], outline: [[0,0],[0.020,0],[0.020,0.014],[0.012,0.019],[0.012,0.030],[0,0.033]], around: {count: 6, axis: x, centre: [0,1.35,-2.225], from-deg: 30, to-deg: 330}}
+  - {name: sea/water, shape: box, finish: rubber, colour: [0.05,0.42,0.50], at: [-6.6,0.5,-6.0], size: [0.1,10,16]}
+  # copper steam pipes along the hull, which are all the heat he has
+  - {name: steam/pipe, shape: warp-tube, finish: copper, start: [-2.17,2.02,-3.4], end: [-2.17,2.02,3.4], start-radius: 0.034, end-radius: 0.034, repeat: 2, step: [0.085,0.055,0]}
+  - {name: steam/flange, shape: turned, finish: old-brass, at: [-2.17,2.02,-1.30], turn-deg: [90,0,0], outline: [[0.033,-0.018],[0.046,-0.018],[0.046,0.018],[0.033,0.018]], repeat: 2, step: [0.085,0.055,0]}
+  - {name: steam/flange-aft, shape: turned, finish: old-brass, at: [-2.17,2.02,1.00], turn-deg: [90,0,0], outline: [[0.033,-0.018],[0.046,-0.018],[0.046,0.018],[0.033,0.018]], repeat: 2, step: [0.085,0.055,0]}
+  # Bulkheads of painted plate, dark below and pale above, as in a barracks.
+  - {name: fore/low, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [-0.15,0.60,-3.43], size: [4.9,1.20,0.05], worn: {wear: 0.35, seed: 431}}
+  - {name: fore/high, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [-0.15,1.75,-3.43], size: [4.9,1.10,0.05], worn: {wear: 0.3, seed: 432}}
+  - {name: fore/line, shape: box, finish: rubber, colour: [0.020,0.020,0.022], at: [-0.15,1.20,-3.403], size: [4.9,0.022,0.006]}
+  - {name: fore/stiffener, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [-0.72,1.735,-3.375], size: [0.045,1.06,0.07], repeat: 2, step: [2.55,0,0]}
+  - {name: fore/stiffener-low, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [-0.72,0.60,-3.375], size: [0.045,1.20,0.07], repeat: 2, step: [2.55,0,0]}
+  - {name: stbd/low, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [2.125,0.60,0], size: [0.05,1.20,7.0], worn: {wear: 0.35, seed: 433}}
+  - {name: stbd/high, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [2.125,1.75,0], size: [0.05,1.10,7.0], worn: {wear: 0.3, seed: 434}}
+  - {name: stbd/line, shape: box, finish: rubber, colour: [0.020,0.020,0.022], at: [2.098,1.20,0], size: [0.006,0.022,7.0]}
+  - {name: stbd/stiffener, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [2.070,1.735,-2.5], size: [0.07,1.06,0.045], repeat: 4, step: [0,0,1.15]}
+  - {name: stbd/stiffener-low, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [2.070,0.60,-2.5], size: [0.07,1.20,0.045], repeat: 4, step: [0,0,1.15]}
+  - {name: aft/wall, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [-0.15,1.15,3.45], size: [4.9,2.3,0.05]}
+  - {name: ceiling/boards, shape: box, finish: painted-boards, at: [-0.15,2.27,0], size: [4.9,0.04,7.0], seed: 441}
+  - {name: ceiling/beam, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [-0.15,2.20,-2.80], size: [4.9,0.11,0.07], repeat: 6, step: [0,0,1.15]}
+  # The bunk: iron pipe, a board to keep him in, one blanket drawn tight.
+  - {name: bunk/post, shape: warp-tube, finish: gunmetal, start: [-1.90,0,-3.22], end: [-1.90,0.86,-3.22], start-radius: 0.019, end-radius: 0.019, repeat: 2, step: [0.76,0,0]}
+  - {name: bunk/post-foot, shape: warp-tube, finish: gunmetal, start: [-1.90,0,-1.20], end: [-1.90,0.70,-1.20], start-radius: 0.019, end-radius: 0.019, repeat: 2, step: [0.76,0,0]}
+  - {name: bunk/head-rail, shape: warp-tube, finish: gunmetal, start: [-1.90,0.85,-3.22], end: [-1.14,0.85,-3.22], start-radius: 0.017, end-radius: 0.017, repeat: 2, step: [0,-0.22,0]}
+  - {name: bunk/foot-rail, shape: warp-tube, finish: gunmetal, start: [-1.90,0.69,-1.20], end: [-1.14,0.69,-1.20], start-radius: 0.017, end-radius: 0.017}
+  - {name: bunk/knob, shape: turned, finish: old-brass, at: [-1.90,0.86,-3.22], outline: [[0,0],[0.021,0],[0.024,0.012],[0.016,0.026],[0,0.030]], repeat: 2, step: [0.76,0,0]}
+  - {name: bunk/knob-foot, shape: turned, finish: old-brass, at: [-1.90,0.70,-1.20], outline: [[0,0],[0.021,0],[0.024,0.012],[0.016,0.026],[0,0.030]], repeat: 2, step: [0.76,0,0]}
+  - {name: bunk/side, shape: box, finish: gunmetal, at: [-1.90,0.33,-2.21], size: [0.022,0.055,2.00], repeat: 2, step: [0.76,0,0]}
+  - {name: bunk/lee-board, shape: box, finish: varnish, at: [-1.115,0.41,-2.21], size: [0.022,0.15,1.96], seed: 451}
+  - {name: bunk/mattress, shape: cushion, finish: paper, colour: [0.50,0.46,0.38], at: [-1.52,0.35,-2.21], turn-deg: [-90,0,0], size: [0.72,1.96,0.115], seed: 452}
+  - {name: bunk/blanket, shape: cushion, finish: alcantara, colour: [0.115,0.120,0.130], at: [-1.52,0.345,-1.965], turn-deg: [-90,0,0], size: [0.745,1.49,0.135], seed: 453, upholstery: {wear: 0}}
+  - {name: bunk/sheet, shape: cushion, finish: paper, colour: [0.60,0.56,0.48], at: [-1.52,0.345,-2.68], turn-deg: [-90,0,0], size: [0.750,0.17,0.142], seed: 454}
+  - {name: bunk/pillow, shape: limb, finish: alcantara, colour: [0.60,0.56,0.48], limb: [[-1.83,0.545,-2.98,0.145,0.022],[-1.79,0.545,-2.98,0.165,0.042],[-1.66,0.545,-2.98,0.175,0.060],[-1.52,0.545,-2.98,0.177,0.064],[-1.38,0.545,-2.98,0.175,0.060],[-1.25,0.545,-2.98,0.165,0.042],[-1.21,0.545,-2.98,0.145,0.022]]}
+  # his boots, toes to a seam of the boards
+  - {name: boots/leg, shape: limb, finish: rubber, limb: [[-1.02,0.40,-1.52,0.060,0.066],[-1.016,0.24,-1.52,0.052,0.058],[-1.016,0.10,-1.52,0.046,0.054],[-0.980,0.052,-1.52,0.046,0.050],[-0.890,0.042,-1.52,0.048,0.038],[-0.805,0.036,-1.52,0.034,0.030]], repeat: 2, step: [0,0,0.135]}
+  - {name: boots/sole, shape: box, finish: rubber, colour: [0.10,0.055,0.025], at: [-0.925,0.008,-1.52], size: [0.27,0.016,0.085], repeat: 2, step: [0,0,0.135]}
+  # his sea chest, square with the bunk's foot
+  - {name: chest/body, shape: box, finish: varnish, at: [-1.52,0.20,-0.86], size: [0.78,0.36,0.42], seed: 461}
+  - {name: chest/lid, shape: box, finish: varnish, at: [-1.52,0.405,-0.86], size: [0.80,0.045,0.44], seed: 462}
+  - {name: chest/strap, shape: box, finish: gunmetal, at: [-1.78,0.215,-0.86], size: [0.038,0.432,0.450], repeat: 2, step: [0.52,0,0]}
+  - {name: chest/becket, shape: limb, finish: old-brass, limb: [[-1.105,0.28,-0.93,0.006,0.007],[-1.085,0.25,-0.90,0.007,0.008],[-1.080,0.24,-0.86,0.008,0.009],[-1.085,0.25,-0.82,0.007,0.008],[-1.105,0.28,-0.79,0.006,0.007]]}
+  # Her heart: a pen on a drum over his head, and its paper.
+  - {name: shelf/board, shape: box, finish: varnish, at: [-1.52,1.285,-3.28], size: [0.78,0.030,0.25], seed: 471}
+  - {name: shelf/bracket, shape: limb, finish: gunmetal, limb: [[-1.84,1.270,-3.17,0.009,0.009],[-1.84,1.215,-3.27,0.009,0.009],[-1.84,1.120,-3.39,0.009,0.009]], repeat: 2, step: [0.64,0,0]}
+  - {name: heart/base, shape: box, finish: varnish, at: [-1.52,1.315,-3.275], size: [0.40,0.03,0.20], seed: 472}
+  - {name: heart/end, shape: turned, finish: polished-brass, at: [-1.675,1.422,-3.275], turn-deg: [90,90,0], outline: [[0,0],[0.080,0],[0.084,0.004],[0.084,0.010],[0.080,0.014],[0,0.014]], repeat: 2, step: [0.296,0,0]}
+  - {name: heart/drum, shape: warp-tube, finish: paper, start: [-1.662,1.422,-3.275], end: [-1.378,1.422,-3.275], start-radius: 0.074, end-radius: 0.074}
+  - {name: heart/crank, shape: beam, finish: polished-brass, radius: 0.005, points: [[-1.365,1.422,-3.275],[-1.335,1.422,-3.275],[-1.335,1.472,-3.255],[-1.305,1.472,-3.255]]}
+  - {name: heart/pen-post, shape: beam, finish: old-brass, radius: 0.006, points: [[-1.70,1.330,-3.20],[-1.70,1.517,-3.20],[-1.52,1.517,-3.215],[-1.52,1.502,-3.235]]}
+  - {name: heart/paper, shape: box, finish: paper, at: [-1.52,1.200,-3.148], size: [0.27,0.45,0.0015]}
+  - {name: heart/trace, shape: beam, finish: ruby, radius: 0.0022, points: [[-1.52,1.420,-3.145],[-1.52,1.390,-3.145],[-1.50,1.383,-3.145],[-1.52,1.376,-3.145],[-1.52,1.367,-3.145],[-1.60,1.359,-3.145],[-1.43,1.349,-3.145],[-1.54,1.340,-3.145],[-1.52,1.333,-3.145],[-1.52,1.317,-3.145],[-1.495,1.307,-3.145],[-1.52,1.297,-3.145],[-1.52,1.260,-3.145],[-1.50,1.253,-3.145],[-1.52,1.246,-3.145],[-1.52,1.237,-3.145],[-1.60,1.229,-3.145],[-1.43,1.219,-3.145],[-1.54,1.210,-3.145],[-1.52,1.203,-3.145],[-1.52,1.187,-3.145],[-1.495,1.177,-3.145],[-1.52,1.167,-3.145],[-1.52,1.130,-3.145]]}
+  - {name: heart/trace-below, shape: beam, finish: ruby, radius: 0.0022, points: [[-1.52,1.130,-3.145],[-1.50,1.123,-3.145],[-1.52,1.116,-3.145],[-1.52,1.107,-3.145],[-1.60,1.099,-3.145],[-1.43,1.089,-3.145],[-1.54,1.080,-3.145],[-1.52,1.073,-3.145],[-1.52,1.057,-3.145],[-1.495,1.047,-3.145],[-1.52,1.037,-3.145],[-1.52,0.985,-3.145]]}
+  # three pegs, and nothing on them
+  - {name: pegs/rail, shape: box, finish: varnish, at: [-0.36,1.62,-3.390], size: [0.52,0.075,0.022], seed: 473}
+  - {name: pegs/peg, shape: turned, finish: polished-brass, at: [-0.54,1.62,-3.380], turn-deg: [75,0,0], outline: [[0,0],[0.018,0],[0.009,0.010],[0.008,0.060],[0.016,0.074],[0.012,0.086],[0,0.090]], repeat: 3, step: [0.18,0,0]}
+  # The desk: a slab with an edge to it, on two iron trestles.
+  - {name: desk/top, shape: box, finish: varnish, at: [0.72,0.745,-3.00], size: [1.56,0.040,0.74], seed: 481}
+  - {name: desk/fiddle-back, shape: box, finish: varnish, at: [0.72,0.775,-3.36], size: [1.56,0.032,0.018], seed: 482}
+  - {name: desk/fiddle-side, shape: box, finish: varnish, at: [-0.051,0.775,-3.00], size: [0.018,0.032,0.74], repeat: 2, step: [1.542,0,0], seed: 483}
+  - {name: desk/leg-aft, shape: warp-tube, finish: gunmetal, start: [0.06,0,-2.70], end: [0.06,0.73,-2.70], start-radius: 0.018, end-radius: 0.018, repeat: 2, step: [1.32,0,0]}
+  - {name: desk/leg-fore, shape: warp-tube, finish: gunmetal, start: [0.06,0,-3.30], end: [0.06,0.73,-3.30], start-radius: 0.018, end-radius: 0.018, repeat: 2, step: [1.32,0,0]}
+  - {name: desk/stretcher, shape: warp-tube, finish: gunmetal, start: [0.06,0.18,-3.30], end: [0.06,0.18,-2.70], start-radius: 0.014, end-radius: 0.014, repeat: 2, step: [1.32,0,0]}
+  # the log, open at today, its pen square to it
+  - {name: log/cover, shape: box, finish: leather, at: [1.10,0.7685,-2.96], size: [0.47,0.007,0.325], seed: 484}
+  - {name: log/page-left, shape: box, finish: paper, colour: [0.66,0.60,0.47], at: [0.990,0.780,-2.96], turn-deg: [0,0,2.2], size: [0.212,0.016,0.305]}
+  - {name: log/page-right, shape: box, finish: paper, colour: [0.66,0.60,0.47], at: [1.210,0.778,-2.96], turn-deg: [0,0,-1.6], size: [0.212,0.012,0.305]}
+  - {name: log/lines, shape: box, finish: rubber, colour: [0.03,0.03,0.07], at: [0.990,0.7882,-3.075], turn-deg: [0,0,2.2], size: [0.165,0.0008,0.0022], repeat: 14, step: [0,0,0.0165]}
+  - {name: log/lines-right, shape: box, finish: rubber, colour: [0.03,0.03,0.07], at: [1.200,0.7848,-3.075], turn-deg: [0,0,-1.6], size: [0.150,0.0008,0.0022], repeat: 5, step: [0,0,0.0165]}
+  - {name: log/pen, shape: limb, finish: dark, limb: [[1.375,0.7715,-3.08,0.0035,0.0035],[1.375,0.7715,-3.00,0.0055,0.0055],[1.375,0.7715,-2.90,0.0050,0.0050],[1.375,0.7690,-2.85,0.0018,0.0018]]}
+  # one chart, square to the edge, held by a brass rule
+  - {name: chart/sheet, shape: box, finish: paper, at: [0.27,0.7662,-2.99], size: [0.56,0.0015,0.58]}
+  - {name: chart/line, shape: beam, finish: rubber, colour: [0.10,0.13,0.17], radius: 0.0010, points: [[0.01,0.7672,-2.82],[0.08,0.7672,-2.86],[0.12,0.7672,-2.94],[0.10,0.7672,-3.02],[0.17,0.7672,-3.09],[0.27,0.7672,-3.08],[0.31,0.7672,-3.16],[0.29,0.7672,-3.26]]}
+  - {name: chart/sounding, shape: beam, finish: rubber, colour: [0.10,0.13,0.17], radius: 0.0007, points: [[0.12,0.7670,-2.75],[0.19,0.7670,-2.83],[0.22,0.7670,-2.93],[0.21,0.7670,-3.00],[0.27,0.7670,-3.02],[0.38,0.7670,-3.01],[0.42,0.7670,-3.13],[0.40,0.7670,-3.26]], repeat: 2, step: [0.045,0,0.03]}
+  - {name: chart/course, shape: beam, finish: ruby, radius: 0.0011, points: [[0.50,0.7674,-2.74],[0.36,0.7674,-2.88],[0.33,0.7674,-3.00]]}
+  - {name: chart/rule, shape: box, finish: polished-brass, at: [0.51,0.7695,-2.99], size: [0.030,0.005,0.46]}
+  # his pipe's dish, and one glass of rye
+  - {name: pipe/dish, shape: turned, finish: old-brass, at: [0.72,0.7655,-2.78], outline: [[0,0],[0.060,0],[0.088,0.018],[0.092,0.022],[0.088,0.024],[0.058,0.006],[0,0.005]]}
+  - {name: rye/glass, shape: turned, finish: clear-glass, at: [0.72,0.7655,-3.08], outline: [[0,0],[0.037,0],[0.041,0.092],[0.0395,0.092],[0.0365,0.052],[0.0355,0.008],[0,0.008]]}
+  - {name: rye/in-the-glass, shape: turned, finish: amber, colour: [0.34,0.085,0.006], at: [0.72,0.7738,-3.08], outline: [[0,0],[0.0352,0],[0.0362,0.040],[0,0.040]]}
+  # the one lamp
+  - {name: lamp/plate, shape: warp-tube, finish: old-brass, start: [0.72,1.68,-3.40], end: [0.72,1.68,-3.375], start-radius: 0.050, end-radius: 0.042}
+  - {name: lamp/arm, shape: warp-sweep, finish: polished-brass, radius: 0.009, knots: [{at: [0.72,1.68,-3.39], tangent: [0,0.12,0.30]},{at: [0.72,1.70,-2.94], tangent: [0,-0.18,0.10]}]}
+  - {name: lamp/shade, shape: warp-tube, finish: polished-brass, start: [0.72,1.70,-2.93], end: [0.72,1.55,-2.90], start-radius: 0.030, end-radius: 0.150, inner-start-radius: 0.022, inner-end-radius: 0.142, open-ends: true}
+  - {name: lamp/globe, shape: warp-tube, finish: lamp, start: [0.72,1.63,-2.92], end: [0.72,1.555,-2.90], start-radius: 0.024, end-radius: 0.034}
+  # a plain chair, put in square
+  - {name: chair/seat, shape: box, finish: varnish, at: [0.72,0.445,-2.50], size: [0.42,0.030,0.40], seed: 491}
+  - {name: chair/leg-fore, shape: warp-tube, finish: varnish, start: [0.54,0,-2.67], end: [0.54,0.44,-2.67], start-radius: 0.015, end-radius: 0.019, repeat: 2, step: [0.36,0,0]}
+  - {name: chair/leg-aft, shape: limb, finish: varnish, limb: [[0.54,0.005,-2.30,0.016,0.016],[0.54,0.44,-2.33,0.019,0.017],[0.54,0.70,-2.31,0.017,0.015],[0.54,0.93,-2.27,0.014,0.013]], repeat: 2, step: [0.36,0,0]}
+  - {name: chair/rung, shape: warp-tube, finish: varnish, start: [0.54,0.20,-2.67], end: [0.54,0.20,-2.32], start-radius: 0.010, end-radius: 0.010, repeat: 2, step: [0.36,0,0]}
+  - {name: chair/slat, shape: box, finish: varnish, at: [0.72,0.63,-2.315], size: [0.36,0.050,0.014], repeat: 3, step: [0,0.115,0.017], seed: 492}

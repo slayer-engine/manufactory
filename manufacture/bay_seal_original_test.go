@@ -21,14 +21,14 @@ import (
 // independent reference lets the specimen be checked without reviving a
 // retired named scene or deriving the expected values from the new maker.
 //
-//	tests: bay_seal_original
-//	behaviour: bay seal matches original bay scene
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.NewPinnipedStudy, MakeWithComplexity, good.Things
+//	behaviour: the bay seal study matches the original scene's parts, skin fingerprint, coat and paint
 //	ft:id=manufacture.bay_seal_original.bay_seal_matches_original_bay_scene
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBaySealMatchesOriginalBayScene(t *testing.T) {
 	name, raw, err := manufacture.EmbeddedAnimalBook("pinniped")
 	if err != nil {

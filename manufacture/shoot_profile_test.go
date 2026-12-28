@@ -9,14 +9,14 @@ import (
 
 // TestConiferShootUsesCheckedSpeciesAndKeepsBooksIndependent
 //
-//	tests: shoot_profile
-//	behaviour: conifer shoot uses checked species and keeps books independent
+//	tests: ReadConiferProfiles, ConiferProfiles.NewCoastRedwoodShoot, ConiferProfiles.NewConiferShoot, MakeWithComplexity
+//	behaviour: a changed leaf width or colour changes a shoot, without touching other books
 //	ft:id=manufacture.shoot_profile.conifer_shoot_uses_checked_species_and_keeps_books_independent
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferShootUsesCheckedSpeciesAndKeepsBooksIndependent(t *testing.T) {
 	base, err := ReadConiferProfiles("base.yaml", defaultConiferProfilesRaw)
 	if err != nil {
@@ -89,14 +89,14 @@ func TestConiferShootUsesCheckedSpeciesAndKeepsBooksIndependent(t *testing.T) {
 
 // TestConiferShootRefusesMissingOrUnsupportedSpecies
 //
-//	tests: shoot_profile
-//	behaviour: conifer shoot refuses missing or unsupported species
+//	tests: ConiferProfiles.NewConiferShoot, ConiferProfiles.NewGiantSequoiaShoot
+//	behaviour: a nil book, an absent species and spruce give no shoot, while giant sequoia does
 //	ft:id=manufacture.shoot_profile.conifer_shoot_refuses_missing_or_unsupported_species
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferShootRefusesMissingOrUnsupportedSpecies(t *testing.T) {
 	var missing *ConiferProfiles
 	if _, err := missing.NewConiferShoot("coast-redwood"); err == nil {

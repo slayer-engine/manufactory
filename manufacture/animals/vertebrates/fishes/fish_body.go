@@ -397,14 +397,16 @@ func (body *fishBody) looks() map[string]*thing.Material {
 	looks := plan.species.Looks
 	plain := func(name string) *thing.Material {
 		return &thing.Material{Name: plan.name + " " + name,
-			Colour: fishColour(looks[name]), Gloss: looks[name].Gloss}
+			Colour: fishColour(looks[name]), Gloss: looks[name].Gloss, Satin: .43}
 	}
 	middle, _ := body.eye()
 	eye := &thing.Material{Name: plan.name + " eye",
 		Colour: fishColour(looks["iris"]), Gloss: looks["iris"].Gloss,
-		Index: fishCornea, Texture: fishEyePaint{middle: middle,
+		Satin: .13, Index: fishCornea, Texture: fishEyePaint{middle: middle,
 			pupil: fishColour(looks["pupil"]), iris: fishColour(looks["iris"])}}
 	skin := plain("belly")
+	// A wet flank carries a narrower highlight than the striated fins.
+	skin.Satin = .26
 	skin.Name, skin.Texture = plan.name+" skin", plan.paint()
 	if body.voxelSkin != nil {
 		skin.Name, skin.Texture = plan.name+" painted voxel skin", body.voxelSkin.paint

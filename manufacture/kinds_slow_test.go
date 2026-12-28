@@ -8,7 +8,7 @@ import "testing"
 
 // TestEveryHeavyLookIsAShareOfTheLight
 //
-//	tests: kinds
+//	tests: kindNames, looksAreSharesOfTheLight
 //	behaviour: every look of the kinds that are heavy to make is a share of the light
 //	ft:id=manufacture.kinds.every_heavy_look_is_a_share_of_the_light
 //	ft:role=correctness

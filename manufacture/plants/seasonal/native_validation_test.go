@@ -8,14 +8,14 @@ var nativeKinds = []string{"pandanus-tectorius", "scaevola-taccada", "metrosider
 
 // TestANativeProfileWithoutItsLeavesIsRefused
 //
-//	tests: native_validation
-//	behaviour: a native profile without its leaves is refused
+//	tests: Profile.valid
+//	behaviour: a native plant profile with zero leaf length is refused
 //	ft:id=manufacture.native_validation.a_native_profile_without_its_leaves_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestANativeProfileWithoutItsLeavesIsRefused(t *testing.T) {
 	for _, name := range nativeKinds {
 		profile := plantProfiles[name]
@@ -28,14 +28,14 @@ func TestANativeProfileWithoutItsLeavesIsRefused(t *testing.T) {
 
 // TestATreeHeathWithMoreBladesThanACellHoldsIsRefused
 //
-//	tests: native_validation
-//	behaviour: a tree heath with more blades than a cell holds is refused
+//	tests: Profile.valid
+//	behaviour: a tree heath with twice its twigs is refused
 //	ft:id=manufacture.native_validation.a_tree_heath_with_more_blades_than_a_cell_holds_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestATreeHeathWithMoreBladesThanACellHoldsIsRefused(t *testing.T) {
 	profile := plantProfiles["erica-arborea"]
 	profile.TwigCount *= 2

@@ -10,14 +10,14 @@ import (
 
 // TestBookOwnsAuthoredSpeciesAndControls
 //
-//	tests: profiles
-//	behaviour: book owns authored species and controls
+//	tests: Embedded, Read, Book.Species, Book.Get
+//	behaviour: the book keeps three reptiles and their poses after its source bytes are wiped
 //	ft:id=manufacture.profiles.book_owns_authored_species_and_controls
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBookOwnsAuthoredSpeciesAndControls(t *testing.T) {
 	_, raw := Embedded()
 	book, err := Read("reptiles.yaml", raw)
@@ -54,14 +54,14 @@ func TestBookOwnsAuthoredSpeciesAndControls(t *testing.T) {
 
 // TestBookRejectsInvalidAndAmbiguousProfiles
 //
-//	tests: profiles
-//	behaviour: book rejects invalid and ambiguous profiles
+//	tests: Embedded, Read
+//	behaviour: broken reptile rows, empty or oversized books, a second document or repeats are refused
 //	ft:id=manufacture.profiles.book_rejects_invalid_and_ambiguous_profiles
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBookRejectsInvalidAndAmbiguousProfiles(t *testing.T) {
 	_, raw := Embedded()
 	for _, mutation := range [][2]string{

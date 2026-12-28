@@ -18,5 +18,5 @@ leans on `bioforms/skeleton`, `manufacture/geometry` and `profilecheck`.
 
 **Start reading at.** `profiles.yaml`, then `flesh.go`.
 
-**Notes.** The coat is colour only; it has no short hair. A coat painted by
-rest places needs the CPU renderer.
+**Notes.** The coat is colour only; it has no short hair. `canids` has one, from
+`bioforms/pelage`. Metal draws a coat painted by rest places.

@@ -14,14 +14,14 @@ const tankNear = 1e-6
 
 // TestTheCoreTankIsTheCoreStageOfTheSLSAlone
 //
-//	tests: sls_tank
-//	behaviour: the core tank is the core stage of the sls alone
+//	tests: good.Bounds, good.slots
+//	behaviour: the core tank has the SLS core stage's length, width, paint and only that material
 //	ft:id=manufacture.sls_tank.the_core_tank_is_the_core_stage_of_the_sls_alone
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheCoreTankIsTheCoreStageOfTheSLSAlone(t *testing.T) {
 	var core stackSection
 	for _, row := range stacksRead {
@@ -57,14 +57,14 @@ func TestTheCoreTankIsTheCoreStageOfTheSLSAlone(t *testing.T) {
 
 // TestTheCoreTankEnclosesAboutThePiRSquaredHOfItsSection
 //
-//	tests: sls_tank
-//	behaviour: the core tank encloses about the pi r squared h of its section
+//	tests: partOf
+//	behaviour: the core tank's volume is at most 5% under that of a cylinder 8.4 m wide and 64.6 m long
 //	ft:id=manufacture.sls_tank.the_core_tank_encloses_about_the_pi_r_squared_h_of_its_section
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheCoreTankEnclosesAboutThePiRSquaredHOfItsSection(t *testing.T) {
 	part, err := partOf(slsCoreTankKind, 1, maths.Identity, "quick")
 	if err != nil {
@@ -79,14 +79,14 @@ func TestTheCoreTankEnclosesAboutThePiRSquaredHOfItsSection(t *testing.T) {
 
 // TestACoreTankNeedsAnSLSWithACoreStage
 //
-//	tests: sls_tank
-//	behaviour: a core tank needs an sls with a core stage
+//	tests: coreTankOf
+//	behaviour: no tank is made from no stacks or from an SLS without a core stage
 //	ft:id=manufacture.sls_tank.a_core_tank_needs_an_sls_with_a_core_stage
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACoreTankNeedsAnSLSWithACoreStage(t *testing.T) {
 	if _, err := coreTankOf(nil); err == nil {
 		t.Error("a tank was made from no stacks")

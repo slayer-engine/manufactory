@@ -13,14 +13,14 @@ import (
 
 // TestSpotsFollowRestCoordinatesAndSeed
 //
-//	tests: spots
-//	behaviour: spots follow rest coordinates and seed
+//	tests: Spots.At
+//	behaviour: spots are the same at the same point, lie between 0 and 1, and move with the seed
 //	ft:id=bioforms.pigment.spots.spots_follow_rest_coordinates_and_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestSpotsFollowRestCoordinatesAndSeed(t *testing.T) {
 	f := Spots{Seed: 71, Spacing: .004, Radius: .00085}
 	if (Spots{}).At(maths.Vec{}) != 0 {
@@ -52,14 +52,14 @@ func TestSpotsFollowRestCoordinatesAndSeed(t *testing.T) {
 
 // A posed fin web and its rest web must carry the very same spots.
 //
-//	tests: spots
-//	behaviour: spotted fin follows bent ray
+//	tests: Spots.At
+//	behaviour: paint on a bent fin follows each point's rest position, not where it is posed
 //	ft:id=bioforms.pigment.spots.spotted_fin_follows_bent_ray
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestSpottedFinFollowsBentRay(t *testing.T) {
 	rest := []maths.Vec{maths.V(0, 0, .0023), maths.V(.04, 0, .0023), maths.V(0, .03, .0023)}
 	rig := skeleton.New()

@@ -33,6 +33,9 @@ const (
 	// tubeSpanSteps is how many rings a tube takes from one point of its
 	// path to the next: picked, so a right-angled bend is cut in eight.
 	tubeSpanSteps = 8
+	// roundAround is the sides round a turned solid marked round, the
+	// sides a dome takes.
+	roundAround = 32
 	// tubeLeastAround is the fewest sides round a tube: picked, the
 	// fewest a ring is cut into.
 	tubeLeastAround = 12
@@ -54,7 +57,8 @@ func (solid mechanismSolid) drawnRefusal() error {
 	if solid.Kind != "turned" && len(solid.Profile) != 0 {
 		return errProfileKind
 	}
-	if solid.Kind != "tube" && len(solid.Path) != 0 {
+	if solid.Kind != "tube" && solid.Kind != solidManifold &&
+		len(solid.Path) != 0 {
 		return errPathKind
 	}
 	return nil
@@ -117,6 +121,9 @@ func (solid mechanismSolid) validPath() bool {
 func (solid mechanismSolid) turned(fine cut) surface {
 	upright := maths.NewSubspace(maths.Vec{},
 		maths.Rotation(maths.XAxis, math.Pi/2), 1)
+	if solid.round {
+		fine.around = max(fine.around, roundAround)
+	}
 	skin := (roundProfile{turnedProfile{points: solid.Profile}}).skin(fine)
 	return outwardMechanismSkin(skin.placed(upright))
 }

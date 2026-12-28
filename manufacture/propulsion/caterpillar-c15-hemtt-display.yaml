@@ -7,9 +7,12 @@ geometry-notes: "M977A4 truck. Published engine family and cylinder layout. Dres
 mounts:
   case-datum: {at: [0, 0, 0]}
   crank-output: {at: [0, 0, 0.01729], on: cranktrain/shaft/flywheel}
+libraries: [libraries/turbochargers.yaml]
 drives:
   crank: {hz: 0.68}
   compressor: {hz: 2.37}
+brackets:
+  - {hold: accessories/control-housing, on: crankcase/bedplate}
 parts:
   - id: cranktrain
     parts:
@@ -153,21 +156,15 @@ parts:
       - {id: deck-fasteners-right, at: [0.11832,0.458,-0.325], rotate-deg: [90, 0, 0], repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: cylinder, finish: steel, radius: 0.00867, length: 0.0184}}
       - {id: liner, at: [0,0.244,-0.325], rotate-deg: [90, 0, 0], cover: true, repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: ring, finish: steel, radius: 0.100368, bore: 0.084048, length: 0.216}}
       - {id: injector, at: [0,0.48,-0.325], rotate-deg: [90, 0, 0], repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: cylinder, finish: brass, radius: 0.01122, length: 0.056}}
-      - {id: intake-rail, at: [0.1683,0.3136,0], solid: {kind: cylinder, finish: fin, radius: 0.03264, length: 0.7826}}
-      - {id: exhaust-rail, at: [-0.1683,0.294,0], solid: {kind: cylinder, finish: hot, radius: 0.03672, length: 0.8099}}
-      - {id: intake-runner, at: [0.1428,0.3136,-0.325], rotate-deg: [0, 90, 0], repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: cylinder, finish: fin, radius: 0.02244, length: 0.0816}}
-      - {id: exhaust-runner, at: [-0.1428,0.294,-0.325], rotate-deg: [0, 90, 0], repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: cylinder, finish: hot, radius: 0.02448, length: 0.0816}}
+      - {id: intake-manifold, solid: {kind: manifold, finish: fin, radius: 0.0224, trunk-m: 0.0326, mouth-m: 0.0261, leave: [1, 0, 0], ports: [[0.102, 0.3136, -0.325], [0.102, 0.3136, -0.195], [0.102, 0.3136, -0.065], [0.102, 0.3136, 0.065], [0.102, 0.3136, 0.195], [0.102, 0.3136, 0.325]], path: [[0.1781, 0.3136, -0.3519], [0.1781, 0.3136, 0.3519], [0.1781, 0.3136, 0.3744]]}}
+      - {id: exhaust-manifold, solid: {kind: manifold, finish: hot, radius: 0.0245, trunk-m: 0.0367, mouth-m: 0.0189, leave: [-1, 0, 0], ports: [[-0.102, 0.294, -0.325], [-0.102, 0.294, -0.195], [-0.102, 0.294, -0.065], [-0.102, 0.294, 0.065], [-0.102, 0.294, 0.195], [-0.102, 0.294, 0.325]], path: [[-0.1793, 0.294, -0.3544], [-0.1793, 0.294, 0.233], [-0.194, 0.311, 0.233]]}}
       - {id: water-jacket, at: [0,0.228,0], cover: true, solid: {kind: box, finish: casting, size: [0.255,0.228,0.7553]}}
   - id: accessories
     parts:
-      - {id: turbo-housing, at: [-0.1785,0.288,0.2639], solid: {kind: ring, finish: casting, radius: 0.07293, bore: 0.04743, length: 0.1365}}
-      - {id: turbo-backplate, at: [-0.1785,0.288,0.34398], solid: {kind: cylinder, finish: hot, radius: 0.05355, length: 0.06279}}
-      - {id: air-elbow, at: [-0.1785,0.348,0.29666], solid: {kind: box, finish: fin, size: [0.0969,0.088,0.11193]}}
+      # hung outboard under the manifold, where a truck's turbo can be seen
+      - {id: turbo, at: [-0.241,0.245,0.2639], rotate-deg: [0, 180, 0], use: turbocharger, scale: 1.18, bind-drives: {input: compressor}}
+      # straight from compressor to intake: the charge cooler it passes
+      # through on the road is not an engine part, and is left out
+      - {id: charge-pipe, solid: {kind: tube, finish: fin, radius: 0.0189, path: [[-0.2916, 0.3153, 0.2918], [-0.2928, 0.3198, 0.2908], [-0.2947, 0.326, 0.2888], [-0.2951, 0.3344, 0.2898], [-0.2916, 0.3453, 0.2978], [-0.2871, 0.361, 0.3176], [-0.2817, 0.3807, 0.3459], [-0.2687, 0.3997, 0.3742], [-0.2416, 0.4136, 0.3944], [-0.192, 0.4207, 0.4035], [-0.1257, 0.4235, 0.4061], [-0.0569, 0.4239, 0.4053], [0, 0.4236, 0.4044], [0.0418, 0.4237, 0.4031], [0.076, 0.423, 0.4002], [0.1042, 0.4201, 0.3968], [0.1281, 0.4136, 0.3944], [0.1473, 0.4016, 0.3938], [0.1611, 0.3855, 0.3942], [0.1709, 0.3684, 0.3941], [0.1781, 0.3536, 0.3924], [0.1816, 0.3413, 0.3878], [0.1812, 0.3298, 0.3813], [0.1793, 0.3203, 0.3748], [0.1781, 0.3136, 0.3704]]}}
       - {id: oil-filter, at: [0.1785,0.084,0.1911], rotate-deg: [90, 0, 0], solid: {kind: cylinder, finish: dark, radius: 0.0408, length: 0.124}}
       - {id: control-housing, at: [0.1938,0.116,-0.2275], solid: {kind: box, finish: fin, size: [0.0663,0.16,0.2275]}}
-      - id: compressor
-        at: [-0.1785,0.288,0.2639]
-        joint: {kind: spin, drive: compressor}
-        parts:
-          - {id: hub, at: [0,0,0], solid: {kind: cylinder, finish: steel, radius: 0.01581, length: 0.09191}}
-          - {id: blade, at: [0,0.02958,0], repeat: {count: 11, turn-deg: 32.727273}, solid: {kind: box, finish: steel, size: [0.00612,0.03009,0.0364]}}

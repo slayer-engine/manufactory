@@ -6,10 +6,8 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
-const (
-	inchInMetres  = .0254
-	witnessBlades = 10
-)
+// inchInMetres converts the authored inch sizes.
+const inchInMetres = .0254
 
 // compressorRadius uses the authored wheel diameter, falling back to the bore scale.
 func (e vEngineLayout) compressorRadius() float64 {
@@ -52,57 +50,44 @@ func (e vEngineLayout) turboPorts(side float64) turboDisplayPorts {
 	}
 }
 
-// turboCartridge builds the coupled housings and exposes the wheels in the cutaway.
+// turboCartridge builds the coupled housings and exposes the wheels in the
+// cutaway.
 func (e vEngineLayout) turboCartridge(a *gadgetAssembly, side float64) {
 	cold, hot := e.turboAt(side), e.turbineAt(side)
 	c, h := e.compressorRadius(), e.turbineRadius()
-	a.displayWheelCase(cold, c, 1, engineTurboHousing)
-	a.displayWheelCase(hot, h, -1, gadgetExhaust)
-	// The stub between the two housings is visibly shorter than either case.
-	a.rod(cold.Add(maths.V(0, 0, .31*c)), hot.Add(maths.V(0, 0, -.31*h)),
-		.58*min(c, h), gadgetBlack)
 	ports := e.turboPorts(side)
-	a.rod(cold.Add(maths.V(side*.93*c, .14*c, .16*c)), ports.coldOut, .34*c, gadgetHardware)
-	a.rod(hot.Add(maths.V(0, -.87*h, 0)), ports.hotIn, .36*h, gadgetExhaust)
+	a.turboHousings(turboDisplay{cold: cold, hot: hot, compressor: c,
+		turbine: h, coldMouth: ports.coldOut, hotMouth: ports.hotIn},
+		engineTurboHousing)
 	if !e.assembled {
 		a.rotorWitness(cold, c, -1)
 		a.rotorWitness(hot, h, 1)
 	}
 }
 
-// displayWheelCase is an open cosmetic housing with an internal cavity
-// wider than its rotor. Direction selects which end is visible.
-func (a *gadgetAssembly) displayWheelCase(at maths.Vec, r, direction float64, role slot) {
-	profile := [][2]float64{{1.04 * r, -.49 * r}, {1.15 * r, -.49 * r},
-		{1.28 * r, -.21 * r}, {1.28 * r, .18 * r},
-		{1.13 * r, .38 * r}, {.62 * r, .38 * r}, {.62 * r, .19 * r},
-		{1.04 * r, .19 * r}}
-	if direction < 0 {
-		for i := range profile {
-			profile[i][1] *= -1
-		}
-		for i, j := 0, len(profile)-1; i < j; i, j = i+1, j-1 {
-			profile[i], profile[j] = profile[j], profile[i]
-		}
-	}
-	a.axialAt(at, role, profile...)
-}
+// The back disc each wheel is measured by, shares of its radius behind
+// the wheel's middle.
+const (
+	discFront = .30
+	discBack  = .34
+)
 
-// rotorWitness draws a simplified wheel, with face selecting the visible side.
+// rotorWitness draws a turbo's wheel: a compressor's where face is under
+// nought, and a turbine's otherwise. Its disc carries the authored size.
 func (a *gadgetAssembly) rotorWitness(at maths.Vec, radius, face float64) {
-	// The disc's exact radius is independent of the housing and bolts.
-	a.axialAt(at, engineWheel, [2]float64{0, -.11 * radius},
-		[2]float64{radius, -.11 * radius}, [2]float64{radius, .11 * radius},
-		[2]float64{0, .11 * radius})
-	a.axialAt(at, gadgetHardware, [2]float64{0, -.27 * radius},
-		[2]float64{.21 * radius, -.27 * radius}, [2]float64{.21 * radius, .27 * radius},
-		[2]float64{0, .27 * radius})
-	for blade := range witnessBlades {
-		sin, cos := math.Sincos(fullTurn * float64(blade) / witnessBlades)
-		from := at.Add(maths.V(.25*radius*cos, .25*radius*sin, face*.20*radius))
-		to := at.Add(maths.V(radius*(.85*cos-.19*sin), radius*(.85*sin+.19*cos), face*.13*radius))
-		a.rod(from, to, .053*radius, gadgetBlack)
+	aft := 1.0
+	if face < 0 {
+		a.compressorWheelAt(at, radius, gadgetHardware)
+	} else {
+		a.turbineWheelAt(at, radius, gadgetFin)
+		aft = -heatedDeep / wheelDeep
 	}
+	near, far := aft*discFront*radius, aft*discBack*radius
+	start := len(a.object.parts)
+	defer a.finely(start)
+	a.axialAt(at, engineWheel, [2]float64{0, min(near, far)},
+		[2]float64{radius, min(near, far)},
+		[2]float64{radius, max(near, far)}, [2]float64{0, max(near, far)})
 }
 
 // superchargerAt places the blower ahead of the block above the crank centreline.
@@ -133,14 +118,19 @@ func (e vEngineLayout) superchargerOutlet() maths.Vec {
 	return e.superchargerAt().Add(maths.V(1.15*r, .69*r, .16*r))
 }
 
-// superchargerBody assembles the volute, tangent outlet, and optional exposed rotor.
+// superchargerBody assembles the volute, tangent outlet, and optional
+// exposed rotor.
 func (e vEngineLayout) superchargerBody(a *gadgetAssembly) {
-	at, volute, outlet := e.superchargerAt(), e.superchargerRadius(), e.superchargerOutletRadius()
-	a.compressorCase(at, volute, engineSupercharger)
+	at, volute, outlet := e.superchargerAt(), e.superchargerRadius(),
+		e.superchargerOutletRadius()
+	start := len(a.object.parts)
+	defer a.finely(start)
+	a.compressorCase(at, volute, e.superchargerOutlet(), outlet)
 	if !e.assembled {
 		a.compressorRotor(at, volute)
 	}
-	tangent := maths.NewSubspace(e.superchargerOutlet(), maths.Rotation(maths.ZAxis, -math.Pi/2), 1)
+	tangent := maths.NewSubspace(e.superchargerOutlet(),
+		maths.Rotation(maths.ZAxis, -math.Pi/2), 1)
 	a.turned(tangent, gadgetCasting, [2]float64{outlet, -.49 * volute},
 		[2]float64{1.10 * outlet, -.49 * volute}, [2]float64{1.10 * outlet, 0},
 		[2]float64{outlet, 0})

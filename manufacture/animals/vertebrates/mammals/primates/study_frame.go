@@ -31,26 +31,60 @@ func narrowEyeResponse(eyes *[2]thing.Thing) error {
 	return nil
 }
 
+// anyEyes are the eyes the adult has: living ones, or the plain globes looking
+// where the gaze says.
+func (pose *HumanPose) anyEyes(gaze Gaze) ([]thing.Thing, error) {
+	if pose.human.spec.living != nil {
+		eyes, err := pose.livingEyes(gaze)
+		if err != nil {
+			return nil, err
+		}
+		mouth, err := pose.mouth()
+		return append(eyes, mouth...), err
+	}
+	eyes, err := pose.Eyes(gaze)
+	if err != nil {
+		return nil, err
+	}
+	if !pose.human.spec.surfaceSkin {
+		if err := narrowEyeResponse(&eyes); err != nil {
+			return nil, err
+		}
+	}
+	return eyes[:], nil
+}
+
+// anySkin is the skin the adult has, and the wet film over it when there is
+// one.
+func (pose *HumanPose) anySkin() ([]thing.Thing, error) {
+	if pose.human.spec.living != nil {
+		return pose.livingSurface(nil)
+	}
+	skin, err := pose.Surface(nil)
+	return []thing.Thing{skin}, err
+}
+
 // Frame is a posed adult as things: the skin, the two eyes looking where
 // the gaze says, and the fibres of a groom when there is one. The pose is
 // kept with them.
 func Frame(pose *HumanPose, gaze Gaze, groom *hair.Groom) (Made, error) {
-	skin, err := pose.Surface(nil)
+	skin, err := pose.anySkin()
 	if err != nil {
 		return Made{}, err
 	}
-	eyes, err := pose.Eyes(gaze)
+	eyes, err := pose.anyEyes(gaze)
 	if err != nil {
 		return Made{}, err
 	}
-	if err := narrowEyeResponse(&eyes); err != nil {
-		return Made{}, err
-	}
-	parts := []thing.Thing{skin, eyes[0], eyes[1]}
+	parts := append(skin, eyes...)
 	if groom == nil {
 		return Made{Things: parts, Pose: pose}, nil
 	}
-	fibres, err := groom.At(pose.Points())
+	var past hair.Obstacle
+	if pose.held != nil {
+		past = pose.held
+	}
+	fibres, err := groom.Past(pose.Points(), past)
 	if err != nil {
 		return Made{}, err
 	}

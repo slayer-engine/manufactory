@@ -10,14 +10,14 @@ import (
 
 // TestAllosaurusProfilesMatchIndependentWalkingWitness
 //
-//	tests: allosaurus_profiles
-//	behaviour: allosaurus profiles match independent walking witness
+//	tests: TheropodProfiles.NewAllosaurus, ReadTheropodProfiles
+//	behaviour: the read allosaurus matches recorded walking shapes; bad books, species and times fail
 //	ft:id=manufacture.allosaurus_profiles.allosaurus_profiles_match_independent_walking_witness
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestAllosaurusProfilesMatchIndependentWalkingWitness(t *testing.T) {
 	book, err := ReadTheropodProfiles("allosaurs.yaml", allosaurusProfilesRaw)
 	if err != nil {
@@ -51,14 +51,14 @@ func TestAllosaurusProfilesMatchIndependentWalkingWitness(t *testing.T) {
 
 // TestAllosaurusProfilesValidateBodyData
 //
-//	tests: allosaurus_profiles
-//	behaviour: allosaurus profiles validate body data
+//	tests: ReadTheropodProfiles
+//	behaviour: profiles with bad or missing stations, scales, colours, fields or a second document are refused
 //	ft:id=manufacture.allosaurus_profiles.allosaurus_profiles_validate_body_data
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestAllosaurusProfilesValidateBodyData(t *testing.T) {
 	base := string(allosaurusProfilesRaw)
 	for _, tc := range []struct{ name, from, to string }{
@@ -97,14 +97,14 @@ func TestAllosaurusProfilesValidateBodyData(t *testing.T) {
 
 // TestAllosaurusProfileRefusesInterpolatedInvertedRadii
 //
-//	tests: allosaurus_profiles
-//	behaviour: allosaurus profile refuses interpolated inverted radii
+//	tests: ReadTheropodProfiles
+//	behaviour: stations whose smooth curve between them turns a radius inside out are refused
 //	ft:id=manufacture.allosaurus_profiles.allosaurus_profile_refuses_interpolated_inverted_radii
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestAllosaurusProfileRefusesInterpolatedInvertedRadii(t *testing.T) {
 	text := string(allosaurusProfilesRaw)
 	for _, pair := range [][2]string{
@@ -125,14 +125,14 @@ func TestAllosaurusProfileRefusesInterpolatedInvertedRadii(t *testing.T) {
 
 // TestAllosaurusProfilesRetainIndependentAnatomy
 //
-//	tests: allosaurus_profiles
-//	behaviour: allosaurus profiles retain independent anatomy
+//	tests: ReadTheropodProfiles, TheropodProfiles.NewAllosaurus, maker.made
+//	behaviour: a read book keeps its anatomy when its bytes are overwritten, and an edited station differs
 //	ft:id=manufacture.allosaurus_profiles.allosaurus_profiles_retain_independent_anatomy
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestAllosaurusProfilesRetainIndependentAnatomy(t *testing.T) {
 	original := append([]byte(nil), allosaurusProfilesRaw...)
 	first, err := ReadTheropodProfiles("first.yaml", original)
@@ -170,14 +170,14 @@ func TestAllosaurusProfilesRetainIndependentAnatomy(t *testing.T) {
 
 // TestAllosaurusProfileScaleAndBlackAreApplied
 //
-//	tests: allosaurus_profiles
-//	behaviour: allosaurus profile scale and black are applied
+//	tests: TheropodProfiles.NewAllosaurus, ReadTheropodProfiles
+//	behaviour: a profile at scale 2 with a black hide gives a black allosaurus with twice the bounds
 //	ft:id=manufacture.allosaurus_profiles.allosaurus_profile_scale_and_black_are_applied
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestAllosaurusProfileScaleAndBlackAreApplied(t *testing.T) {
 	base := string(allosaurusProfilesRaw)
 	changed := strings.Replace(base, "scale: 1", "scale: 2", 1)

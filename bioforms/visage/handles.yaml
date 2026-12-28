@@ -1,0 +1,199 @@
+# Places that go with another where nothing is said of them: with which, and
+# how much of its move they take.
+follow:
+  corner-skin: {corner: 0.85}
+  corner-roll: {corner: 0.95}
+  corner-behind: {corner-in: 1}
+  # a lip keeps its thickness, so what is behind it goes with it
+  upper-skin-far: {upper-full-far: 0.9}
+  upper-edge-far: {upper-full-far: 1}
+  upper-in-far: {upper-full-far: 1}
+  upper-behind-far: {upper-full-far: 1}
+  upper-behind-side: {line-top-side: 1}
+  upper-behind: {line-top: 1}
+  lower-skin-far: {lower-full-far: 0.9}
+  lower-edge-far: {lower-full-far: 1}
+  lower-in-far: {lower-full-far: 1}
+  lower-behind-far: {lower-full-far: 1}
+  lower-behind-side: {line-low-side: 1}
+  lower-behind: {line-low: 1}
+  # beside the corner the two lips go as one, or they would go through each
+  # other
+  upper-full-last: {corner: 0.5, upper-full-far: 0.25, lower-full-far: 0.25}
+  upper-in-last: {corner: 0.5, upper-full-far: 0.25, lower-full-far: 0.25}
+  upper-behind-last: {corner: 0.5, upper-full-far: 0.25, lower-full-far: 0.25}
+  lower-full-last: {corner: 0.5, upper-full-far: 0.25, lower-full-far: 0.25}
+  lower-in-last: {corner: 0.5, upper-full-far: 0.25, lower-full-far: 0.25}
+  lower-behind-last: {corner: 0.5, upper-full-far: 0.25, lower-full-far: 0.25}
+
+# The places a face is moved by, each a point of the net: "grid row column",
+# "crown across back", or a feature's ring from the outside in and the place
+# round it. Those of the side are on the left and mirrored on the right.
+middle:
+  crown: crown 5 5
+  hair-front: grid 1 0
+  forehead: grid 3 0
+  glabella: grid 5 0
+  root: grid 7 0
+  bridge: grid 9 0
+  ridge: grid 11 0
+  tip: grid 12 0
+  tip-low: grid 13 0
+  strip: grid 14 0
+  nose-base: grid 16 0
+  groove: grid 17 0
+  bow: mouth 3 8
+  upper-full: mouth 4 8
+  line-top: mouth 6 8
+  line-low: mouth 6 24
+  lower-full: mouth 4 24
+  lower-edge: mouth 3 24
+  upper-behind: mouth 7 8
+  lower-behind: mouth 7 24
+  gum-top: mouth 8 8
+  gum-low: mouth 8 24
+  roof: mouth 9 8
+  floor: mouth 9 24
+  throat-top: mouth 10 8
+  throat-low: mouth 10 24
+  under-lip: grid 21 0
+  chin-front: grid 23 0
+  chin-low: grid 26 0
+  under-chin: grid 27 0
+  throat: grid 29 0
+  larynx: grid 30 0
+  neck-low: grid 33 0
+  notch: grid 35 0
+  chest: grid 37 0
+  foot: grid 38 0
+  back-top: grid 0 20
+  back: grid 5 20
+  back-low: grid 10 20
+  nape: grid 16 20
+  neck-back: grid 25 20
+  neck-back-low: grid 31 20
+  shoulders-back: grid 35 20
+  foot-back: grid 38 20
+side:
+  front-corner: grid 1 5
+  crown-side: crown 8 5
+  skull-corner: grid 1 13
+  forehead-side: grid 3 5
+  temple-line: grid 3 8
+  temple: grid 4 10
+  skull-side: grid 3 14
+  skull-back: grid 3 17
+  back-side: grid 8 17
+  mastoid: grid 16 17
+  brow-head: grid 5 2
+  brow-in: grid 5 4
+  brow-peak: grid 5 6
+  brow-tail: grid 5 8
+  temple-low: grid 5 10
+  rim-in: grid 6 3
+  rim-top: grid 6 6
+  rim-top-out: grid 6 8
+  rim-side: grid 8 9
+  rim-low-out: grid 10 8
+  rim-low: grid 10 6
+  rim-low-in: grid 10 4
+  rim-nose: grid 8 3
+  root-side: grid 7 2
+  bridge-side: grid 9 2
+  ridge-side: grid 11 2
+  nose-cheek: grid 10 3
+  tip-side: grid 12 2
+  wing-top: grid 12 4
+  wing-high: grid 13 4
+  wing: grid 14 4
+  wing-low: grid 15 4
+  wing-rim: grid 14 3
+  wing-foot: grid 16 4
+  crease-top: grid 12 5
+  crease: grid 14 5
+  crease-low: grid 16 5
+  nostril-front: grid 13 2
+  nostril-in: grid 14 1
+  strip-foot: grid 16 1
+  sill: grid 16 2
+  nostril-deep: nostril 4 5
+  nostril-back: nostril 4 0
+  cheek-in: grid 12 6
+  cheek-front: grid 11 7
+  cheekbone: grid 10 8
+  cheekbone-side: grid 10 10
+  arch: grid 10 11
+  apple: grid 13 7
+  hollow: grid 14 9
+  hollow-back: grid 14 11
+  fold: grid 15 6
+  fold-mid: grid 17 6
+  fold-low: grid 19 6
+  cheek-low: grid 18 8
+  cheek-jaw: grid 21 9
+  masseter: grid 19 11
+  jowl: grid 22 7
+  groove-side: grid 17 2
+  peak: mouth 3 7
+  upper-edge: mouth 3 3
+  upper-full-side: mouth 4 5
+  upper-full-far: mouth 4 2
+  line-top-side: mouth 6 4
+  corner: mouth 3 0
+  corner-in: mouth 6 0
+  corner-skin: mouth 1 0
+  corner-roll: mouth 2 0
+  corner-behind: mouth 7 0
+  upper-full-last: mouth 4 1
+  upper-in-last: mouth 6 1
+  upper-behind-last: mouth 7 1
+  lower-full-last: mouth 4 31
+  lower-in-last: mouth 6 31
+  lower-behind-last: mouth 7 31
+  upper-skin-far: mouth 1 2
+  upper-edge-far: mouth 3 2
+  upper-in-far: mouth 6 2
+  upper-behind-far: mouth 7 2
+  upper-behind-side: mouth 7 4
+  lower-skin-far: mouth 1 30
+  lower-edge-far: mouth 3 30
+  lower-in-far: mouth 6 30
+  lower-behind-far: mouth 7 30
+  lower-behind-side: mouth 7 28
+  line-low-side: mouth 6 28
+  lower-full-side: mouth 4 27
+  lower-full-far: mouth 4 30
+  lower-edge-side: mouth 3 28
+  gum-top-side: mouth 8 4
+  gum-corner: mouth 8 0
+  gum-low-side: mouth 8 28
+  cheek-inside: mouth 9 0
+  throat-side: mouth 10 0
+  under-lip-side: grid 21 3
+  chin-side: grid 23 3
+  chin-low-side: grid 25 3
+  jaw-front: grid 25 5
+  jaw-mid: grid 25 8
+  jaw-corner: grid 25 11
+  ramus: grid 21 11
+  jaw-behind: grid 23 14
+  under-side: grid 27 5
+  under-jaw: grid 27 9
+  behind-jaw: grid 28 12
+  larynx-side: grid 30 2
+  neck-front: grid 30 6
+  neck-side: grid 30 10
+  neck-behind: grid 30 15
+  neck-low-front: grid 33 3
+  neck-hollow: grid 33 6
+  neck-root: grid 33 11
+  neck-root-back: grid 33 16
+  collar: grid 35 3
+  shoulder: grid 35 11
+  shoulder-back: grid 35 16
+  chest-side: grid 37 7
+  foot-side: grid 38 10
+  ear-root-top: grid 6 13
+  ear-root-front: grid 11 12
+  ear-root-low: grid 16 13
+  ear-root-back: grid 11 15

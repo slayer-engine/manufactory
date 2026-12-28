@@ -4,10 +4,10 @@ package manufacture
 
 import (
 	"go/ast"
-	"go/build"
 	"go/parser"
 	"go/token"
 	"os"
+	"os/exec"
 	"strings"
 	"testing"
 )
@@ -15,14 +15,14 @@ import (
 // TestPublicFunctionsHaveDocumentation keeps the public construction API
 // discoverable through go doc as new recipes and helpers are added.
 //
-//	tests: constructor_documentation
-//	behaviour: public functions have documentation
+//	tests: parser.ParseFile
+//	behaviour: every exported function here has a doc comment that begins with its name
 //	ft:id=manufacture.constructor_documentation.public_functions_have_documentation
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestPublicFunctionsHaveDocumentation(t *testing.T) {
 	entries, err := os.ReadDir(".")
 	if err != nil {
@@ -58,14 +58,14 @@ func TestPublicFunctionsHaveDocumentation(t *testing.T) {
 // TestDirectSceneConstructorsHaveDocumentation covers the public functions
 // used when a scene builds its own geometry and media.
 //
-//	tests: constructor_documentation
-//	behaviour: direct scene constructors have documentation
+//	tests: parser.ParseFile
+//	behaviour: in four scrith packages every exported function has a doc comment beginning with its name
 //	ft:id=manufacture.constructor_documentation.direct_scene_constructors_have_documentation
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestDirectSceneConstructorsHaveDocumentation(t *testing.T) {
 	for _, packagePath := range []string{
 		"github.com/slayer-engine/scrith/mesh",
@@ -74,11 +74,11 @@ func TestDirectSceneConstructorsHaveDocumentation(t *testing.T) {
 		"github.com/slayer-engine/scrith/scene/thing",
 	} {
 		t.Run(packagePath, func(t *testing.T) {
-			scrithPackage, err := build.Import(packagePath, ".", build.FindOnly)
+			output, err := exec.Command("go", "list", "-f", "{{.Dir}}", packagePath).CombinedOutput()
 			if err != nil {
-				t.Fatal(err)
+				t.Fatalf("locate %s: %v: %s", packagePath, err, output)
 			}
-			directory := scrithPackage.Dir
+			directory := strings.TrimSpace(string(output))
 			entries, err := os.ReadDir(directory)
 			if err != nil {
 				t.Fatal(err)

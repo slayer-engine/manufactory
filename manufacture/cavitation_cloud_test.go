@@ -10,14 +10,14 @@ import (
 
 // TestCavitationCloudIsSeededBoundedAndSpeedScaled
 //
-//	tests: cavitation_cloud
-//	behaviour: cavitation cloud is seeded bounded and speed scaled
+//	tests: NewCavitationCloud, cavitationFinite
+//	behaviour: 32 seeded bubbles repeat, stay in size and trail bounds, and trail farther at speed
 //	ft:id=manufacture.cavitation_cloud.cavitation_cloud_is_seeded_bounded_and_speed_scaled
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCavitationCloudIsSeededBoundedAndSpeedScaled(t *testing.T) {
 	config := CavitationConfig{
 		Count: 32, Seed: 7052026, SpeedMPS: 20, TrailSeconds: 1.4,
@@ -67,14 +67,14 @@ func TestCavitationCloudIsSeededBoundedAndSpeedScaled(t *testing.T) {
 
 // TestCavitationCloudRefusesUnboundedAndOverflowingSettings
 //
-//	tests: cavitation_cloud
-//	behaviour: cavitation cloud refuses unbounded and overflowing settings
+//	tests: NewCavitationCloud
+//	behaviour: a cloud past its caps, negative, overflowing or not a number is refused
 //	ft:id=manufacture.cavitation_cloud.cavitation_cloud_refuses_unbounded_and_overflowing_settings
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCavitationCloudRefusesUnboundedAndOverflowingSettings(t *testing.T) {
 	base := CavitationConfig{Count: 32, SpeedMPS: 20, TrailSeconds: 1.4,
 		RiseMPS: 3, LengthM: 81.4, ScrewAftM: 79.6, ScrewOffsetM: 0.8,
@@ -106,14 +106,14 @@ func TestCavitationCloudRefusesUnboundedAndOverflowingSettings(t *testing.T) {
 
 // TestCavitationCloudRefusesUnboundedPose
 //
-//	tests: cavitation_cloud
-//	behaviour: cavitation cloud refuses unbounded pose
+//	tests: NewCavitationCloud
+//	behaviour: a pose too far out, or without room for the trail, is refused
 //	ft:id=manufacture.cavitation_cloud.cavitation_cloud_refuses_unbounded_pose
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCavitationCloudRefusesUnboundedPose(t *testing.T) {
 	config := CavitationConfig{Count: 1, SpeedMPS: 20, TrailSeconds: 1,
 		LengthM: 81.4, ScrewAftM: 79.6, ScrewOffsetM: 0.8, ScrewUpM: 4.75,
@@ -130,14 +130,14 @@ func TestCavitationCloudRefusesUnboundedPose(t *testing.T) {
 
 // TestCavitationCloudAllowsAnEmptyCloud
 //
-//	tests: cavitation_cloud
-//	behaviour: cavitation cloud allows an empty cloud
+//	tests: NewCavitationCloud
+//	behaviour: a cloud of count 0 is an empty slice, not nil
 //	ft:id=manufacture.cavitation_cloud.cavitation_cloud_allows_an_empty_cloud
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCavitationCloudAllowsAnEmptyCloud(t *testing.T) {
 	cloud, err := NewCavitationCloud(CavitationConfig{
 		LengthM: 81.4, ScrewAftM: 79.6, ScrewOffsetM: 0.8, ScrewUpM: 4.75,

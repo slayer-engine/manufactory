@@ -7,7 +7,7 @@ sources:
   - "https://www.rtx.com/en/prattwhitney/products/regional-aviation-engines/pw100-150"
   - "https://www.easa.europa.eu/en/downloads/7725/en"
 geometry-notes: "C295 PW127G family with independent LP and HP centrifugal stages and two-stage free turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fuel-feed: {at: [0, 0, -0.0263208], on: accessory-drive/fuel-feed-union}
   propeller-control-oil: {at: [0, 0, 0.0221095], on: propeller-control/oil-feed-flange}
@@ -67,6 +67,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.1404], solid: {kind: ring, finish: hot, radius: 0.3784, bore: 0.3655, length: 0.27432, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.1404], solid: {kind: ring, finish: hot, radius: 0.1763, bore: 0.1634, length: 0.27432, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.3096, 0.03672], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.01634, length: 0.07128}}
+      - {id: dome, at: [0, 0, 0.0114], solid: {kind: ring, finish: hot, radius: 0.3784, bore: 0.1634, length: 0.0165}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -0.5238], solid: {kind: ring, finish: steel, radius: 0.478848, bore: 0.45011712, length: 0.06048, sweep-deg: 265}}
@@ -86,8 +87,7 @@ parts:
       - id: compressor-stage-1
         at: [0, 0, -0.5238]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: steel, radius: 0.18576, length: 0.06835968, bore: 0.0584499}}
-          - {id: blade, at: [0, 0.1848312, 0], rotate-deg: [0, 50, 0], repeat: {count: 19, turn-deg: 18.947368}, solid: {kind: blade, finish: steel, size: [0.0156864, 0.2279688, 0.094944], taper: 0.8}}
+          - {id: wheel, solid: {kind: compressor-wheel, finish: steel, radius: 0.4128, length: 0.17}}
       - id: turbine-stage-2
         at: [0, 0, 0.4968]
         parts:
@@ -101,8 +101,7 @@ parts:
       - id: compressor-stage-2
         at: [0, 0, -0.189]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: steel, radius: 0.14319, length: 0.05269392, bore: 0.076239}}
-          - {id: blade, at: [0, 0.14247405, 0], rotate-deg: [0, 50, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.0120916, 0.17572595, 0.073186], taper: 0.8}}
+          - {id: wheel, solid: {kind: compressor-wheel, finish: steel, radius: 0.3182, length: 0.14}}
       - id: turbine-stage-1
         at: [0, 0, 0.3672]
         parts:
@@ -160,7 +159,7 @@ parts:
       - {id: gearcase-pad, at: [0.3713073, -0.2105667, -0.3564], cover: true, solid: {kind: box, finish: casting, size: [0.2316234, 0.2316234, 0.4000768]}}
       - {id: fuel-pump, use: external-gear-pump, at: [0.5355494, -0.1473967, -0.451155], scale: 2.1056674, bind-drives: {input: lp-spool}}
       - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.5355494, -0.1473967, -0.280596], scale: 2.1056674, bind-drives: {input: lp-spool}}
-      - {id: lube-filter, use: sealed-filter, at: [0.6513611, -0.2526801, -0.0826632], scale: 2.1056674}
+      - {id: lube-filter, use: sealed-filter, at: [0.6513611, -0.2526801, -0.16478], scale: 2.1056674}
       - {id: fuel-feed-union, at: [0.4260547, -0.1473967, -0.451155], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0273737, bore: 0.018951, length: 0.0526417}}
   - id: propeller-control
     explode: [0.2526801, -0.2316234, 0]

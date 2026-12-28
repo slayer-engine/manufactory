@@ -52,14 +52,14 @@ func fishHistoricalRows(t *testing.T) map[string]maker {
 // TestFishKindsAreMade holds every fish kind to being made from a seed,
 // as surfaces in looks.
 //
-//	tests: fish
-//	behaviour: fish kinds are made
+//	tests: maker.made
+//	behaviour: every historical fish makes geometry at seed 7, with a material on each native surface
 //	ft:id=manufacture.fish.fish_kinds_are_made
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestFishKindsAreMade(t *testing.T) {
 	for name, row := range fishHistoricalRows(t) {
 		made, err := row.made(sow(7))
@@ -79,14 +79,14 @@ func TestFishKindsAreMade(t *testing.T) {
 
 // TestFishSpeciesAreNotRegistryAliases
 //
-//	tests: fish
-//	behaviour: fish species are not registry aliases
+//	tests: table, KindNamed
+//	behaviour: no old fish name is in the catalogue table, and the sardine school name no longer resolves
 //	ft:id=manufacture.fish.fish_species_are_not_registry_aliases
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFishSpeciesAreNotRegistryAliases(t *testing.T) {
 	rows := table()
 	for name := range fishHistoricalRows(t) {
@@ -125,14 +125,14 @@ func fishStored(t *testing.T, count int) (int, int) {
 // TestFishSchoolDoesNotGrowItsMeshes holds a school of ten times the fish
 // to the same stored faces and the same shared meshes.
 //
-//	tests: fish
-//	behaviour: fish school does not grow its meshes
+//	tests: FishProfiles.NewFish, Make
+//	behaviour: 5000 fish store the same faces in the same count of meshes as 500
 //	ft:id=manufacture.fish.fish_school_does_not_grow_its_meshes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestFishSchoolDoesNotGrowItsMeshes(t *testing.T) {
 	few, fewMeshes := fishStored(t, 500)
 	many, manyMeshes := fishStored(t, 5000)
@@ -144,14 +144,14 @@ func TestFishSchoolDoesNotGrowItsMeshes(t *testing.T) {
 
 // TestFishRefusesAnUnsownSeed
 //
-//	tests: fish
-//	behaviour: fish refuses an unsown seed
+//	tests: fishRow.made
+//	behaviour: an empty fish row with an unsown seed is an error
 //	ft:id=manufacture.fish.fish_refuses_an_unsown_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestFishRefusesAnUnsownSeed(t *testing.T) {
 	if _, err := (fishRow{}).made(seed{}); err == nil {
 		t.Fatal("a fish grew from an unsown seed")
@@ -160,14 +160,14 @@ func TestFishRefusesAnUnsownSeed(t *testing.T) {
 
 // TestFishSchoolStrokeKeepsPlacementsAndMovesTheFish
 //
-//	tests: fish
-//	behaviour: fish school stroke keeps placements and moves the fish
+//	tests: FishProfiles.NewPacificSardine, Make, MakeAtTime
+//	behaviour: 127 ms on, each fish stays at its place in the school while its mesh changes pose
 //	ft:id=manufacture.fish.fish_school_stroke_keeps_placements_and_moves_the_fish
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestFishSchoolStrokeKeepsPlacementsAndMovesTheFish(t *testing.T) {
 	book, err := ReadFishProfiles("fish.yaml", fishRaw)
 	if err != nil {
@@ -214,14 +214,14 @@ func TestFishSchoolStrokeKeepsPlacementsAndMovesTheFish(t *testing.T) {
 
 // TestFishSchoolMotionMovesSharedInstancesDeterministically
 //
-//	tests: fish
-//	behaviour: fish school motion moves shared instances deterministically
+//	tests: FishProfiles.NewPacificSardine, MakeAtTime
+//	behaviour: formation motion moves fish the same way each time, keeping faces and tail stroke
 //	ft:id=manufacture.fish.fish_school_motion_moves_shared_instances_deterministically
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestFishSchoolMotionMovesSharedInstancesDeterministically(t *testing.T) {
 	book, err := ReadFishProfiles("fish.yaml", fishRaw)
 	if err != nil {

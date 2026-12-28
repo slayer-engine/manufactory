@@ -31,15 +31,12 @@ parts:
       - [7.2615,0.6518,0.883,1.954]
       - [7.725,0.6083,0.946,1.884]
   - name: airframe/canopy
-    shape: body
-    panels: {along: 4, around: 16}
-    finish: glass
-    sections:
-      - [-5.25,0.22,1.88,2.06]
-      - [-4.85,0.36,1.92,2.20]
-      - [-4.25,0.42,1.98,2.26]
-      - [-3.55,0.38,2.02,2.22]
-      - [-2.95,0.24,2.06,2.17]
+    shape: canopy
+    finish: clear-glass
+    canopy: {body: airframe/fuselage, from: -5.45, peak: -4.35, to: -2.90, top: 2.44, wide: 0.44}
+  - name: airframe/cockpit
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/fuselage, stick: side, bows: [-4.85,-3.55]}
   - name: surfaces/stub-wings
     shape: foil
     panels: {along: 5, around: 14}

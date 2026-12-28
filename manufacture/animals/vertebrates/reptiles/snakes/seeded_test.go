@@ -23,14 +23,14 @@ func seededProfile(t *testing.T) Profile {
 // TestSeededZeroKeepsTheProfile is the anti-test of the mixing: scene seed
 // zero is no seed, and changes nothing.
 //
-//	tests: seeded
-//	behaviour: seeded zero keeps the profile
+//	tests: Profile.Seeded
+//	behaviour: seed 0 leaves the mottle and warp seeds as the profile has them
 //	ft:id=manufacture.seeded.seeded_zero_keeps_the_profile
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestSeededZeroKeepsTheProfile(t *testing.T) {
 	profile := seededProfile(t)
 	got := profile.Seeded(0)
@@ -44,14 +44,14 @@ func TestSeededZeroKeepsTheProfile(t *testing.T) {
 // moves the mottle and the warp, the same seed moves them the same way,
 // and the profile it was called on keeps its own seeds.
 //
-//	tests: seeded
-//	behaviour: seeded mixes both seeds and leaves the original
+//	tests: Profile.Seeded
+//	behaviour: a scene seed changes mottle and warp seeds repeatably and leaves the profile alone
 //	ft:id=manufacture.seeded.seeded_mixes_both_seeds_and_leaves_the_original
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestSeededMixesBothSeedsAndLeavesTheOriginal(t *testing.T) {
 	profile := seededProfile(t)
 	mottle, warp := profile.Pattern.Mottle.Seed, profile.Pattern.Warp.Seed

@@ -143,14 +143,14 @@ func count(plants []Plant, kind int, where func(maths.Vec) bool) int {
 // TestCoverKeepsItsClearings lays a cover and a hedge across a clearing in
 // its middle: plants stand about it, none in it.
 //
-//	tests: cover
-//	behaviour: cover keeps its clearings
+//	tests: inside
+//	behaviour: no plant or hedge stands in a clearing, while plants still grow about it
 //	ft:id=manufacture.cover.cover_keeps_its_clearings
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestCoverKeepsItsClearings(t *testing.T) {
 	cover := testCover()
 	clearing := [][2]float64{{-5, -5}, {5, -5}, {5, 5}, {-5, 5}}
@@ -174,14 +174,14 @@ func TestCoverKeepsItsClearings(t *testing.T) {
 // TestCoverFollowsSlope lays a kind over ground level in its west half and
 // past the kind's steepest in its east: it grows in the west, none east.
 //
-//	tests: cover
-//	behaviour: cover follows slope
+//	tests: Lay
+//	behaviour: cover grows on the level half of the ground and none on the steep half
 //	ft:id=manufacture.cover.cover_follows_slope
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestCoverFollowsSlope(t *testing.T) {
 	ground := groundOf(t, func(x, _ float64) (float64, maths.Vec) {
 		if x < 0 {
@@ -202,14 +202,14 @@ func TestCoverFollowsSlope(t *testing.T) {
 // wet line on level ground: the wet one stands only within the line's
 // reach, the dry one mostly beyond it.
 //
-//	tests: cover
-//	behaviour: cover follows wet
+//	tests: Lay
+//	behaviour: rushes stand only within reach of a wet line, and heath is thinner there
 //	ft:id=manufacture.cover.cover_follows_wet
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestCoverFollowsWet(t *testing.T) {
 	cover := testCover()
 	rush, heath := testKind(), testKind()
@@ -239,14 +239,14 @@ func TestCoverFollowsWet(t *testing.T) {
 // on ground falling gently east to a cliff: none within the first step of
 // the edge's reach above the face, and it grows beyond the reach.
 //
-//	tests: cover
-//	behaviour: cover follows cliff edge
+//	tests: Lay
+//	behaviour: no plant stands at a cliff's brink, though plants stand farther back
 //	ft:id=manufacture.cover.cover_follows_cliff_edge
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestCoverFollowsCliffEdge(t *testing.T) {
 	cover := testCover()
 	cover.Kinds[0].AtEdge = 0
@@ -277,14 +277,14 @@ func TestCoverFollowsCliffEdge(t *testing.T) {
 // clump: every plant stands on the hedge's line or in the clump, all of
 // them.
 //
-//	tests: cover
-//	behaviour: stands only where said
+//	tests: distanceTo, Stand.plants
+//	behaviour: with no kinds, only the hedge and clump plants stand, in full number and near their marks
 //	ft:id=manufacture.cover.stands_only_where_said
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestStandsOnlyWhereSaid(t *testing.T) {
 	cover := testCover()
 	cover.Kinds = nil
@@ -319,14 +319,14 @@ func TestStandsOnlyWhereSaid(t *testing.T) {
 // TestCoverUnderItsCap lays a cover and finds it lays no more than its
 // bound, which is under the most.
 //
-//	tests: cover
-//	behaviour: cover under its cap
+//	tests: Cover.Plants
+//	behaviour: a cover lays no more plants than its own bound, which is within MostPlants
 //	ft:id=manufacture.cover.cover_under_its_cap
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestCoverUnderItsCap(t *testing.T) {
 	cover := testCover()
 	plants := laid(t, cover, groundOf(t, flat))
@@ -340,14 +340,14 @@ func TestCoverUnderItsCap(t *testing.T) {
 // TestCoverPastItsCapRefused asks a cover dense enough to pass the most:
 // it is refused, saying how many it may lay.
 //
-//	tests: cover
-//	behaviour: cover past its cap refused
+//	tests: Lay
+//	behaviour: a cover dense enough to pass MostPlants is refused with ErrCover
 //	ft:id=manufacture.cover.cover_past_its_cap_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestCoverPastItsCapRefused(t *testing.T) {
 	cover := testCover()
 	cover.Density = 2 * MostPlants / (side * side)
@@ -361,14 +361,14 @@ func TestCoverPastItsCapRefused(t *testing.T) {
 
 // TestHedgeOfOneCornerRefused asks a hedge of one corner: refused.
 //
-//	tests: cover
-//	behaviour: hedge of one corner refused
+//	tests: Lay
+//	behaviour: a hedge whose line has one corner is refused with ErrCover
 //	ft:id=manufacture.cover.hedge_of_one_corner_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestHedgeOfOneCornerRefused(t *testing.T) {
 	cover := testCover()
 	cover.Stands = []Stand{{Name: "hedge", Line: [][2]float64{{0, 0}},
@@ -383,14 +383,14 @@ func TestHedgeOfOneCornerRefused(t *testing.T) {
 // TestCoverIsDeterministic lays one cover twice and finds the same plants,
 // and another seed's different ones.
 //
-//	tests: cover
-//	behaviour: cover is deterministic
+//	tests: Lay
+//	behaviour: a cover laid twice gives the same plants, and another seed gives different ones
 //	ft:id=manufacture.cover.cover_is_deterministic
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestCoverIsDeterministic(t *testing.T) {
 	cover := testCover()
 	first := laid(t, cover, groundOf(t, flat))

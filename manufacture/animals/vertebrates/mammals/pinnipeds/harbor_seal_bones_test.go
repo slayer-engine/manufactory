@@ -28,14 +28,14 @@ func sealRegion(name string) string {
 
 // TestSealColumnHasItsRegionsCounts
 //
-//	tests: harbor_seal_bones
-//	behaviour: seal column has its regions counts
+//	tests: sealBones.names
+//	behaviour: the seal's skeleton has 7 neck, 15 thoracic and 5 lumbar bones, 30 ribs and 34 teeth
 //	ft:id=manufacture.harbor_seal_bones.seal_column_has_its_regions_counts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealColumnHasItsRegionsCounts(t *testing.T) {
 	counts := map[string]int{}
 	for _, name := range sealBonesForTest(t).names() {
@@ -58,14 +58,14 @@ func TestSealColumnHasItsRegionsCounts(t *testing.T) {
 
 // TestEachFlipperHasFiveDigitsAndTheThumbTwoPhalanges
 //
-//	tests: harbor_seal_bones
-//	behaviour: each flipper has five digits and the thumb two phalanges
+//	tests: sealBones.ends
+//	behaviour: every flipper has five digits, the first with one joint fewer than the rest
 //	ft:id=manufacture.harbor_seal_bones.each_flipper_has_five_digits_and_the_thumb_two_phalanges
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEachFlipperHasFiveDigitsAndTheThumbTwoPhalanges(t *testing.T) {
 	made := sealBonesForTest(t)
 	for _, side := range []string{"left", "right"} {
@@ -91,14 +91,14 @@ func TestEachFlipperHasFiveDigitsAndTheThumbTwoPhalanges(t *testing.T) {
 
 // TestSealForelimbBonesAreTheSpecimensLengths
 //
-//	tests: harbor_seal_bones
-//	behaviour: seal forelimb bones are the specimens lengths
+//	tests: sealBones.ends
+//	behaviour: the seal's scapula, humerus and radius are as long as the specimen's
 //	ft:id=manufacture.harbor_seal_bones.seal_forelimb_bones_are_the_specimens_lengths
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealForelimbBonesAreTheSpecimensLengths(t *testing.T) {
 	made := sealBonesForTest(t)
 	want := map[string]float64{"fore-right-scapula": sealScapulaLength,
@@ -115,14 +115,14 @@ func TestSealForelimbBonesAreTheSpecimensLengths(t *testing.T) {
 
 // TestSealColumnAndRibsSitInsideTheRestSkin
 //
-//	tests: harbor_seal_bones
-//	behaviour: seal column and ribs sit inside the rest skin
+//	tests: sealBones.names, sealBones.ends, sealProfileAt
+//	behaviour: every neck, back and rib bone starts inside the skin's cross-section there
 //	ft:id=manufacture.harbor_seal_bones.seal_column_and_ribs_sit_inside_the_rest_skin
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealColumnAndRibsSitInsideTheRestSkin(t *testing.T) {
 	made := sealBonesForTest(t)
 	for _, name := range made.names() {
@@ -161,14 +161,14 @@ func sealHindTip(made *sealBones, flex, bend, twist float64) (float64,
 
 // TestSealHindFlippersCannotTurnForward
 //
-//	tests: harbor_seal_bones
-//	behaviour: seal hind flippers cannot turn forward
+//	tests: harborSealBones, skeleton.Joints.Turned
+//	behaviour: across the ankle's tried turns the hind flipper's tip stays behind the ankle
 //	ft:id=manufacture.harbor_seal_bones.seal_hind_flippers_cannot_turn_forward
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealHindFlippersCannotTurnForward(t *testing.T) {
 	made := sealBonesForTest(t)
 	for _, flex := range [...]float64{-.35, 0, .35} {
@@ -189,14 +189,14 @@ func TestSealHindFlippersCannotTurnForward(t *testing.T) {
 
 // TestSealAnkleRefusesATurnPastItsBones
 //
-//	tests: harbor_seal_bones
-//	behaviour: seal ankle refuses a turn past its bones
+//	tests: harborSealBones, skeleton.Joints.Turned
+//	behaviour: a quarter turn flexing the hind ankle forward is refused
 //	ft:id=manufacture.harbor_seal_bones.seal_ankle_refuses_a_turn_past_its_bones
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealAnkleRefusesATurnPastItsBones(t *testing.T) {
 	made := sealBonesForTest(t)
 	if _, _, err := sealHindTip(made, math.Pi/2, 0, 0); err == nil {

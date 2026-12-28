@@ -13,9 +13,22 @@ type humanVertex struct {
 	weights      jointWeights
 	tissue       tissueMotion
 	site         proportionSite
+	// lid is how the vertex goes with the lids, and set says that it was
+	// placed outright and not drawn from the chart. Both are a living face's.
+	lid lidHold
+	set bool
+	// skin is which point of a visage's skin the vertex is, counted from one,
+	// or nought, and keep how much of the face's moves it keeps.
+	skin int
+	keep float64
 }
 
 type humanMesh struct {
+	// face shapes the skin of a living face, and is nil for the plain one.
+	face *faceShape
+	// worn is the visage in place of the reference head, or nil.
+	worn         *worn
+	lidRings     [2]lidRings
 	vertices     []humanVertex
 	faces        [][3]int
 	lashMargins  [2]lidMargin

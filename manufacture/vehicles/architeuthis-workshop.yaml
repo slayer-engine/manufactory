@@ -1,0 +1,166 @@
+version: 1
+name: architeuthis-workshop
+pictures: architeuthis
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The workshop, upper deck, port side, 4.6 m long: a steam engine turns a
+# shaft, the shaft turns a lathe and a wall of wheels, and on the bench there
+# is a brass octopus with one arm still to go on. Minus z is forward, minus x
+# the sea; the hull's own middle runs along x = 2.75, y = -1.96.
+lamps:
+  - {name: sea, at: [-3.45,3.25,0.2], tint: [0.03,0.36,0.62], strength: 34, beyond: 0.1}
+  - {name: bench, at: [-1.02,1.52,-0.02], aim: [-0.05,-1,-0.1], arc: 112, soft: 50, kelvin: 2700, strength: 0.62, beyond: 0.03}
+  - {name: lathe, at: [0.50,1.62,-1.22], aim: [0,-0.8,-0.6], arc: 140, soft: 45, kelvin: 2700, strength: 1.7, beyond: 0.03}
+  - {name: wheels, at: [0.62,2.05,-0.75], aim: [0,-0.30,-1], arc: 110, soft: 45, kelvin: 2900, strength: 1.7, beyond: 0.03}
+  - {name: off-the-sole, at: [0.4,0.8,0.6], kelvin: 2700, strength: 0.6, beyond: 0.05}
+  - {name: from-the-passage, at: [1.70,1.85,1.95], aim: [-0.75,-0.35,-1], arc: 120, soft: 40, kelvin: 2600, strength: 1.7, beyond: 0.05}
+mounts:
+  slope: {at: [-1.31,1.447,0], turn-deg: [0,0,-40]}
+  engine: {at: [1.52,0,-1.10]}
+  octopus: {at: [-1.22,0.925,-0.30]}
+parts:
+  - {name: sole/boards, shape: box, finish: sole, at: [-0.075,-0.03,0], size: [4.45,0.06,4.7], seed: 1011}
+  # The hull, bare plate, with her green frames standing proud of it.
+  - {name: hull/skin-fore, shape: turned, finish: rubber, colour: [0.30,0.31,0.27], at: [2.75,-1.96,0], turn-deg: [90,0,0], outline: [[5.30,-2.35],[5.30,-0.40],[5.36,-0.40],[5.36,-2.35]], worn: {wear: 0.4, seed: 1021}}
+  - {name: hull/skin-aft, shape: turned, finish: rubber, colour: [0.30,0.31,0.27], at: [2.75,-1.96,0], turn-deg: [90,0,0], outline: [[5.30,0.40],[5.30,2.35],[5.36,2.35],[5.36,0.40]], worn: {wear: 0.4, seed: 1022}}
+  - {name: hull/over-the-port, shape: box, finish: rubber, colour: [0.30,0.31,0.27], mount: slope, at: [0.030,0.76,0], turn-deg: [0,0,-8], size: [0.05,1.00,0.82]}
+  - {name: hull/under-the-port, shape: box, finish: rubber, colour: [0.30,0.31,0.27], mount: slope, at: [0.092,-1.13,0], turn-deg: [0,0,11.2], size: [0.05,1.74,0.82]}
+  - {name: hull/frame, shape: turned, finish: rubber, colour: [0.060,0.115,0.085], at: [2.75,-1.96,-1.725], turn-deg: [90,0,0], outline: [[5.32,-0.035],[5.17,-0.035],[5.17,-0.075],[5.145,-0.075],[5.145,0.075],[5.17,0.075],[5.17,0.035],[5.32,0.035]], repeat: 4, step: [0,0,1.15]}
+  - {name: hull/frame-rivets, shape: stud, finish: rubber, colour: [0.060,0.115,0.085], radius: 0.018, at: [-2.395,-1.96,-1.675], turn-deg: [0,90,0], around: {count: 24, axis: z, centre: [2.75,-1.96,0], from-deg: -54, to-deg: -23}, repeat: 4, step: [0,0,1.15]}
+  - {name: port/doubler, shape: turned, finish: rubber, colour: [0.060,0.115,0.085], mount: slope, at: [0.01,0,0], turn-deg: [90,90,0], outline: [[0.26,-0.08],[0.49,-0.08],[0.49,0.028],[0.478,0.040],[0.26,0.040]]}
+  - {name: port/rivets, shape: stud, finish: rubber, colour: [0.060,0.115,0.085], mount: slope, radius: 0.015, at: [0.050,0.445,0], turn-deg: [0,90,0], around: {count: 26, axis: x, centre: [0,0,0]}}
+  - {name: port/ring, shape: turned, finish: old-brass, mount: slope, at: [0.01,0,0], turn-deg: [90,90,0], outline: [[0.255,-0.05],[0.285,-0.05],[0.385,0.04],[0.392,0.060],[0.375,0.085],[0.325,0.095],[0.280,0.090],[0.255,0.055]]}
+  - {name: port/pane, shape: turned, finish: clear-glass, mount: slope, at: [0.01,0,0], turn-deg: [90,90,0], outline: [[0,0],[0.260,0],[0.260,0.020],[0,0.020]]}
+  - {name: port/dogs, shape: turned, finish: polished-brass, mount: slope, at: [0.100,0.345,0], turn-deg: [90,90,0], outline: [[0,0],[0.024,0],[0.024,0.016],[0.014,0.022],[0.014,0.034],[0,0.038]], around: {count: 8, axis: x, centre: [0,0,0], from-deg: 22.5, to-deg: 337.5}}
+  - {name: sea/water, shape: box, finish: rubber, colour: [0.05,0.42,0.50], mount: slope, at: [-5.0,0,0], size: [0.1,14,16]}
+  # Bulkheads: dark below where hands go, cream boards above.
+  - {name: fore/low, shape: box, finish: painted-boards, colour: [0.060,0.115,0.085], at: [-0.125,0.52,-2.31], size: [4.55,1.04,0.05], seed: 1031}
+  - {name: fore/high, shape: box, finish: painted-boards, at: [-0.125,1.68,-2.31], size: [4.55,1.28,0.05], seed: 1033}
+  # the wall by the upper passage, cut for a doorway; its iron door slides on the
+  # passage's side of it, where nothing on the wheels can catch it
+  - {name: stbd/wall, shape: box, finish: painted-boards, at: [2.125,1.15,-0.525], size: [0.05,2.3,3.65], seed: 1034}
+  - {name: stbd/wall-aft, shape: box, finish: painted-boards, at: [2.125,1.15,2.225], size: [0.05,2.3,0.25], seed: 1036}
+  - {name: stbd/wall-over, shape: box, finish: painted-boards, at: [2.125,2.135,1.70], size: [0.05,0.33,0.80], seed: 1037}
+  - {name: door/post, shape: box, finish: old-brass, at: [2.092,1.000,1.270], size: [0.022,2.000,0.060], repeat: 2, step: [0,0,0.860]}
+  - {name: door/head, shape: box, finish: old-brass, at: [2.092,2.000,1.70], size: [0.022,0.060,0.92]}
+  - {name: aft/wall, shape: box, finish: painted-boards, at: [-0.125,1.15,2.33], size: [4.55,2.3,0.05], seed: 1035}
+  - {name: ceiling/boards, shape: box, finish: painted-boards, at: [0.775,2.27,0], size: [2.75,0.04,4.7], seed: 1041}
+  - {name: ceiling/beam, shape: box, finish: varnish, at: [0.750,2.20,-1.725], size: [2.70,0.11,0.07], repeat: 4, step: [0,0,1.15], seed: 1042}
+  # The wall of wheels, on a mahogany board: four in one train.
+  - {name: train/board, shape: box, finish: varnish, at: [0.62,1.62,-2.265], size: [1.94,0.98,0.040], seed: 1051}
+  - {name: train/edge, shape: box, finish: old-brass, at: [0.62,1.125,-2.250], size: [1.98,0.022,0.060], repeat: 2, step: [0,0.99,0]}
+  - {name: train/a-rim, shape: turned, finish: polished-brass, at: [0.10,1.66,-2.190], turn-deg: [90,0,0], outline: [[0.285,-0.012],[0.342,-0.012],[0.342,0.012],[0.285,0.012]]}
+  - {name: train/a-tooth, shape: box, finish: polished-brass, at: [0.10,2.018,-2.190], size: [0.030,0.040,0.024], around: {count: 36, axis: z, centre: [0.10,1.66,0]}}
+  - {name: train/a-spoke, shape: box, finish: polished-brass, at: [0.10,1.825,-2.190], size: [0.030,0.25,0.016], around: {count: 6, axis: z, centre: [0.10,1.66,0]}}
+  - {name: train/a-hub, shape: turned, finish: old-brass, at: [0.10,1.66,-2.240], turn-deg: [90,0,0], outline: [[0,0],[0.050,0],[0.055,0.030],[0.055,0.070],[0.024,0.076],[0.022,0.095],[0,0.098]]}
+  - {name: train/b-rim, shape: turned, finish: copper, at: [0.664,1.455,-2.190], turn-deg: [90,0,0], outline: [[0.175,-0.012],[0.222,-0.012],[0.222,0.012],[0.175,0.012]]}
+  - {name: train/b-tooth, shape: box, finish: copper, at: [0.664,1.693,-2.190], size: [0.030,0.040,0.024], around: {count: 24, axis: z, centre: [0.664,1.455,0]}}
+  - {name: train/b-spoke, shape: box, finish: copper, at: [0.664,1.560,-2.190], size: [0.026,0.15,0.016], around: {count: 5, axis: z, centre: [0.664,1.455,0]}}
+  - {name: train/b-hub, shape: turned, finish: old-brass, at: [0.664,1.455,-2.240], turn-deg: [90,0,0], outline: [[0,0],[0.040,0],[0.045,0.030],[0.045,0.070],[0.022,0.076],[0.020,0.095],[0,0.098]]}
+  - {name: train/c-rim, shape: turned, finish: gunmetal, at: [0.864,1.80,-2.190], turn-deg: [90,0,0], outline: [[0,-0.010],[0.142,-0.010],[0.142,0.012],[0.110,0.012],[0.104,0.004],[0,0.004]]}
+  - {name: train/c-tooth, shape: box, finish: gunmetal, at: [0.864,1.958,-2.190], size: [0.030,0.040,0.024], around: {count: 16, axis: z, centre: [0.864,1.80,0]}}
+  - {name: train/c-hub, shape: turned, finish: polished-brass, at: [0.864,1.80,-2.240], turn-deg: [90,0,0], outline: [[0,0],[0.036,0],[0.040,0.030],[0.040,0.070],[0.020,0.076],[0.018,0.095],[0,0.098]]}
+  - {name: train/d-rim, shape: turned, finish: polished-brass, at: [1.202,1.408,-2.190], turn-deg: [90,0,0], outline: [[0.230,-0.012],[0.282,-0.012],[0.282,0.012],[0.230,0.012]]}
+  - {name: train/d-tooth, shape: box, finish: polished-brass, at: [1.202,1.706,-2.190], size: [0.030,0.040,0.024], around: {count: 30, axis: z, centre: [1.202,1.408,0]}}
+  - {name: train/d-spoke, shape: box, finish: polished-brass, at: [1.202,1.545,-2.190], size: [0.028,0.20,0.016], around: {count: 5, axis: z, centre: [1.202,1.408,0]}}
+  - {name: train/d-hub, shape: turned, finish: old-brass, at: [1.202,1.408,-2.240], turn-deg: [90,0,0], outline: [[0,0],[0.046,0],[0.050,0.030],[0.050,0.070],[0.022,0.076],[0.020,0.095],[0,0.098]]}
+  # a dial it all comes to
+  - {name: train/dial, shape: turned, finish: polished-brass, at: [1.37,1.88,-2.250], turn-deg: [90,0,0], outline: [[0,0],[0.140,0],[0.143,0.012],[0.143,0.036],[0.130,0.046],[0.122,0.040],[0.120,0.022],[0,0.022]]}
+  - {name: train/dial-face, shape: turned, finish: paper, at: [1.37,1.88,-2.226], turn-deg: [90,0,0], outline: [[0,0],[0.119,0],[0.119,0.002],[0,0.002]]}
+  - {name: train/dial-mark, shape: box, finish: dark, at: [1.37,1.978,-2.2225], size: [0.006,0.022,0.002], around: {count: 13, axis: z, centre: [1.37,1.88,0], from-deg: -130, to-deg: 130}}
+  - {name: train/dial-hand, shape: box, finish: dark, at: [1.341,1.906,-2.220], turn-deg: [0,0,48], size: [0.007,0.110,0.003]}
+  # The shaft overhead, with its wheels and hangers, and two leather belts.
+  - {name: shaft/bar, shape: beam, finish: gunmetal, radius: 0.020, points: [[-0.42,2.00,-1.35],[2.08,2.00,-1.35]]}
+  - {name: shaft/hanger, shape: box, finish: rubber, colour: [0.060,0.115,0.085], at: [-0.38,2.10,-1.35], size: [0.050,0.24,0.10], repeat: 3, step: [1.00,0,0]}
+  - {name: shaft/pulley, shape: turned, finish: varnish, at: [-0.06,2.00,-1.35], turn-deg: [90,90,0], outline: [[0.018,0],[0.126,0],[0.130,0.010],[0.132,0.035],[0.130,0.060],[0.126,0.070],[0.018,0.070]]}
+  - {name: shaft/pulley-small, shape: turned, finish: old-brass, at: [0.34,2.00,-1.35], turn-deg: [90,90,0], outline: [[0.018,0],[0.090,0],[0.094,0.030],[0.090,0.060],[0.018,0.060]], repeat: 2, step: [0.62,0,0]}
+  - {name: shaft/pulley-drive, shape: turned, finish: varnish, at: [1.485,2.00,-1.35], turn-deg: [90,90,0], outline: [[0.018,0],[0.126,0],[0.130,0.010],[0.132,0.035],[0.130,0.060],[0.126,0.070],[0.018,0.070]]}
+  - {name: belt/lathe, shape: box, finish: leather, at: [-0.025,1.538,-1.418], turn-deg: [22.9,0,0], size: [0.050,0.90,0.006], seed: 1052}
+  - {name: belt/lathe-back, shape: box, finish: leather, at: [-0.025,1.632,-1.632], turn-deg: [22.9,0,0], size: [0.050,0.90,0.006], seed: 1053}
+  - {name: belt/drive, shape: box, finish: leather, at: [1.52,1.27,-1.217], turn-deg: [0,0,0], size: [0.050,1.46,0.006], seed: 1054}
+  - {name: belt/drive-back, shape: box, finish: leather, at: [1.52,1.27,-1.483], size: [0.050,1.46,0.006], seed: 1055}
+  # The lathe: green iron, bright ways, and a brass finial half turned.
+  - {name: lathe/way, shape: box, finish: gunmetal, at: [0.48,0.945,-1.76], size: [1.66,0.075,0.050], repeat: 2, step: [0,0,0.13]}
+  - {name: lathe/bed, shape: box, finish: rubber, colour: [0.045,0.100,0.070], at: [0.48,0.865,-1.695], size: [1.66,0.10,0.20]}
+  - {name: lathe/tray, shape: box, finish: rubber, colour: [0.030,0.034,0.036], at: [0.48,0.690,-1.68], size: [1.62,0.030,0.42]}
+  - {name: lathe/leg, shape: limb, finish: rubber, colour: [0.045,0.100,0.070], limb: [[-0.18,0.012,-1.47,0.030,0.040],[-0.18,0.10,-1.50,0.026,0.030],[-0.18,0.45,-1.58,0.026,0.028],[-0.18,0.84,-1.63,0.034,0.044]], repeat: 2, step: [1.32,0,0]}
+  - {name: lathe/leg-back, shape: limb, finish: rubber, colour: [0.045,0.100,0.070], limb: [[-0.18,0.012,-1.92,0.030,0.040],[-0.18,0.10,-1.89,0.026,0.030],[-0.18,0.45,-1.81,0.026,0.028],[-0.18,0.84,-1.76,0.034,0.044]], repeat: 2, step: [1.32,0,0]}
+  - {name: lathe/head, shape: box, finish: rubber, colour: [0.045,0.100,0.070], at: [-0.20,1.070,-1.70], size: [0.070,0.26,0.17], repeat: 2, step: [0.34,0,0]}
+  - {name: lathe/head-cap, shape: turned, finish: rubber, colour: [0.045,0.100,0.070], at: [-0.235,1.170,-1.70], turn-deg: [90,90,0], outline: [[0,0],[0.085,0],[0.085,0.070],[0,0.070]], repeat: 2, step: [0.34,0,0]}
+  - {name: lathe/cone, shape: turned, finish: gunmetal, at: [-0.150,1.170,-1.70], turn-deg: [90,90,0], outline: [[0,0],[0.055,0],[0.055,0.070],[0.072,0.072],[0.072,0.090],[0.090,0.092],[0.090,0.160],[0.110,0.162],[0.110,0.215],[0,0.216]]}
+  - {name: lathe/chuck, shape: turned, finish: gunmetal, at: [0.178,1.170,-1.70], turn-deg: [90,90,0], outline: [[0,0],[0.050,0],[0.054,0.020],[0.090,0.024],[0.094,0.030],[0.094,0.080],[0.088,0.088],[0,0.088]]}
+  - {name: lathe/jaw, shape: box, finish: gunmetal, at: [0.285,1.222,-1.70], size: [0.045,0.055,0.026], around: {count: 3, axis: x, centre: [0,1.170,-1.70]}}
+  - {name: lathe/work, shape: turned, finish: polished-brass, at: [0.262,1.170,-1.70], turn-deg: [90,90,0], outline: [[0,0],[0.030,0],[0.030,0.060],[0.046,0.066],[0.050,0.080],[0.046,0.094],[0.024,0.104],[0.020,0.130],[0.034,0.165],[0.050,0.205],[0.053,0.235],[0.044,0.268],[0.026,0.292],[0.020,0.310],[0.032,0.322],[0.032,0.336],[0.018,0.350],[0.012,0.400],[0,0.402]]}
+  - {name: lathe/tail, shape: box, finish: rubber, colour: [0.045,0.100,0.070], at: [0.86,1.065,-1.70], size: [0.17,0.21,0.13]}
+  - {name: lathe/tail-barrel, shape: turned, finish: gunmetal, at: [0.660,1.170,-1.70], turn-deg: [90,90,0], outline: [[0,0],[0.004,0],[0.024,0.036],[0.024,0.090],[0.052,0.092],[0.052,0.320],[0.018,0.322],[0.018,0.350],[0,0.351]]}
+  - {name: lathe/tail-wheel, shape: turned, finish: polished-brass, at: [1.010,1.170,-1.70], turn-deg: [90,90,0], outline: [[0.066,0],[0.080,0],[0.084,0.008],[0.080,0.016],[0.066,0.016]]}
+  - {name: lathe/tail-spoke, shape: box, finish: polished-brass, at: [1.018,1.205,-1.70], size: [0.010,0.070,0.014], around: {count: 4, axis: x, centre: [0,1.170,-1.70]}}
+  - {name: lathe/slide, shape: box, finish: gunmetal, at: [0.46,1.005,-1.66], size: [0.20,0.050,0.32]}
+  - {name: lathe/post, shape: box, finish: gunmetal, at: [0.46,1.085,-1.56], size: [0.070,0.11,0.070]}
+  - {name: lathe/tool, shape: box, finish: chrome, at: [0.46,1.150,-1.605], size: [0.016,0.016,0.13]}
+  - {name: lathe/slide-wheel, shape: turned, finish: polished-brass, at: [0.46,0.950,-1.470], turn-deg: [90,0,0], outline: [[0.052,0],[0.066,0],[0.070,0.007],[0.066,0.014],[0.052,0.014]]}
+  - {name: lathe/slide-spoke, shape: box, finish: polished-brass, at: [0.46,0.978,-1.463], size: [0.012,0.056,0.009], around: {count: 4, axis: z, centre: [0.46,0.950,0]}}
+  - {name: lathe/slide-grip, shape: turned, finish: varnish, at: [0.492,0.996,-1.456], turn-deg: [90,0,0], outline: [[0,0],[0.007,0],[0.011,0.018],[0.009,0.040],[0,0.044]]}
+  - {name: swarf/curl, shape: beam, finish: polished-brass, radius: 0.0022, points: [[0.30,0.712,-1.60],[0.322,0.724,-1.585],[0.330,0.744,-1.605],[0.342,0.728,-1.628],[0.360,0.712,-1.612],[0.376,0.726,-1.592],[0.386,0.745,-1.610],[0.398,0.729,-1.632],[0.416,0.712,-1.618]], repeat: 5, step: [0.105,0,0.006]}
+  # The engine: a red flywheel, one brass cylinder on a green bed.
+  - {name: engine/bed, shape: box, finish: rubber, colour: [0.045,0.100,0.070], mount: engine, at: [0.28,0.14,0.16], size: [0.26,0.28,1.20]}
+  - {name: engine/bed-top, shape: box, finish: old-brass, mount: engine, at: [0.28,0.288,0.16], size: [0.29,0.018,1.23]}
+  - {name: engine/rim, shape: turned, finish: rubber, colour: [0.40,0.022,0.014], mount: engine, at: [0,0.54,-0.25], turn-deg: [90,90,0], outline: [[0.375,-0.036],[0.436,-0.036],[0.442,-0.028],[0.442,0.028],[0.436,0.036],[0.375,0.036]]}
+  - {name: engine/spoke, shape: box, finish: rubber, colour: [0.40,0.022,0.014], mount: engine, at: [0,0.755,-0.25], size: [0.024,0.36,0.040], around: {count: 6, axis: x, centre: [0,0.54,-0.25]}}
+  - {name: engine/hub, shape: turned, finish: polished-brass, mount: engine, at: [-0.050,0.54,-0.25], turn-deg: [90,90,0], outline: [[0,0],[0.050,0],[0.055,0.010],[0.055,0.090],[0.050,0.100],[0,0.100]]}
+  - {name: engine/axle, shape: beam, finish: gunmetal, mount: engine, radius: 0.022, points: [[-0.08,0.54,-0.25],[0.40,0.54,-0.25]]}
+  - {name: engine/stand, shape: box, finish: rubber, colour: [0.045,0.100,0.070], mount: engine, at: [0.18,0.42,-0.25], size: [0.050,0.28,0.12], repeat: 2, step: [0.20,0,0]}
+  - {name: engine/crank, shape: box, finish: gunmetal, mount: engine, at: [0.255,0.585,-0.215], turn-deg: [38,0,0], size: [0.024,0.17,0.050]}
+  - {name: engine/rod, shape: beam, finish: polished-brass, mount: engine, radius: 0.013, points: [[0.285,0.632,-0.178],[0.285,0.54,0.18]]}
+  - {name: engine/piston, shape: beam, finish: chrome, mount: engine, radius: 0.012, points: [[0.285,0.54,0.17],[0.285,0.54,0.40]]}
+  - {name: engine/cylinder, shape: turned, finish: polished-brass, mount: engine, at: [0.285,0.54,0.36], turn-deg: [90,0,0], outline: [[0,0],[0.030,0],[0.034,0.020],[0.115,0.024],[0.115,0.050],[0.092,0.054],[0.092,0.300],[0.115,0.304],[0.115,0.330],[0,0.332]]}
+  - {name: engine/saddle, shape: box, finish: rubber, colour: [0.045,0.100,0.070], mount: engine, at: [0.285,0.38,0.525], size: [0.13,0.18,0.20]}
+  - {name: engine/steam, shape: beam, finish: copper, mount: engine, radius: 0.024, points: [[0.285,0.62,0.525],[0.285,0.80,0.525],[0.36,0.88,0.525],[0.48,0.92,0.525],[0.50,1.05,0.525],[0.50,2.24,0.525]]}
+  - {name: engine/governor, shape: turned, finish: polished-brass, mount: engine, at: [0.285,0.295,0.06], outline: [[0,0],[0.030,0],[0.030,0.012],[0.010,0.018],[0.010,0.50],[0.018,0.505],[0.018,0.525],[0,0.530]]}
+  - {name: engine/governor-ball, shape: turned, finish: polished-brass, mount: engine, at: [0.285,0.635,0.150], outline: [[0,0],[0.022,0.006],[0.034,0.034],[0.022,0.062],[0,0.068]], around: {count: 2, axis: y, centre: [0.285,0,0.06]}}
+  - {name: engine/governor-arm, shape: beam, finish: old-brass, mount: engine, radius: 0.006, points: [[0.285,0.805,0.068],[0.285,0.680,0.150]], around: {count: 2, axis: y, centre: [0.285,0,0.06]}}
+  # The bench under the slope: thick, scarred, with a vice at its end.
+  - {name: bench/top, shape: box, finish: sole, at: [-1.31,0.890,-0.10], size: [0.76,0.070,2.80], seed: 1061}
+  - {name: bench/apron, shape: box, finish: varnish, at: [-0.955,0.790,-0.10], size: [0.035,0.13,2.72], seed: 1062}
+  - {name: bench/leg, shape: box, finish: varnish, at: [-1.00,0.43,-1.35], size: [0.10,0.86,0.10], repeat: 3, step: [0,0,1.25], seed: 1063}
+  - {name: bench/shelf, shape: box, finish: varnish, at: [-1.30,0.22,-0.10], size: [0.66,0.030,2.60], seed: 1064}
+  - {name: bench/crate, shape: box, finish: sole, at: [-1.26,0.375,-0.95], size: [0.46,0.28,0.44], repeat: 2, step: [0,0,0.62], seed: 1065}
+  - {name: vice/foot, shape: turned, finish: gunmetal, at: [-1.04,0.925,0.98], outline: [[0,0],[0.095,0],[0.095,0.018],[0.055,0.030],[0.050,0.070],[0,0.072]]}
+  - {name: vice/fixed, shape: box, finish: gunmetal, at: [-1.09,1.045,0.98], size: [0.070,0.12,0.15]}
+  - {name: vice/moving, shape: box, finish: gunmetal, at: [-0.955,1.045,0.98], size: [0.050,0.12,0.15]}
+  - {name: vice/bar, shape: box, finish: gunmetal, at: [-1.00,1.010,0.98], size: [0.22,0.045,0.055]}
+  - {name: vice/screw, shape: beam, finish: chrome, radius: 0.012, points: [[-0.93,1.010,0.98],[-0.84,1.010,0.98]]}
+  - {name: vice/handle, shape: beam, finish: chrome, radius: 0.007, points: [[-0.85,0.905,0.945],[-0.85,1.110,1.010]]}
+  # The octopus: copper head, two glass eyes, seven arms on and one beside it.
+  - {name: octopus/head, shape: turned, finish: copper, mount: octopus, at: [0,0.090,0], outline: [[0,0],[0.075,0],[0.092,0.018],[0.080,0.050],[0.092,0.090],[0.118,0.140],[0.124,0.190],[0.108,0.240],[0.072,0.276],[0.030,0.292],[0,0.294]]}
+  - {name: octopus/collar, shape: turned, finish: polished-brass, mount: octopus, at: [0,0.128,0], outline: [[0.070,0],[0.094,0],[0.098,0.007],[0.094,0.014],[0.070,0.014]]}
+  - {name: octopus/seam, shape: stud, finish: polished-brass, mount: octopus, radius: 0.0055, at: [0,0.262,0.1225], around: {count: 28, axis: y, centre: [0,0,0]}}
+  - {name: octopus/eye, shape: turned, finish: polished-brass, mount: octopus, at: [0.086,0.190,0.040], turn-deg: [90,62,0], outline: [[0,0],[0.034,0],[0.036,0.006],[0.036,0.024],[0.030,0.030],[0.026,0.022],[0,0.022]]}
+  - {name: octopus/eye-two, shape: turned, finish: polished-brass, mount: octopus, at: [0.050,0.190,-0.080], turn-deg: [90,150,0], outline: [[0,0],[0.034,0],[0.036,0.006],[0.036,0.024],[0.030,0.030],[0.026,0.022],[0,0.022]]}
+  - {name: octopus/lens, shape: turned, finish: ruby, mount: octopus, at: [0.104,0.190,0.050], turn-deg: [90,62,0], outline: [[0,0],[0.026,0],[0.022,0.008],[0,0.013]]}
+  - {name: octopus/lens-two, shape: turned, finish: ruby, mount: octopus, at: [0.060,0.190,-0.098], turn-deg: [90,150,0], outline: [[0,0],[0.026,0],[0.022,0.008],[0,0.013]]}
+  - {name: octopus/arm, shape: limb, finish: polished-brass, mount: octopus, limb: [[0,0.110,0.050,0.030,0.028],[0,0.112,0.100,0.029,0.027],[0.006,0.085,0.150,0.026,0.025],[0.016,0.042,0.200,0.023,0.022],[0.034,0.022,0.255,0.020,0.019],[0.064,0.018,0.300,0.017,0.016],[0.104,0.016,0.322,0.014,0.013],[0.140,0.018,0.312,0.011,0.011],[0.158,0.026,0.284,0.009,0.009],[0.150,0.036,0.258,0.006,0.006],[0.134,0.042,0.250,0.003,0.003]], around: {count: 7, axis: y, centre: [0,0,0], from-deg: 45, to-deg: 315}}
+  - {name: octopus/ring, shape: turned, finish: copper, mount: octopus, at: [0,0.112,0.088], turn-deg: [90,0,0], outline: [[0.024,0],[0.033,0],[0.034,0.006],[0.033,0.012],[0.024,0.012]], around: {count: 8, axis: y, centre: [0,0,0]}}
+  - {name: octopus/key-stem, shape: beam, finish: old-brass, mount: octopus, radius: 0.006, points: [[0,0.375,0],[0,0.425,0]]}
+  - {name: octopus/key, shape: turned, finish: old-brass, mount: octopus, at: [-0.024,0.448,-0.004], turn-deg: [90,0,0], outline: [[0.012,0],[0.025,0],[0.025,0.008],[0.012,0.008]], repeat: 2, step: [0.048,0,0]}
+  - {name: loose/arm, shape: limb, finish: polished-brass, limb: [[-1.26,0.955,0.26,0.028,0.026],[-1.24,0.953,0.33,0.026,0.024],[-1.19,0.950,0.39,0.023,0.022],[-1.12,0.947,0.42,0.020,0.019],[-1.05,0.944,0.42,0.017,0.016],[-1.00,0.940,0.45,0.013,0.013],[-0.99,0.938,0.49,0.009,0.009],[-1.01,0.936,0.515,0.004,0.004]]}
+  - {name: loose/spring, shape: beam, finish: chrome, radius: 0.0025, points: [[-1.06,0.930,0.18],[-1.052,0.946,0.186],[-1.060,0.958,0.194],[-1.068,0.944,0.200],[-1.060,0.930,0.206],[-1.052,0.946,0.212],[-1.060,0.958,0.220],[-1.068,0.944,0.226],[-1.060,0.930,0.232],[-1.052,0.946,0.238],[-1.060,0.958,0.246]]}
+  - {name: loose/wheel, shape: turned, finish: polished-brass, at: [-1.40,0.926,0.16], outline: [[0.006,0],[0.030,0],[0.030,0.006],[0.006,0.006]], repeat: 3, step: [0.030,0.005,0.075]}
+  - {name: loose/wheel-tooth, shape: box, finish: polished-brass, at: [-1.40,0.929,0.193], size: [0.005,0.006,0.010], around: {count: 20, axis: y, centre: [-1.40,0,0.16]}}
+  - {name: driver/blade, shape: beam, finish: chrome, radius: 0.0045, points: [[-1.02,0.934,-0.02],[-1.05,0.934,0.10]]}
+  - {name: driver/grip, shape: limb, finish: varnish, limb: [[-1.018,0.940,-0.025,0.009,0.009],[-1.012,0.942,-0.050,0.015,0.014],[-1.003,0.942,-0.090,0.016,0.015],[-0.996,0.942,-0.118,0.011,0.011]]}
+  - {name: oil/can, shape: turned, finish: copper, at: [-1.12,0.925,-1.02], outline: [[0,0],[0.070,0],[0.074,0.008],[0.070,0.045],[0.045,0.085],[0.018,0.105],[0.016,0.130],[0,0.132]]}
+  - {name: oil/spout, shape: beam, finish: copper, radius: 0.006, points: [[-1.12,1.050,-1.02],[-1.09,1.110,-0.98],[-1.03,1.165,-0.90],[-1.01,1.170,-0.87]]}
+  - {name: plan/sheet, shape: box, finish: lacquer, colour: [0.010,0.050,0.200], at: [-1.30,0.9265,-0.82], turn-deg: [0,14,0], size: [0.44,0.002,0.36]}
+  # the bench lamp, on a jointed brass arm from the hull
+  - {name: lamp/arm, shape: beam, finish: polished-brass, radius: 0.010, points: [[-1.52,1.20,-0.62],[-1.30,1.72,-0.42],[-1.02,1.76,-0.12],[-1.02,1.68,-0.02]]}
+  - {name: lamp/joint, shape: turned, finish: polished-brass, at: [-1.30,1.700,-0.42], outline: [[0,0],[0.018,0],[0.022,0.008],[0.022,0.032],[0.018,0.040],[0,0.040]]}
+  - {name: lamp/shade, shape: turned, finish: lacquer, colour: [0.012,0.055,0.030], at: [-1.02,1.555,-0.02], outline: [[0.140,0],[0.145,0],[0.080,0.062],[0.036,0.090],[0.026,0.125],[0,0.128],[0,0.120],[0.030,0.086],[0.076,0.056]]}
+  - {name: lamp/globe, shape: turned, finish: lamp, at: [-1.02,1.550,-0.02], outline: [[0,0],[0.018,0.005],[0.028,0.022],[0.028,0.040],[0.016,0.064],[0,0.068]]}
+  # a stool pushed back, and the lathe's own lamp
+  - {name: stool/seat, shape: turned, finish: varnish, at: [-0.42,0.60,-0.18], outline: [[0,0],[0.160,0],[0.172,0.010],[0.172,0.026],[0.160,0.034],[0,0.030]]}
+  - {name: stool/leg, shape: beam, finish: varnish, radius: 0.014, points: [[-0.42,0.600,-0.08],[-0.42,0.010,0.03]], around: {count: 4, axis: y, centre: [-0.42,0,-0.18], from-deg: 45, to-deg: 315}}
+  - {name: stool/ring, shape: turned, finish: old-brass, at: [-0.42,0.24,-0.18], outline: [[0.160,0],[0.176,0],[0.176,0.014],[0.160,0.014]]}
+  - {name: tin/cord, shape: beam, finish: dark, radius: 0.005, points: [[0.50,2.25,-1.18],[0.50,1.83,-1.18]]}
+  - {name: tin/shade, shape: turned, finish: lacquer, colour: [0.012,0.055,0.030], at: [0.50,1.69,-1.18], outline: [[0.175,0],[0.180,0],[0.095,0.070],[0.044,0.100],[0.034,0.145],[0,0.150],[0,0.140],[0.030,0.136],[0.040,0.094],[0.090,0.064]]}
+  - {name: tin/globe, shape: turned, finish: lamp, at: [0.50,1.680,-1.18], outline: [[0,0],[0.022,0.006],[0.034,0.026],[0.034,0.046],[0.020,0.076],[0,0.080]]}

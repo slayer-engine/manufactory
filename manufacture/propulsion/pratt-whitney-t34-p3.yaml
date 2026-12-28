@@ -6,7 +6,7 @@ sources:
   - "https://www.si.edu/object/turboprop-pratt-whitney-t34-p-3-cutaway%3Anasm_A19721344000"
   - "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198055/douglas-c-133a-cargo-master/"
 geometry-notes: "Museum cutaway T34-P-3 with single shaft and eight through-flow combustor cans. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fuel-feed: {at: [0, 0, -0.0264217], on: accessory-drive/fuel-feed-union}
   propeller-control-oil: {at: [0, 0, 0.0221942], on: propeller-control/oil-feed-flange}
@@ -113,6 +113,7 @@ parts:
     parts:
       - {id: combustor-can, at: [0, 0.29011, 0.26], repeat: {count: 8, turn-deg: 45}, solid: {kind: ring, finish: hot, radius: 0.054558, bore: 0.042434, length: 0.472}}
       - {id: fuel-nozzle, at: [0, 0.31176, 0.068], repeat: {count: 8, turn-deg: 45}, solid: {kind: cylinder, finish: brass, radius: 0.016454, length: 0.132}}
+      - {id: dome, at: [0, 0, 0.0382], solid: {kind: ring, finish: hot, radius: 0.3447, bore: 0.2356, length: 0.0283}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -1.2323077], solid: {kind: ring, finish: steel, radius: 0.4168924, bore: 0.39187886, length: 0.112, sweep-deg: 265}}
@@ -244,7 +245,7 @@ parts:
       - {id: gearcase-pad, at: [0.374123, -0.2113735, -0.66], cover: true, solid: {kind: box, finish: casting, size: [0.2325108, 0.2325108, 0.4016096]}}
       - {id: fuel-pump, use: external-gear-pump, at: [0.5389943, -0.1479614, -0.7551181], scale: 2.1137347, bind-drives: {input: gas-generator}}
       - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.5389943, -0.1479614, -0.5839056], scale: 2.1137347, bind-drives: {input: gas-generator}}
-      - {id: lube-filter, use: sealed-filter, at: [0.6552497, -0.2536482, -0.3852145], scale: 2.1137347}
+      - {id: lube-filter, use: sealed-filter, at: [0.6552497, -0.2536482, -0.46765], scale: 2.1137347}
       - {id: fuel-feed-union, at: [0.4290801, -0.1479614, -0.7551181], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0274786, bore: 0.0190236, length: 0.0528434}}
   - id: propeller-control
     explode: [0.2536482, -0.2325108, 0]

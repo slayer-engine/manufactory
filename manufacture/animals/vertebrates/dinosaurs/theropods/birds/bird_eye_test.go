@@ -29,14 +29,14 @@ func birdRingsOf(body *birdBody) []birdPiece {
 // head's pieces, is carried by the skull and coloured as the bare face,
 // and there are two eyes.
 //
-//	tests: bird_eye
-//	behaviour: every bird has an eye ring on each eye
+//	tests: birdBody.headPieces
+//	behaviour: every bird has two eye rings, on the cranium and coloured as face
 //	ft:id=manufacture.bird_eye.every_bird_has_an_eye_ring_on_each_eye
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestEveryBirdHasAnEyeRingOnEachEye(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		rings := birdRingsOf(body)
@@ -56,14 +56,14 @@ func TestEveryBirdHasAnEyeRingOnEachEye(t *testing.T) {
 // ball's middle, reaches out along the side by .5 of that radius, and is
 // 1.8 of it across: wider than the ball, so that a ring shows round it.
 //
-//	tests: bird_eye
-//	behaviour: a birds eye ring is around its eye and lies outside
+//	tests: birdBody.headPieces
+//	behaviour: each eye ring starts at its eye's middle, reaches out past it and is wider than the eye
 //	ft:id=manufacture.bird_eye.a_birds_eye_ring_is_around_its_eye_and_lies_outside
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestABirdsEyeRingIsAroundItsEyeAndLiesOutside(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		radius := birdEyeShare * body.measures.head
@@ -102,14 +102,14 @@ func TestABirdsEyeRingIsAroundItsEyeAndLiesOutside(t *testing.T) {
 
 // TestNoBirdEyeRingIsASpeck: each ring has some size along every axis.
 //
-//	tests: bird_eye
-//	behaviour: no bird eye ring is a speck
+//	tests: birdBody.headPieces
+//	behaviour: every bird's eye rings have some size along all three axes
 //	ft:id=manufacture.bird_eye.no_bird_eye_ring_is_a_speck
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestNoBirdEyeRingIsASpeck(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		frames := body.bones.Frames(skeleton.Pose{})

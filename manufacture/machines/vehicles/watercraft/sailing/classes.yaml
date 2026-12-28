@@ -1,0 +1,212 @@
+# The classes of sailboat a boat can be made in, and every number a boat may be
+# given. Metres, tonnes, square metres and degrees. usual is what is taken when
+# the number is left out; least and most are what is allowed.
+#
+# of says a usual that is not a plain number:
+#   overhangs       a share of what is left of the length over the waterline
+#   waterline-cubed grows with the cube of the waterline, as a weight does
+
+classes:
+  j:
+    says: >-
+      The great cutters built for the America's Cup from 1930 to 1937, in the 76
+      foot class of the Universal Rule. Ten were made.
+    path: machines/vehicles/watercraft/yachts
+    keel: full
+    rig: sloop
+    from: >-
+      The sizes of the ten, en.wikipedia.org/wiki/J_Class_(yacht); the class's
+      table of weight, draft, mast and sail for each waterline,
+      navalmarinearchive.com/research/yacht_rating/universal_1903-35.html. Both
+      read 2026-12-23. The ranges are the ten's, opened a little.
+    numbers:
+      length:
+        usual: 39.47
+        least: 27
+        most: 44
+        unit: m
+        says: from the tip of the bow to the end of the stern
+        from: >-
+          published, 36.3 to 42.4; shorter, so that both ends may be plumb
+      waterline:
+        usual: 25.4
+        least: 22.5
+        most: 28.5
+        unit: m
+        says: how much of that is in the water when she sits still
+        from: published, 24.4 to 26.5
+      beam:
+        usual: 6.71
+        least: 5.4
+        most: 8.2
+        unit: m
+        says: how wide she is at her widest
+        from: published, 6.1 to 7.0
+      draft:
+        usual: 4.5
+        least: 3.9
+        most: 5.4
+        unit: m
+        says: how deep her keel goes
+        from: published, 4.4 to 4.7
+      displacement:
+        usual: 145.3
+        least: 95
+        most: 215
+        unit: t
+        of: waterline-cubed
+        says: what she weighs, and so how much water she pushes aside
+        from: published, 128 to 166 long tons; the usual is Endeavour's 143
+      freeboard:
+        usual: 1.28
+        least: 0.85
+        most: 1.9
+        unit: m
+        says: how high her side is above the water where it is lowest
+        from: >-
+          a guess: the rule of 1931 asks for 5.7 parts in 100 of the waterline
+          and 0.6 of a foot, 1.63 on this waterline, measured at places not said
+      sheer:
+        usual: 0.78
+        least: 0
+        most: 1.6
+        unit: m
+        says: how much higher the bow is than the lowest of her side
+        from: a guess
+      bow-overhang:
+        usual: 0.465
+        least: 0.1
+        most: 10
+        unit: m
+        of: overhangs
+        says: how far the bow reaches out over the water
+        from: a guess
+      bilge:
+        usual: 0.4
+        least: 0
+        most: 1
+        unit: ""
+        says: how hard the turn of her side is, 0 slack and round, 1 hard
+        from: a guess
+      heel:
+        usual: 17
+        least: 0
+        most: 32
+        unit: degrees
+        says: how far she leans when she sails
+        from: a guess
+    rigs:
+      sloop:
+        says: a tall mast, a boom, a mainsail and two headsails
+        numbers:
+          height:
+            usual: 46.9
+            least: 30
+            most: 56
+            unit: m
+            says: how high the mast is over the deck
+            from: published for Endeavour, 154 ft; the class's table has 153
+          area:
+            usual: 702
+            least: 260
+            most: 900
+            unit: square metres
+            says: >-
+              what she sails under upwind, as her class counted it: the
+              mainsail's triangle and 85 hundredths of the space before the mast
+            from: published, 677 to 711 (7,288 to 7,651 square feet)
+          spinnaker:
+            usual: 900
+            least: 300
+            most: 1700
+            unit: square metres
+            says: the great sail she carries off the wind
+            from: >-
+              a guess, after the Endeavour's in the library; 1,672 is quoted
+              for Endeavour II
+      wing:
+        says: a stiff wing in two elements, in place of a mast and sails
+        numbers:
+          height:
+            usual: 46
+            least: 25
+            most: 60
+            unit: m
+            says: how high the wing is, from its foot to its head
+            from: picked; 40 and 68 m have been built
+          area:
+            usual: 400
+            least: 150
+            most: 700
+            unit: square metres
+            says: how big the wing is, both its elements
+            from: picked; about 260 has been built on a 22 m catamaran
+      none:
+        says: no rig, only her hull and her deck
+        numbers: {}
+    bows:
+      # least and most are shares of the length; round is how sudden the turn up
+      # to the stem is, and nose is [how high, how long] its rounding is, as
+      # shares of the freeboard and of the overhang
+      spoon: {least: 0.07, most: 0.25, round: 1.4, nose: [0.24, 0.14]}
+      plumb: {least: 0.004, most: 0.03, round: 0.9, nose: [0.10, 0.6]}
+    sterns:
+      # least and most are shares of the length; wide is the transom's half
+      # breadth as a share of the boat's, deep its height as a share of the
+      # freeboard, and rake its lean in degrees
+      counter: {least: 0.07, most: 0.28, wide: 0.21, deep: 0.33, rake: 38}
+      plumb: {least: 0.002, most: 0.03, wide: 0.62, deep: 0.98, rake: 0}
+    shape:
+      # none of these is asked for. All are picked by eye, 2026-12-23
+      # where the sheer is lowest, a share of the length: the second, unless a
+      # long stern needs a higher deck, and then as far forward as the first
+      lowest: [0.55, 0.65]
+      widest: 0.51         # where the deck is widest, the same
+      bow-full: 0.66       # how full the deck is forward: 0 fine, 1 bluff
+      stem: 0.030          # half the width of the stem, of half the beam
+      tumblehome: 0.024    # how far the side falls in, of half the beam
+      depth: [0.09, 0.42]  # the shallowest and deepest hull tried, of the beam
+      # the two powers of a section: across the bottom, and up the side
+      slack: [1.22, 2.6]
+      hard: [2.5, 5.2]
+      forward: [1.45, 2.0]
+      aft: [1.9, 2.2]
+      keel:
+        # shares of the waterline, from its fore end
+        from: 0.06         # where the keel begins to grow out of the hull
+        full: 0.60         # where it is as deep as it goes
+        heel: 0.725        # where the post stands on it
+        head: 0.905        # where the post goes into the hull
+        drag: 0.012        # how much its foot slopes down aft
+        thick: 0.064       # half its thickness, of the beam
+        foot: 0.78         # how much of that is left at the bottom
+        post: 0.013        # half the post's thickness, of the beam
+        fillet: 0.55       # how soon the hull turns into it, of its depth
+        fillet-most: 0.36  # and at most, of half the beam
+        # how wide the rudder is, square to the post, at its foot, at its middle
+        # and at its head: shares of the draft
+        rudder: [0.11, 0.18, 0.23]
+    places:
+      # where things stand on deck: how far along her, a share of the length, and
+      # how far out, a share of the deck there. Picked by eye, 2026-12-23, after
+      # the deck of the 1934 Endeavour that is in the library
+      headstay: [0.028, 0]
+      forehatch: [0.257, 0]
+      forestay: [0.191, 0]
+      skylight-fore: [0.338, 0]
+      mast: [0.434, 0]
+      shroud: [0.438, 0.935]
+      shroud-fore: [0.424, 0.935]
+      shroud-aft: [0.456, 0.935]
+      winch-staysail: [0.505, 0.43]
+      companion: [0.543, 0]
+      lead-staysail: [0.444, 0.53]
+      lead-jib: [0.566, 0.90]
+      skylight-aft: [0.612, 0]
+      winch-jib: [0.641, 0.70]
+      winch-second: [0.684, 0.66]
+      cockpit: [0.733, 0]
+      runner: [0.789, 0.89]
+      winch-runner: [0.818, 0.72]
+      horse: [0.880, 0]
+      backstay: [0.988, 0]

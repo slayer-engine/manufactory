@@ -1,0 +1,10 @@
+like: flared-jeans
+says: dark plain sea trousers, straight from the knee, to over the boot
+cloth: denim-400
+let:
+  # over the boot's top, and clear of the deck
+  hem: 0.050 - waist-height
+  hem-half: max (0.118, ankle * 0.48)
+trim:
+  - {hem: [leg-front.hem, leg-back.hem], wide: 0.030}
+  - {hem: [band-front.top, band-back.top], wide: 0.010}

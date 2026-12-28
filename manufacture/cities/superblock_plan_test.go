@@ -29,14 +29,14 @@ var accretedKinds = []string{"bridge", "jetty", "cage", "box", "sign",
 
 // TestAPlannedBlockIsSlabsAndCoresOnAPodiumRoundACourt
 //
-//	tests: superblock_plan
-//	behaviour: a planned block is slabs and cores on a podium round a court
+//	tests: rect.area
+//	behaviour: a planned block has flats, cores, decks, ramps and an open court, and nothing grown on
 //	ft:id=manufacture.superblock_plan.a_planned_block_is_slabs_and_cores_on_a_podium_round_a_court
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAPlannedBlockIsSlabsAndCoresOnAPodiumRoundACourt(t *testing.T) {
 	for seed := range Seed(planSeeds) {
 		block := growSuperblock(t, kowloon().at(0), seed)
@@ -72,14 +72,14 @@ func TestAPlannedBlockIsSlabsAndCoresOnAPodiumRoundACourt(t *testing.T) {
 
 // TestTheSlabsRiseToTheStoreysTheirPeopleNeed
 //
-//	tests: superblock_plan
-//	behaviour: the slabs rise to the storeys their people need
+//	tests: rect.area
+//	behaviour: slabs rise to the storeys their people need on their footprint, with cores one higher
 //	ft:id=manufacture.superblock_plan.the_slabs_rise_to_the_storeys_their_people_need
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSlabsRiseToTheStoreysTheirPeopleNeed(t *testing.T) {
 	block := growSuperblock(t, kowloon().at(0), 1)
 	var footprint float64
@@ -107,14 +107,14 @@ func TestTheSlabsRiseToTheStoreysTheirPeopleNeed(t *testing.T) {
 
 // TestMorePeopleNeverLowerTheSlabsAndMoreCrowdingNeverRaisesThem
 //
-//	tests: superblock_plan
-//	behaviour: more people never lower the slabs and more crowding never raises them
+//	tests: NewSuperblock
+//	behaviour: more people never gives fewer storeys, and doubling the crowding never gives more
 //	ft:id=manufacture.superblock_plan.more_people_never_lower_the_slabs_and_more_crowding_never_raises_them
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestMorePeopleNeverLowerTheSlabsAndMoreCrowdingNeverRaisesThem(
 	t *testing.T) {
 	last := 0
@@ -138,14 +138,14 @@ func TestMorePeopleNeverLowerTheSlabsAndMoreCrowdingNeverRaisesThem(
 
 // TestAccessDecksStandEveryThirdStoreyOnTheCourtFace
 //
-//	tests: superblock_plan
-//	behaviour: access decks stand every third storey on the court face
+//	tests: drawer.count, drawer.fixed, plot.floorOf
+//	behaviour: every access deck is level with a floor at a multiple of the deck spacing, over the court
 //	ft:id=manufacture.superblock_plan.access_decks_stand_every_third_storey_on_the_court_face
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAccessDecksStandEveryThirdStoreyOnTheCourtFace(t *testing.T) {
 	block := growSuperblock(t, kowloon().at(0), 2)
 	every := drawerOf(t, superblockCulture, 1).count("deck-every", place{})
@@ -180,14 +180,14 @@ func (volume Volume) inside(ground rect) bool {
 
 // TestNoTwoVolumesMeetAtAnyAccretion
 //
-//	tests: superblock_plan
-//	behaviour: no two volumes meet at any accretion
+//	tests: Superblock.Volumes, Volume.meets
+//	behaviour: no two volumes of a block meet at accretion 0, halfway or 1
 //	ft:id=manufacture.superblock_plan.no_two_volumes_meet_at_any_accretion
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNoTwoVolumesMeetAtAnyAccretion(t *testing.T) {
 	for _, grown := range []float64{0, halfGrown, 1} {
 		volumes := growSuperblock(t, kowloon().at(grown), 3).Volumes()
@@ -204,14 +204,14 @@ func TestNoTwoVolumesMeetAtAnyAccretion(t *testing.T) {
 
 // TestDensityRisesWithAccretionAndComesFromTheFacts
 //
-//	tests: superblock_plan
-//	behaviour: density rises with accretion and comes from the facts
+//	tests: Superblock.Density, rect.area
+//	behaviour: density is floor outside cores per person and parcel area, and rises with accretion
 //	ft:id=manufacture.superblock_plan.density_rises_with_accretion_and_comes_from_the_facts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestDensityRisesWithAccretionAndComesFromTheFacts(t *testing.T) {
 	last := 0.0
 	for _, grown := range []float64{0, halfGrown, 1} {
@@ -241,14 +241,14 @@ func TestDensityRisesWithAccretionAndComesFromTheFacts(t *testing.T) {
 
 // TestHalfwayIsAPlannedBlockPartlyOvergrown
 //
-//	tests: superblock_plan
-//	behaviour: halfway is a planned block partly overgrown
+//	tests: NewSuperblock
+//	behaviour: the court gains infill from 0 to half to 1, and at half every run of flats remains
 //	ft:id=manufacture.superblock_plan.halfway_is_a_planned_block_partly_overgrown
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestHalfwayIsAPlannedBlockPartlyOvergrown(t *testing.T) {
 	planned := growSuperblock(t, kowloon().at(0), 5)
 	half := growSuperblock(t, kowloon().at(halfGrown), 5)
@@ -268,14 +268,14 @@ func TestHalfwayIsAPlannedBlockPartlyOvergrown(t *testing.T) {
 
 // TestADrawnAccretionIsTheSeedsAndFromNoughtToOne
 //
-//	tests: superblock_plan
-//	behaviour: a drawn accretion is the seeds and from nought to one
+//	tests: drawer.fixed
+//	behaviour: a drawn accretion lies from 0 to 1, repeats by seed and differs between districts
 //	ft:id=manufacture.superblock_plan.a_drawn_accretion_is_the_seeds_and_from_nought_to_one
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestADrawnAccretionIsTheSeedsAndFromNoughtToOne(t *testing.T) {
 	ask := kowloon()
 	ask.Accretion = Accretion{Drawn: true}
@@ -303,14 +303,14 @@ func TestADrawnAccretionIsTheSeedsAndFromNoughtToOne(t *testing.T) {
 
 // TestPlannedFacesAreHouseholdsAtTheDemoLevel
 //
-//	tests: superblock_plan
-//	behaviour: planned faces are households at the demo level
+//	tests: Design.Rendered, Superblock.Design
+//	behaviour: a planned block drawn at the demo level has curtain and blind parts
 //	ft:id=manufacture.superblock_plan.planned_faces_are_households_at_the_demo_level
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPlannedFacesAreHouseholdsAtTheDemoLevel(t *testing.T) {
 	ask := small(false).at(0)
 	ask.Level = demoLevel
@@ -333,14 +333,14 @@ func TestPlannedFacesAreHouseholdsAtTheDemoLevel(t *testing.T) {
 
 // TestPeopleWhoDoNotFitAreCountedInTheRefusal
 //
-//	tests: superblock_plan
-//	behaviour: people who do not fit are counted in the refusal
+//	tests: NewSuperblock
+//	behaviour: a block asked to hold far too many people is refused as they do not fit
 //	ft:id=manufacture.superblock_plan.people_who_do_not_fit_are_counted_in_the_refusal
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPeopleWhoDoNotFitAreCountedInTheRefusal(t *testing.T) {
 	ask := small(false)
 	ask.Occupants = crushing * smallPeople

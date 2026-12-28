@@ -44,20 +44,13 @@ parts:
       - [6.6,0.29,1.63,2.36]
       - [7.025,0.26,1.665,2.3]
       - [7.45,0.23,1.7,2.24]
-  - name: airframe/armoured-canopy
-    shape: body
-    count: 8
-    finish: glass
-    sections:
-      - [-7.22,0.22,1.61,1.89]
-      - [-6.715,0.39,1.705,2.295]
-      - [-6.21,0.56,1.8,2.7]
-      - [-5.57,0.63,1.855,2.96]
-      - [-4.93,0.7,1.91,3.22]
-      - [-4.275,0.665,1.9,3.195]
-      - [-3.62,0.63,1.89,3.17]
-      - [-3.43,0.56,1.995,2.98]
-      - [-3.24,0.49,2.1,2.79]
+  - name: airframe/canopy
+    shape: canopy
+    finish: clear-glass
+    canopy: {body: airframe/cabin, from: -7.25, peak: -5.10, to: -3.20, top: 3.24, wide: 0.66, screen: 1.4}
+  - name: airframe/cockpit
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/cabin, sight: head-up, throttles: 2, bows: [-6.45,-4.20], colour: [0.05,0.055,0.055]}
   - name: surfaces/stub-plane
     shape: foil
     panels: {along: 5, around: 14}

@@ -1,0 +1,209 @@
+version: 1
+name: architeuthis-hold-stores
+pictures: architeuthis
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The larder, in the hold, 3.6 m long: enough for years, put up by somebody who
+# likes to eat, and eaten from since. Minus z is forward; the sole is at y = 0
+# and the hull's own middle 4.35 m over it. Aft is where one comes down.
+lamps:
+  - {name: cage, at: [0,1.72,-0.35], kelvin: 2600, strength: 1.9, beyond: 0.05}
+  - {name: hatch, at: [0.2,2.02,1.40], aim: [-0.05,-0.75,-1], arc: 140, soft: 40, kelvin: 2800, strength: 1.5, beyond: 0.02}
+  - {name: low-port, at: [-0.70,0.62,0.85], aim: [-1,-0.35,-0.1], arc: 165, soft: 30, kelvin: 2700, strength: 0.55, beyond: 0.02}
+  - {name: low-starboard, at: [0.70,0.62,-0.10], aim: [1,-0.35,0], arc: 165, soft: 30, kelvin: 2700, strength: 0.7, beyond: 0.02}
+  - {name: wing, at: [2.06,1.74,0.35], kelvin: 2600, strength: 1.2, beyond: 0.05}
+parts:
+  - {name: sole/boards, shape: box, finish: sole, colour: [0.32,0.165,0.062], at: [0,-0.03,0], size: [6.4,0.06,3.6], seed: 1111}
+  - {name: hull/skin, shape: turned, finish: rubber, colour: [0.22,0.25,0.21], at: [0,4.35,0], turn-deg: [90,0,0], outline: [[5.30,-1.8],[5.30,1.8],[5.36,1.8],[5.36,-1.8]], worn: {wear: 0.5, seed: 1121, plates: true}}
+  - {name: deck/over, shape: box, finish: varnish, colour: [0.16,0.060,0.022], at: [0,2.33,0], size: [9.8,0.05,3.6], seed: 1131}
+  - {name: deck/beam, shape: box, finish: rubber, colour: [0.17,0.19,0.16], at: [0,2.25,-1.20], size: [9.6,0.13,0.10], repeat: 3, step: [0,0,1.20], worn: {wear: 0.5, seed: 1132}}
+  - {name: fore/side, shape: box, finish: rubber, colour: [0.22,0.25,0.21], at: [2.875,1.15,-1.78], size: [4.15,2.4,0.03], mirror: true, worn: {wear: 0.5, seed: 1133}}
+  - {name: fore/lintel, shape: box, finish: rubber, colour: [0.22,0.25,0.21], at: [0,2.18,-1.78], size: [1.70,0.34,0.03], worn: {wear: 0.5, seed: 1134}}
+  - {name: aft/side, shape: box, finish: rubber, colour: [0.22,0.25,0.21], at: [2.875,1.15,1.78], size: [4.15,2.4,0.03], mirror: true, worn: {wear: 0.5, seed: 1135}}
+  - {name: aft/lintel, shape: box, finish: rubber, colour: [0.22,0.25,0.21], at: [0,2.18,1.78], size: [1.70,0.34,0.03], worn: {wear: 0.5, seed: 1136}}
+  # to starboard the foremost bay is a way through, under its top shelf
+  - {name: shelf/board, shape: box, finish: varnish, at: [-1.52,0.18,0], size: [0.44,0.028,3.50], repeat: 6, step: [0,0.34,0], seed: 1141}
+  - {name: shelf/board-star, shape: box, finish: varnish, at: [1.52,0.18,0.445], size: [0.44,0.028,2.61], repeat: 6, step: [0,0.34,0], seed: 1144}
+  - {name: shelf/board-over, shape: box, finish: varnish, at: [1.52,1.88,-1.305], size: [0.44,0.028,0.89], seed: 1145}
+  - {name: shelf/post, shape: box, finish: varnish, at: [1.32,1.05,-1.72], size: [0.05,2.10,0.05], repeat: 5, step: [0,0,0.86], mirror: true, seed: 1142}
+  - {name: shelf/back, shape: box, finish: painted-boards, colour: [0.50,0.43,0.31], at: [-1.75,1.05,0], size: [0.02,2.10,3.50], seed: 1143}
+  - {name: shelf/back-star, shape: box, finish: painted-boards, colour: [0.50,0.43,0.31], at: [1.75,1.05,0.445], size: [0.02,2.10,2.61], seed: 1146}
+  - {name: shelf/back-over, shape: box, finish: painted-boards, colour: [0.50,0.43,0.31], at: [1.75,1.98,-1.305], size: [0.02,0.24,0.89], seed: 1147}
+  # a brass fiddle to each shelf, low, at the jars' feet: it holds and hides nothing
+  - {name: shelf/bar, shape: beam, finish: polished-brass, radius: 0.0065, points: [[-1.295,0.222,-1.74],[-1.295,0.222,1.74]], repeat: 6, step: [0,0.34,0]}
+  - {name: shelf/bar-star, shape: beam, finish: polished-brass, radius: 0.0065, points: [[1.295,0.222,-0.88],[1.295,0.222,1.74]], repeat: 6, step: [0,0.34,0]}
+
+  # PORT, lowest: stoneware, then big glass
+  - {name: port/crock-kool, shape: ware, at: [-1.45,0.194,-1.555], turn-deg: [0,84,0], ware: {form: crock, side: {art: crock, words: [zuurkool]}}}
+  - {name: port/crock-boter, shape: ware, at: [-1.44,0.194,-1.290], turn-deg: [0,95,0], ware: {form: crock, side: {art: crock, words: [boter]}}}
+  - {name: port/crock-bonen, shape: ware, at: [-1.45,0.194,-1.025], turn-deg: [0,88,0], ware: {form: crock, side: {art: crock, words: [snijbonen]}}}
+  - {name: port/onions, shape: vessel, at: [-1.405,0.194,-0.765], turn-deg: [0,90,0], repeat: 6, step: [0,0,0.127], seed: 1201, stowed: {turn-deg: 16, back: 0.03, full: [0.88,0.88,0.52,0.88]}, vessel: {form: crock-jar, holds: amsterdam-onions, sides: 64, label: {art: hers, words: [uien], picture: onion, from: 0.050, to: 0.090, wide-deg: 59}}}
+  - {name: port/apricots, shape: vessel, at: [-1.405,0.194,0.095], turn-deg: [0,90,0], repeat: 6, step: [0,0,0.127], seed: 1202, stowed: {turn-deg: 14, back: 0.03, full: [0.88,0.88,0.88,0.40]}, vessel: {form: crock-jar, holds: apricots, sides: 64, label: {art: hers, words: [abrikozen, july], picture: apricot, from: 0.050, to: 0.090, wide-deg: 59}}}
+  - {name: port/lemons, shape: vessel, at: [-1.405,0.194,0.955], turn-deg: [0,90,0], repeat: 3, step: [0,0,0.127], seed: 1203, stowed: {turn-deg: 18, back: 0.03}, vessel: {form: crock-jar, holds: preserved-lemons, sides: 64, label: {art: hers, words: [salt lemons], picture: lemon, from: 0.050, to: 0.090, wide-deg: 59}}}
+  - {name: port/quince-big, shape: vessel, at: [-1.405,0.194,1.336], turn-deg: [0,90,0], repeat: 3, step: [0,0,0.127], seed: 1204, stowed: {turn-deg: 15, back: 0.03, full: [0.88,0.60,0.88]}, vessel: {form: crock-jar, holds: quince, sides: 64, label: {art: hers, words: [kweepeer, october], picture: quince, from: 0.050, to: 0.090, wide-deg: 59}}}
+  # second: her marmalades, under cloth
+  - {name: port/seville, shape: vessel, at: [-1.385,0.534,-1.645], turn-deg: [0,90,0], repeat: 9, step: [0,0,0.086], seed: 1211, stowed: {turn-deg: 20, back: 0.014, full: [0.86,0.86,0.86,0.50], gone: [6], sorts: 4}, vessel: {form: jar, holds: seville-marmalade, sides: 64, cap: {colour: [0.62,0.13,0.012]}, label: {art: hers, words: [seville, january], picture: orange, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: port/seville-behind, shape: vessel, at: [-1.485,0.534,-1.610], turn-deg: [0,90,0], repeat: 8, step: [0,0,0.088], seed: 1212, stowed: {turn-deg: 40, back: 0.012}, vessel: {form: jar, holds: seville-marmalade, sides: 48, cap: {colour: [0.62,0.13,0.012]}, label: {art: hers, words: [seville, january], picture: orange, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: port/yuzu, shape: vessel, at: [-1.385,0.534,-0.785], turn-deg: [0,90,0], repeat: 9, step: [0,0,0.086], seed: 1213, stowed: {turn-deg: 18, back: 0.014, full: [0.86,0.62,0.86,0.86,0.86], gone: [2], sorts: 4}, vessel: {form: jar, holds: yuzu-marmalade, sides: 64, label: {art: yuzu, words: [yuzu], from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: port/yuzu-behind, shape: vessel, at: [-1.485,0.534,-0.750], turn-deg: [0,90,0], repeat: 8, step: [0,0,0.088], seed: 1214, stowed: {turn-deg: 40, back: 0.012}, vessel: {form: jar, holds: yuzu-marmalade, sides: 48, label: {art: yuzu, words: [yuzu], from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: port/blood-orange, shape: vessel, at: [-1.385,0.534,0.075], turn-deg: [0,90,0], repeat: 9, step: [0,0,0.086], seed: 1215, stowed: {turn-deg: 20, back: 0.014, full: [0.86,0.86,0.36,0.86,0.86]}, vessel: {form: jar, holds: blood-orange-marmalade, sides: 64, cap: {colour: [0.40,0.014,0.020]}, label: {art: hers, words: [blood orange, march], picture: citrus, inks: {amber: red}, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: port/blood-behind, shape: vessel, at: [-1.485,0.534,0.110], turn-deg: [0,90,0], repeat: 8, step: [0,0,0.088], seed: 1216, stowed: {turn-deg: 40, back: 0.012}, vessel: {form: jar, holds: blood-orange-marmalade, sides: 48, cap: {colour: [0.40,0.014,0.020]}, label: {art: hers, words: [blood orange, march], picture: citrus, inks: {amber: red}, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: port/currant, shape: vessel, at: [-1.385,0.534,0.935], turn-deg: [0,90,0], repeat: 9, step: [0,0,0.086], seed: 1217, stowed: {turn-deg: 16, back: 0.014, full: [0.86,0.86,0.86,0.86,0.44], gone: [5]}, vessel: {form: jar, holds: redcurrant-jelly, sides: 64, label: {art: hers, words: [redcurrant], picture: currant, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: port/currant-behind, shape: vessel, at: [-1.485,0.534,0.970], turn-deg: [0,90,0], repeat: 8, step: [0,0,0.088], seed: 1218, stowed: {turn-deg: 40, back: 0.012}, vessel: {form: jar, holds: redcurrant-jelly, sides: 48, label: {art: hers, words: [redcurrant], picture: currant, from: 0.020, to: 0.060, wide-deg: 91}}}
+  # third: dark fruit
+  - {name: port/blackberry, shape: vessel, at: [-1.385,0.874,-1.645], turn-deg: [0,90,0], repeat: 9, step: [0,0,0.086], seed: 1221, stowed: {turn-deg: 18, back: 0.014, full: [0.86,0.86,0.58,0.86]}, vessel: {form: jar, holds: blackberry-jam, sides: 64, cap: {colour: [0.090,0.014,0.110]}, label: {art: hers, words: [bramble, august], picture: blackberry, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: port/blackberry-behind, shape: vessel, at: [-1.485,0.874,-1.610], turn-deg: [0,90,0], repeat: 8, step: [0,0,0.088], seed: 1222, stowed: {turn-deg: 40, back: 0.012}, vessel: {form: jar, holds: blackberry-jam, sides: 48, cap: {colour: [0.090,0.014,0.110]}, label: {art: hers, words: [bramble, august], picture: blackberry, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: port/damsons, shape: vessel, at: [-1.395,0.874,-0.775], turn-deg: [0,90,0], repeat: 7, step: [0,0,0.106], seed: 1223, stowed: {turn-deg: 18, back: 0.03, full: [0.86,0.86,0.45], gone: [4]}, vessel: {form: clip-jar, holds: damsons, sides: 64, label: {art: hers, words: [damsons, september], picture: plum, from: 0.028, to: 0.068, wide-deg: 74}}}
+  - {name: port/cherries, shape: vessel, at: [-1.395,0.874,0.085], turn-deg: [0,90,0], repeat: 7, step: [0,0,0.106], seed: 1224, stowed: {turn-deg: 15, back: 0.03, full: [0.86,0.60,0.86,0.86]}, vessel: {form: clip-jar, holds: cherries, sides: 64, label: {art: hers, words: [kersen, june], picture: cherry, from: 0.028, to: 0.068, wide-deg: 74}}}
+  - {name: port/figs, shape: vessel, at: [-1.385,0.874,0.935], turn-deg: [0,90,0], repeat: 9, step: [0,0,0.086], seed: 1225, stowed: {turn-deg: 20, back: 0.014, full: [0.86,0.86,0.86,0.52]}, vessel: {form: jar, holds: figs, sides: 64, label: {art: hers, words: [fig], picture: fig, from: 0.020, to: 0.060, wide-deg: 91}}}
+  # fourth, at the eye: green and gold and pink
+  - {name: port/gooseberries, shape: vessel, at: [-1.395,1.214,-1.635], turn-deg: [0,90,0], repeat: 7, step: [0,0,0.106], seed: 1231, stowed: {turn-deg: 16, back: 0.03, full: [0.86,0.86,0.86,0.50]}, vessel: {form: clip-jar, holds: gooseberries, sides: 64, label: {art: hers, words: [kruisbes, july], picture: gooseberry, from: 0.028, to: 0.068, wide-deg: 74}}}
+  - {name: port/greengages, shape: vessel, at: [-1.395,1.214,-0.775], turn-deg: [0,90,0], repeat: 7, step: [0,0,0.106], seed: 1232, stowed: {turn-deg: 16, back: 0.03, full: [0.86,0.70,0.86], gone: [6]}, vessel: {form: clip-jar, holds: greengages, sides: 64, label: {art: hers, words: [greengage], picture: plum, inks: {plum: moss, rose: bottle, silver: lime}, from: 0.028, to: 0.068, wide-deg: 74}}}
+  - {name: port/quince, shape: vessel, at: [-1.395,1.214,0.085], turn-deg: [0,90,0], repeat: 7, step: [0,0,0.106], seed: 1233, stowed: {turn-deg: 16, back: 0.03, full: [0.86,0.86,0.40]}, vessel: {form: clip-jar, holds: quince, sides: 64, label: {art: hers, words: [kweepeer, october], picture: quince, from: 0.028, to: 0.068, wide-deg: 74}}}
+  - {name: port/rhubarb, shape: vessel, at: [-1.385,1.214,0.935], turn-deg: [0,90,0], repeat: 9, step: [0,0,0.086], seed: 1234, stowed: {turn-deg: 20, back: 0.014, full: [0.86,0.86,0.55], gone: [3]}, vessel: {form: jar, holds: rhubarb-ginger, sides: 64, cap: {colour: [0.55,0.080,0.090]}, label: {art: hers, words: [rhubarb & ginger, may], picture: rhubarb, from: 0.020, to: 0.060, wide-deg: 91}}}
+  # fifth: tall tins
+  - {name: port/zalm, shape: ware, at: [-1.41,1.554,-1.635], turn-deg: [0,90,0], repeat: 8, step: [0,0,0.094], rows: [{count: 3, step: [0,0.0502,0]}], seed: 1241, stowed: {turn-deg: 9, back: 0.006, gone: [18,21,22]}, ware: {form: salmon-tin, top: {art: salmon-lid}, side: {art: salmon-side}}}
+  - {name: port/zalm-more, shape: ware, at: [-1.41,1.554,-0.775], turn-deg: [0,90,0], repeat: 8, step: [0,0,0.094], rows: [{count: 2, step: [0,0.0502,0]}], seed: 1242, stowed: {turn-deg: 11, back: 0.006, gone: [11,12]}, ware: {form: salmon-tin, top: {art: salmon-lid}, side: {art: salmon-side}}}
+  - {name: port/shag, shape: ware, at: [-1.45,1.554,0.155], turn-deg: [0,90,0], repeat: 3, step: [0,0,0.250], seed: 1243, stowed: {turn-deg: 14, back: 0.02}, ware: {form: canister, side: {art: tobacco, words: [SHAG, to roll]}}}
+  - {name: port/virginia, shape: ware, at: [-1.45,1.554,1.015], turn-deg: [0,90,0], repeat: 3, step: [0,0,0.250], seed: 1244, stowed: {turn-deg: 14, back: 0.02}, ware: {form: canister, side: {art: tobacco, words: [VIRGINIA, for the pipe]}}}
+
+  # STARBOARD, lowest: kimchi
+  - {name: star/kimchi, shape: vessel, at: [1.405,0.194,-0.765], turn-deg: [0,-90,0], repeat: 6, step: [0,0,0.127], seed: 1302, stowed: {turn-deg: 24, back: 0.03, full: [0.92,0.92,0.92,0.55], sorts: 4}, vessel: {form: crock-jar, holds: kimchi, label: {art: kimchi, words: [baechu, whole leaf], from: 0.028, to: 0.066, wide-deg: 59}}}
+  - {name: star/kimchi-more, shape: vessel, at: [1.405,0.194,0.095], turn-deg: [0,-90,0], repeat: 6, step: [0,0,0.127], seed: 1302, stowed: {turn-deg: 60, back: 0.03, full: [0.92], sorts: 4}, vessel: {form: crock-jar, holds: kimchi, label: {art: kimchi, words: [baechu, whole leaf], from: 0.028, to: 0.066, wide-deg: 59, turn-deg: 75}}}
+  - {name: star/rollmops, shape: vessel, at: [1.395,0.194,0.940], turn-deg: [0,-90,0], repeat: 7, step: [0,0,0.106], seed: 1303, stowed: {turn-deg: 14, back: 0.03, full: [0.88,0.88,0.50]}, vessel: {form: squat-jar, holds: rollmops, sides: 64, label: {art: fish-glass, words: [ROLLMOPS, in azijn], picture: herring, from: 0.017, to: 0.056, wide-deg: 69}}}
+  # second: fish in glass
+  - {name: star/sardines, shape: vessel, at: [1.385,0.534,-0.785], turn-deg: [0,-90,0], repeat: 9, step: [0,0,0.086], seed: 1312, stowed: {turn-deg: 16, back: 0.03}, vessel: {form: tall-jar, holds: sardines, sides: 64, label: {art: fish-glass, words: [SARDINES, with chilli], picture: sardine, from: 0.012, to: 0.050, wide-deg: 95}}}
+  - {name: star/salmon, shape: vessel, at: [1.385,0.534,0.075], turn-deg: [0,-90,0], repeat: 9, step: [0,0,0.086], seed: 1313, stowed: {turn-deg: 16, back: 0.03, gone: [7]}, vessel: {form: tall-jar, holds: salmon, sides: 64, label: {art: fish-glass, words: [ZALM, met dille], picture: salmon, from: 0.012, to: 0.050, wide-deg: 95}}}
+  - {name: star/paling, shape: vessel, at: [1.395,0.534,0.940], turn-deg: [0,-90,0], repeat: 7, step: [0,0,0.106], seed: 1314, stowed: {turn-deg: 14, back: 0.03, full: [0.88,0.46,0.88]}, vessel: {form: squat-jar, holds: paling, sides: 64, label: {art: fish-glass, words: [PALING, in gelei], picture: eel, from: 0.017, to: 0.056, wide-deg: 69}}}
+  # third: flat tins, stacked behind, and one of each stood up before them
+  - {name: star/tin-trout, shape: ware, at: [1.462,0.874,-0.765], turn-deg: [0,-90,0], repeat: 7, step: [0,0,0.115], rows: [{count: 7, step: [0,0.0217,0]}], seed: 1322, stowed: {turn-deg: 3, back: 0.005, gone: [42,43,47]}, ware: {form: trout-tin, top: {art: trout-lid}, side: {art: trout-side}}}
+  - {name: star/tin-trout-shown, shape: ware, at: [1.414,0.9112,-0.650], turn-deg: [76,-90,0], repeat: 3, step: [0,0,0.240], ware: {form: trout-tin, top: {art: trout-lid}, side: {art: trout-side}}}
+  - {name: star/tin-ventresca, shape: ware, at: [1.455,0.874,0.095], turn-deg: [0,-90,0], repeat: 6, step: [0,0,0.130], rows: [{count: 7, step: [0,0.0212,0]}], seed: 1323, stowed: {turn-deg: 4, back: 0.005, gone: [36,40,41]}, ware: {form: ventresca-tin, top: {art: ventresca-lid}, side: {art: ventresca-side}}}
+  - {name: star/tin-ventresca-shown, shape: ware, at: [1.416,0.9040,0.170], turn-deg: [76,-90,0], repeat: 3, step: [0,0,0.260], ware: {form: ventresca-tin, top: {art: ventresca-lid}, side: {art: ventresca-side}}}
+  - {name: star/tin-paling, shape: ware, at: [1.455,0.874,0.995], turn-deg: [0,-90,0], repeat: 4, step: [0,0,0.200], rows: [{count: 6, step: [0,0.0252,0]}], seed: 1324, stowed: {turn-deg: 3, back: 0.005, gone: [21,23]}, ware: {form: paling-tin, top: {art: paling-lid}, side: {art: paling-side}}}
+  - {name: star/tin-paling-shown, shape: ware, at: [1.418,0.9025,1.110], turn-deg: [76,-90,0], repeat: 2, step: [0,0,0.380], ware: {form: paling-tin, top: {art: paling-lid}, side: {art: paling-side}}}
+  # fourth, at the eye: roe, and eel the other way, in boxes too good for it
+  - {name: star/caviar-shown, shape: ware, at: [1.409,1.2682,-0.700], turn-deg: [74,-90,0], repeat: 5, step: [0,0,0.135], ware: {form: caviar-tin, top: {art: caviar-lid}, side: {art: caviar-side}}}
+  - {name: star/caviar-ledge, shape: box, finish: varnish, at: [1.46,1.239,-0.43], size: [0.10,0.050,0.74], seed: 1332}
+  - {name: star/unagi, shape: ware, at: [1.465,1.214,0.155], turn-deg: [0,-90,0], repeat: 3, step: [0,0,0.250], rows: [{count: 4, step: [0,0.0470,0]}], seed: 1333, stowed: {turn-deg: 3, back: 0.008, gone: [10]}, ware: {form: lacquer-box, top: {art: unagi-lid}, side: {art: unagi-side}}}
+  - {name: star/unagi-shown, shape: ware, at: [1.708,1.2810,1.030], turn-deg: [72,-90,0], repeat: 2, step: [0,0,0.300], ware: {form: lacquer-box, top: {art: unagi-lid}, side: {art: unagi-side}}}
+  # fifth: more sardines, which one never has enough of, and what is left of a case
+  - {name: star/high-sardines, shape: ware, at: [1.41,1.554,-0.765], turn-deg: [0,-90,0], repeat: 7, step: [0,0,0.115], rows: [{count: 5, step: [0,0.0292,0]}], seed: 1341, stowed: {turn-deg: 3, back: 0.006, gone: [30,31,34]}, ware: {form: sardine-tin, top: {art: sardine-lid}, side: {art: sardine-side}}}
+  - {name: star/high-paling, shape: ware, at: [1.41,1.554,0.135], turn-deg: [0,-90,0], repeat: 8, step: [0,0,0.200], rows: [{count: 4, step: [0,0.0252,0]}], seed: 1342, stowed: {turn-deg: 3, back: 0.006, gone: [27,28,29]}, ware: {form: paling-tin, top: {art: paling-lid}, side: {art: paling-side}}}
+  # the top shelves: cases, still nailed down
+  - {name: case/port, shape: ware, at: [-1.48,1.894,-1.44], turn-deg: [0,90,0], repeat: 3, step: [0,0,0.56], seed: 1151, stowed: {turn-deg: 3, back: 0.03}, ware: {form: case, side: {art: case, words: [TONIJN, 24 x 200 G], picture: tuna}}}
+  - {name: case/port-aft, shape: ware, at: [-1.48,1.894,0.24], turn-deg: [0,90,0], repeat: 3, step: [0,0,0.56], seed: 1159, stowed: {turn-deg: 3, back: 0.03}, ware: {form: case, side: {art: case, words: [PERZIKEN, 24 x 400 G], picture: apricot}}}
+  - {name: case/star, shape: ware, at: [1.48,1.894,-1.44], turn-deg: [0,-90,0], repeat: 3, step: [0,0,0.56], seed: 1152, stowed: {turn-deg: 3, back: 0.03}, ware: {form: case, side: {art: case, words: [ERWTEN, 24 x 400 G], picture: bean}}}
+  - {name: case/star-aft, shape: ware, at: [1.48,1.894,0.24], turn-deg: [0,-90,0], repeat: 2, step: [0,0,0.56], seed: 1160, stowed: {turn-deg: 3, back: 0.03}, ware: {form: case, side: {art: case, words: [TOMATEN, 24 x 400 G], picture: apple}}}
+
+  # THE MIDDLE, waist high, a way each side: beer, then cases, and a board on them
+  - {name: isle/bearer, shape: box, finish: varnish, at: [0.205,0.015,-0.81], size: [0.07,0.03,1.24], mirror: true, seed: 1401}
+  - {name: isle/beer, shape: ware, at: [-0.205,0.03,-1.22], turn-deg: [0,8,0], repeat: 2, step: [0.41,0,0], rows: [{count: 3, step: [0,0,0.41]}], seed: 1402, stowed: {turn-deg: 25, sorts: 3}, ware: {form: firkin, top: {art: cask, words: [BIER, 50 L], picture: wheat}}}
+  - {name: isle/chock, shape: box, finish: varnish, at: [0,0.045,-1.435], size: [0.78,0.09,0.05], seed: 1403}
+  - {name: isle/cases-port, shape: ware, at: [-0.205,0.010,0.09], turn-deg: [0,-90,0], repeat: 2, step: [0,0,0.505], rows: [{count: 2, step: [0,0.252,0]}], seed: 1404, stowed: {turn-deg: 2}, ware: {form: case, side: {art: case, words: [MELK, 24 x 400 G], picture: bottle}}}
+  - {name: isle/cases-star, shape: ware, at: [0.205,0.010,0.09], turn-deg: [0,90,0], repeat: 2, step: [0,0,0.505], rows: [{count: 2, step: [0,0.252,0]}], seed: 1405, stowed: {turn-deg: 2}, ware: {form: case, side: {art: case, words: [SARDINES, 48 x 125 G], picture: sardine}}}
+  - {name: isle/top, shape: box, finish: varnish, at: [0,0.524,-0.075], size: [0.80,0.020,1.85], seed: 1406}
+  - {name: isle/lash, shape: beam, finish: rubber, colour: [0.42,0.29,0.13], radius: 0.008, points: [[-0.41,0.30,-1.40],[-0.20,0.30,-1.425],[0.20,0.30,-1.425],[0.41,0.30,-1.40],[0.413,0.30,-0.60],[0.385,0.30,0.85],[-0.385,0.30,0.85],[-0.413,0.30,-0.60],[-0.41,0.30,-1.40]]}
+  - {name: isle/oranges, shape: ware, at: [-0.205,0.534,-0.74], turn-deg: [0,-90,0], seed: 1411, ware: {form: crate, holds: oranges, side: {art: fruit, words: [ORANJES, sevilla], picture: orange}}}
+  - {name: isle/apples, shape: ware, at: [0.205,0.534,-0.74], turn-deg: [0,90,0], seed: 1412, ware: {form: crate, holds: apples, side: {art: fruit, words: [APPELS, betuwe], picture: apple, inks: {navy: bottle}}}}
+  - {name: isle/greens, shape: ware, at: [-0.205,0.534,-0.235], turn-deg: [0,-90,0], seed: 1413, ware: {form: crate, holds: green-apples, side: {art: fruit, words: [APPELS, for pie], picture: apple, inks: {navy: oxblood, red: lime, rose: lemon}}}}
+  - {name: isle/lemons, shape: ware, at: [0.205,0.534,-0.235], turn-deg: [0,90,0], seed: 1414, ware: {form: crate, holds: lemons, side: {art: fruit, words: [CITROENEN, amalfi], picture: lemon, inks: {navy: sea}}}}
+  - {name: isle/coffee, shape: ware, at: [-0.205,0.534,0.240], turn-deg: [0,-90,0], seed: 1415, ware: {form: open-sack, holds: coffee, side: {art: case, words: [KOFFIE, ethiopia], picture: bean}}}
+  - {name: isle/beans, shape: ware, at: [0.205,0.534,0.240], turn-deg: [0,90,0], seed: 1416, ware: {form: open-sack, holds: beans, side: {art: case, words: [BONEN, 25 KG], picture: bean}}}
+  # the stores book, open where one stands to weigh, on a string so that it stays
+  - {name: book/open, shape: ware, at: [0,0.534,0.665], turn-deg: [0,4,0], seed: 1417, ware: {form: ledger, top: {art: ledger}}}
+  - {name: book/string, shape: beam, finish: rubber, colour: [0.50,0.39,0.22], radius: 0.0014, points: [[0,0.545,0.51],[0.09,1.00,0.475],[0.19,1.60,0.455],[0.22,2.145,0.45]]}
+  - {name: book/pencil, shape: beam, finish: rubber, colour: [0.62,0.36,0.03], radius: 0.0034, points: [[0.045,0.561,0.72],[0.165,0.557,0.63]]}
+
+  # OVER IT, where nobody walks: meat, sausage and onions, on two pairs of rails
+  - {name: rail/inner, shape: beam, finish: gunmetal, radius: 0.0085, points: [[0.22,2.152,-1.76],[0.22,2.152,0.72]], mirror: true}
+  - {name: rail/outer, shape: beam, finish: gunmetal, radius: 0.0085, points: [[0.50,2.152,0.34],[0.50,2.152,1.76]], mirror: true}
+  - {name: rail/strap, shape: box, finish: gunmetal, at: [0.22,2.172,-1.20], size: [0.03,0.030,0.03], repeat: 2, step: [0,0,1.20], mirror: true}
+  - {name: rail/strap-outer, shape: box, finish: gunmetal, at: [0.50,2.172,1.20], size: [0.03,0.030,0.03], mirror: true}
+  - {name: hung/hams, shape: ware, at: [-0.22,2.150,-1.58], repeat: 2, step: [0.44,0,0], rows: [{count: 4, step: [0,0,0.29]}], seed: 1421, stowed: {turn-deg: 22, sorts: 4}, ware: {form: hook, holds: ham}}
+  - {name: hung/bacon, shape: ware, at: [-0.22,2.150,0.02], repeat: 2, step: [0.44,0,0], rows: [{count: 3, step: [0,0,0.16]}], seed: 1422, stowed: {turn-deg: 16, sorts: 3}, ware: {form: hook, holds: bacon}}
+  - {name: hung/salami, shape: ware, at: [-0.50,2.150,0.46], repeat: 2, step: [1.00,0,0], rows: [{count: 4, step: [0,0,0.17]}], seed: 1423, stowed: {turn-deg: 60, sorts: 3}, ware: {form: hook, holds: salami}}
+  - {name: hung/onions, shape: ware, at: [-0.50,2.150,1.24], repeat: 2, step: [1.00,0,0], rows: [{count: 2, step: [0,0,0.29]}], seed: 1424, stowed: {turn-deg: 90, sorts: 3}, ware: {form: onion-net, holds: onions}}
+  # the scale, over the book: a dial, and a pan on three chains
+  - {name: scale/bar, shape: beam, finish: gunmetal, radius: 0.010, points: [[-0.52,2.133,0.665],[0.52,2.133,0.665]]}
+  - {name: scale/hanger, shape: beam, finish: polished-brass, radius: 0.005, points: [[0,2.133,0.665],[0,1.925,0.665]]}
+  - {name: scale/case, shape: turned, finish: polished-brass, at: [0,1.815,0.665], turn-deg: [90,0,0], outline: [[0,-0.030],[0.104,-0.030],[0.110,-0.024],[0.110,0.026],[0.104,0.031],[0.098,0.027],[0.097,0.022]]}
+  - {name: scale/face, shape: turned, finish: paper, at: [0,1.815,0.665], turn-deg: [90,0,0], outline: [[0,0.0215],[0.099,0.0215],[0.099,0.0230],[0,0.0230]]}
+  - {name: scale/tick, shape: box, finish: dark, at: [0,1.900,0.6885], size: [0.0022,0.014,0.0012], around: {count: 20, axis: z, centre: [0,1.815,0]}}
+  - {name: scale/hand, shape: box, finish: dark, at: [0.012,1.850,0.6895], turn-deg: [0,0,-19], size: [0.0036,0.078,0.0012]}
+  - {name: scale/boss, shape: turned, finish: polished-brass, at: [0,1.815,0.665], turn-deg: [90,0,0], outline: [[0,0.022],[0.009,0.022],[0.008,0.029],[0,0.031]]}
+  - {name: scale/stem, shape: beam, finish: polished-brass, radius: 0.005, points: [[0,1.708,0.665],[0,1.610,0.665]]}
+  - {name: scale/chain, shape: limb, finish: old-brass, limb: [[0,1.620,0.665,0.0022,0.0022],[0.075,1.440,0.665,0.0022,0.0022],[0.150,1.262,0.665,0.0022,0.0022]], around: {count: 3, axis: y, centre: [0,0,0.665]}}
+  - {name: scale/pan, shape: turned, finish: polished-brass, at: [0,1.215,0.665], outline: [[0,0],[0.070,0.004],[0.100,0.011],[0.125,0.020],[0.142,0.031],[0.154,0.044],[0.1575,0.048],[0.1570,0.0505],[0.1545,0.0495],[0.140,0.034],[0.122,0.0225],[0.098,0.0145],[0.068,0.009],[0,0.005]]}
+
+  # on the sole: maatjes in their chocks, an open case, a coil of rope, and what
+  # the dogs are given
+  - {name: keg/one, shape: ware, at: [-1.10,0.026,-1.545], turn-deg: [0,35,0], seed: 1351, ware: {form: keg, top: {art: keg}}}
+  - {name: keg/two, shape: ware, at: [1.10,0.026,1.545], turn-deg: [0,-30,0], seed: 1352, ware: {form: keg, top: {art: keg}}}
+  - {name: keg/chock-one, shape: box, finish: varnish, at: [-1.10,0.013,-1.655], size: [0.27,0.026,0.045], repeat: 2, step: [0,0,0.220], seed: 1353}
+  - {name: keg/chock-two, shape: box, finish: varnish, at: [1.10,0.013,1.435], size: [0.27,0.026,0.045], repeat: 2, step: [0,0,0.220], seed: 1354}
+  - {name: dogs/sack, shape: ware, at: [-1.02,0,1.51], turn-deg: [0,150,0], seed: 1355, ware: {form: open-sack, holds: biscuit, side: {art: case, words: [HOND, 10 KG], picture: bone}}}
+  - {name: open/side, shape: box, finish: sole, colour: [0.46,0.30,0.14], at: [-1.26,0.15,-0.78], size: [0.018,0.30,0.62], repeat: 2, step: [0.40,0,0], seed: 1153}
+  - {name: open/end, shape: box, finish: sole, colour: [0.46,0.30,0.14], at: [-1.06,0.15,-1.08], size: [0.40,0.30,0.018], repeat: 2, step: [0,0,0.60], seed: 1154}
+  - {name: open/floor, shape: box, finish: sole, colour: [0.46,0.30,0.14], at: [-1.06,0.009,-0.78], size: [0.40,0.018,0.60], seed: 1155}
+  - {name: open/straw, shape: cushion, finish: paper, colour: [0.52,0.38,0.14], at: [-1.06,0.076,-0.78], turn-deg: [-90,0,0], size: [0.38,0.58,0.148], seed: 1156}
+  - {name: open/tins, shape: ware, at: [-1.18,0.196,-0.98], turn-deg: [0,70,0], repeat: 4, step: [0,0,0.110], rows: [{count: 2, step: [0.105,0,0]}], seed: 1354, stowed: {turn-deg: 60, gone: [6]}, ware: {form: salmon-tin, top: {art: salmon-lid}, side: {art: salmon-side}}}
+  - {name: open/lid, shape: box, finish: sole, colour: [0.46,0.30,0.14], at: [-1.10,0.2835,-0.457], turn-deg: [-14,0,0], size: [0.44,0.58,0.018], seed: 1157}
+  - {name: rope/coil, shape: rope, at: [0.92,0,0.12], turn-deg: [0,40,0], seed: 1361, rope: {radius: 0.0125, colour: [0.42,0.29,0.13], coil: {radius: 0.205, turns: 9, loose: 0.35}, points: [[0.2050,0.1270,-0.0452],[0.2200,0.1070,-0.0915],[0.2320,0.0600,-0.1300],[0.262,0.022,-0.185],[0.255,0.0130,-0.300],[0.170,0.0130,-0.400],[0.060,0.0146,-0.430]]}}
+
+  # THE WING, starboard, between the shelves and the hull: one goes in by the
+  # foremost bay. A way under two feet wide, and stores to the deckhead outboard
+  # of it. What is two deep and out of sight is there: it is the same few meshes
+  - {name: wing/bearer, shape: box, finish: varnish, at: [2.76,0.045,-1.62], size: [0.70,0.09,0.07], repeat: 10, step: [0,0,0.365], seed: 1501}
+  - {name: wing/stage-low, shape: box, finish: varnish, at: [3.07,0.635,0], size: [1.34,0.030,3.50], seed: 1502}
+  - {name: wing/stage-high, shape: box, finish: varnish, at: [3.32,1.285,0], size: [1.84,0.030,3.50], seed: 1503}
+  - {name: wing/fiddle, shape: box, finish: varnish, at: [2.405,0.670,0], size: [0.020,0.060,3.48], repeat: 2, step: [0,0.65,0], seed: 1504}
+  - {name: wing/post, shape: box, finish: varnish, at: [2.370,1.092,-1.73], size: [0.05,2.185,0.05], seed: 1505}
+  - {name: wing/post-mid, shape: box, finish: varnish, at: [2.370,1.092,-0.608], size: [0.05,2.185,0.05], repeat: 2, step: [0,0,1.51], seed: 1506}
+  - {name: wing/post-aft, shape: box, finish: varnish, at: [2.370,1.092,1.73], size: [0.05,2.185,0.05], seed: 1507}
+  # lowest: bins, and flour
+  - {name: wing/bin-potatoes, shape: ware, at: [2.665,0.09,-1.455], turn-deg: [0,-90,0], seed: 1511, ware: {form: bin, side: {art: sack, words: [AARDAPPELS]}}}
+  - {name: wing/bin-onions, shape: ware, at: [2.665,0.09,-0.885], turn-deg: [0,-90,0], seed: 1512, ware: {form: bin, side: {art: sack, words: [UIEN]}}}
+  - {name: wing/flour, shape: ware, at: [2.635,0.09,-0.22], turn-deg: [0,-90,0], repeat: 3, step: [0,0.150,0], rows: [{count: 3, step: [0,0,0.735]}, {count: 2, step: [0.43,0,0]}], seed: 1513, stowed: {turn-deg: 3, back: 0.012, gone: [9,12,15], sorts: 4}, ware: {form: sack, side: {art: sack, words: [MEEL, 25 KG]}}}
+  # the low stage: roots and fruit in crates, and dry goods
+  - {name: wing/potatoes, shape: ware, at: [2.595,0.650,-1.455], turn-deg: [0,-90,0], repeat: 2, step: [0.345,0,0], seed: 1521, stowed: {turn-deg: 1}, ware: {form: crate, holds: potatoes}}
+  - {name: wing/cabbages, shape: ware, at: [2.595,0.650,-0.940], turn-deg: [0,-90,0], repeat: 2, step: [0.345,0,0], seed: 1522, stowed: {turn-deg: 1}, ware: {form: crate, holds: cabbages}}
+  - {name: wing/onions, shape: ware, at: [2.595,0.935,-1.455], turn-deg: [0,-90,0], repeat: 2, step: [0.345,0,0], seed: 1523, stowed: {turn-deg: 1}, ware: {form: crate, holds: onions-loose, side: {art: fruit, words: [UIEN, zeeland], picture: onion, inks: {navy: sea}}}}
+  - {name: wing/oranges, shape: ware, at: [2.595,0.935,-0.940], turn-deg: [0,-90,0], repeat: 2, step: [0.345,0,0], seed: 1524, stowed: {turn-deg: 1}, ware: {form: crate, holds: oranges, side: {art: fruit, words: [ORANJES, sevilla], picture: orange}}}
+  # two tiers in front, so that one sees over them: flour, going back into the dark
+  - {name: wing/flour-behind, shape: ware, at: [3.065,0.650,-0.22], turn-deg: [0,-90,0], repeat: 3, step: [0,0.150,0], rows: [{count: 3, step: [0,0,0.735]}, {count: 2, step: [0.43,0,0]}], seed: 1514, stowed: {turn-deg: 3, back: 0.012, sorts: 4}, ware: {form: sack, side: {art: sack, words: [MEEL, 25 KG]}}}
+  - {name: wing/rice, shape: ware, at: [2.635,0.650,-0.22], turn-deg: [0,-90,0], repeat: 2, step: [0,0.150,0], seed: 1525, stowed: {turn-deg: 3, back: 0.012, sorts: 4}, ware: {form: sack, side: {art: sack, words: [RIJST, 25 KG]}}}
+  - {name: wing/beans, shape: ware, at: [2.635,0.650,0.515], turn-deg: [0,-90,0], repeat: 2, step: [0,0.150,0], seed: 1526, stowed: {turn-deg: 3, back: 0.012, sorts: 4}, ware: {form: sack, side: {art: sack, words: [BONEN, 25 KG]}}}
+  - {name: wing/oats, shape: ware, at: [2.635,0.650,1.250], turn-deg: [0,-90,0], repeat: 2, step: [0,0.150,0], seed: 1527, stowed: {turn-deg: 3, back: 0.012, sorts: 4}, ware: {form: sack, side: {art: sack, words: [HAVER, 20 KG]}}}
+  # the high stage: eggs, which are light, and tins under a net
+  - {name: wing/eggs, shape: ware, at: [2.555,1.300,-1.53], turn-deg: [0,-90,0], repeat: 8, step: [0,0.070,0], rows: [{count: 3, step: [0,0,0.350]}, {count: 2, step: [0.27,0,0]}], seed: 1531, stowed: {turn-deg: 1, sorts: 4}, ware: {form: egg-rack, holds: eggs}}
+  - {name: wing/tea, shape: ware, at: [2.580,1.860,-1.53], turn-deg: [0,-90,0], repeat: 3, step: [0,0,0.350], seed: 1537, stowed: {turn-deg: 2, sorts: 3}, ware: {form: small-case, side: {art: case, words: [THEE, 6 KG], picture: wheat}}}
+  - {name: wing/sugar, shape: ware, at: [2.675,1.300,1.590], repeat: 7, step: [0,0.100,0], seed: 1538, stowed: {turn-deg: 3, sorts: 4}, ware: {form: small-sack, side: {art: sack, words: [SUIKER, 10 KG]}}}
+  - {name: wing/case-tuna, shape: ware, at: [2.585,1.300,-0.335], turn-deg: [0,-90,0], repeat: 3, step: [0,0.252,0], rows: [{count: 5, step: [0.335,0,0]}], seed: 1532, stowed: {turn-deg: 1, sorts: 3}, ware: {form: case, side: {art: case, words: [TONIJN, 24 x 200 G], picture: tuna}}}
+  - {name: wing/case-tomato, shape: ware, at: [2.585,1.300,0.165], turn-deg: [0,-90,0], repeat: 3, step: [0,0.252,0], rows: [{count: 5, step: [0.335,0,0]}], seed: 1533, stowed: {turn-deg: 1, sorts: 3}, ware: {form: case, side: {art: case, words: [TOMATEN, 24 x 400 G], picture: apple}}}
+  - {name: wing/case-peas, shape: ware, at: [2.585,1.300,0.665], turn-deg: [0,-90,0], repeat: 3, step: [0,0.252,0], rows: [{count: 5, step: [0.335,0,0]}], seed: 1534, stowed: {turn-deg: 1, sorts: 3}, ware: {form: case, side: {art: case, words: [ERWTEN, 24 x 400 G], picture: bean}}}
+  - {name: wing/case-peach, shape: ware, at: [2.585,1.300,1.165], turn-deg: [0,-90,0], repeat: 3, step: [0,0.252,0], rows: [{count: 5, step: [0.335,0,0]}], seed: 1535, stowed: {turn-deg: 1, sorts: 3}, ware: {form: case, side: {art: case, words: [PERZIKEN, 24 x 400 G], picture: apricot}}}
+  - {name: wing/net, shape: ware, at: [2.402,1.350,-0.045], turn-deg: [0,-90,0], repeat: 2, step: [0,0,0.920], seed: 1536, ware: {form: cargo-net}}
+  # dog biscuit where the way ends forward, and at its other end her fish, once
+  # in the bay that is the way in now
+  - {name: wing/dogs, shape: ware, at: [2.06,0,-1.595], repeat: 7, step: [0,0.100,0], seed: 1541, stowed: {turn-deg: 5, back: 0.01, sorts: 4}, ware: {form: small-sack, side: {art: sack, words: [HOND, 10 KG]}}}
+  - {name: end/board, shape: box, finish: varnish, at: [2.06,0.238,1.625], size: [0.55,0.024,0.26], repeat: 5, step: [0,0.34,0], seed: 1551}
+  - {name: end/side, shape: box, finish: varnish, at: [1.782,0.95,1.625], size: [0.022,1.90,0.26], repeat: 2, step: [0.556,0,0], seed: 1552}
+  - {name: end/bar, shape: beam, finish: polished-brass, radius: 0.0065, points: [[1.79,0.280,1.488],[2.33,0.280,1.488]], repeat: 5, step: [0,0.34,0]}
+  - {name: end/haring, shape: ware, at: [1.885,0.250,1.625], turn-deg: [0,180,0], repeat: 3, step: [0.175,0,0], seed: 1553, stowed: {turn-deg: 10, back: 0.02}, ware: {form: small-crock, side: {art: crock, words: [haring]}}}
+  - {name: end/ventresca, shape: vessel, at: [1.840,0.590,1.545], turn-deg: [0,180,0], repeat: 6, step: [0.087,0,0], rows: [{count: 2, step: [0,0,0.088]}], seed: 1311, stowed: {turn-deg: 16, back: 0.012, gone: [3], sorts: 4}, vessel: {form: tall-jar, holds: ventresca, sides: 64, label: {art: fish-glass, words: [VENTRESCA, in olive oil], picture: tuna, from: 0.012, to: 0.050, wide-deg: 95}}}
+  - {name: end/sardines, shape: ware, at: [1.880,0.930,1.560], turn-deg: [0,180,0], repeat: 4, step: [0.119,0,0], rows: [{count: 7, step: [0,0.0292,0]}], seed: 1554, stowed: {turn-deg: 3, back: 0.005, gone: [25,26]}, ware: {form: sardine-tin, top: {art: sardine-lid}, side: {art: sardine-side}}}
+  - {name: end/caviar, shape: ware, at: [1.872,1.270,1.580], turn-deg: [0,180,0], repeat: 4, step: [0.125,0,0], rows: [{count: 5, step: [0,0.0332,0]}], seed: 1555, stowed: {turn-deg: 10, back: 0.008, gone: [17,18]}, ware: {form: caviar-tin, top: {art: caviar-lid}, side: {art: caviar-side}}}
+  - {name: end/trout, shape: ware, at: [1.880,1.610,1.565], turn-deg: [0,180,0], repeat: 4, step: [0.119,0,0], rows: [{count: 8, step: [0,0.0217,0]}], seed: 1556, stowed: {turn-deg: 3, back: 0.005, gone: [28,31]}, ware: {form: trout-tin, top: {art: trout-lid}, side: {art: trout-side}}}
+  - {name: wing-lamp/globe, shape: turned, finish: lamp, at: [2.06,1.98,0.35], outline: [[0,-0.080],[0.030,-0.070],[0.048,-0.035],[0.046,0.010],[0.030,0.050],[0,0.055]]}
+  - {name: wing-lamp/bars, shape: limb, finish: old-brass, limb: [[2.110,2.050,0.35,0.004,0.004],[2.132,1.990,0.35,0.004,0.004],[2.126,1.920,0.35,0.004,0.004],[2.070,1.875,0.35,0.004,0.004]], around: {count: 6, axis: y, centre: [2.06,0,0.35]}}
+  - {name: wing-lamp/cap, shape: turned, finish: old-brass, at: [2.06,2.035,0.35], outline: [[0,0],[0.070,0],[0.072,0.012],[0.050,0.050],[0.030,0.275],[0,0.275]]}
+
+  # the tally by the door, on a nail, with its pencil
+  - {name: tally/board, shape: box, finish: varnish, at: [1.06,1.42,-1.755], size: [0.26,0.38,0.014], seed: 1158}
+  - {name: tally/sheet, shape: box, finish: paper, at: [1.06,1.40,-1.746], size: [0.22,0.30,0.002]}
+  - {name: tally/line, shape: box, finish: dark, at: [1.04,1.52,-1.7445], size: [0.150,0.0025,0.001], repeat: 11, step: [0,-0.022,0]}
+  - {name: tally/clip, shape: box, finish: polished-brass, at: [1.06,1.565,-1.744], size: [0.09,0.030,0.010]}
+  - {name: cage/globe, shape: turned, finish: lamp, at: [0,1.98,-0.35], outline: [[0,-0.080],[0.030,-0.070],[0.048,-0.035],[0.046,0.010],[0.030,0.050],[0,0.055]]}
+  - {name: cage/bars, shape: limb, finish: old-brass, limb: [[0.050,2.050,-0.35,0.004,0.004],[0.072,1.990,-0.35,0.004,0.004],[0.066,1.920,-0.35,0.004,0.004],[0.010,1.875,-0.35,0.004,0.004]], around: {count: 6, axis: y, centre: [0,0,-0.35]}}
+  - {name: cage/cap, shape: turned, finish: old-brass, at: [0,2.035,-0.35], outline: [[0,0],[0.070,0],[0.072,0.012],[0.050,0.050],[0.030,0.275],[0,0.275]]}

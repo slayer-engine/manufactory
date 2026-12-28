@@ -28,6 +28,10 @@ type CourseEnvelope struct {
 // The zero value uses the strand's ordinary guide.
 type SurfaceCourse struct {
 	rings []courseRing
+	// held are the places of a course from Along, in the root face's frame,
+	// and loose the first of them that may meet skin the face does not carry.
+	held  []maths.Vec
+	loose int
 }
 
 type courseRing struct {
@@ -163,6 +167,9 @@ func courseFrame(basis triangle) shaftFrame {
 
 // valid checks that a course can be evaluated for the requested faces and segments.
 func (course SurfaceCourse) valid(faces [][3]int, segments int) bool {
+	if len(course.held) != 0 {
+		return course.validHeld(segments)
+	}
 	if len(course.rings) == 0 {
 		return true
 	}

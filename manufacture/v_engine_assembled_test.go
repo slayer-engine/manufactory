@@ -13,15 +13,16 @@ import (
 
 // TestFullWideV12FitsAcrossTheCycle
 //
-//	tests: v_engine_assembled
-//	behaviour: full wide v12 fits across the cycle
+//	tests: NewVEngineAssembly, VEngineAssembly.MountsAndBounds, VEngineAssembly.madeAt, VEngineAssembly.PoseAt
+//	behaviour: in every view the V12's rods stay joined and in bounds over a second, and replay the same
 //	ft:id=manufacture.v_engine_assembled.full_wide_v12_fits_across_the_cycle
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestFullWideV12FitsAcrossTheCycle(t *testing.T) {
+	t.Parallel()
 	for _, view := range []string{rotatingAssembly, shortBlock, longBlock, assembledEngine, engineCutaway} {
 		t.Run(view, func(t *testing.T) {
 			row, err := NewVEngineAssembly(wideV12Spec, view)
@@ -99,14 +100,14 @@ func TestFullWideV12FitsAcrossTheCycle(t *testing.T) {
 
 // TestFullWideV12NeedsAllCrankPhases
 //
-//	tests: v_engine_assembled
-//	behaviour: full wide v12 needs all crank phases
+//	tests: NewVEngineAssembly
+//	behaviour: a six-throw V12 with five crank phases is refused
 //	ft:id=manufacture.v_engine_assembled.full_wide_v12_needs_all_crank_phases
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestFullWideV12NeedsAllCrankPhases(t *testing.T) {
 	spec := wideV12Spec
 	layout := *spec.RotatingThrow

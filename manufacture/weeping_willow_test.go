@@ -36,14 +36,14 @@ func leavesDrawn(plant seasonalPlant) maths.Light {
 // and turn its autumn colour; a row that says no spring colour opens its
 // leaves in its green.
 //
-//	tests: weeping_willow
-//	behaviour: the weeping willow colours its leaves by season
+//	tests: PlantProfiles.NewPlant, WithStage, seasonalPlant.looks
+//	behaviour: the weeping willow wears its spring, green and autumn colours at their stages
 //	ft:id=manufacture.weeping_willow.the_weeping_willow_colours_its_leaves_by_season
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestTheWeepingWillowColoursItsLeavesBySeason(t *testing.T) {
 	profile := plantAt(t, weepingWillow, "").profile
 	spring := *profile.Spring
@@ -68,14 +68,14 @@ func TestTheWeepingWillowColoursItsLeavesBySeason(t *testing.T) {
 // ground; in winter it keeps its wood and its shoots' wood, and no
 // leaves.
 //
-//	tests: weeping_willow
-//	behaviour: the weeping willow is bare in winter
+//	tests: seasonalPlant.madeAt, PlantProfiles.NewPlant, WithSeason
+//	behaviour: a winter weeping willow has no leaves but as much wood as in summer
 //	ft:id=manufacture.weeping_willow.the_weeping_willow_is_bare_in_winter
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestTheWeepingWillowIsBareInWinter(t *testing.T) {
 	summer, err := plantAt(t, weepingWillow, "").madeAt(Sow(7), "quick")
 	if err != nil {
@@ -118,14 +118,14 @@ const springShoots = 3000
 // seasonal package's clump test holds; a curtain with no gap anywhere is
 // no longer asked, since a willow's clumps leave gaps.
 //
-//	tests: weeping_willow
-//	behaviour: the spring willow hangs many shoots
+//	tests: seasonalPlant.staged
+//	behaviour: a weeping willow leafing out hangs at least springShoots shoots
 //	ft:id=manufacture.weeping_willow.the_spring_willow_hangs_many_shoots
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestTheSpringWillowHangsManyShoots(t *testing.T) {
 	profile := plantAt(t, weepingWillow, LeafOut).staged()
 	plan, err := profile.Plan(Sow(7))
@@ -156,14 +156,14 @@ func slopeUnder(x, _ float64) float64 { return x / slopeRun }
 // downhill buttresses going into the falling ground. A plant that reaches
 // no ground is refused one.
 //
-//	tests: weeping_willow
-//	behaviour: a willow is made for the ground under it
+//	tests: Grounded, ReachesGround, extentOf
+//	behaviour: on a slope the willow reaches lower than on flat, and a valley oak takes no ground
 //	ft:id=manufacture.weeping_willow.a_willow_is_made_for_the_ground_under_it
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestAWillowIsMadeForTheGroundUnderIt(t *testing.T) {
 	row, err := defaultPlantProfiles.NewPlant(weepingWillow)
 	if err != nil {

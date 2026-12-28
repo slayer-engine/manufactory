@@ -11,14 +11,14 @@ import (
 
 // TestCoralliteReliefWrapsAndChangesTheBranchSkin
 //
-//	tests: coral
-//	behaviour: corallite relief wraps and changes the branch skin
+//	tests: coralliteRelief
+//	behaviour: coral relief wraps round the branch, dips at each cup centre and adds faces to the skin
 //	ft:id=manufacture.coral.corallite_relief_wraps_and_changes_the_branch_skin
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCoralliteReliefWrapsAndChangesTheBranchSkin(t *testing.T) {
 	const radius = .02
 	for _, height := range []float64{0, .013, .041} {
@@ -51,14 +51,14 @@ func (draws *traceDraws) Swing(row, index, which int) float64 {
 
 // TestGrowKeepsDepthFirstSeedDraws
 //
-//	tests: coral
-//	behaviour: grow keeps depth first seed draws
+//	tests: Default, Spec.Grow
+//	behaviour: a two-level coral grows 13 branches, drawing from the seed in a set depth-first order
 //	ft:id=manufacture.coral.grow_keeps_depth_first_seed_draws
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestGrowKeepsDepthFirstSeedDraws(t *testing.T) {
 	spec := Default()
 	spec.Levels = 2
@@ -82,14 +82,14 @@ func TestGrowKeepsDepthFirstSeedDraws(t *testing.T) {
 
 // TestGrowRejectsMissingSeedAndInvalidSpec
 //
-//	tests: coral
-//	behaviour: grow rejects missing seed and invalid spec
+//	tests: Spec.Grow, Default
+//	behaviour: coral will not grow without a seed or from an empty spec
 //	ft:id=manufacture.coral.grow_rejects_missing_seed_and_invalid_spec
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestGrowRejectsMissingSeedAndInvalidSpec(t *testing.T) {
 	if _, err := Default().Grow(nil, 1); err == nil {
 		t.Fatal("accepted a missing seed")

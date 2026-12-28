@@ -14,14 +14,13 @@ import (
 // TestSpacecraftAppearance holds only the three spacecraft families to
 // their authored records. Explicit capture writes a separate file for review.
 //
-//	tests: spacecraft_reference
-//	behaviour: spacecraft appearance
+//	tests: KindNamed, Complexities, MakeWithComplexity
+//	behaviour: five telescopes at two seeds and every detail match the recorded arm64 digests
 //	ft:id=manufacture.spacecraft_reference.spacecraft_appearance
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;env-gated
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSpacecraftAppearance(t *testing.T) {
 	var rows strings.Builder
 	for _, name := range []string{"hubble", "space-observatory", "spitzer", "webb", "roman"} {

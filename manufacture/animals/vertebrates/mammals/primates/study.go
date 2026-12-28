@@ -5,6 +5,7 @@ import (
 
 	"github.com/slayer-engine/manufactory/bioforms/hair"
 	"github.com/slayer-engine/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/bioforms/visage"
 	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/materials/tissue"
 	"github.com/slayer-engine/scrith/maths"
@@ -25,9 +26,38 @@ type Study struct {
 	CrownLift                 float64
 	ScalpField                bool
 	FieldWisps                bool
+	// Grizzled is an old sailor: a full beard, and grey in all his hair.
+	Grizzled bool
+	// SurfaceSkin leaves out the light that spreads under the skin and the
+	// relief of its pores, neither of which the Metal tracer draws yet.
+	SurfaceSkin bool
 	// Spec, when set, is the anatomy the study stands on in place of the
 	// reference adult.
 	Spec *HumanSpec
+	// Eyes, when set, are living eyes in place of the plain globes.
+	Eyes *LivingEyes
+	// Weather, when set, is what years outdoors have done to the face. It
+	// needs Eyes.
+	Weather *Weathering
+	// Freckles, when set, are in the skin of the face and the arms.
+	Freckles *Freckling
+	// Hair, when set, is how the person wears their hair and beard.
+	Hair *Grooming
+	// Visage, when set, is whose head the study has in place of the
+	// reference's. It needs Eyes.
+	Visage *visage.Person
+	// Stance is how the study stands and what it looks at, over the poses
+	// above. The zero stance is theirs.
+	Stance Stance
+}
+
+// Stance is a pose of the joints, and a point in the figure's own space that
+// living eyes look at. A nil LookAt leaves the eyes as the pose has them.
+type Stance struct {
+	Pose   skeleton.Pose
+	LookAt *maths.Vec
+	// Posed says that Pose is given; without it the study's own is used.
+	Posed bool
 }
 
 // Made is what a study makes: its things, and the pose they stand in.
@@ -41,6 +71,11 @@ type Made struct {
 type Rig struct {
 	Bones *skeleton.Skeleton
 	Pose  func(skeleton.Pose) (Made, skeleton.BoneFrames, error)
+	// Holding is Pose with the lips closed round something: see PoseHolding.
+	Holding func(skeleton.Pose, *visage.Held) (Made, skeleton.BoneFrames, error)
+	// Comb lays the hair past what is held, for the held thing to note how each
+	// strand lies, and makes nothing else. It is nil where there is no hair.
+	Comb func(skeleton.Pose, *visage.Held) error
 }
 
 // posedStudy is a body and the pose a study puts it in.
@@ -81,6 +116,18 @@ func (study Study) Reference() HumanSpec {
 	}
 	if study.Auricles {
 		spec = spec.WithAuricles(AuricleForm{Asymmetry: .025})
+	}
+	if study.Eyes != nil {
+		spec = spec.WithLivingEyes(*study.Eyes)
+	}
+	if study.Weather != nil {
+		spec = spec.WithWeathering(*study.Weather)
+	}
+	if study.Freckles != nil {
+		spec = spec.WithFreckles(*study.Freckles)
+	}
+	if study.Visage != nil {
+		spec = spec.WithVisage(*study.Visage)
 	}
 	return spec
 }
@@ -124,8 +171,13 @@ func (study Study) body(seed uint64) (*Human, error) {
 	if err != nil {
 		return nil, err
 	}
-	return NewHuman(spec.WithSkinMottleSeed(seed).
-		WithSkinDiffusion(AdultSkinDiffusion()))
+	spec = spec.WithSkinMottleSeed(seed)
+	if study.SurfaceSkin {
+		spec.surfaceSkin = true
+	} else {
+		spec = spec.WithSkinDiffusion(AdultSkinDiffusion())
+	}
+	return NewHuman(spec)
 }
 
 // ReachPose is the studio reach: the thorax and head turn, and the left
@@ -151,6 +203,14 @@ func (study Study) posed(seed uint64) (posedStudy, error) {
 	if study.WiderStance {
 		pose = pose.With("left-thigh", skeleton.NewTurn(maths.ZAxis, stanceAbduction)).
 			With("right-thigh", skeleton.NewTurn(maths.ZAxis, -stanceAbduction))
+	}
+	if study.Stance.Posed {
+		pose = study.Stance.Pose
+	}
+	if point := study.Stance.LookAt; point != nil {
+		if pose, err = body.LookAt(pose, *point); err != nil {
+			return posedStudy{}, err
+		}
 	}
 	posed, err := body.Pose(pose)
 	return posedStudy{body: body, pose: posed}, err
@@ -181,17 +241,32 @@ func (study Study) Rig(seed uint64) (Rig, error) {
 	if err != nil {
 		return Rig{}, err
 	}
-	return Rig{
+	holding := func(key skeleton.Pose, held *visage.Held) (Made, skeleton.BoneFrames, error) {
+		pose, err := body.PoseHolding(key, held)
+		if err != nil {
+			return Made{}, nil, err
+		}
+		made, err := Frame(pose, Gaze{}, groom)
+		return made, pose, err
+	}
+	rig := Rig{
 		Bones: body.RestSkeleton(),
 		Pose: func(key skeleton.Pose) (Made, skeleton.BoneFrames, error) {
-			pose, err := body.Pose(key)
-			if err != nil {
-				return Made{}, nil, err
-			}
-			made, err := Frame(pose, Gaze{}, groom)
-			return made, pose, err
+			return holding(key, nil)
 		},
-	}, nil
+		Holding: holding,
+	}
+	if groom != nil {
+		rig.Comb = func(key skeleton.Pose, held *visage.Held) error {
+			pose, err := body.PoseHolding(key, held)
+			if err != nil {
+				return err
+			}
+			_, err = groom.Past(pose.Points(), held)
+			return err
+		}
+	}
+	return rig, nil
 }
 
 // groom is the study's hair on the body, or none when it has none.
@@ -215,6 +290,20 @@ func (study Study) Extent(seed uint64) (maths.Box, error) {
 	reach := longestStudyStrand + strandClearance
 	if study.MediumScalp {
 		reach = mediumScalpReach
+	}
+	if study.Grizzled {
+		reach = max(reach, 1.1*grizzledBeardLength+strandClearance)
+	}
+	if study.Hair != nil {
+		// a hair the wind has pulled out is longer than the beard
+		reach = max(reach, 1.6*study.Hair.Beard+strandClearance)
+		if study.Hair.Cut != nil {
+			long, err := study.Hair.Cut.Reach()
+			if err != nil {
+				return maths.Box{}, err
+			}
+			reach = max(reach, long)
+		}
 	}
 	margin := maths.V(reach, reach, reach)
 	return maths.Box{Min: bounds.Min.Sub(margin), Max: bounds.Max.Add(margin)}, nil

@@ -284,7 +284,7 @@ func Build(p Profile) (Result, error) {
 	if err != nil {
 		return Result{}, fmt.Errorf("sauropod %q: %w", p.Kind, err)
 	}
-	body := thing.Thing{Shape: skin, Material: &thing.Material{Name: p.Kind + " skin", Texture: coat{profile: p}, Satin: .2}, Motion: thing.Still(maths.Local())}
+	body := thing.Thing{Shape: skin, Material: &thing.Material{Name: p.Kind + " skin", Texture: coat{profile: p}, Gloss: .11, Satin: .67}, Motion: thing.Still(maths.Local())}
 	parts := []thing.Thing{body}
 	eye := &thing.Material{Name: p.Kind + " eyes", Colour: maths.RGB(.015, .012, .009), Gloss: .3, Satin: .25}
 	s := ss[p.Head.EyeStation*steps]

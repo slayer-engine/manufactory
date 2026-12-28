@@ -10,8 +10,8 @@ import (
 
 // TestOxcartBuildsInOneCall
 //
-//	tests: a12_display
-//	behaviour: oxcart builds in one call
+//	tests: Oxcart, JetDisplayAfterburn, Make
+//	behaviour: Oxcart builds the same bounds and parts as kind then Make, and refuses an exploded view
 //	ft:id=manufacture.a12_display.oxcart_builds_in_one_call
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -42,8 +42,8 @@ func TestOxcartBuildsInOneCall(t *testing.T) {
 
 // TestA12DisplaySharesJ58OutletFrames
 //
-//	tests: a12_display
-//	behaviour: a12 display shares j58 outlet frames
+//	tests: JetDisplayEffect, MakeWithComplexity, a12Outlet
+//	behaviour: lighting the A-12 adds two fields at each aft outlet without changing its parts or bounds
 //	ft:id=manufacture.a12_display.a12_display_shares_j58_outlet_frames
 //	ft:role=correctness
 //	ft:inputs=inline

@@ -10,14 +10,14 @@ import (
 
 // TestPartCountRetainsPanelsThroughSharingAndPlacement
 //
-//	tests: inventory
-//	behaviour: part count retains panels through sharing and placement
+//	tests: instrumentAssembly.shareComponents, good.PartCount, good.placed, gather
+//	behaviour: 18 mirror panels and a box count 19 through sharing, and 38 with a placed copy
 //	ft:id=manufacture.inventory.part_count_retains_panels_through_sharing_and_placement
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestPartCountRetainsPanelsThroughSharingAndPlacement(t *testing.T) {
 	assembly := &instrumentAssembly{fine: cut{around: 12},
 		object: good{dressed: groundLooks()}}
@@ -58,14 +58,14 @@ func TestPartCountRetainsPanelsThroughSharingAndPlacement(t *testing.T) {
 
 // anti-test of TestPartCountRetainsPanelsThroughSharingAndPlacement
 //
-//	tests: inventory
-//	behaviour: part count does not count triangles or material batches
+//	tests: groundLooks, instrumentAssembly.box, good.Things, good.PartCount
+//	behaviour: two boxes batched into one thing still count two parts, however finely cut
 //	ft:id=manufacture.inventory.part_count_does_not_count_triangles_or_material_batches
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestPartCountDoesNotCountTrianglesOrMaterialBatches(t *testing.T) {
 	for _, around := range []int{12, 48} {
 		assembly := &instrumentAssembly{fine: cut{around: around},
@@ -84,14 +84,14 @@ func TestPartCountDoesNotCountTrianglesOrMaterialBatches(t *testing.T) {
 
 // TestPartCountIncludesCompoundMirrorForms
 //
-//	tests: inventory
-//	behaviour: part count includes compound mirror forms
+//	tests: good.PartCount
+//	behaviour: segmented mirrors count every segment, a plain dish one and an empty specimen none
 //	ft:id=manufacture.inventory.part_count_includes_compound_mirror_forms
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestPartCountIncludesCompoundMirrorForms(t *testing.T) {
 	forms := []struct {
 		shape form
@@ -115,14 +115,14 @@ func TestPartCountIncludesCompoundMirrorForms(t *testing.T) {
 
 // TestPartCountMultipliesAnArrayInventory
 //
-//	tests: inventory
-//	behaviour: part count multiplies an array inventory
+//	tests: KindNamed, Make, good.PartCount
+//	behaviour: arrays count 8 antennas, or 3 domes less one building each, of the single kind
 //	ft:id=manufacture.inventory.part_count_multiplies_an_array_inventory
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestPartCountMultipliesAnArrayInventory(t *testing.T) {
 	for _, pair := range [][2]string{{"sma-antenna", "sma-array"}, {"geodss", "geodss-site"}} {
 		one, err := KindNamed(pair[0])

@@ -65,14 +65,14 @@ func birdTestBody(t *testing.T, key string) *birdBody {
 
 // TestTheBirdsFileReads
 //
-//	tests: bird
-//	behaviour: the birds file reads
+//	tests: readBirds
+//	behaviour: the birds file reads without error and has at least one species
 //	ft:id=manufacture.bird.the_birds_file_reads
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheBirdsFileReads(t *testing.T) {
 	if birdError != nil {
 		t.Fatal(birdError)
@@ -84,14 +84,14 @@ func TestTheBirdsFileReads(t *testing.T) {
 
 // TestABirdHasItsRowsCounts
 //
-//	tests: bird
-//	behaviour: a bird has its rows counts
+//	tests: birdFile.keys
+//	behaviour: each bird has as many neck, flight, tail and toe bones as its row calls for
 //	ft:id=manufacture.bird.a_bird_has_its_rows_counts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestABirdHasItsRowsCounts(t *testing.T) {
 	for _, key := range birdRead.keys() {
 		body := birdTestBody(t, key)
@@ -123,14 +123,14 @@ func birdNumbered(name, prefix string) bool {
 
 // TestABirdHasSeveralHundredParts
 //
-//	tests: bird
-//	behaviour: a bird has several hundred parts
+//	tests: birdFile.keys, birdBody.skinPieces
+//	behaviour: every bird is made of at least 300 parts
 //	ft:id=manufacture.bird.a_bird_has_several_hundred_parts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestABirdHasSeveralHundredParts(t *testing.T) {
 	const least = 300 // the bar for a made thing here
 	for _, key := range birdRead.keys() {
@@ -143,14 +143,14 @@ func TestABirdHasSeveralHundredParts(t *testing.T) {
 
 // TestAStandingBirdStandsOnItsToes
 //
-//	tests: bird
-//	behaviour: a standing bird stands on its toes
+//	tests: birdFile.keys
+//	behaviour: every standing bird's lowest point is within 1 cm of the ground
 //	ft:id=manufacture.bird.a_standing_bird_stands_on_its_toes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAStandingBirdStandsOnItsToes(t *testing.T) {
 	for _, key := range birdRead.keys() {
 		parts, box, err := birdThings(key, Standing, sow(birdTestSeed),
@@ -167,14 +167,14 @@ func TestAStandingBirdStandsOnItsToes(t *testing.T) {
 
 // TestAGlidingBirdSpansItsWingspan
 //
-//	tests: bird
-//	behaviour: a gliding bird spans its wingspan
+//	tests: birdFile.keys, birdBody.skinPieces, birdBody.gliding, birdBody.outlined
+//	behaviour: every gliding bird spans its row's wingspan to within 20%
 //	ft:id=manufacture.bird.a_gliding_bird_spans_its_wingspan
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAGlidingBirdSpansItsWingspan(t *testing.T) {
 	const near = .2 // the share the span may miss by; the bend takes some
 	for _, key := range birdRead.keys() {
@@ -196,14 +196,14 @@ func TestAGlidingBirdSpansItsWingspan(t *testing.T) {
 
 // TestAStandingBirdsWingsAreFolded
 //
-//	tests: bird
-//	behaviour: a standing birds wings are folded
+//	tests: birdFile.keys, birdBody.skinPieces, birdBody.standing, birdBody.outlined
+//	behaviour: every standing bird is no more than twice its body's width across
 //	ft:id=manufacture.bird.a_standing_birds_wings_are_folded
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAStandingBirdsWingsAreFolded(t *testing.T) {
 	for _, key := range birdRead.keys() {
 		body := birdTestBody(t, key)
@@ -222,14 +222,14 @@ func TestAStandingBirdsWingsAreFolded(t *testing.T) {
 
 // TestBirdsOfTwoSeedsDiffer
 //
-//	tests: bird
-//	behaviour: birds of two seeds differ
+//	tests: measured
+//	behaviour: a grey heron's length is picked by the seed, the same seed giving the same length
 //	ft:id=manufacture.bird.birds_of_two_seeds_differ
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestBirdsOfTwoSeedsDiffer(t *testing.T) {
 	species, err := birdSpeciesNamed("grey-heron")
 	if err != nil {
@@ -247,14 +247,14 @@ func TestBirdsOfTwoSeedsDiffer(t *testing.T) {
 
 // TestARowWithoutABasisIsRefused
 //
-//	tests: bird
-//	behaviour: a row without a basis is refused
+//	tests: birdFigure.checked
+//	behaviour: a bird figure with no basis is refused
 //	ft:id=manufacture.bird.a_row_without_a_basis_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestARowWithoutABasisIsRefused(t *testing.T) {
 	if err := (birdFigure{Least: 1, Most: 1}).checked(); err == nil {
 		t.Error("a figure with no basis was taken")
@@ -263,14 +263,14 @@ func TestARowWithoutABasisIsRefused(t *testing.T) {
 
 // TestAReadFigureWithoutASourceIsRefused
 //
-//	tests: bird
-//	behaviour: a read figure without a source is refused
+//	tests: birdFigure.checked
+//	behaviour: a figure said to be read but naming no source is refused
 //	ft:id=manufacture.bird.a_read_figure_without_a_source_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAReadFigureWithoutASourceIsRefused(t *testing.T) {
 	figure := birdFigure{Least: 1, Most: 1, Basis: birdReadBasis}
 	if err := figure.checked(); err == nil {
@@ -280,14 +280,14 @@ func TestAReadFigureWithoutASourceIsRefused(t *testing.T) {
 
 // TestARangeTheWrongWayRoundIsRefused
 //
-//	tests: bird
-//	behaviour: a range the wrong way round is refused
+//	tests: birdFigure.checked
+//	behaviour: a figure whose least is above its most is refused
 //	ft:id=manufacture.bird.a_range_the_wrong_way_round_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestARangeTheWrongWayRoundIsRefused(t *testing.T) {
 	figure := birdFigure{Least: 2, Most: 1, Basis: birdPickedBasis}
 	if err := figure.checked(); err == nil {
@@ -297,14 +297,14 @@ func TestARangeTheWrongWayRoundIsRefused(t *testing.T) {
 
 // TestASpeciesNotNativeAnywhereIsRefused
 //
-//	tests: bird
-//	behaviour: a species not native anywhere is refused
+//	tests: birdSpecies.checked
+//	behaviour: a bird species with no record of where it is native is refused
 //	ft:id=manufacture.bird.a_species_not_native_anywhere_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestASpeciesNotNativeAnywhereIsRefused(t *testing.T) {
 	species := birdRead.Species["grey-heron"]
 	species.Native = birdNative{}
@@ -315,14 +315,14 @@ func TestASpeciesNotNativeAnywhereIsRefused(t *testing.T) {
 
 // TestAFileWithNoSpeciesIsRefused
 //
-//	tests: bird
-//	behaviour: a file with no species is refused
+//	tests: readBirds
+//	behaviour: readBirds rejects YAML holding only a read line
 //	ft:id=manufacture.bird.a_file_with_no_species_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAFileWithNoSpeciesIsRefused(t *testing.T) {
 	if _, err := readBirds([]byte("read: somewhere\n")); err == nil {
 		t.Error("a file with no species was taken")
@@ -331,14 +331,14 @@ func TestAFileWithNoSpeciesIsRefused(t *testing.T) {
 
 // TestNoSuchBirdIsRefused
 //
-//	tests: bird
-//	behaviour: no such bird is refused
+//	tests: birdSpeciesNamed
+//	behaviour: asking for a dodo, which the file lacks, is refused
 //	ft:id=manufacture.bird.no_such_bird_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestNoSuchBirdIsRefused(t *testing.T) {
 	if _, err := birdSpeciesNamed("dodo"); err == nil {
 		t.Error("a species not in the file was made")
@@ -347,14 +347,14 @@ func TestNoSuchBirdIsRefused(t *testing.T) {
 
 // TestSharesThatLeaveNoTrunkAreRefused
 //
-//	tests: bird
-//	behaviour: shares that leave no trunk are refused
+//	tests: measured
+//	behaviour: a heron whose neck takes 0.9 of it, leaving no trunk, cannot be measured
 //	ft:id=manufacture.bird.shares_that_leave_no_trunk_are_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSharesThatLeaveNoTrunkAreRefused(t *testing.T) {
 	species := birdRead.Species["grey-heron"]
 	figures := map[string]birdFigure{}
@@ -370,14 +370,14 @@ func TestSharesThatLeaveNoTrunkAreRefused(t *testing.T) {
 
 // TestAForkedTailIsLongestOutside
 //
-//	tests: bird
-//	behaviour: a forked tail is longest outside
+//	tests: newBirdBody
+//	behaviour: a frigate bird's outer tail feather is longer than its middle one
 //	ft:id=manufacture.bird.a_forked_tail_is_longest_outside
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAForkedTailIsLongestOutside(t *testing.T) {
 	body := birdTestBody(t, "great-frigatebird")
 	length := func(name string) float64 {
@@ -392,14 +392,14 @@ func TestAForkedTailIsLongestOutside(t *testing.T) {
 
 // TestStreamersAreTheMiddlePair
 //
-//	tests: bird
-//	behaviour: streamers are the middle pair
+//	tests: newBirdBody
+//	behaviour: a tropicbird's middle tail feathers are at least twice its outer ones
 //	ft:id=manufacture.bird.streamers_are_the_middle_pair
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestStreamersAreTheMiddlePair(t *testing.T) {
 	body := birdTestBody(t, "white-tailed-tropicbird")
 	at, _ := body.bones.Find(fmt.Sprintf("rectrix%d",
@@ -413,14 +413,14 @@ func TestStreamersAreTheMiddlePair(t *testing.T) {
 
 // TestOnlyAWebbedRowHasWebs
 //
-//	tests: bird
-//	behaviour: only a webbed row has webs
+//	tests: birdBody.webPieces
+//	behaviour: a great frigate bird has webbed feet and a grey heron does not
 //	ft:id=manufacture.bird.only_a_webbed_row_has_webs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestOnlyAWebbedRowHasWebs(t *testing.T) {
 	for key, want := range map[string]bool{"great-frigatebird": true,
 		"grey-heron": false} {
@@ -432,17 +432,45 @@ func TestOnlyAWebbedRowHasWebs(t *testing.T) {
 
 // TestATailOfANoughtFeatherIsRefused
 //
-//	tests: bird
-//	behaviour: a tail of a nought feather is refused
+//	tests: birdTail.checked
+//	behaviour: a bird tail listing a feather of length 0 is refused
 //	ft:id=manufacture.bird.a_tail_of_a_nought_feather_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestATailOfANoughtFeatherIsRefused(t *testing.T) {
 	tail := birdTail{Lengths: []float64{1, 0}, Basis: birdPickedBasis}
 	if err := tail.checked(); err == nil {
 		t.Error("a tail with a feather of no length was taken")
+	}
+}
+
+// TestEveryBirdCanBeDrawnOnTheGPU: a shine with a roughness of its own is
+// drawn by the processor alone, so one part with it keeps the whole bird off
+// the GPU.
+//
+//	tests: Specimen.Build
+//	behaviour: no part of any species wears a shine that only the processor draws
+//	ft:id=manufacture.bird.every_bird_can_be_drawn_on_the_gpu
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-26
+func TestEveryBirdCanBeDrawnOnTheGPU(t *testing.T) {
+	for _, key := range birdRead.keys() {
+		parts, _, err := birdThings(key, Standing, sow(birdTestSeed),
+			maths.Local())
+		if err != nil {
+			t.Fatalf("%s: %v", key, err)
+		}
+		for _, part := range parts {
+			if part.Material != nil && part.Material.Bumps != 0 {
+				t.Errorf("a %s's %s has a roughness of %g", key,
+					part.Material.Name, part.Material.Bumps)
+			}
+		}
 	}
 }

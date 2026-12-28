@@ -69,14 +69,14 @@ var heldDrawings = map[string]string{
 
 // TestTheHullAndQuickLevelsAreHeldWhateverTheDemoLevelDraws
 //
-//	tests: towerhold
-//	behaviour: the hull and quick levels are held whatever the demo level draws
+//	tests: NewTower, Tower.Design
+//	behaviour: every pinned tower at hull and quick matches the drawing recorded for it
 //	ft:id=manufacture.towerhold.the_hull_and_quick_levels_are_held_whatever_the_demo_level_draws
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheHullAndQuickLevelsAreHeldWhateverTheDemoLevelDraws(t *testing.T) {
 	for name, pins := range heldPins() {
 		for _, level := range []Detail{"hull", "quick"} {

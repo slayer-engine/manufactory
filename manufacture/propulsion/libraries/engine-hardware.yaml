@@ -39,6 +39,14 @@ templates:
     - {id: silicone-spark-plug-boot, at: [0, 0, -0.033], cover: true, explode: [-0.014, 0, -0.023], solid: {kind: ring, finish: dark, radius: 0.0093, bore: 0.0065, length: 0.045}}
     - {id: plug-contact-spring, at: [0, 0, -0.026], explode: [0, 0, -0.015], solid: {kind: helix, finish: steel, radius: 0.0034, wire: 0.00027, turns: 10, length: 0.031}}
     - {id: high-voltage-terminal, at: [0, 0, -0.045], explode: [0, 0, -0.023], solid: {kind: cylinder, finish: brass, radius: 0.003, length: 0.0044}}
+  # What bolts an in-line engine's accessories to its block, drawn from
+  # the crank drive pulley's middle.
+  accessory-brackets:
+    - {id: front-cover, at: [-0.06, 0.03, -0.018], solid: {kind: box, finish: casting, size: [0.15, 0.07, 0.02]}}
+    - {id: oil-pump-bracket, at: [0.05, -0.03, -0.022], solid: {kind: box, finish: casting, size: [0.08, 0.04, 0.028]}}
+    - {id: filter-adapter, at: [0.082, -0.032, 0.055], solid: {kind: box, finish: casting, size: [0.04, 0.016, 0.03]}}
+    - {id: charging-bracket, at: [0.09, 0.06, 0.045], solid: {kind: box, finish: casting, size: [0.09, 0.02, 0.022]}}
+    - {id: harness-stay, at: [0.177, 0.037, 0.38], solid: {kind: box, finish: dark, size: [0.262, 0.01, 0.02]}}
   spark-plug:
     - {id: ceramic-insulator, at: [0, 0, 0], solid: {kind: cylinder, finish: ceramic, radius: 0.0065, length: 0.032}}
     - {id: steel-shell, at: [0, 0, -0.011], solid: {kind: ring, finish: steel, radius: 0.0083, bore: 0.006, length: 0.018}}

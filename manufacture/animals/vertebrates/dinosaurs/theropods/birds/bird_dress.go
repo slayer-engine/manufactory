@@ -50,7 +50,8 @@ func (body *birdBody) dressedRings() []birdRing {
 		naked := birdNakedNeck * top
 		radius := naked
 		if body.feathered() {
-			radius = birdWay(base, birdShoeNeck*m.head, share)
+			chest, skull := body.neckEnds()
+			radius = birdWay(chest*m.width/2, skull*m.head, share)
 		} else if share < birdRuffAt+.08 {
 			t := math.Min(share/birdRuffAt, 1)
 			t = t * t * (3 - 2*t)
@@ -116,6 +117,8 @@ type birdDresser struct {
 	// under are the hides beside the body that feathers were laid on, drawn
 	// under them so that no gap between two feathers is a hole.
 	under []birdUnder
+	// opened is whether the right wing is held open
+	opened bool
 }
 
 // birdUnder is a hide drawn under its feathers, and its colour.
@@ -147,10 +150,16 @@ type birdCoat struct {
 	edge           float64
 	// slim is the share of its usual width a feather keeps; nought is all
 	slim float64
+	// slims is the same share where it changes up the coat; nil is no change
+	slims func(ring float64) float64
 	// wild is how much more than usual one feather differs from the next
 	wild float64
 	// bare is where no feather is rooted; nil is nowhere
 	bare func(ring, side float64) bool
+	// mark is what is drawn on the feather there; nil is nothing
+	mark func(ring, side float64) *birdVaneMark
+	// flat is how much of its arch a feather lacks; nought is none
+	flat float64
 }
 
 // cover lays rows of feathers over the coat, the rearmost first, each row
@@ -167,12 +176,16 @@ func (dress *birdDresser) cover(hide birdHide, coat birdCoat) {
 			if coat.slim > 0 {
 				half *= coat.slim
 			}
+			if coat.slims != nil {
+				half *= coat.slims(ring)
+			}
 			step := birdQuillBeside * half / hide.spacing(ring, side)
 			one := func(use int) float64 {
 				return (1 + coat.wild) *
 					(dress.chance(row, place, use) - .5)
 			}
-			root := ring + 1.6*one(1)
+			// a root a whole ring before the first is off the hide
+			root := math.Max(ring+1.6*one(1), -.99)
 			at := side + .5*step*one(2)
 			grown := long * (1 + .22*one(3))
 			if coat.bare != nil && coat.bare(root, at) {
@@ -181,15 +194,19 @@ func (dress *birdDresser) cover(hide birdHide, coat birdCoat) {
 				place++
 				continue
 			}
-			number := dress.numbered(birdVaneColour{
+			vane := birdVaneColour{
 				vane: coat.colour(ring, side), edge: coat.fringe(ring, side),
 				under: coat.colour(ring, side), fringe: coat.edge,
-				long: grown, half: half})
+				long: grown, half: half}
+			if coat.mark != nil {
+				vane.mark = coat.mark(ring, side)
+			}
+			number := dress.numbered(vane)
 			dress.sheet.lay(hide, birdQuill{ring: root, side: at,
 				long: grown, half: half * (1 + .15*one(4)),
 				stand: coat.stand * (1 + .5*one(5)), lean: .22 * one(6),
 				rise:   coat.rise * (1 + .6*one(8)),
-				number: number, ruffling: .25 * one(7)})
+				number: number, ruffling: .25 * one(7), flat: coat.flat})
 			side += step
 			round += step
 			place++
@@ -306,11 +323,15 @@ func (dress *birdDresser) legCoat(frames []skeleton.Frame) {
 }
 
 // wingCoat draws every feather hung on the bones.
-func (dress *birdDresser) wingCoat(frames []skeleton.Frame, folded bool) {
+func (dress *birdDresser) wingCoat(frames []skeleton.Frame, shut bool) {
 	body := dress.body
 	silver := maths.RGB(.30, .29, .28)
 	pale := body.colour("wing").Scale(2.6)
 	for _, feather := range body.feathers {
+		folded := shut
+		if dress.opened && feather.sign > 0 && birdOnWing(feather.group) {
+			folded = false
+		}
 		blade := body.forms[feather.name].(birdVane)
 		if folded && birdUnderShell(feather.group) {
 			continue
@@ -335,6 +356,15 @@ func (dress *birdDresser) wingCoat(frames []skeleton.Frame, folded bool) {
 		case birdRectrix:
 			coat.under, coat.fringe = silver.Scale(.7), .04
 		}
+		if body.species.parrot() {
+			if dress.hiddenWhenShut(feather) {
+				continue
+			}
+			if feather.group == birdRectrix {
+				blade = body.roofed(blade, feather.share)
+			}
+			coat = dress.parrotFlight(feather, coat.long, coat.half)
+		}
 		dress.sheet.vane(blade, frames[bone], dress.numbered(coat),
 			fingered)
 	}
@@ -345,16 +375,35 @@ func (body *birdBody) dressed(frames []skeleton.Frame, stance string,
 	at maths.Subspace) ([]thing.Thing, maths.Box, error) {
 	seed := uint64(body.from.Draw(3, 0, 0) * (1 << 52))
 	hide := body.dressedSkin(frames)
-	dress := &birdDresser{body: body, paint: birdVanePaint{seed: seed}}
-	dress.bodyCoat(hide)
-	dress.legCoat(frames)
+	dress := &birdDresser{body: body, paint: birdVanePaint{seed: seed},
+		opened: stance == WingOpened}
+	dress.sheet.far = body.far
+	if body.species.parrot() {
+		var skull [][]maths.Vec
+		hide, skull = body.parrotSkin(frames)
+		dress.parrotCoat(hide, skull)
+		dress.trouserCoat(frames)
+	} else {
+		dress.bodyCoat(hide)
+		dress.legCoat(frames)
+	}
 	dress.wingCoat(frames, stance != Gliding)
-	if stance != Gliding {
+	if body.species.parrot() {
+		dress.tailCoat(frames)
+	}
+	if stance != Gliding && body.species.parrot() {
+		dress.shutCoat(frames)
+	} else if stance != Gliding {
 		dress.foldCoat(frames)
+	}
+	if dress.opened {
+		dress.armCoat(frames)
 	}
 	skull, _ := body.bones.Find("cranium")
 	head := body.bareHead
-	if body.feathered() {
+	if body.species.parrot() {
+		head = body.parrotHead
+	} else if body.feathered() {
 		dress.headCoat(frames[skull])
 		head = body.shoeHead
 	}
@@ -375,14 +424,18 @@ func (body *birdBody) dressed(frames []skeleton.Frame, stance string,
 	if err != nil {
 		return nil, maths.Box{}, err
 	}
+	down := body.colour("neck")
+	if body.species.parrot() { // its down is dark, as its feathers' rims are
+		down = body.colour("face").Scale(.45)
+	}
 	parts := []thing.Thing{
 		{Shape: skin, Material: &thing.Material{Name: body.species.Name +
 			" skin", Colour: body.colour("neck"), Texture: birdNeckPaint{
-			seed: seed, down: body.colour("neck"),
+			seed: seed, down: down,
 			skin: body.colour("crown"), feathered: body.feathered()}},
 			Motion: thing.Still(at)},
 		{Shape: coat, Material: &thing.Material{Name: body.species.Name +
-			" feathers", Colour: body.colour("back"), Texture: dress.paint},
+			" feathers", Gloss: .16, Satin: .62, Colour: body.colour("back"), Texture: dress.paint},
 			Motion: thing.Still(at)},
 	}
 	for _, under := range dress.under {
@@ -394,16 +447,30 @@ func (body *birdBody) dressed(frames []skeleton.Frame, stance string,
 		}
 		parts = append(parts, thing.Thing{Shape: shell,
 			Material: &thing.Material{Name: body.species.Name + " down",
-				Colour: under.colour}, Motion: thing.Still(at)})
+				Colour: under.colour, Gloss: .06, Satin: .85}, Motion: thing.Still(at)})
 	}
 	headParts, headPoints, err := head(frames[skull], seed, at)
 	if err != nil {
 		return nil, maths.Box{}, err
 	}
-	pieces := []birdPiece{}
-	for _, piece := range append(append(append(body.legPieces(),
+	bare := append(append(append(body.legPieces(),
 		body.scutePieces()...), body.clawPieces()...),
-		body.webPieces()...) {
+		body.webPieces()...)
+	if body.species.parrot() {
+		bare = body.parrotClaws()
+		skin, sides := body.parrotFeet(frames)
+		feet, err := mesh.New(skin, sides, geometry.UnitNormals(skin, sides), true)
+		if err != nil {
+			return nil, maths.Box{}, err
+		}
+		material := body.material("feet")
+		material.Gloss, material.Satin = .15, .6
+		parts = append(parts, thing.Thing{Shape: feet, Material: material,
+			Motion: thing.Still(at)})
+		points = append(points, skin...)
+	}
+	pieces := []birdPiece{}
+	for _, piece := range bare {
 		if !strings.HasPrefix(piece.bone, "femur-") {
 			pieces = append(pieces, piece)
 		}

@@ -54,14 +54,14 @@ func madeLamps(t *testing.T, profile string) good {
 // of the lamp's heat and luminance, starting past the bulb's own glass;
 // and every bulb wearing one shared glowing glass while the beam does not.
 //
-//	tests: gadget_mechanism_lamp
-//	behaviour: assembly lamps hang one light a bulb
+//	tests: light.Relative, PlaceLights, good.Descriptions, lit.At
+//	behaviour: four bulbs give four 2200 K lights in their places, and the bulbs share one glass
 //	ft:id=manufacture.gadget_mechanism_lamp.assembly_lamps_hang_one_light_a_bulb
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestAssemblyLampsHangOneLightABulb(t *testing.T) {
 	made := madeLamps(t, lampAssembly)
 	const radius, length, step = .032, .14, .5
@@ -107,14 +107,14 @@ func TestAssemblyLampsHangOneLightABulb(t *testing.T) {
 // with no solid, of a heat or power out of range, or with a field a lamp
 // does not have; and takes one at each edge of its ranges.
 //
-//	tests: gadget_mechanism_lamp
-//	behaviour: assembly lamp refusals
+//	tests: ReadGadgetAssembly
+//	behaviour: a moving, solidless or out-of-range lamp is refused with its reason, limits accepted
 //	ft:id=manufacture.gadget_mechanism_lamp.assembly_lamp_refusals
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestAssemblyLampRefusals(t *testing.T) {
 	const lamp = "lamp: {kelvin: 2200, watts: 40}"
 	for _, no := range []struct{ old, new, reason string }{
@@ -163,14 +163,14 @@ const lampBulb = "solid: {kind: bulb, finish: brass, radius: 0.032, " +
 // a lamp on a cord, on a bulb under 2 cm across, and on a bulb scaled
 // below that; and takes a bulb just over it, and a box 3 cm thin.
 //
-//	tests: gadget_mechanism_lamp
-//	behaviour: a thin lamp is refused by name
+//	tests: ReadGadgetAssembly
+//	behaviour: a lamp too narrow at its thinnest is refused naming bulb-1, a wider one is not
 //	ft:id=manufacture.gadget_mechanism_lamp.a_thin_lamp_is_refused_by_name
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestAThinLampIsRefusedByName(t *testing.T) {
 	for _, thin := range []struct{ old, new string }{
 		{lampBulb, "solid: {kind: cylinder, finish: dark, radius: 0.003, " +
@@ -202,14 +202,14 @@ func TestAThinLampIsRefusedByName(t *testing.T) {
 // starting at the box's corners; and the box's glass glowing as the
 // derivation says for that nearness.
 //
-//	tests: gadget_mechanism_lamp
-//	behaviour: a box lamp shines from its middle
+//	tests: mechanismSolid.heart
+//	behaviour: a box lamp shines from its centre, starting past its farthest corner
 //	ft:id=manufacture.gadget_mechanism_lamp.a_box_lamp_shines_from_its_middle
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestABoxLampShinesFromItsMiddle(t *testing.T) {
 	const thick = .1
 	box := mechanismSolid{Kind: "box", Finish: "board",
@@ -242,14 +242,14 @@ func TestABoxLampShinesFromItsMiddle(t *testing.T) {
 // brighter in proportion, and a forty watt lamp's in a 64 mm globe is its
 // derived luminance, glassHaze of four over pi times the radius squared.
 //
-//	tests: gadget_mechanism_lamp
-//	behaviour: lamp glass glows whiter hotter and brighter stronger
+//	tests: mechanismLamp.glass
+//	behaviour: 4000 K glows whiter than 2200 K, and 60 watts glow 1.5 times as much as 40
 //	ft:id=manufacture.gadget_mechanism_lamp.lamp_glass_glows_whiter_hotter_and_brighter_stronger
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestLampGlassGlowsWhiterHotterAndBrighterStronger(t *testing.T) {
 	const near = .032
 	warm := mechanismLamp{Kelvin: 2200, Watts: 40}.glass(near)
@@ -278,14 +278,14 @@ func TestLampGlassGlowsWhiterHotterAndBrighterStronger(t *testing.T) {
 // tip, neck and waist, and closed; and refuses a bulb too short, too long
 // or with a bore.
 //
-//	tests: gadget_mechanism_lamp
-//	behaviour: bulb keeps to its bounds
+//	tests: mechanismSolid.validate, mechanismPart.swept, mechanismSolid.skin
+//	behaviour: a bulb spans its length and radius inside its box, and too short or long is refused
 //	ft:id=manufacture.gadget_mechanism_lamp.bulb_keeps_to_its_bounds
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestBulbKeepsToItsBounds(t *testing.T) {
 	const radius, length, slack = .032, .14, 1e-9
 	solid := mechanismSolid{Kind: "bulb", Finish: "brass", Radius: radius,

@@ -1,0 +1,18 @@
+says: cotton velvet, deep pile on a woven back
+source: all picked; the weight is a common one for a jacket, recalled
+weight: 0.300
+thickness: 0.0016
+give: [0.015, 0.030]
+pull: [600, 450]
+shear: 70
+bend: [2.4e-5, 2.0e-5]
+face:
+  weave: pile
+  colour: [0.085, 0.010, 0.030]
+  back: [0.30, 0.10, 0.14]
+  pitch: 0.0006
+  depth: 0.25
+  slub: 0.2
+  worn: 0.15
+  sheen: 0
+  satin: 0.8

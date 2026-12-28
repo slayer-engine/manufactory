@@ -113,6 +113,7 @@ func (row summitInstrument) madeAt(from seed, detail string) (good, error) {
 		return good{}, err
 	}
 	bounds := maths.SegmentBox(row.Minimum, row.Maximum, spaceZero)
+	assembly.roundOff()
 	object, err := assembly.finish(bounds)
 	if err != nil {
 		//ninja:vow feint value API; Things rejects it

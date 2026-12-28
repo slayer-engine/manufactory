@@ -11,14 +11,14 @@ import (
 
 // TestConiferReferenceAlternatesAreNarrow
 //
-//	tests: conifer_reference_alternatives_draw
-//	behaviour: conifer reference alternates are narrow
+//	tests: referenceAccepted, validateReferencePopulation, parseReferenceRecord
+//	behaviour: 32 conifer alternates each pass only for their own species, seed, level and digest
 //	ft:id=manufacture.conifer_reference_alternatives_draw.conifer_reference_alternates_are_narrow
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferReferenceAlternatesAreNarrow(t *testing.T) {
 	names := []string{"spruce", "norway", "coast-redwood", "giant-sequoia"}
 	var rows []referenceRecord

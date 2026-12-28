@@ -1,0 +1,121 @@
+says: a tuinbroek, a dress with legs; light, very full, gathered at the waist, with soft wide straps
+cloth: viscose-150
+let:
+  # as much again in the leg as anybody needs, so that it hangs as a skirt
+  wide: (hip + 0.36) / 4
+  waisted: (waist + 0.13) / 4
+  # a quarter more at the waist is a soft gather, and half more a shelf: the
+  # rest of the width comes in below it, down the side
+  gathered: waisted * 1.24
+  # a low fork, with a whole body's depth through it, so nothing pulls
+  rise: body-rise + 0.100
+  spread: hip * 0.185
+  hem: 0.060 - waist-height
+  bib-high: chest-up + 0.050
+  bib-top: 0.110
+  back-high: chest-up - 0.035
+  back-top: 0.085
+  joined: 0.045
+  band: 0.050
+  over: 2 * nape-up - bib-high - back-high + chest * 0.222
+pieces:
+  leg-front:
+    pair: true
+    lay: {on: leg, side: front}
+    points:
+      waist: [0, 0]
+      side: [gathered, 0]
+      hem-out: [ankle-aside + 0.235, hem]
+      hem-in: [ankle-aside - 0.125, hem]
+      fork: [-spread * 0.38, -rise]
+    from: waist
+    edges:
+      - {edge: top, to: side}
+      - {edge: out, to: hem-out, by: [[wide + 0.060, -hip-down * 0.9], [ankle-aside + 0.225, hem * 0.5]]}
+      - {edge: hem, to: hem-in, by: [[ankle-aside + 0.10, hem - 0.014], [ankle-aside, hem - 0.014]]}
+      - {edge: in, to: fork}
+      - {edge: centre, to: waist, by: [[-0.006, 0.004 - rise], [0, 0.09 - rise]]}
+  leg-back:
+    pair: true
+    lay: {on: leg, side: back}
+    points:
+      waist: [0, 0]
+      side: [gathered + 0.008, 0]
+      hem-out: [ankle-aside + 0.245, hem]
+      hem-in: [ankle-aside - 0.135, hem]
+      fork: [-spread * 0.62, -rise]
+    from: waist
+    edges:
+      - {edge: top, to: side}
+      - {edge: out, to: hem-out, by: [[wide + 0.070, -hip-down * 0.9], [ankle-aside + 0.235, hem * 0.5]]}
+      - {edge: hem, to: hem-in, by: [[ankle-aside + 0.10, hem - 0.014], [ankle-aside, hem - 0.014]]}
+      - {edge: in, to: fork}
+      - {edge: centre, to: waist, by: [[-0.020, 0.002 - rise], [0, 0.11 - rise]]}
+  bib:
+    fold: middle
+    lay: {on: trunk, side: front}
+    points:
+      low: [0, 0]
+      low-side: [waisted, 0]
+      joined: [waisted + 0.004, joined]
+      high-side: [bib-top, bib-high]
+      strap: [bib-top - band, bib-high]
+      high: [0, bib-high - 0.012]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: under, to: joined}
+      - {edge: side, to: high-side, by: [[waisted - 0.030, bib-high * 0.45], [bib-top + 0.006, bib-high * 0.65]]}
+      - {edge: top-strap, to: strap}
+      - {edge: top, to: high, by: [[bib-top * 0.3, bib-high - 0.012]]}
+      - {edge: middle, to: low}
+  back:
+    fold: middle
+    lay: {on: trunk, side: back}
+    points:
+      low: [0, 0]
+      low-side: [waisted, 0]
+      joined: [waisted + 0.004, joined]
+      high-side: [back-top, back-high]
+      strap: [back-top - band, back-high]
+      high: [0, back-high - 0.010]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: under, to: joined}
+      - {edge: side, to: high-side, by: [[waisted - 0.030, back-high * 0.45], [back-top + 0.012, back-high * 0.65]]}
+      - {edge: top-strap, to: strap}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+  strap:
+    pair: true
+    lay: {on: strap, from: [back-top - band / 2, back-high], to: [bib-top - band / 2, bib-high]}
+    points:
+      back-in: [-band / 2, 0]
+      back-out: [band / 2, 0]
+      front-out: [band / 2, over]
+      front-in: [-band / 2, over]
+    from: back-in
+    edges:
+      - {edge: back, to: back-out}
+      - {edge: out, to: front-out}
+      - {edge: front, to: front-in}
+      - {edge: in, to: back-in}
+seams:
+  - [leg-front.centre, leg-front.centre]
+  - [leg-back.centre, leg-back.centre]
+  - [leg-front.in, leg-back.in]
+  - [leg-front.out, leg-back.out]
+  - [leg-front.top, bib.bottom]
+  - [leg-back.top, back.bottom]
+  - [bib.under, back.under]
+  - [back.top-strap, strap.back]
+  - [bib.top-strap, strap.front]
+gathers: [leg-front.top, leg-back.top]
+trim:
+  - {hem: [leg-front.hem, leg-back.hem], wide: 0.008}
+  - {hem: [bib.top, bib.top-strap, bib.side, back.top, back.top-strap, back.side], wide: 0.010}
+  - {topstitch: [leg-front.hem, leg-back.hem, bib.top, bib.side, back.top, back.side], rows: 1, in: 0.007, colour: [0.60, 0.58, 0.52]}
+  # big pockets that sag at the mouth, their print running where it likes
+  - {patch: big-pocket, on: leg-front, at: [[wide * 0.58, -0.190]], open: true, sags: 0.010, outline: [[-0.086, 0.092], [-0.088, -0.060], [-0.060, -0.098], [0.060, -0.098], [0.088, -0.060], [0.086, 0.092]]}
+  - {button: shell, on: bib, at: [[bib-top - band / 2, bib-high - 0.026]], size: [0.024]}

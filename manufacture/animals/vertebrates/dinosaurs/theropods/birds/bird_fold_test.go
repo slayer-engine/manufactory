@@ -45,14 +45,14 @@ func birdToePieces(body *birdBody) []birdPiece {
 // standing, the lowest point of the feathers and coverts of the folded
 // wing is no lower than the lowest point of the toes.
 //
-//	tests: bird_fold
-//	behaviour: a frigate birds folded wing is not below its toes
+//	tests: birdBody.standing
+//	behaviour: a standing frigate bird's folded wing hangs no lower than its toes
 //	ft:id=manufacture.bird_fold.a_frigate_birds_folded_wing_is_not_below_its_toes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestAFrigateBirdsFoldedWingIsNotBelowItsToes(t *testing.T) {
 	body := birdTestBody(t, birdFrigatebird)
 	frames := body.bones.Frames(body.standing())
@@ -69,14 +69,14 @@ func TestAFrigateBirdsFoldedWingIsNotBelowItsToes(t *testing.T) {
 // millimetre, and the lowest point of the whole bird is within a
 // centimetre of it.
 //
-//	tests: bird_fold
-//	behaviour: a frigate birds toes are on the ground
+//	tests: birdBody.standing, birdBody.outlined, birdBody.skinPieces
+//	behaviour: a standing frigate bird's toes are on the ground, and nothing of it is over 1 cm off it
 //	ft:id=manufacture.bird_fold.a_frigate_birds_toes_are_on_the_ground
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestAFrigateBirdsToesAreOnTheGround(t *testing.T) {
 	body := birdTestBody(t, birdFrigatebird)
 	frames := body.bones.Frames(body.standing())
@@ -98,14 +98,14 @@ func TestAFrigateBirdsToesAreOnTheGround(t *testing.T) {
 // unraised, and only its wing has moved, upward, the tip of the longest
 // primary by more than three centimetres, a little under what it hung.
 //
-//	tests: bird_fold
-//	behaviour: raising the wing does not move the rest of the bird
+//	tests: birdBody.standing, birdBody.standingRaised
+//	behaviour: raising the frigate bird's wing lifts its tip over 3 cm and leaves body, foot and head still
 //	ft:id=manufacture.bird_fold.raising_the_wing_does_not_move_the_rest_of_the_bird
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestRaisingTheWingDoesNotMoveTheRestOfTheBird(t *testing.T) {
 	const gain = .03 // the tip hung .035 m below the toes; picked below that
 	body := birdTestBody(t, birdFrigatebird)
@@ -139,14 +139,14 @@ func birdHangs(body *birdBody) bool {
 // the wing is raised if and only if, unraised, its lowest point is below
 // the toes'. A bird whose wing clears its toes stands exactly as it did.
 //
-//	tests: bird_fold
-//	behaviour: only a bird whose wing would hang is raised
+//	tests: birdBody.standingRaised, birdBody.wingRise, birdBody.standing
+//	behaviour: a bird's wing is raised only if it would hang, and others keep the plain standing pose
 //	ft:id=manufacture.bird_fold.only_a_bird_whose_wing_would_hang_is_raised
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestOnlyABirdWhoseWingWouldHangIsRaised(t *testing.T) {
 	birdEachBody(t, func(key string, body *birdBody) {
 		pose := body.standingRaised(0)
@@ -165,14 +165,14 @@ func TestOnlyABirdWhoseWingWouldHangIsRaised(t *testing.T) {
 // has a wing that hangs below its toes without the rise, and the grey
 // heron, on a tarsus about six times as long, has one that does not.
 //
-//	tests: bird_fold
-//	behaviour: the frigate birds wing hangs unraised and the herons does not
+//	tests: birdBody.standingRaised
+//	behaviour: left unraised, the frigate bird's wing hangs and the grey heron's does not
 //	ft:id=manufacture.bird_fold.the_frigate_birds_wing_hangs_unraised_and_the_herons_does_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestTheFrigateBirdsWingHangsUnraisedAndTheHeronsDoesNot(t *testing.T) {
 	for key, want := range map[string]bool{birdFrigatebird: true,
 		"grey-heron": false} {

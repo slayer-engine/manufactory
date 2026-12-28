@@ -1,0 +1,26 @@
+says: a ribbed wool scarf, round the back of the neck with both ends down in front
+cloth: scarf-420
+girt: true
+let:
+  # from the nape to one end, as long as the arm and a little over
+  long: arm-length + 0.150
+  wide: 0.170
+pieces:
+  half:
+    pair: true
+    lay: {on: neck}
+    points:
+      nape: [0, 0]
+      end: [long, 0]
+      end-out: [long, wide]
+      nape-out: [0, wide]
+    from: nape
+    edges:
+      - {edge: inside, to: end}
+      - {edge: end, to: end-out}
+      - {edge: outside, to: nape-out}
+      - {edge: nape, to: nape}
+seams:
+  - [half.nape, half.nape]
+trim:
+  - {hem: [half.end], wide: 0.012}

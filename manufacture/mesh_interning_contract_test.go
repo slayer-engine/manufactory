@@ -12,14 +12,14 @@ import (
 
 // TestMeshInterningPreservesEqualityAndCollisions
 //
-//	tests: mesh_interning_contract
-//	behaviour: mesh interning preserves equality and collisions
+//	tests: sharedMeshes.of
+//	behaviour: meshes differing only in signed zero are shared, and ones with swapped middle triangles are not
 //	ft:id=manufacture.mesh_interning_contract.mesh_interning_preserves_equality_and_collisions
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestMeshInterningPreservesEqualityAndCollisions(t *testing.T) {
 	original := drawnBox(t, 1, nil).Mesh
 	var meshes sharedMeshes
@@ -67,14 +67,14 @@ func TestMeshInterningPreservesEqualityAndCollisions(t *testing.T) {
 
 // TestMeshInterningPreservesInvalidMeshErrors
 //
-//	tests: mesh_interning_contract
-//	behaviour: mesh interning preserves invalid mesh errors
+//	tests: surface.meshed, sharedMeshes.of
+//	behaviour: interning an empty or NaN mesh gives the same error meshing it gives, again on a second call
 //	ft:id=manufacture.mesh_interning_contract.mesh_interning_preserves_invalid_mesh_errors
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestMeshInterningPreservesInvalidMeshErrors(t *testing.T) {
 	var meshes sharedMeshes
 	empty := &cities.Mesh{}
@@ -106,14 +106,14 @@ func TestMeshInterningPreservesInvalidMeshErrors(t *testing.T) {
 
 // TestRenderedAssemblyKeepsInputsAndOwnsMeshes
 //
-//	tests: mesh_interning_contract
-//	behaviour: rendered assembly keeps inputs and owns meshes
+//	tests: plain, goodOfRendered
+//	behaviour: assembly shares equal meshes, leaves its inputs alone and ignores later changes to them
 //	ft:id=manufacture.mesh_interning_contract.rendered_assembly_keeps_inputs_and_owns_meshes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestRenderedAssemblyKeepsInputsAndOwnsMeshes(t *testing.T) {
 	look := plain("test material", .2, .3, .4)
 	first, second := drawnBox(t, 1, look), drawnBox(t, 1, look)

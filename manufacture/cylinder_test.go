@@ -11,14 +11,14 @@ import (
 
 // TestCylinderTriangleCount
 //
-//	tests: cylinder
-//	behaviour: cylinder triangle count
+//	tests: Cylinder
+//	behaviour: an eight-sided cylinder of one segment is 16 triangles
 //	ft:id=manufacture.cylinder.cylinder_triangle_count
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestCylinderTriangleCount(t *testing.T) {
 	sides := 8
 	triangles := Cylinder(geom.Vec3{0, 0, 0}, 1, 0.5, 0.5, sides, 1)
@@ -32,14 +32,14 @@ func TestCylinderTriangleCount(t *testing.T) {
 
 // TestCylinderBounds
 //
-//	tests: cylinder
-//	behaviour: cylinder bounds
+//	tests: Cylinder
+//	behaviour: a cylinder 10 high of radius 2 tops out at z 10 and reaches about 2 out
 //	ft:id=manufacture.cylinder.cylinder_bounds
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestCylinderBounds(t *testing.T) {
 	base := geom.Vec3{0, 0, 0}
 	height := 10.0
@@ -60,14 +60,14 @@ func TestCylinderBounds(t *testing.T) {
 
 // TestConeIsZeroTopRadius
 //
-//	tests: cylinder
-//	behaviour: cone is zero top radius
+//	tests: Cone
+//	behaviour: a cone 5 high has triangles and reaches z 5
 //	ft:id=manufacture.cylinder.cone_is_zero_top_radius
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestConeIsZeroTopRadius(t *testing.T) {
 	cone := Cone(geom.Vec3{0, 0, 0}, 5, 1, 8, 1)
 
@@ -84,14 +84,14 @@ func TestConeIsZeroTopRadius(t *testing.T) {
 
 // TestCylinderTaperedRadius
 //
-//	tests: cylinder
-//	behaviour: cylinder tapered radius
+//	tests: Cylinder
+//	behaviour: a cylinder tapering from 2 to 1 has a low bounds corner no nearer than 2 to the axis
 //	ft:id=manufacture.cylinder.cylinder_tapered_radius
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestCylinderTaperedRadius(t *testing.T) {
 	base := geom.Vec3{0, 0, 0}
 	triangles := Cylinder(base, 10, 2, 1, 8, 1)
@@ -110,14 +110,14 @@ func TestCylinderTaperedRadius(t *testing.T) {
 
 // TestCylinderInvalidSides
 //
-//	tests: cylinder
-//	behaviour: cylinder invalid sides
+//	tests: Cylinder
+//	behaviour: a cylinder asked for two sides is made with three, so six triangles
 //	ft:id=manufacture.cylinder.cylinder_invalid_sides
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestCylinderInvalidSides(t *testing.T) {
 	triangles := Cylinder(geom.Vec3{0, 0, 0}, 1, 1, 1, 2, 1)
 
@@ -130,14 +130,14 @@ func TestCylinderInvalidSides(t *testing.T) {
 
 // TestCylinderZeroHeight
 //
-//	tests: cylinder
-//	behaviour: cylinder zero height
+//	tests: Cylinder
+//	behaviour: asked for height 0, Cylinder returns nothing to draw
 //	ft:id=manufacture.cylinder.cylinder_zero_height
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestCylinderZeroHeight(t *testing.T) {
 	triangles := Cylinder(geom.Vec3{0, 0, 0}, 0, 1, 1, 8, 1)
 
@@ -148,14 +148,14 @@ func TestCylinderZeroHeight(t *testing.T) {
 
 // TestCylinderZeroRadius
 //
-//	tests: cylinder
-//	behaviour: cylinder zero radius
+//	tests: Cylinder
+//	behaviour: a cylinder with both radii 0 has no triangles
 //	ft:id=manufacture.cylinder.cylinder_zero_radius
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestCylinderZeroRadius(t *testing.T) {
 	triangles := Cylinder(geom.Vec3{0, 0, 0}, 1, 0, 0, 8, 1)
 

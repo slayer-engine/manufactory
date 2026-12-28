@@ -11,14 +11,14 @@ import (
 
 // TestPartsCanSharePoseOrSupplyAnAttachmentPose
 //
-//	tests: assembly
-//	behaviour: parts can share pose or supply an attachment pose
+//	tests: Build
+//	behaviour: a part's own carry overrides the shared one, and empty or out-of-range parts are refused
 //	ft:id=bioforms.assembly.assembly.parts_can_share_pose_or_supply_an_attachment_pose
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestPartsCanSharePoseOrSupplyAnAttachmentPose(t *testing.T) {
 	rest := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}
 	part := Part{Rest: rest, Faces: [][3]int{{0, 1, 2}}, Material: &thing.Material{Name: "scales"}}

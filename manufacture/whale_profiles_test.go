@@ -13,20 +13,17 @@ import (
 	"time"
 )
 
-// These digests were captured from the three registered orca recipes before
-// their profile migration, on Darwin/ARM64 at the committed checkout.
-// Swim and spy-hop taken again 2026-12-08: the mouth closed over its
-// teeth (ddf12ab99) and the swim wave runs to the tail (a4be43eff), both
-// by design; the bones are unchanged.
+// The orca witnesses include skin materials, the skeleton and placement.
+// Recorded with Go 1.28 on Darwin/ARM64 for the revised whale profiles.
 //
-//	tests: whale_profiles
-//	behaviour: whale profiles retain orca geometry and animation
+//	tests: ReadWhaleProfiles, WhaleProfiles.NewWhale, MakeWithComplexity, MakeAtTime
+//	behaviour: orca swim, spy-hop and bones match recorded digests, and old kind names are gone
 //	ft:id=manufacture.whale_profiles.whale_profiles_retain_orca_geometry_and_animation
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWhaleProfilesRetainOrcaGeometryAndAnimation(t *testing.T) {
 	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
 		t.Skip("geometry witnesses were captured on Darwin/ARM64")
@@ -39,9 +36,9 @@ func TestWhaleProfilesRetainOrcaGeometryAndAnimation(t *testing.T) {
 		pose, representation, digest string
 		timed                        bool
 	}{
-		{"swim", "", "cdb17733522fe23313409f93a09adedb23272883b311cef11c12ffb311f41a74", true},
-		{"spy-hop", "", "e6d0f5106c28b33a9d6f14b183ec7117d3f7b84e0074b68c7c35dcd2c7f5d9e7", false},
-		{"", "bones", "eb7a0757e679eaa12d9f068ff6a0bfde81db4a274b5c886e7839e4817653173e", false},
+		{"swim", "", "6e159ed4ad16b4d0b0c0fdad6c095ce1af00cb65267c2606c9bb2524c1f79ea8", true},
+		{"spy-hop", "", "d71435647e4ed90ed2f32c1afbcebf240d90e08967bdce5aa71d6925c12f8e7e", false},
+		{"", "bones", "bd1b8d3201767b8c17f923aab5a12a7383e51c209b1a910b06a5f9cdea86f757", false},
 	} {
 		row, err := book.NewWhale("orca", tc.pose, tc.representation)
 		if err != nil {
@@ -62,7 +59,7 @@ func TestWhaleProfilesRetainOrcaGeometryAndAnimation(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := referenceDigest(t, later); got != "a2a791b3949ffb512bcb36a82c26bb30331c36dc4206afbbf806e39c2ccde3d2" {
+			if got := referenceDigest(t, later); got != "b32804fa1116664503e54a63a0125c504bfb2bee4f8acc668b48a49858df21be" {
 				t.Errorf("swim at 750 ms: %s", got)
 			}
 		}
@@ -76,14 +73,14 @@ func TestWhaleProfilesRetainOrcaGeometryAndAnimation(t *testing.T) {
 
 // TestWhaleProfilesRejectInvalidAnatomyAndOptions
 //
-//	tests: whale_profiles
-//	behaviour: whale profiles reject invalid anatomy and options
+//	tests: ReadWhaleProfiles, WhaleProfiles.NewWhale, WhaleProfiles.NewOrca
+//	behaviour: bad or duplicate whale data, unknown options and a nil book are refused
 //	ft:id=manufacture.whale_profiles.whale_profiles_reject_invalid_anatomy_and_options
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWhaleProfilesRejectInvalidAnatomyAndOptions(t *testing.T) {
 	for _, bad := range [][]byte{nil, make([]byte, (1<<20)+1)} {
 		if _, err := ReadWhaleProfiles("invalid.yaml", bad); err == nil {
@@ -139,14 +136,14 @@ func TestWhaleProfilesRejectInvalidAnatomyAndOptions(t *testing.T) {
 
 // TestWhaleProfileControlsSwimAndSheen
 //
-//	tests: whale_profiles
-//	behaviour: whale profile controls swim and sheen
+//	tests: ReadWhaleProfiles, WhaleProfiles.NewOrca, MakeAtTime
+//	behaviour: a doubled swim cycle halves the phase, and the authored sheen reaches the skin
 //	ft:id=manufacture.whale_profiles.whale_profile_controls_swim_and_sheen
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWhaleProfileControlsSwimAndSheen(t *testing.T) {
 	raw := bytes.Replace(whaleProfilesRaw, []byte("cycle-seconds: 3"), []byte("cycle-seconds: 6"), 1)
 	raw = bytes.Replace(raw, []byte("satin: 0.12"), []byte("satin: 0.4"), 1)
@@ -162,7 +159,7 @@ func TestWhaleProfileControlsSwimAndSheen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := referenceDigest(t, made); got != "a2a791b3949ffb512bcb36a82c26bb30331c36dc4206afbbf806e39c2ccde3d2" {
+	if got := referenceDigest(t, made); got != "b32804fa1116664503e54a63a0125c504bfb2bee4f8acc668b48a49858df21be" {
 		t.Errorf("longer cycle did not change phase: %s", got)
 	}
 	if len(made.native) != 1 || made.native[0].Material.Satin != .4 {
@@ -179,14 +176,14 @@ func TestWhaleProfileControlsSwimAndSheen(t *testing.T) {
 
 // TestWhaleMakersRefuseInvalidSeedAndDetail
 //
-//	tests: whale_profiles
-//	behaviour: whale makers refuse invalid seed and detail
+//	tests: whaleSwim.made, whaleSwim.madeAtTime, whaleStill.made, orcaMade
+//	behaviour: whale makers refuse an empty seed and hull detail, and pass on a skin error
 //	ft:id=manufacture.whale_profiles.whale_makers_refuse_invalid_seed_and_detail
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWhaleMakersRefuseInvalidSeedAndDetail(t *testing.T) {
 	profile, _ := defaultWhaleProfiles.book.Get("orca")
 	swim, still := whaleSwim{profile}, whaleStill{profile: profile}

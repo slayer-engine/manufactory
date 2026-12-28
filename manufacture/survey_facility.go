@@ -24,6 +24,7 @@ func (survey surveyOptics) facility(assembly *instrumentAssembly,
 	base := facilityValue("base-height")
 	wall := facilityValue("wall")
 	assembly.add(groundDrum(radius, radius-wall, base), maths.Local(), body)
+	assembly.floor(radius, wall)
 	shoulder := groundDrum(radius, radius*facilityValue("upper-radius-share"), wall)
 	assembly.add(shoulder, maths.NewSubspace(maths.YAxis.Scale(base-wall-facilityValue("joint-gap")), maths.Identity, spaceOne), body)
 	firstTurn := len(assembly.object.parts)
@@ -42,13 +43,15 @@ func (survey surveyOptics) upperEnclosure(assembly *instrumentAssembly,
 	opening := groundValue("opening-deg") * maths.Degree
 	sides := int(facilityValue("facets"))
 	shell := facetedShell{base: radius, top: radius, wall: wall,
-		height: top - base - roof - gap, opening: opening, sides: sides}
-	at := maths.NewSubspace(maths.YAxis.Scale(base+gap),
+		height: top - base - roof + gap/spaceHalf, opening: opening,
+		sides: sides}
+	// Walls, roof and cap each run a little into the next.
+	at := maths.NewSubspace(maths.YAxis.Scale(base-gap/spaceHalf),
 		maths.Identity, spaceOne)
 	assembly.add(shell, at, surveyCladding)
 	shell.top = radius * facilityValue("roof-top-share")
-	shell.height = roof - wall - gap/spaceHalf
-	at.Origin.Y = top - roof + gap
+	shell.height = roof - wall + gap/spaceHalf
+	at.Origin.Y = top - roof - gap
 	assembly.add(shell, at, surveyCladding)
 	cap := slitCylinder{outer: shell.top, inner: spaceZero,
 		height: wall, opening: opening}
@@ -69,9 +72,11 @@ func (survey surveyOptics) serviceWing(assembly *instrumentAssembly) {
 		assembly.add(surveyTier{width: width, height: height, depth: depth,
 			inset: facilityValue("wing-inset")},
 			maths.NewSubspace(corner, maths.Identity, spaceOne), body)
-		corner.Y += height + facilityValue("joint-gap")
+		// The sheet lies on its tier, thick enough to reach the next floor.
+		corner.Y += height
 		corner.Z += facilityValue("wing-inset")
-		assembly.box(width-facilityValue("wing-inset"), facilityValue("roof-sheet"),
+		assembly.box(width-facilityValue("wing-inset"),
+			facilityValue("roof-sheet")+facilityValue("joint-gap"),
 			depth-2*facilityValue("wing-inset"), corner, body)
 	}
 	survey.loadingDoors(assembly)

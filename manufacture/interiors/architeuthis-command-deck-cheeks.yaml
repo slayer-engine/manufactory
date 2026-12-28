@@ -1,0 +1,24 @@
+version: gadget-assembly/v1
+name: architeuthis-command-deck-cheeks
+title: "The command deck: the ends of the desk and of its wings"
+fiction: true
+geometry-notes: "Metres, at the deck's nought. The desk and wings in station.yaml are boards and backs with open ends; these six cheeks close them. The outline is forward (minus z) across and up, under the tilted board, and it is the same for all three because all three are the one desk."
+paints:
+  mahogany: {colour: "#6b3219", gloss: 0.55}
+parts:
+  - id: desk
+    at: [-0.768, 0, 0]
+    repeat: {count: 2, step: [1.536, 0, 0]}
+    parts:
+      - {id: cheek, rotate-deg: [0, 90, 0], solid: {kind: pierced, length: 0.022, finish: mahogany, outline: &cheek [[1.310,0.600],[1.320,0.640],[1.728,1.114],[1.748,1.153],[1.796,1.153],[1.796,0.600]]}}
+  - id: wing-s
+    at: [0.98, 0, -1.14]
+    rotate-deg: [0, -50, 0]
+    parts:
+      # the wing's own nought is 1.5 aft of where the desk's outline is drawn from
+      - {id: cheek, at: [-0.288, 0, 1.5], rotate-deg: [0, 90, 0], repeat: {count: 2, step: [0.576, 0, 0]}, solid: {kind: pierced, length: 0.022, finish: mahogany, outline: *cheek}}
+  - id: wing-p
+    at: [-0.98, 0, -1.14]
+    rotate-deg: [0, 50, 0]
+    parts:
+      - {id: cheek, at: [-0.288, 0, 1.5], rotate-deg: [0, 90, 0], repeat: {count: 2, step: [0.576, 0, 0]}, solid: {kind: pierced, length: 0.022, finish: mahogany, outline: *cheek}}

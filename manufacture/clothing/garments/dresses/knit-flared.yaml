@@ -1,0 +1,121 @@
+says: a long-sleeved knit dress, close to the hip and flared below it, to the calf
+cloth: interlock-280
+let:
+  half: (chest + 0.02) / 4
+  waisted: (waist + 0.05) / 4
+  drop: hip-down * 0.55
+  joined: (waist * 0.42 + hip * 0.58 + 0.03) / 4
+  under: chest-up - 0.012
+  neck-x: neck-width / 2 + 0.040
+  neck-y: nape-up - 0.010
+  tip-x: shoulder-width / 2 + 0.002
+  tip-y: shoulder-up - 0.002
+  deep: tip-y - under
+  arm: (upper-arm + 0.045) / 2
+  cuff: (wrist + 0.040) / 2
+  head: {from: 0.01, to: 0.30, edge: sleeve.head-front, as: (front.armhole + back.armhole) / 2 * 1.02}
+  long: arm-length - head + 0.010
+  # each quarter of the skirt is forty degrees of a ring, 0.698 radians, and
+  # the ring's inner edge is as long as the edge it is sewn to
+  inner: joined / 0.698
+  outer: inner + knee-down + 0.14 - drop
+pieces:
+  front:
+    fold: middle
+    lay: {on: trunk, side: front}
+    points:
+      throat: [0, neck-y - 0.095]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [half, under]
+      waist: [waisted, 0]
+      joint: [joined, -drop]
+      middle: [0, -drop]
+    from: throat
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.62, neck-y - 0.095], [neck-x, neck-y - 0.050]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.018, under + deep * 0.50], [tip-x - 0.008, under + 0.004]]}
+      - {edge: side, to: waist, by: [[half - 0.004, under * 0.60], [waisted, under * 0.30]]}
+      - {edge: flank, to: joint, by: [[waisted, -drop * 0.35], [joined - 0.004, -drop * 0.70]]}
+      - {edge: low, to: middle}
+      - {edge: middle, to: throat}
+  back:
+    fold: middle
+    lay: {on: trunk, side: back}
+    points:
+      nape: [0, neck-y - 0.022]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [half, under]
+      waist: [waisted, 0]
+      joint: [joined, -drop]
+      middle: [0, -drop]
+    from: nape
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.75, neck-y - 0.022]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.010, under + deep * 0.45], [tip-x, under + 0.004]]}
+      - {edge: side, to: waist, by: [[half - 0.004, under * 0.60], [waisted, under * 0.30]]}
+      - {edge: flank, to: joint, by: [[waisted, -drop * 0.35], [joined - 0.004, -drop * 0.70]]}
+      - {edge: low, to: middle}
+      - {edge: middle, to: nape}
+  sleeve:
+    pair: true
+    lay: {on: arm}
+    points:
+      head: [0, head]
+      front: [arm, 0]
+      back: [-arm, 0]
+      hem-front: [cuff, -long]
+      hem-back: [-cuff, -long]
+    from: head
+    edges:
+      - {edge: head-front, to: front, by: [[arm * 0.42, head], [arm * 0.58, 0]]}
+      - {edge: under-front, to: hem-front}
+      - {edge: hem, to: hem-back}
+      - {edge: under-back, to: back}
+      - {edge: head-back, to: head, by: [[-arm * 0.58, 0], [-arm * 0.42, head]]}
+  skirt-front:
+    fold: middle
+    lay: {on: trunk, side: front, at: -drop}
+    points:
+      top: [0, 0]
+      top-side: [inner * 0.643, inner * 0.234]
+      hem-side: [outer * 0.643, inner - outer * 0.766]
+      hem: [0, inner - outer]
+    from: top
+    edges:
+      - {edge: top, to: top-side, by: [[inner * 0.235, 0], [inner * 0.463, inner * 0.083]]}
+      - {edge: side, to: hem-side}
+      - {edge: hem, to: hem, by: [[outer * 0.463, inner - outer * 0.917], [outer * 0.235, inner - outer]]}
+      - {edge: middle, to: top}
+  skirt-back:
+    fold: middle
+    lay: {on: trunk, side: back, at: -drop}
+    points:
+      top: [0, 0]
+      top-side: [inner * 0.643, inner * 0.234]
+      hem-side: [outer * 0.643, inner - outer * 0.766]
+      hem: [0, inner - outer]
+    from: top
+    edges:
+      - {edge: top, to: top-side, by: [[inner * 0.235, 0], [inner * 0.463, inner * 0.083]]}
+      - {edge: side, to: hem-side}
+      - {edge: hem, to: hem, by: [[outer * 0.463, inner - outer * 0.917], [outer * 0.235, inner - outer]]}
+      - {edge: middle, to: top}
+seams:
+  - [front.shoulder, back.shoulder]
+  - [front.side, back.side]
+  - [front.flank, back.flank]
+  - [front.armhole, sleeve.head-front]
+  - [back.armhole, sleeve.head-back]
+  - [sleeve.under-front, sleeve.under-back]
+  - [front.low, skirt-front.top]
+  - [back.low, skirt-back.top]
+  - [skirt-front.side, skirt-back.side]
+held: {front.neck: 0.94, back.neck: 0.94}
+trim:
+  - {hem: [skirt-front.hem, skirt-back.hem], wide: 0.018}
+  - {hem: [sleeve.hem], wide: 0.022}
+  - {rib: [front.neck, back.neck], wide: 0.010, proud: 0.001, cloth: interlock-280}

@@ -29,14 +29,14 @@ func testWalrusSkin(t *testing.T, pose walrusPose, yaw, phase float64) (func(mat
 
 // TestWalrusSkinWeightsAddToOne
 //
-//	tests: walrus_skin
-//	behaviour: walrus skin weights add to one
+//	tests: walrusHolders
+//	behaviour: turning the whole walrus moves skin points exactly as it does the body, so weights sum to 1
 //	ft:id=manufacture.walrus_skin.walrus_skin_weights_add_to_one
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusSkinWeightsAddToOne(t *testing.T) {
 	// Turn the root, which carries every bone alike: if the weights add to
 	// one, every point of the hide goes exactly where the root takes it.
@@ -55,14 +55,14 @@ func TestWalrusSkinWeightsAddToOne(t *testing.T) {
 
 // TestWalrusSkinRestIsIdentity
 //
-//	tests: walrus_skin
-//	behaviour: walrus skin rest is identity
+//	tests: walrusRig.skin
+//	behaviour: the lying walrus unbent and unstroked leaves skin and head points where they were
 //	ft:id=manufacture.walrus_skin.walrus_skin_rest_is_identity
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusSkinRestIsIdentity(t *testing.T) {
 	skin, head := testWalrusSkin(t, walrusLying, 0, 0)
 	for _, p := range []maths.Vec{maths.V(1.6, .1, .14), maths.V(-1.2, -.1, 0), maths.V(.4, -.3, .8)} {
@@ -77,14 +77,14 @@ func TestWalrusSkinRestIsIdentity(t *testing.T) {
 
 // TestWalrusSkinHeadIsRigid
 //
-//	tests: walrus_skin
-//	behaviour: walrus skin head is rigid
+//	tests: walrusRig.skin
+//	behaviour: bending or stroking leaves walrus head points still, and raising the head does not stretch it
 //	ft:id=manufacture.walrus_skin.walrus_skin_head_is_rigid
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusSkinHeadIsRigid(t *testing.T) {
 	_, bent := testWalrusSkin(t, walrusLying, .8, 0)
 	_, stroked := testWalrusSkin(t, walrusLying, 0, math.Pi/2)
@@ -102,14 +102,14 @@ func TestWalrusSkinHeadIsRigid(t *testing.T) {
 
 // TestWalrusSkinTailAndFlippersMove
 //
-//	tests: walrus_skin
-//	behaviour: walrus skin tail and flippers move
+//	tests: walrusRig.skin
+//	behaviour: bending the walrus moves its tail 0.2 or more, and a stroke moves a hind flipper
 //	ft:id=manufacture.walrus_skin.walrus_skin_tail_and_flippers_move
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusSkinTailAndFlippersMove(t *testing.T) {
 	tail := maths.V(-1.25, -.02, 0)
 	bent, _ := testWalrusSkin(t, walrusLying, .8, 0)
@@ -126,14 +126,14 @@ func TestWalrusSkinTailAndFlippersMove(t *testing.T) {
 
 // TestWalrusSkinKeepsLengthsAcrossAJoint
 //
-//	tests: walrus_skin
-//	behaviour: walrus skin keeps lengths across a joint
+//	tests: walrusBones.bone
+//	behaviour: points astride each bent walrus joint keep their distance to within half
 //	ft:id=manufacture.walrus_skin.walrus_skin_keeps_lengths_across_a_joint
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusSkinKeepsLengthsAcrossAJoint(t *testing.T) {
 	// Two points a short distance apart on either side of a joint must stay
 	// about as far apart when the spine bends: skin is blended, not torn.
@@ -151,14 +151,14 @@ func TestWalrusSkinKeepsLengthsAcrossAJoint(t *testing.T) {
 
 // TestWalrusPosesKeepTheAnkleInItsReach
 //
-//	tests: walrus_skin
-//	behaviour: walrus poses keep the ankle in its reach
+//	tests: walrusRig.skin, walrusPosedFrames, walrusAnkleTurn
+//	behaviour: all three walrus poses skin, and an ankle opened just past its reach is refused
 //	ft:id=manufacture.walrus_skin.walrus_poses_keep_the_ankle_in_its_reach
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusPosesKeepTheAnkleInItsReach(t *testing.T) {
 	for _, pose := range []walrusPose{walrusLying, walrusHauledOut, walrusSwimming} {
 		if _, _, err := defaultWalrusRig().skin(pose, 0, 0); err != nil {
@@ -190,14 +190,14 @@ func TestWalrusPosesKeepTheAnkleInItsReach(t *testing.T) {
 
 // TestWalrusFlipperThatCannotReachTheGroundIsRefused
 //
-//	tests: walrus_skin
-//	behaviour: walrus flipper that cannot reach the ground is refused
+//	tests: skeleton.Pose.Compose, skeleton.Skeleton.Frames
+//	behaviour: resting a flipper by a bone that cannot move it, or one that is not there, is refused
 //	ft:id=manufacture.walrus_skin.walrus_flipper_that_cannot_reach_the_ground_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusFlipperThatCannotReachTheGroundIsRefused(t *testing.T) {
 	// Turning the skull moves no flipper, so no angle of it rests one.
 	_, err := walrusRestOnGround(walrusRest, skeleton.Pose{}, "skull",
@@ -217,14 +217,14 @@ func TestWalrusFlipperThatCannotReachTheGroundIsRefused(t *testing.T) {
 
 // TestWalrusPoseThatTurnsNoBoneIsRefused
 //
-//	tests: walrus_skin
-//	behaviour: walrus pose that turns no bone is refused
+//	tests: walrusPosedFrames
+//	behaviour: a walrus pose turning a joint the skeleton lacks is refused
 //	ft:id=manufacture.walrus_skin.walrus_pose_that_turns_no_bone_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusPoseThatTurnsNoBoneIsRefused(t *testing.T) {
 	pose := skeleton.Pose{}.With("no such joint",
 		skeleton.NewTurn(walrusSideAxis, .1))
@@ -236,14 +236,14 @@ func TestWalrusPoseThatTurnsNoBoneIsRefused(t *testing.T) {
 
 // TestWalrusSwimmingTrailsTheHindFlippers
 //
-//	tests: walrus_skin
-//	behaviour: walrus swimming trails the hind flippers
+//	tests: walrusPosedFrames, walrusPoseOf, walrusAnkleTurn
+//	behaviour: swimming, each walrus sole is turned no more than 1 radian from the shank
 //	ft:id=manufacture.walrus_skin.walrus_swimming_trails_the_hind_flippers
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusSwimmingTrailsTheHindFlippers(t *testing.T) {
 	frames, err := walrusPosedFrames(walrusRest,
 		walrusPoseOf(walrusRest, walrusSwimming))
@@ -259,14 +259,14 @@ func TestWalrusSwimmingTrailsTheHindFlippers(t *testing.T) {
 
 // TestWalrusHauledOutRestsOnItsForeFlippers
 //
-//	tests: walrus_skin
-//	behaviour: walrus hauled out rests on its fore flippers
+//	tests: walrusPoseOf, walrusBones.bone
+//	behaviour: hauled out, both fore flippers rest just above the floor and the head is raised 0.1 or more
 //	ft:id=manufacture.walrus_skin.walrus_hauled_out_rests_on_its_fore_flippers
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusHauledOutRestsOnItsForeFlippers(t *testing.T) {
 	frames := walrusRest.tree.Frames(walrusPoseOf(walrusRest, walrusHauledOut))
 	for _, side := range []string{"left", "right"} {
@@ -284,14 +284,14 @@ func TestWalrusHauledOutRestsOnItsForeFlippers(t *testing.T) {
 
 // TestWalrusUndersideIsFlat
 //
-//	tests: walrus_skin
-//	behaviour: walrus underside is flat
+//	tests: WalrusStudy
+//	behaviour: the walrus hide sinks no more than 1 cm below the floor, with 1000 vertices resting on it
 //	ft:id=manufacture.walrus_skin.walrus_underside_is_flat
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusUndersideIsFlat(t *testing.T) {
 	parts := testRestWalrusStudy(t)
 	hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
@@ -312,14 +312,14 @@ func TestWalrusUndersideIsFlat(t *testing.T) {
 
 // TestWalrusSkeletonWithNoSkullIsFaulted
 //
-//	tests: walrus_skin
-//	behaviour: walrus skeleton with no skull is faulted
+//	tests: walrusSkullOf, walrusPosedFrames, walrusSkeleton
+//	behaviour: a walrus skeleton with no skull is faulted and cannot be posed, and the whole one is not
 //	ft:id=manufacture.walrus_skin.walrus_skeleton_with_no_skull_is_faulted
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusSkeletonWithNoSkullIsFaulted(t *testing.T) {
 	empty := &walrusBones{tree: skeleton.New(),
 		forms: map[string]skeleton.BoneForm{}}
@@ -340,14 +340,14 @@ func TestWalrusSkeletonWithNoSkullIsFaulted(t *testing.T) {
 
 // TestWalrusFollicleOffTheHideIsRefused
 //
-//	tests: walrus_skin
-//	behaviour: walrus follicle off the hide is refused
+//	tests: walrusRig.walrusVibrissae, defaultWalrusRig
+//	behaviour: walrus whiskers with no hide under them are refused
 //	ft:id=manufacture.walrus_skin.walrus_follicle_off_the_hide_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusFollicleOffTheHideIsRefused(t *testing.T) {
 	outside := func(maths.Vec) float64 { return 1 }
 	still := func(p maths.Vec) maths.Vec { return p }
@@ -359,14 +359,14 @@ func TestWalrusFollicleOffTheHideIsRefused(t *testing.T) {
 
 // TestWalrusEyesAndNostrilsLieOnTheOutline
 //
-//	tests: walrus_skin
-//	behaviour: walrus eyes and nostrils lie on the outline
+//	tests: walrusRig.walrusEyeOn, defaultWalrusRig, walrusOutline.distance, walrusRig.walrusNostrilOn
+//	behaviour: both walrus eyes and nostrils lie within 3 mm of the outline
 //	ft:id=manufacture.walrus_skin.walrus_eyes_and_nostrils_lie_on_the_outline
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusEyesAndNostrilsLieOnTheOutline(t *testing.T) {
 	const near = .003
 	outline := testWalrusOutline(t)
@@ -384,14 +384,14 @@ func TestWalrusEyesAndNostrilsLieOnTheOutline(t *testing.T) {
 
 // TestWalrusFaceOffTheOutlineIsRefused
 //
-//	tests: walrus_skin
-//	behaviour: walrus face off the outline is refused
+//	tests: walrusOutlineOf, walrusRig.walrusFaceOf, walrusRig.walrusLids, walrusRig.walrusField
+//	behaviour: an outline with no head refuses the walrus's face, lids and field
 //	ft:id=manufacture.walrus_skin.walrus_face_off_the_outline_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusFaceOffTheOutlineIsRefused(t *testing.T) {
 	// An outline that ends behind the head has no flank beside the eyes.
 	short, err := walrusOutlineOf(walrusSections(walrusStations, 0))
@@ -411,14 +411,14 @@ func TestWalrusFaceOffTheOutlineIsRefused(t *testing.T) {
 
 // TestWalrusVibrissaeInRows
 //
-//	tests: walrus_skin
-//	behaviour: walrus vibrissae in rows
+//	tests: WalrusStudy, walrusPartIndex
+//	behaviour: each side of the walrus's muzzle has at least 200 whole whisker strands
 //	ft:id=manufacture.walrus_skin.walrus_vibrissae_in_rows
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusVibrissaeInRows(t *testing.T) {
 	parts := testRestWalrusStudy(t)
 	for side := 0; side < 2; side++ {
@@ -433,14 +433,14 @@ func TestWalrusVibrissaeInRows(t *testing.T) {
 
 // TestWalrusTuskStandsInItsSocket
 //
-//	tests: walrus_skin
-//	behaviour: walrus tusk stands in its socket
+//	tests: WalrusStudy, walrusCanine.at
+//	behaviour: where each walrus tusk leaves the jaw it is within 6 cm of the hide
 //	ft:id=manufacture.walrus_skin.walrus_tusk_stands_in_its_socket
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusTuskStandsInItsSocket(t *testing.T) {
 	parts := testRestWalrusStudy(t)
 	hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
@@ -461,14 +461,14 @@ func TestWalrusTuskStandsInItsSocket(t *testing.T) {
 
 // TestWalrusFollicleLattice
 //
-//	tests: walrus_skin
-//	behaviour: walrus follicle lattice
+//	tests: walrusFollicle, walrusSkullFrame.at, walrusRig.walrusFollicleDistance, defaultWalrusRig
+//	behaviour: a whisker follicle lies on the pad's lattice, and a point 5 mm off it does not count
 //	ft:id=manufacture.walrus_skin.walrus_follicle_lattice
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusFollicleLattice(t *testing.T) {
 	drop, across := walrusFollicle(3, 7, -1)
 	on := walrusFrame.at(1, across, drop)
@@ -483,14 +483,14 @@ func TestWalrusFollicleLattice(t *testing.T) {
 
 // TestWalrusWhiskersAreTheSourcedCount
 //
-//	tests: walrus_skin
-//	behaviour: walrus whiskers are the sourced count
+//	tests: walrusRig.walrusVibrissae
+//	behaviour: the walrus has 400 to 700 follicle sites in 13 to 15 rows
 //	ft:id=manufacture.walrus_skin.walrus_whiskers_are_the_sourced_count
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusWhiskersAreTheSourcedCount(t *testing.T) {
 	if sites := 2 * walrusFollicleRows * walrusFollicleColumns; sites < 400 || sites > 700 {
 		t.Fatalf("%d follicle sites, outside 400 to 700", sites)
@@ -502,17 +502,22 @@ func TestWalrusWhiskersAreTheSourcedCount(t *testing.T) {
 
 // TestWalrusPadShowsBetweenWhiskers
 //
-//	tests: walrus_skin
-//	behaviour: walrus pad shows between whiskers
+//	tests: walrusRig.walrusVibrissae, walrusAddStrand
+//	behaviour: walrus bristles cover no more than half the step between follicle columns
 //	ft:id=manufacture.walrus_skin.walrus_pad_shows_between_whiskers
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusPadShowsBetweenWhiskers(t *testing.T) {
 	// A bristle 3 mm thick on a lattice about a centimetre apart covers
 	// well under half the pad.
+	points, _ := walrusAddStrand(nil, nil, maths.Vec{}, maths.V(1, 0, 0), .1, func(at maths.Vec) maths.Vec { return at })
+	root := points[len(points)-2]
+	if radius := points[0].Sub(root).Len(); math.Abs(radius-walrusStrandRadius) > 1e-12 {
+		t.Fatalf("root radius %g, want %g", radius, walrusStrandRadius)
+	}
 	covered := 2 * walrusStrandRadius / walrusFollicleColumnStep
 	if covered > .5 {
 		t.Fatalf("bristles cover %.2f of a row", covered)
@@ -521,14 +526,14 @@ func TestWalrusPadShowsBetweenWhiskers(t *testing.T) {
 
 // TestWalrusHideColoursAreReflectances
 //
-//	tests: walrus_skin
-//	behaviour: walrus hide colours are reflectances
+//	tests: walrusHideTexture.At
+//	behaviour: the walrus hide's colour channels lie between 0 and 1 everywhere sampled
 //	ft:id=manufacture.walrus_skin.walrus_hide_colours_are_reflectances
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusHideColoursAreReflectances(t *testing.T) {
 	texture := walrusHideTexture{}
 	for x := -1.8; x < 1.8; x += .07 {
@@ -547,14 +552,14 @@ func TestWalrusHideColoursAreReflectances(t *testing.T) {
 
 // TestWalrusHideDiffersByRegion
 //
-//	tests: walrus_skin
-//	behaviour: walrus hide differs by region
+//	tests: walrusHideTexture.At
+//	behaviour: the walrus's belly is redder and paler than its back, and its flipper darker
 //	ft:id=manufacture.walrus_skin.walrus_hide_differs_by_region
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusHideDiffersByRegion(t *testing.T) {
 	texture := walrusHideTexture{}
 	back, belly := texture.At(maths.V(-.3, .38, 0)), texture.At(maths.V(-.3, -.40, 0))
@@ -569,14 +574,14 @@ func TestWalrusHideDiffersByRegion(t *testing.T) {
 
 // TestWalrusIvoryPaleAtTheTip
 //
-//	tests: walrus_skin
-//	behaviour: walrus ivory pale at the tip
+//	tests: walrusIvoryTexture.At
+//	behaviour: walrus ivory is bluer, so paler, at the tip than at the root
 //	ft:id=manufacture.walrus_skin.walrus_ivory_pale_at_the_tip
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusIvoryPaleAtTheTip(t *testing.T) {
 	root, tip := walrusIvoryTexture{}.At(maths.V(1.6, .16, .1)), walrusIvoryTexture{}.At(maths.V(1.6, -.3, .1))
 	if tip.B <= root.B {

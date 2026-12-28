@@ -24,14 +24,14 @@ func orcaTestSkeleton(test *testing.T) *skeleton.Skeleton {
 
 // TestTheOrcasColumnHasItsRegions
 //
-//	tests: orca_clean_05_bones
-//	behaviour: the orcas column has its regions
+//	tests: orcaVertebraOf
+//	behaviour: the orca has 7 neck, 10 thoracic, 12 lumbar and 24 tail vertebrae, 53 in all
 //	ft:id=manufacture.orca_clean_05_bones.the_orcas_column_has_its_regions
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheOrcasColumnHasItsRegions(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	want := map[string]int{"C": 7, "T": 10, "L": 12, "Ca": 24}
@@ -59,14 +59,14 @@ func TestTheOrcasColumnHasItsRegions(test *testing.T) {
 
 // TestTheOrcaHasTenRibsASideAndFiveReachTheSternum
 //
-//	tests: orca_clean_05_bones
-//	behaviour: the orca has ten ribs a side and five reach the sternum
+//	tests: orcaModel.orcaSkeleton
+//	behaviour: the orca has ten ribs a side, and only the first five have a sternal part
 //	ft:id=manufacture.orca_clean_05_bones.the_orca_has_ten_ribs_a_side_and_five_reach_the_sternum
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheOrcaHasTenRibsASideAndFiveReachTheSternum(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	for _, side := range orcaSides {
@@ -87,14 +87,14 @@ func TestTheOrcaHasTenRibsASideAndFiveReachTheSternum(test *testing.T) {
 
 // TestTheFlipperIsAHandOfTheSpecimensDigits
 //
-//	tests: orca_clean_05_bones
-//	behaviour: the flipper is a hand of the specimens digits
+//	tests: orcaModel.orcaSkeleton
+//	behaviour: each flipper has arm bones and five digits of 1, 4, 3, 2 and 1 phalanges
 //	ft:id=manufacture.orca_clean_05_bones.the_flipper_is_a_hand_of_the_specimens_digits
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheFlipperIsAHandOfTheSpecimensDigits(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	phalanges := []int{1, 4, 3, 2, 1}
@@ -118,14 +118,14 @@ func TestTheFlipperIsAHandOfTheSpecimensDigits(test *testing.T) {
 // It reads the bone's own thickness, not the drawn form's sizes, which
 // for the skull, jaws, ribs and blades differ.
 //
-//	tests: orca_clean_05_bones
-//	behaviour: every bone lies inside the skin
+//	tests: orcaModel.orcaSkeleton, orcaModel.orcaField
+//	behaviour: every orca bone, with its thickness, lies inside the skin at both ends and the middle
 //	ft:id=manufacture.orca_clean_05_bones.every_bone_lies_inside_the_skin
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEveryBoneLiesInsideTheSkin(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	for i := 0; i < bones.Len(); i++ {
@@ -144,14 +144,14 @@ func TestEveryBoneLiesInsideTheSkin(test *testing.T) {
 
 // TestTheSkeletonIsTheSameEachSide
 //
-//	tests: orca_clean_05_bones
-//	behaviour: the skeleton is the same each side
+//	tests: orcaMirror
+//	behaviour: every orca bone has a mirror whose head is opposite it across the midline
 //	ft:id=manufacture.orca_clean_05_bones.the_skeleton_is_the_same_each_side
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheSkeletonIsTheSameEachSide(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	for i := 0; i < bones.Len(); i++ {
@@ -170,14 +170,14 @@ func TestTheSkeletonIsTheSameEachSide(test *testing.T) {
 
 // TestEachHalfOfEachJawHasTwelveTeeth
 //
-//	tests: orca_clean_05_bones
-//	behaviour: each half of each jaw has twelve teeth
+//	tests: orcaModel.orcaSkeleton
+//	behaviour: each side of each orca jaw has twelve teeth
 //	ft:id=manufacture.orca_clean_05_bones.each_half_of_each_jaw_has_twelve_teeth
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEachHalfOfEachJawHasTwelveTeeth(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	for _, side := range orcaSides {
@@ -192,14 +192,14 @@ func TestEachHalfOfEachJawHasTwelveTeeth(test *testing.T) {
 
 // TestTheSkullRibsAndJawsHaveForms
 //
-//	tests: orca_clean_05_bones
-//	behaviour: the skull ribs and jaws have forms
+//	tests: orcaModel.orcaForms
+//	behaviour: the orca's skull, jaws, ribs, blade and spine bones have drawn forms, the ribs as arcs
 //	ft:id=manufacture.orca_clean_05_bones.the_skull_ribs_and_jaws_have_forms
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheSkullRibsAndJawsHaveForms(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	forms := orcaForms(bones)
@@ -217,14 +217,14 @@ func TestTheSkullRibsAndJawsHaveForms(test *testing.T) {
 
 // TestTheDrawnSkeletonIsAMesh
 //
-//	tests: orca_clean_05_bones
-//	behaviour: the drawn skeleton is a mesh
+//	tests: orcaModel.orcaBones
+//	behaviour: the orca's skeleton is drawn as one part without error
 //	ft:id=manufacture.orca_clean_05_bones.the_drawn_skeleton_is_a_mesh
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheDrawnSkeletonIsAMesh(test *testing.T) {
 	parts, err := orcaBones(maths.Local())
 	if err != nil {
@@ -239,14 +239,14 @@ func TestTheDrawnSkeletonIsAMesh(test *testing.T) {
 
 // TestTheTeethAreNotRods
 //
-//	tests: orca_clean_05_bones
-//	behaviour: the teeth are not rods
+//	tests: orcaModel.orcaSkeleton, orcaModel.orcaForms
+//	behaviour: the orca's first right upper tooth bone is given no drawn form
 //	ft:id=manufacture.orca_clean_05_bones.the_teeth_are_not_rods
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheTeethAreNotRods(test *testing.T) {
 	forms := orcaForms(orcaTestSkeleton(test))
 	if forms["right-upper-tooth-1"] != nil {
@@ -270,14 +270,14 @@ func orcaMirrorName(name string) string {
 
 // TestThereIsNoBoneInTheDorsalFinOrTheFlukes
 //
-//	tests: orca_clean_05_bones
-//	behaviour: there is no bone in the dorsal fin or the flukes
+//	tests: orcaTrunkTable.at
+//	behaviour: no orca bone end stands above the back or out into a fluke
 //	ft:id=manufacture.orca_clean_05_bones.there_is_no_bone_in_the_dorsal_fin_or_the_flukes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestThereIsNoBoneInTheDorsalFinOrTheFlukes(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	for i := 0; i < bones.Len(); i++ {
@@ -297,14 +297,14 @@ func TestThereIsNoBoneInTheDorsalFinOrTheFlukes(test *testing.T) {
 
 // TestThereIsNoHindLimb
 //
-//	tests: orca_clean_05_bones
-//	behaviour: there is no hind limb
+//	tests: orcaModel.orcaSkeleton
+//	behaviour: the orca has no leg bones, only two pelvic vestiges jointed to nothing
 //	ft:id=manufacture.orca_clean_05_bones.there_is_no_hind_limb
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestThereIsNoHindLimb(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	for _, name := range []string{"femur", "tibia", "fibula", "tarsal"} {
@@ -325,14 +325,14 @@ func TestThereIsNoHindLimb(test *testing.T) {
 
 // TestTheSkullIsNotPartOfTheColumn
 //
-//	tests: orca_clean_05_bones
-//	behaviour: the skull is not part of the column
+//	tests: orcaVertebraOf
+//	behaviour: the first neck vertebra hangs from the cranium, which is not counted as a vertebra
 //	ft:id=manufacture.orca_clean_05_bones.the_skull_is_not_part_of_the_column
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheSkullIsNotPartOfTheColumn(test *testing.T) {
 	bones := orcaTestSkeleton(test)
 	atlas, hasAtlas := bones.Find("C1")

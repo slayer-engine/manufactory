@@ -159,6 +159,8 @@ type light struct {
 	// relative light, and power only a stand-in.
 	luminance float64
 	part      signal
+	// level, if there is one, is how many times itself it is through time.
+	level *vehicleLevel
 }
 
 // signal is a light's part in a programme that a set of lights keeps
@@ -325,9 +327,12 @@ const (
 // one. it is the shape of emit's pulse.
 //
 // a light with a part in a programme is that share of what it would
-// otherwise be.
+// otherwise be, and one that follows a level is that many times it.
 func (made light) share(at time.Duration) float64 {
 	lit := made.part.share(at)
+	if made.level != nil {
+		lit *= made.level.At(at)
+	}
 	if !made.flicker.made() {
 		return lit
 	}

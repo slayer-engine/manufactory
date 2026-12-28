@@ -42,6 +42,11 @@ const (
 	lunarSides = 8    // defined: the descent stage is an eight-sided prism
 	lunarLegs  = 4    // defined: it stands on four legs
 	lunarSheen = 0.35 // picked: a foil blanket is a wrinkled mirror; how wide its highlight spreads
+
+	lunarKnee        = 0.55 // picked: the braces meet the leg this share of the way up it
+	lunarBraceSpread = 0.7  // picked: each brace starts this far to the side of its leg
+	lunarBraceShare  = 0.6  // picked: a brace's radius as a share of the leg's
+	lunarCollar      = 0.12 // picked: half the length of the fitting the braces meet at
 )
 
 var lunarRead, lunarError = readLunar(lunarModuleRaw)
@@ -130,6 +135,27 @@ func (size lunarSizes) extent() maths.Box {
 		maths.V(out, size.Overall, out), spaceZero)
 }
 
+// braceLeg adds a leg's two secondary struts, from the foot of the
+// descent stage's face, either side of the leg, to a fitting part way up
+// the primary strut. The flown gear braced its primary strut so; its
+// deployment links and probes are left out.
+func (size lunarSizes) braceLeg(assembly *instrumentAssembly,
+	out, ankle, top maths.Vec,
+) {
+	leg := top.Sub(ankle)
+	knee := ankle.Add(leg.Scale(lunarKnee))
+	collar := leg.Unit().Scale(lunarCollar)
+	assembly.rod(knee.Sub(collar), knee.Add(collar),
+		size.Gear.Strut*jointGirth, lunarGear)
+	side := out.Cross(maths.Up)
+	face := out.Scale(size.Descent.Across * spaceHalf).Add(
+		maths.Up.Scale(size.stands() + size.Gear.Strut))
+	for _, way := range []float64{-spaceOne, spaceOne} {
+		assembly.rod(face.Add(side.Scale(way*lunarBraceSpread)), knee,
+			size.Gear.Strut*lunarBraceShare, lunarGear)
+	}
+}
+
 // eightSided is an eight-sided prism standing on its own zero: so wide
 // across its flats along x, so deep across them along z, and so high,
 // with a flat toward each of the four ways a leg goes.
@@ -189,9 +215,11 @@ func (row lunarModule) madeAt(from seed, detail string) (good, error) {
 			size.Gear.Pad*spaceHalf, lunarGear)
 		top := out.Scale(size.Descent.Across * spaceHalf).Add(
 			maths.Up.Scale(deck))
-		assembly.rod(pad.Add(maths.Up.Scale(size.Gear.PadThick)), top,
-			size.Gear.Strut, lunarGear)
+		ankle := pad.Add(maths.Up.Scale(size.Gear.PadThick))
+		assembly.rod(ankle, top, size.Gear.Strut, lunarGear)
+		size.braceLeg(assembly, out, ankle, top)
 	}
+	assembly.roundOff()
 	object, err := assembly.finish(size.extent())
 	if err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one

@@ -10,14 +10,14 @@ import (
 // TestCheckPhaseBounds takes the phases a scene may give and refuses the
 // ones that are not numbers or lie past the bound.
 //
-//	tests: phase
-//	behaviour: check phase bounds
+//	tests: CheckPhase
+//	behaviour: squid phases up to the maximum either way pass, and NaN, infinity or twice that are refused
 //	ft:id=manufacture.phase.check_phase_bounds
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestCheckPhaseBounds(t *testing.T) {
 	for _, phase := range []float64{0, -1.5, 3.14, maxPhase, -maxPhase} {
 		if err := CheckPhase(phase); err != nil {
@@ -36,14 +36,14 @@ func TestCheckPhaseBounds(t *testing.T) {
 // nil book and a book without the species both refuse, and neither makes a
 // thing.
 //
-//	tests: phase
-//	behaviour: book build refuses what it does not hold
+//	tests: Book.Build
+//	behaviour: a nil squid book and an unknown species are refused with no parts
 //	ft:id=manufacture.phase.book_build_refuses_what_it_does_not_hold
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestBookBuildRefusesWhatItDoesNotHold(t *testing.T) {
 	var none *Book
 	if parts, err := none.Build("humboldt-squid", 0); err == nil || parts != nil {

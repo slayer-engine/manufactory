@@ -9,14 +9,14 @@ import (
 
 // TestJetDisplayComponentsRecreateEachAssembly
 //
-//	tests: jet_display
-//	behaviour: jet display components recreate each assembly
+//	tests: JetDisplay, MakeWithComplexity, jetProfile.sections
+//	behaviour: a jet's sections add up to the whole engine, and exploding only spreads it along x
 //	ft:id=manufacture.jet_display.jet_display_components_recreate_each_assembly
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestJetDisplayComponentsRecreateEachAssembly(t *testing.T) {
 	draw := func(kind, component string) good {
 		t.Helper()

@@ -50,14 +50,14 @@ func referenceNativeKind(name string) (Kind, error) {
 
 // TestFormerPinnipedKindsAreNotRegistered
 //
-//	tests: pinniped_reference
-//	behaviour: former pinniped kinds are not registered
+//	tests: KindNamed
+//	behaviour: former pinniped kind names no longer resolve, though each has a reference replacement
 //	ft:id=manufacture.pinniped_reference.former_pinniped_kinds_are_not_registered
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFormerPinnipedKindsAreNotRegistered(t *testing.T) {
 	for _, name := range []string{
 		"bay-seal", "harbor-seal", "harbor-seal-dry", "harbor-seal-bones",

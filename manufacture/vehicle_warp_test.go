@@ -20,14 +20,14 @@ import (
 
 // TestWarpVehicleProfileStagesAndPassesScroogeAndSchema
 //
-//	tests: vehicle_warp
-//	behaviour: warp vehicle profile stages and passes scrooge and schema
+//	tests: ReadVehicleProfile, ExtentOf, VehicleWarpAssembly, VehicleMount, buildWarpSolid
+//	behaviour: the BNR32 quarter meets its schema, stages in bounds, passes scrooge and seats its lamp
 //	ft:id=manufacture.vehicle_warp.warp_vehicle_profile_stages_and_passes_scrooge_and_schema
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-12
 func TestWarpVehicleProfileStagesAndPassesScroogeAndSchema(t *testing.T) {
 	recipePath := filepath.Join("..", "doc", "examples", "bnr32-rear-quarter.yaml")
 	raw, err := os.ReadFile(recipePath)
@@ -119,14 +119,14 @@ func TestWarpVehicleProfileStagesAndPassesScroogeAndSchema(t *testing.T) {
 
 // TestWarpVehicleCoversSlotArraysDirectionsAndSweepOptions
 //
-//	tests: vehicle_warp
-//	behaviour: warp vehicle covers slot arrays directions and sweep options
+//	tests: ReadVehicleProfile, Make, VehicleWarpAssembly, AssessVehicleWarp
+//	behaviour: recipes using slots, open sweeps, rakes, unions and cuts build and give an assessment
 //	ft:id=manufacture.vehicle_warp.warp_vehicle_covers_slot_arrays_directions_and_sweep_options
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-12
 func TestWarpVehicleCoversSlotArraysDirectionsAndSweepOptions(t *testing.T) {
 	// Exercises 288-GTO-style slot-arrays (mirrored angled gills), outward/centered
 	// Coons directions, open-ended warp-sweep, twisted raked warp-profile, and
@@ -246,14 +246,14 @@ parts:
 
 // TestWarpVehicleRefusesInvalidWarpSpecsAndWheelOvershoot
 //
-//	tests: vehicle_warp
-//	behaviour: warp vehicle refuses invalid warp specs and wheel overshoot
+//	tests: ReadVehicleProfile
+//	behaviour: a too-deep wheel dish, unmatched panel corners or a too-steep rake are refused
 //	ft:id=manufacture.vehicle_warp.warp_vehicle_refuses_invalid_warp_specs_and_wheel_overshoot
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-12
 func TestWarpVehicleRefusesInvalidWarpSpecsAndWheelOvershoot(t *testing.T) {
 	badSpecs := []struct {
 		name string
@@ -319,14 +319,14 @@ parts:
 
 // TestVehicleAssemblyPromptsMatchSchema
 //
-//	tests: vehicle_warp
-//	behaviour: vehicle assembly prompts match schema
+//	tests: regexp.Regexp.FindAllStringSubmatch
+//	behaviour: every warp shape named in the assembly prompts is in the vehicle schema
 //	ft:id=manufacture.vehicle_warp.vehicle_assembly_prompts_match_schema
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-12
 func TestVehicleAssemblyPromptsMatchSchema(t *testing.T) {
 	promptPath := filepath.Join("..", "doc", "vehicle-assembly-prompts.md")
 	promptRaw, err := os.ReadFile(promptPath)

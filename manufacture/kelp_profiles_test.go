@@ -9,14 +9,14 @@ import (
 
 // Kelp books select a species, water and stand without a public kind alias.
 //
-//	tests: kelp_profiles
-//	behaviour: kelp profiles select checked variants
+//	tests: ReadKelpProfiles, KelpProfiles.NewGiantKelp, KelpProfiles.NewKelp
+//	behaviour: three kelp conditions are made, while unknown variants and bad books are refused
 //	ft:id=manufacture.kelp_profiles.kelp_profiles_select_checked_variants
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestKelpProfilesSelectCheckedVariants(t *testing.T) {
 	book, err := ReadKelpProfiles("kelp.yaml", kelpRaw)
 	if err != nil {
@@ -69,14 +69,14 @@ func TestKelpProfilesSelectCheckedVariants(t *testing.T) {
 
 // TestKelpRetiresPublicVariantsButPreservesClusterPopulation
 //
-//	tests: kelp_profiles
-//	behaviour: kelp retires public variants but preserves cluster population
+//	tests: KindNamed, scavengedModel
+//	behaviour: the eight old kelp names are not kinds but are still scavenged models
 //	ft:id=manufacture.kelp_profiles.kelp_retires_public_variants_but_preserves_cluster_population
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestKelpRetiresPublicVariantsButPreservesClusterPopulation(t *testing.T) {
 	for _, prefix := range []string{"giant-kelp", "kelp-forest"} {
 		for _, suffix := range []string{"", "-slack", "-moderate", "-surge"} {
@@ -93,14 +93,14 @@ func TestKelpRetiresPublicVariantsButPreservesClusterPopulation(t *testing.T) {
 
 // TestKelpProfilesRefuseNonfiniteWater
 //
-//	tests: kelp_profiles
-//	behaviour: kelp profiles refuse nonfinite water
+//	tests: ReadKelpProfiles
+//	behaviour: an infinite current or swell height is refused
 //	ft:id=manufacture.kelp_profiles.kelp_profiles_refuse_nonfinite_water
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestKelpProfilesRefuseNonfiniteWater(t *testing.T) {
 	for _, pair := range [][2]string{
 		{"current: 0.15", "current: .inf"},
@@ -118,14 +118,14 @@ func TestKelpProfilesRefuseNonfiniteWater(t *testing.T) {
 
 // TestKelpProfilesRefuseUngrowableFigures
 //
-//	tests: kelp_profiles
-//	behaviour: kelp profiles refuse ungrowable figures
+//	tests: ReadKelpProfiles
+//	behaviour: a zero spacing, length or depth, a bad variant count or a 12 drop is refused
 //	ft:id=manufacture.kelp_profiles.kelp_profiles_refuse_ungrowable_figures
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestKelpProfilesRefuseUngrowableFigures(t *testing.T) {
 	for _, pair := range [][2]string{
 		{"node-spacing: {least: 0.28", "node-spacing: {least: 0"},
@@ -150,14 +150,14 @@ func TestKelpProfilesRefuseUngrowableFigures(t *testing.T) {
 // A book owns its checked values, including the shared mesh kit, even if the
 // caller changes its source bytes or reads a different book later.
 //
-//	tests: kelp_profiles
-//	behaviour: kelp profiles freeze their source
+//	tests: ReadKelpProfiles, KelpProfiles.NewKelp, Make
+//	behaviour: a book keeps its plant when its bytes are wiped, and depth or blade width change it
 //	ft:id=manufacture.kelp_profiles.kelp_profiles_freeze_their_source
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestKelpProfilesFreezeTheirSource(t *testing.T) {
 	raw := bytes.Clone(kelpRaw)
 	first, err := ReadKelpProfiles("first.yaml", raw)

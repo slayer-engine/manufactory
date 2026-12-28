@@ -12,14 +12,14 @@ import (
 
 // TestMosasaurHeadHasRoomForTheMarginalDentition
 //
-//	tests: mosasaur_head
-//	behaviour: mosasaur head has room for the marginal dentition
+//	tests: skinBlend
+//	behaviour: the snout runs 1.10 m past the hinge, and the upper jaw is .32 m wide at its middle
 //	ft:id=manufacture.mosasaur_head.mosasaur_head_has_room_for_the_marginal_dentition
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurHeadHasRoomForTheMarginalDentition(t *testing.T) {
 	if span := skinSkullTip - skinHingeX; span < 1.10 {
 		t.Errorf("snout is %.3f m ahead of hinge, want at least 1.10 m", span)
@@ -31,14 +31,14 @@ func TestMosasaurHeadHasRoomForTheMarginalDentition(t *testing.T) {
 
 // TestMosasaurEyesAreSingleSurfacesBehindTheLids
 //
-//	tests: mosasaur_head
-//	behaviour: mosasaur eyes are single surfaces behind the lids
+//	tests: newSkinMaker, skinMaker.eyes
+//	behaviour: there is one textured eye surface per orbit, two in all
 //	ft:id=manufacture.mosasaur_head.mosasaur_eyes_are_single_surfaces_behind_the_lids
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurEyesAreSingleSurfacesBehindTheLids(t *testing.T) {
 	maker, err := newSkinMaker(MosasaurSkinPose{}, MosasaurSkinOptions{Skeleton: true})
 	if err != nil {
@@ -84,14 +84,14 @@ func TestMosasaurHeadOpenJawMovesAnteriorTip(t *testing.T) {
 
 // TestMosasaurHeadKeepsToothRowsClearThroughGape
 //
-//	tests: mosasaur_head
-//	behaviour: mosasaur head keeps tooth rows clear through gape
+//	tests: newSkinMaker, skinSolid.mesh, skinTeeth
+//	behaviour: from shut to 0.65 rad the hinge holds and opposing crowns overlap by 1 mm at most
 //	ft:id=manufacture.mosasaur_head.mosasaur_head_keeps_tooth_rows_clear_through_gape
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurHeadKeepsToothRowsClearThroughGape(t *testing.T) {
 	for _, gape := range []float64{0, .06, .12, .24, .40, .65} {
 		maker, err := newSkinMaker(MosasaurSkinPose{Gape: gape}, MosasaurSkinOptions{Skeleton: true})

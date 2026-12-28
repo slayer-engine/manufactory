@@ -38,8 +38,8 @@ import (
 	"github.com/slayer-engine/manufactory/cluster"
 	"github.com/slayer-engine/manufactory/cluster/scale"
 	reading "github.com/slayer-engine/manufactory/cluster/signal"
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 )
 
 // gaugeProfileTestSlop is how far two numbers may differ and be the

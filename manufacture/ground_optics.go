@@ -40,7 +40,25 @@ func (row groundObservatory) optics(assembly *instrumentAssembly,
 			thickness: aperture * groundValue("mirror-thickness")}
 	}
 	assembly.add(primary, pose, spaceMirror)
+	if !row.keck {
+		bore := rim - aperture*groundValue("rim-thickness")*spaceHalf
+		row.mirrorCell(assembly, pose, bore)
+	}
 	row.secondaryOn(assembly, pose, rim, length)
+}
+
+// mirrorCell is the closed back that carries a primary: it closes a
+// tube or a truss's lower rim, and takes in the tops of the cell rings.
+func (row groundObservatory) mirrorCell(assembly *instrumentAssembly,
+	pose maths.Subspace, bore float64,
+) {
+	beam := row.aperture * groundValue("cell-beam-radius")
+	bottom := -row.aperture*groundValue("mirror-thickness") -
+		beam*spaceHalf*groundValue("cell-depth")
+	top := beam * groundValue("cell-lip")
+	at := maths.NewSubspace(maths.YAxis.Scale(bottom),
+		maths.Identity, spaceOne).Within(pose)
+	assembly.add(groundDrum(bore, spaceZero, top-bottom), at, spaceStructure)
 }
 
 // truss joins its two closed rims with longitudinal members.

@@ -15,14 +15,14 @@ import (
 
 // TestHatzGargoyleStandsInAnActualRoofBerth
 //
-//	tests: hatz_gargoyle
-//	behaviour: hatz gargoyle stands in an actual roof berth
+//	tests: MakeWithComplexity
+//	behaviour: a superblock asked for hatz gargoyles stands stone ones above ground on its roofs
 //	ft:id=manufacture.hatz_gargoyle.hatz_gargoyle_stands_in_an_actual_roof_berth
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestHatzGargoyleStandsInAnActualRoofBerth(t *testing.T) {
 	ask := roofParcel
 	ask.Parts = map[string]float64{"hatz-gargoyle": 1}
@@ -45,14 +45,14 @@ func TestHatzGargoyleStandsInAnActualRoofBerth(t *testing.T) {
 
 // TestHatzGargoyleFitsAndTouchesBerthFloor
 //
-//	tests: hatz_gargoyle
-//	behaviour: hatz gargoyle fits and touches berth floor
+//	tests: superblockRow.partFor, good.Bounds
+//	behaviour: a roof gargoyle stays inside its berth with its base on the berth's floor
 //	ft:id=manufacture.hatz_gargoyle.hatz_gargoyle_fits_and_touches_berth_floor
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestHatzGargoyleFitsAndTouchesBerthFloor(t *testing.T) {
 	row := superblockRow{ask: SuperblockAsk{Parts: map[string]float64{"hatz-gargoyle": 1}}}
 	berth := cities.Volume{Low: [3]float64{10, 30, 20}, High: [3]float64{20, 35, 30}}
@@ -70,14 +70,14 @@ func TestHatzGargoyleFitsAndTouchesBerthFloor(t *testing.T) {
 
 // TestNativeRoofTrianglesRespectAllPlacements
 //
-//	tests: hatz_gargoyle
-//	behaviour: native roof triangles respect all placements
+//	tests: nativeTriangles
+//	behaviour: mesh and group corners land where placed, and a sphere or nil mesh is an error
 //	ft:id=manufacture.hatz_gargoyle.native_roof_triangles_respect_all_placements
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNativeRoofTrianglesRespectAllPlacements(t *testing.T) {
 	points := []maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}
 	faces := [][3]int{{0, 1, 2}}

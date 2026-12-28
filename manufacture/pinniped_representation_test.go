@@ -8,14 +8,14 @@ import (
 
 // TestPinnipedRepresentationValidatesOptions
 //
-//	tests: pinniped_representation
-//	behaviour: pinniped representation validates options
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.NewPinnipedRepresentation
+//	behaviour: only listed species, pose and representation combinations are accepted, and a nil book is refused
 //	ft:id=manufacture.pinniped_representation.pinniped_representation_validates_options
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedRepresentationValidatesOptions(t *testing.T) {
 	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
 	if err != nil {

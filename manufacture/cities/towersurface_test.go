@@ -76,14 +76,14 @@ var wallParts = map[Skin][]string{skinGranite: {"pier", "apron"},
 
 // TestNoTowerSkinButMirrorIsSmootherThanARowHousesBrick
 //
-//	tests: towersurface
-//	behaviour: no tower skin but mirror is smoother than a row houses brick
+//	tests: Tower.Design, brick.At
+//	behaviour: each listed wall skin varies over its surface at least as much as row house brick
 //	ft:id=manufacture.towersurface.no_tower_skin_but_mirror_is_smoother_than_a_row_houses_brick
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNoTowerSkinButMirrorIsSmootherThanARowHousesBrick(t *testing.T) {
 	least := variation(rowHouseCladding(t))
 	for skin, names := range wallParts {
@@ -96,14 +96,14 @@ func TestNoTowerSkinButMirrorIsSmootherThanARowHousesBrick(t *testing.T) {
 
 // TestOnlyTheMirrorIsLeftSmoothAndItsMetalIsSeamed
 //
-//	tests: towersurface
-//	behaviour: only the mirror is left smooth and its metal is seamed
+//	tests: NewTower, Tower.Design
+//	behaviour: on a mirror tower the mullion caps are textured and the glass panels are not
 //	ft:id=manufacture.towersurface.only_the_mirror_is_left_smooth_and_its_metal_is_seamed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestOnlyTheMirrorIsLeftSmoothAndItsMetalIsSeamed(t *testing.T) {
 	pins := plainPins(skinMirror)
 	drawn := drawnTower(t, towerOf(t, 3, 0, pins), "demo", 0)
@@ -121,14 +121,14 @@ func TestOnlyTheMirrorIsLeftSmoothAndItsMetalIsSeamed(t *testing.T) {
 
 // TestStoneHasJointsAGrainAndAReliefAndConcreteHasBoardsAndPatches
 //
-//	tests: towersurface
-//	behaviour: stone has joints a grain and a relief and concrete has boards and patches
+//	tests: NewTower, Tower.Design
+//	behaviour: granite and concrete piers carry a surface multiplied by grain, with a sloped relief
 //	ft:id=manufacture.towersurface.stone_has_joints_a_grain_and_a_relief_and_concrete_has_boards_and_patches
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestStoneHasJointsAGrainAndAReliefAndConcreteHasBoardsAndPatches(
 	t *testing.T) {
 	granite := plainPins(skinGranite)
@@ -151,14 +151,14 @@ func TestStoneHasJointsAGrainAndAReliefAndConcreteHasBoardsAndPatches(
 
 // TestEverySurfaceFadesToItsAverageWhenFarOffAndIsItselfUpClose
 //
-//	tests: towersurface
-//	behaviour: every surface fades to its average when far off and is itself up close
+//	tests: texture.Sample
+//	behaviour: ashlar and coursed boards seen from far off have a red between 0.1 and 0.5
 //	ft:id=manufacture.towersurface.every_surface_fades_to_its_average_when_far_off_and_is_itself_up_close
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEverySurfaceFadesToItsAverageWhenFarOffAndIsItselfUpClose(
 	t *testing.T) {
 	look := ashlar{brick{Brick: maths.Grey(0.5), Mortar: maths.Grey(0.1),
@@ -180,14 +180,14 @@ func TestEverySurfaceFadesToItsAverageWhenFarOffAndIsItselfUpClose(
 
 // TestAProductMultipliesItsSurfaceByItsGrain
 //
-//	tests: towersurface
-//	behaviour: a product multiplies its surface by its grain
+//	tests: product.At, product.Within
+//	behaviour: a surface times a half-grey grain gives half its colour, both at a point and over an area
 //	ft:id=manufacture.towersurface.a_product_multiplies_its_surface_by_its_grain
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAProductMultipliesItsSurfaceByItsGrain(t *testing.T) {
 	product := product{Surface: uniform{Colour: maths.RGB(0.8, 0.4, 0.2)},
 		Grain: uniform{Colour: maths.Grey(0.5)}}
@@ -202,14 +202,14 @@ func TestAProductMultipliesItsSurfaceByItsGrain(t *testing.T) {
 
 // TestCyberSurfacesAreGrimedAndWetAndOthersAreNot
 //
-//	tests: towersurface
-//	behaviour: cyber surfaces are grimed and wet and others are not
+//	tests: NewTower, Tower.Design
+//	behaviour: cyber concrete piers are wet-glossy with grime over them, and plain ones are not wet
 //	ft:id=manufacture.towersurface.cyber_surfaces_are_grimed_and_wet_and_others_are_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestCyberSurfacesAreGrimedAndWetAndOthersAreNot(t *testing.T) {
 	plain := plainPins(skinConcrete)
 	cyber := plainPins(skinConcrete)

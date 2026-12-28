@@ -11,14 +11,14 @@ import (
 
 // TestOneClosedNativeSurfaceAndRangeRefusals
 //
-//	tests: torso
-//	behaviour: one closed native surface and range refusals
+//	tests: Adult, Torso.skinMesh, Torso.Landmarks, Torso.Surface
+//	behaviour: the torso is one closed skin with 7 landmarks, and bad sampling or sizes are refused
 //	ft:id=manufacture.torso.one_closed_native_surface_and_range_refusals
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestOneClosedNativeSurfaceAndRangeRefusals(t *testing.T) {
 	s := Adult()
 	if _, err := s.skinMesh(1, nil, nil, nil); err == nil {
@@ -50,14 +50,14 @@ func TestOneClosedNativeSurfaceAndRangeRefusals(t *testing.T) {
 
 // TestLandmarksAndMovementOnSameRestSurface
 //
-//	tests: torso
-//	behaviour: landmarks and movement on same rest surface
+//	tests: Adult, Torso.landmarks, sectionAt, Torso.sample
+//	behaviour: load, arm, projection and turning move the skin while its rest points and far side hold
 //	ft:id=manufacture.torso.landmarks_and_movement_on_same_rest_surface
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestLandmarksAndMovementOnSameRestSurface(t *testing.T) {
 	s := Adult()
 	x, y := s.landmarks(s.Left)
@@ -103,14 +103,14 @@ func TestLandmarksAndMovementOnSameRestSurface(t *testing.T) {
 
 // TestSkinSeparatesPigmentAndRelief
 //
-//	tests: torso
-//	behaviour: skin separates pigment and relief
+//	tests: Adult, Torso.Optics, skin.At
+//	behaviour: the areola is darker and smoother than skin above it, and more melanin darkens skin
 //	ft:id=manufacture.torso.skin_separates_pigment_and_relief
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestSkinSeparatesPigmentAndRelief(t *testing.T) {
 	s := Adult()
 	p := maths.V(.081, 1.176, .091)
@@ -135,14 +135,14 @@ func TestSkinSeparatesPigmentAndRelief(t *testing.T) {
 
 // TestUndertonesPreserveLocalLuminanceAcrossPigmentRange
 //
-//	tests: torso
-//	behaviour: undertones preserve local luminance across pigment range
+//	tests: Adult, Torso.Optics, Torso.Check
+//	behaviour: undertones change skin colour but not luminance, which falls as melanin rises
 //	ft:id=manufacture.torso.undertones_preserve_local_luminance_across_pigment_range
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestUndertonesPreserveLocalLuminanceAcrossPigmentRange(t *testing.T) {
 	s := Adult()
 	points := []maths.Vec{maths.V(.08, 1.177, .09), maths.V(.16, 1.337, .03), maths.V(.15, 1.27, .03), maths.V(.03, 1.03, .08)}
@@ -173,14 +173,14 @@ func TestUndertonesPreserveLocalLuminanceAcrossPigmentRange(t *testing.T) {
 
 // TestAreolarReliefUsesLocalGeometryAndFadesOffPatch
 //
-//	tests: torso
-//	behaviour: areolar relief uses local geometry and fades off patch
+//	tests: areolarRelief, Torso.sample
+//	behaviour: the papilla stands 3 mm above its surround, and the relief fades at the patch edge
 //	ft:id=manufacture.torso.areolar_relief_uses_local_geometry_and_fades_off_patch
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestAreolarReliefUsesLocalGeometryAndFadesOffPatch(t *testing.T) {
 	centre, _ := areolarRelief(0, 0, 1)
 	edge, _ := areolarRelief(.38, 0, 1)

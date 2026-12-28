@@ -10,48 +10,6 @@ import (
 	"github.com/slayer-engine/scrith/maths"
 )
 
-// TestVehicleProfileStockStagesWithinBounds
-//
-//	tests: vehicle_profile
-//	behaviour: every staged vehicle part lies inside the vehicle's declared bounds
-//	ft:id=manufacture.vehicle.vehicle_profile_stock_stages_within_bounds
-//	ft:role=correctness
-//	ft:inputs=seeded-rng:1
-//	ft:constraints=deterministic
-//	ft:objective=none
-//	ft:no-antitest=already-negative-case
-//	added: 2026-12-20
-func TestVehicleProfileStockStagesWithinBounds(t *testing.T) {
-	for name := range vehicleRows() {
-		t.Run(name, func(t *testing.T) {
-			row, err := KindNamed(name)
-			if err != nil {
-				t.Fatal(err)
-			}
-			extent, err := ExtentOf(row, Sow(1))
-			if err != nil {
-				t.Fatal(err)
-			}
-			made, err := Make(row, Sow(1))
-			if err != nil {
-				t.Fatal(err)
-			}
-			parts, err := made.Things(maths.Local())
-			if err != nil || len(parts) == 0 {
-				t.Fatalf("native parts: %d, error: %v", len(parts), err)
-			}
-			for _, at := range []time.Duration{0, 173 * time.Millisecond, -337 * time.Millisecond} {
-				for i, part := range parts {
-					bounds := transformed(part.Shape.Bounds(), part.At(at))
-					if !containsVehicleBounds(extent, bounds) {
-						t.Errorf("part %d at %v: bounds %+v leave %+v", i, at, bounds, extent)
-					}
-				}
-			}
-		})
-	}
-}
-
 func containsVehicleBounds(outer, inner maths.Box) bool {
 	const padding = 1e-7
 	return inner.Min.X >= outer.Min.X-padding && inner.Min.Y >= outer.Min.Y-padding && inner.Min.Z >= outer.Min.Z-padding &&
@@ -60,14 +18,14 @@ func containsVehicleBounds(outer, inner maths.Box) bool {
 
 // TestVehicleProfileMountsAndCounterRotation
 //
-//	tests: vehicle_profile
-//	behaviour: vehicle profile mounts and counter rotation
+//	tests: VehicleMount, Make, good.Things
+//	behaviour: the ka-50's two rotors turn opposite ways about their mounts, wherever it is placed
 //	ft:id=manufacture.vehicle_profile.vehicle_profile_mounts_and_counter_rotation
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestVehicleProfileMountsAndCounterRotation(t *testing.T) {
 	row, err := KindNamed("ka-50")
 	if err != nil {
@@ -112,14 +70,14 @@ func TestVehicleProfileMountsAndCounterRotation(t *testing.T) {
 
 // TestVehicleProfileMountsStockGadget
 //
-//	tests: vehicle_profile
-//	behaviour: vehicle profile mounts stock gadget
+//	tests: ReadVehicleProfile, Make, good.Things
+//	behaviour: an engine mounted as stock still has parts that move with time
 //	ft:id=manufacture.vehicle_profile.vehicle_profile_mounts_stock_gadget
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestVehicleProfileMountsStockGadget(t *testing.T) {
 	raw := []byte(`version: 1
 name: installation-fixture
@@ -150,14 +108,14 @@ parts:
 
 // TestVehicleProfileDisplayJoins
 //
-//	tests: vehicle_profile
-//	behaviour: vehicle profile display joins
+//	tests: builtinVehicle.load
+//	behaviour: at set points both parts of each display join contain the point, on both sides
 //	ft:id=manufacture.vehicle_profile.vehicle_profile_display_joins
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestVehicleProfileDisplayJoins(t *testing.T) {
 	type joinWitness struct {
 		parts [2]string

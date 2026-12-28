@@ -41,14 +41,14 @@ func TestNativeMaturityCountsDistinctLooksSeparately(t *testing.T) {
 
 // TestNativeFaceCountUsesStoredGroupGeometry
 //
-//	tests: native_accounting
-//	behaviour: native face count uses stored group geometry
+//	tests: good.faces
+//	behaviour: a mesh group placed three times counts its shared face once, giving 2 with a lone mesh
 //	ft:id=manufacture.native_accounting.native_face_count_uses_stored_group_geometry
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNativeFaceCountUsesStoredGroupGeometry(t *testing.T) {
 	triangle, err := mesh.New([]maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}, [][3]int{{0, 1, 2}}, nil, false)
 	if err != nil {
@@ -79,14 +79,14 @@ func TestNativeFaceCountUsesStoredGroupGeometry(t *testing.T) {
 
 // TestNativeBoundsWithoutExtentFollowLocalAndParentPlacement
 //
-//	tests: native_accounting
-//	behaviour: native bounds without extent follow local and parent placement
+//	tests: good.Bounds, good.placed, gather
+//	behaviour: bounds follow each piece's placement and the parent's, and placing leaves the original unmoved
 //	ft:id=manufacture.native_accounting.native_bounds_without_extent_follow_local_and_parent_placement
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNativeBoundsWithoutExtentFollowLocalAndParentPlacement(t *testing.T) {
 	near := maths.NewSubspace(maths.V(2, 0, 0), maths.Identity, 1)
 	far := maths.NewSubspace(maths.V(-2, 1, 0), maths.Identity, 2)
@@ -123,14 +123,14 @@ func TestNativeBoundsWithoutExtentFollowLocalAndParentPlacement(t *testing.T) {
 
 // TestNativeUnboundedShapeRemainsConservativelyUnbounded
 //
-//	tests: native_accounting
-//	behaviour: native unbounded shape remains conservatively unbounded
+//	tests: good.Bounds
+//	behaviour: an object holding a tilted infinite plane is bounded by everywhere
 //	ft:id=manufacture.native_accounting.native_unbounded_shape_remains_conservatively_unbounded
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNativeUnboundedShapeRemainsConservativelyUnbounded(t *testing.T) {
 	tilted := maths.NewSubspace(maths.V(1, 2, 3), maths.About(maths.XAxis, .4), 1)
 	made := good{native: []thing.Thing{{Shape: shape.Plane{}, Motion: thing.Still(tilted)}}}

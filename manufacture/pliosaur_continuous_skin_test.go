@@ -12,14 +12,14 @@ import (
 
 // TestPliosaurContinuousSkin
 //
-//	tests: pliosaur_continuous_skin
-//	behaviour: pliosaur continuous skin
+//	tests: PliosaurContinuousSkin
+//	behaviour: the pliosaur skin is one closed connected mesh that moves in a stroke and returns after a cycle
 //	ft:id=manufacture.pliosaur_continuous_skin.pliosaur_continuous_skin
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPliosaurContinuousSkin(t *testing.T) {
 	a, e := PliosaurContinuousSkin(0)
 	if e != nil {
@@ -113,14 +113,14 @@ func TestPliosaurContinuousSkin(t *testing.T) {
 
 // TestPliosaurContinuousSkinWorstEdge
 //
-//	tests: pliosaur_continuous_skin
-//	behaviour: pliosaur continuous skin worst edge
+//	tests: PliosaurContinuousSkin
+//	behaviour: the pliosaur skin builds at rest and a quarter stroke, and its worst edge stretch is logged
 //	ft:id=manufacture.pliosaur_continuous_skin.pliosaur_continuous_skin_worst_edge
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPliosaurContinuousSkinWorstEdge(t *testing.T) {
 	a, e := PliosaurContinuousSkin(0)
 	if e != nil {
@@ -149,14 +149,14 @@ func TestPliosaurContinuousSkinWorstEdge(t *testing.T) {
 
 // TestPliosaurContinuousSkinAttachmentsAndSeam
 //
-//	tests: pliosaur_continuous_skin
-//	behaviour: pliosaur continuous skin attachments and seam
+//	tests: PliosaurContinuousSkin
+//	behaviour: sixteen pliosaur teeth do not move at a quarter stroke, and the old seam region has edges
 //	ft:id=manufacture.pliosaur_continuous_skin.pliosaur_continuous_skin_attachments_and_seam
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPliosaurContinuousSkinAttachmentsAndSeam(t *testing.T) {
 	a, e := PliosaurContinuousSkin(0)
 	if e != nil {
@@ -206,14 +206,14 @@ func TestPliosaurContinuousSkinAttachmentsAndSeam(t *testing.T) {
 
 // TestPliosaurContinuousSkinBoundsAndFourPaddles
 //
-//	tests: pliosaur_continuous_skin
-//	behaviour: pliosaur continuous skin bounds and four paddles
+//	tests: PliosaurContinuousSkin
+//	behaviour: all four paddle regions of the pliosaur skin move at least 5 cm in a quarter stroke
 //	ft:id=manufacture.pliosaur_continuous_skin.pliosaur_continuous_skin_bounds_and_four_paddles
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPliosaurContinuousSkinBoundsAndFourPaddles(t *testing.T) {
 	a, e := PliosaurContinuousSkin(0)
 	if e != nil {

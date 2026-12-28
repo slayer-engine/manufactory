@@ -21,14 +21,14 @@ func sealRigOnBonesForTest(t *testing.T) *SealRig {
 
 // TestEveryMassSitsOnABoneOnEachOfItsSides
 //
-//	tests: harbor_seal_bound
-//	behaviour: every mass sits on a bone on each of its sides
+//	tests: newSealBody
+//	behaviour: each of the seal's masses is placed once, or twice if it is mirrored
 //	ft:id=manufacture.harbor_seal_bound.every_mass_sits_on_a_bone_on_each_of_its_sides
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEveryMassSitsOnABoneOnEachOfItsSides(t *testing.T) {
 	body, err := newSealBody(sealBonesForTest(t))
 	if err != nil {
@@ -48,14 +48,14 @@ func TestEveryMassSitsOnABoneOnEachOfItsSides(t *testing.T) {
 
 // TestAMassOnABoneThatIsNotHereIsRefused
 //
-//	tests: harbor_seal_bound
-//	behaviour: a mass on a bone that is not here is refused
+//	tests: newSealBody
+//	behaviour: a seal body on a skeleton with no bones is refused
 //	ft:id=manufacture.harbor_seal_bound.a_mass_on_a_bone_that_is_not_here_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAMassOnABoneThatIsNotHereIsRefused(t *testing.T) {
 	bones := &sealBones{bones: skeleton.New()}
 	if _, err := newSealBody(bones); err == nil {
@@ -65,14 +65,14 @@ func TestAMassOnABoneThatIsNotHereIsRefused(t *testing.T) {
 
 // TestARayLeavesAUnitBallAtOne
 //
-//	tests: harbor_seal_bound
-//	behaviour: a ray leaves a unit ball at one
+//	tests: sealExit
+//	behaviour: a ray from the centre of a unit ball leaves it at distance 1
 //	ft:id=manufacture.harbor_seal_bound.a_ray_leaves_a_unit_ball_at_one
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestARayLeavesAUnitBallAtOne(t *testing.T) {
 	out, through := sealExit(maths.Vec{}, maths.V(1, 0, 0), maths.Vec{},
 		maths.V(1, 1, 1))
@@ -83,14 +83,14 @@ func TestARayLeavesAUnitBallAtOne(t *testing.T) {
 
 // TestARayPastABallMissesIt
 //
-//	tests: harbor_seal_bound
-//	behaviour: a ray past a ball misses it
+//	tests: sealExit
+//	behaviour: a ray passing three radii off a ball, or leading away from it, does not go through
 //	ft:id=manufacture.harbor_seal_bound.a_ray_past_a_ball_misses_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestARayPastABallMissesIt(t *testing.T) {
 	_, through := sealExit(maths.Vec{}, maths.V(1, 0, 0), maths.V(0, 3, 0),
 		maths.V(1, 1, 1))
@@ -106,14 +106,14 @@ func TestARayPastABallMissesIt(t *testing.T) {
 
 // TestBlubberIsThickOnTheTrunkAndGoneAtTheNose
 //
-//	tests: harbor_seal_bound
-//	behaviour: blubber is thick on the trunk and gone at the nose
+//	tests: sealBlubber
+//	behaviour: seal blubber is full on the trunk, thinner on the head and nothing at the nose tip
 //	ft:id=manufacture.harbor_seal_bound.blubber_is_thick_on_the_trunk_and_gone_at_the_nose
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestBlubberIsThickOnTheTrunkAndGoneAtTheNose(t *testing.T) {
 	if math.Abs(sealBlubber(0)-sealTrunkBlubber) > 1e-9 {
 		t.Fatalf("trunk blubber %v", sealBlubber(0))
@@ -125,14 +125,14 @@ func TestBlubberIsThickOnTheTrunkAndGoneAtTheNose(t *testing.T) {
 
 // TestARigOnBonesRestsWhereItWasBuilt
 //
-//	tests: harbor_seal_bound
-//	behaviour: a rig on bones rests where it was built
+//	tests: SealRig.posed
+//	behaviour: a seal rig on bones, unposed, leaves every vertex where it was built
 //	ft:id=manufacture.harbor_seal_bound.a_rig_on_bones_rests_where_it_was_built
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestARigOnBonesRestsWhereItWasBuilt(t *testing.T) {
 	rig := sealRigOnBonesForTest(t)
 	points := rig.posed(SealRigPose{})
@@ -146,14 +146,14 @@ func TestARigOnBonesRestsWhereItWasBuilt(t *testing.T) {
 
 // TestEveryRigPoseStaysWithinTheBonesJoints
 //
-//	tests: harbor_seal_bound
-//	behaviour: every rig pose stays within the bones joints
+//	tests: sealBound.turns
+//	behaviour: the rig's two extreme poses turn no bone joint past its range
 //	ft:id=manufacture.harbor_seal_bound.every_rig_pose_stays_within_the_bones_joints
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEveryRigPoseStaysWithinTheBonesJoints(t *testing.T) {
 	rig := sealRigOnBonesForTest(t)
 	for _, sign := range [...]float64{-1, 1} {
@@ -168,14 +168,14 @@ func TestEveryRigPoseStaysWithinTheBonesJoints(t *testing.T) {
 
 // TestTheMuzzleRisesWithTheNod
 //
-//	tests: harbor_seal_bound
-//	behaviour: the muzzle rises with the nod
+//	tests: SealRig.HeadPoint
+//	behaviour: a positive head pitch raises the muzzle and a negative one lowers it
 //	ft:id=manufacture.harbor_seal_bound.the_muzzle_rises_with_the_nod
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheMuzzleRisesWithTheNod(t *testing.T) {
 	rig := sealRigOnBonesForTest(t)
 	muzzle := maths.V(.80, .05, 0)
@@ -188,14 +188,14 @@ func TestTheMuzzleRisesWithTheNod(t *testing.T) {
 
 // TestAHindFlipperFeathersAndTheForeStaysPut
 //
-//	tests: harbor_seal_bound
-//	behaviour: a hind flipper feathers and the fore stays put
+//	tests: SealRig.posed
+//	behaviour: turning a hind flipper moves its tip at least 1 cm and leaves the nose still
 //	ft:id=manufacture.harbor_seal_bound.a_hind_flipper_feathers_and_the_fore_stays_put
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAHindFlipperFeathersAndTheForeStaysPut(t *testing.T) {
 	rig := sealRigOnBonesForTest(t)
 	still := rig.posed(SealRigPose{})
@@ -217,14 +217,14 @@ func TestAHindFlipperFeathersAndTheForeStaysPut(t *testing.T) {
 
 // TestABadRigPoseOnBonesGivesNoNumbers
 //
-//	tests: harbor_seal_bound
-//	behaviour: a bad rig pose on bones gives no numbers
+//	tests: SealRig.HeadPoint, SealRig.Skin
+//	behaviour: a head pitch of 5 gives a NaN head point and no skin
 //	ft:id=manufacture.harbor_seal_bound.a_bad_rig_pose_on_bones_gives_no_numbers
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestABadRigPoseOnBonesGivesNoNumbers(t *testing.T) {
 	rig := sealRigOnBonesForTest(t)
 	point := rig.HeadPoint(SealRigPose{HeadPitch: 5}, maths.V(.8, .05, 0))
@@ -238,14 +238,14 @@ func TestABadRigPoseOnBonesGivesNoNumbers(t *testing.T) {
 
 // TestTheWhiskerRowsHoldTheArraysCountInItsGrid
 //
-//	tests: harbor_seal_bound
-//	behaviour: the whisker rows hold the arrays count in its grid
+//	tests: SealRig.whiskers
+//	behaviour: the whisker rows each fit the columns and add up to the seal's mystacial count
 //	ft:id=manufacture.harbor_seal_bound.the_whisker_rows_hold_the_arrays_count_in_its_grid
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheWhiskerRowsHoldTheArraysCountInItsGrid(t *testing.T) {
 	total := 0
 	for row, count := range sealWhiskersInRow {
@@ -262,14 +262,14 @@ func TestTheWhiskerRowsHoldTheArraysCountInItsGrid(t *testing.T) {
 
 // TestAMarkIsASpotARingOrABlotchByItsShare
 //
-//	tests: harbor_seal_bound
-//	behaviour: a mark is a spot a ring or a blotch by its share
+//	tests: sealMarkKind
+//	behaviour: a coat mark's share picks ring at 0, blotch just past the ring share and spot at 0.9
 //	ft:id=manufacture.harbor_seal_bound.a_mark_is_a_spot_a_ring_or_a_blotch_by_its_share
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAMarkIsASpotARingOrABlotchByItsShare(t *testing.T) {
 	cases := map[float64]int{0: sealMarkRing,
 		sealRingShare + sealBlotchShare/2: sealMarkBlotch, .9: sealMarkSpot}
@@ -282,14 +282,14 @@ func TestAMarkIsASpotARingOrABlotchByItsShare(t *testing.T) {
 
 // TestTheCoatHasMarksOnTheBackAndBlendsThemFromFar
 //
-//	tests: harbor_seal_bound
-//	behaviour: the coat has marks on the back and blends them from far
+//	tests: sealMarks
+//	behaviour: the seal's back is marked in places up close and is an even shade from far
 //	ft:id=manufacture.harbor_seal_bound.the_coat_has_marks_on_the_back_and_blends_them_from_far
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheCoatHasMarksOnTheBackAndBlendsThemFromFar(t *testing.T) {
 	const seed = 407
 	marked := 0
@@ -310,14 +310,14 @@ func TestTheCoatHasMarksOnTheBackAndBlendsThemFromFar(t *testing.T) {
 
 // TestTheCoatsMarksRepeatForASeed
 //
-//	tests: harbor_seal_bound
-//	behaviour: the coats marks repeat for a seed
+//	tests: sealMarks
+//	behaviour: one seed gives the same coat mark at the same point twice
 //	ft:id=manufacture.harbor_seal_bound.the_coats_marks_repeat_for_a_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheCoatsMarksRepeatForASeed(t *testing.T) {
 	point := maths.V(.1, .15, .07)
 	first, _ := sealMarks(9, point, 0)

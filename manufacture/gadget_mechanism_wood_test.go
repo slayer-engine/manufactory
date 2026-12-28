@@ -28,14 +28,14 @@ var floorBoard = mechanismSolid{Kind: "box", Finish: "oiled-oak",
 // darker and warmer than unfinished, as the paper found. The anti-test:
 // the old picked Oak swatch is not unfinished oak's measured colour.
 //
-//	tests: gadget_mechanism_wood
-//	behaviour: wood finishes match their cited colours
+//	tests: oak.sawn
+//	behaviour: three oaks wear their cited Lab colours, and oiled is darker and warmer than bare
 //	ft:id=manufacture.gadget_mechanism_wood.wood_finishes_match_their_cited_colours
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestWoodFinishesMatchTheirCitedColours(t *testing.T) {
 	cited := map[string][3]float64{
 		"oak":         {63.3, 8.03, 23.42},
@@ -79,14 +79,14 @@ func lightNear(a, b maths.Light) bool {
 // from the same seed. The hall's floor, made, is boards of many tones,
 // the same twice. The anti-test: weathered oak, with no spread, is one.
 //
-//	tests: gadget_mechanism_wood
-//	behaviour: boards vary within their spread by seed
+//	tests: oak.board, sow, oak.colour
+//	behaviour: boards vary within the paper's spread by seed, and weathered oak has one tone
 //	ft:id=manufacture.gadget_mechanism_wood.boards_vary_within_their_spread_by_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestBoardsVaryWithinTheirSpreadBySeed(t *testing.T) {
 	oiled := oaks["oiled-oak"]
 	var sum, squares float64
@@ -164,14 +164,14 @@ func hallFloorTones(t *testing.T) int {
 // unfinished oak, a share of Schlick's mirror, mirrors less at a glance
 // and more face on.
 //
-//	tests: gadget_mechanism_wood
-//	behaviour: oiled floor mirrors more at a glance
+//	tests: oak.sawn, oak.board
+//	behaviour: oiled oak reads 2.85 gloss, mirroring more than bare at a glance and less face on
 //	ft:id=manufacture.gadget_mechanism_wood.oiled_floor_mirrors_more_at_a_glance
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestOiledFloorMirrorsMoreAtAGlance(t *testing.T) {
 	oiled := oaks["oiled-oak"].board(sow(1), 0).sawn(floorBoard)
 	glance, facing := math.Cos(85*maths.Degree), 1.0

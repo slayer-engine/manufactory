@@ -1,0 +1,6 @@
+says: a chain for glasses in plain cream pearls, all one size, with a gold ring and clasp at each end
+chain:
+  long: 880
+  pearl: {wide: 6.4, colour: [0.82, 0.70, 0.53], gloss: 1, satin: 0.29, lustre: [0.175, 0.138, 0.110]}
+  ring: {metal: gold, colour: [0.50, 0.34, 0.10], gloss: 0.92, satin: 0.14}
+  clasp: {metal: gold, colour: [0.50, 0.34, 0.10], gloss: 0.92, satin: 0.14}

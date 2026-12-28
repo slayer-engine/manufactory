@@ -1,0 +1,20 @@
+says: washed linen, crisp, slubbed and cool, that creases where it bends
+source: all picked; the weight is a common one for a summer dress, recalled
+weight: 0.180
+thickness: 0.00045
+give: [0.008, 0.012]
+pull: [700, 600]
+shear: 45
+bend: [1.6e-5, 1.3e-5]
+starch: 2
+breaks: 0.35
+face:
+  weave: plain
+  colour: [0.30, 0.33, 0.30]
+  back: [0.38, 0.41, 0.37]
+  pitch: 0.0006
+  depth: 0.28
+  slub: 0.8
+  worn: 0
+  sheen: 0
+  satin: 0.95

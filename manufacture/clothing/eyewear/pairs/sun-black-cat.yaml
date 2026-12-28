@@ -1,0 +1,15 @@
+says: a thick glossy black cat's eye, rounded, with large lenses in smoke that is lighter below
+lens: {wide: 56, high: 46, bridge: 17, base: 125, index: 1.53}
+outline: [[-0.02, 0.90], [0.46, 0.99], [0.86, 0.94], [1.0, 0.52], [0.93, -0.12], [0.66, -0.72], [0.14, -1.0], [-0.46, -0.90], [-0.85, -0.46], [-1.0, 0.10], [-0.90, 0.58], [-0.50, 0.81]]
+rim: {top: 6.6, outer: 6.0, bottom: 5.0, nose: 4.6, deep: 5.6}
+tip: {at: 40, more: 5.0, over: 26}
+bridge: {high: 8, thick: 7.0, arch: 1.8}
+round: 1.8
+hinge: 15
+wrap: 340
+tilt: 8
+temple: {long: 142, high: 9.5, end: 6.0, thick: 4.2}
+made:
+  front: {colour: [0.006, 0.006, 0.0065]}
+  hinge: {metal: gold}
+tint: {through: [0.060, 0.062, 0.066], fade: 0.38, coat: [0.030, 0.032, 0.036]}

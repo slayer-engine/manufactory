@@ -33,14 +33,14 @@ func stageLaserLines() map[string][]ray {
 
 // TestStageKindsAreCatalogued
 //
-//	tests: stagelights
-//	behaviour: stage kinds are catalogued
+//	tests: stageRows, KindNamed
+//	behaviour: every stage row is a registered kind
 //	ft:id=manufacture.stagelights.stage_kinds_are_catalogued
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestStageKindsAreCatalogued(t *testing.T) {
 	for name := range stageRows() {
 		if _, err := KindNamed(name); err != nil {
@@ -51,14 +51,14 @@ func TestStageKindsAreCatalogued(t *testing.T) {
 
 // TestStageLaserLinesAndOpening
 //
-//	tests: stagelights
-//	behaviour: stage laser lines and opening
+//	tests: Make, laserRow, inScene
+//	behaviour: each laser has one light per line, at its wavelength, with a diffraction cone and hard edge
 //	ft:id=manufacture.stagelights.stage_laser_lines_and_opening
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestStageLaserLinesAndOpening(t *testing.T) {
 	bore := laserRow(nil).bore
 	for name, lines := range stageLaserLines() {
@@ -96,14 +96,14 @@ func TestStageLaserLinesAndOpening(t *testing.T) {
 
 // TestStageLaserSharesOnePower
 //
-//	tests: stagelights
-//	behaviour: stage laser shares one power
+//	tests: KindNamed, Make, laserRow
+//	behaviour: a laser's lines split a total power within the row's range by their shares
 //	ft:id=manufacture.stagelights.stage_laser_shares_one_power
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestStageLaserSharesOnePower(t *testing.T) {
 	for _, name := range []string{"laser-magenta", "laser-white"} {
 		kind, err := KindNamed(name)
@@ -136,14 +136,14 @@ func TestStageLaserSharesOnePower(t *testing.T) {
 
 // TestStageLasersShineFromOneMouth
 //
-//	tests: stagelights
-//	behaviour: stage lasers shine from one mouth
+//	tests: KindNamed, Make, laserRow
+//	behaviour: the white laser's lines leave one point one way, tipped up no more than its most lift
 //	ft:id=manufacture.stagelights.stage_lasers_shine_from_one_mouth
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestStageLasersShineFromOneMouth(t *testing.T) {
 	kind, err := KindNamed("laser-white")
 	if err != nil {
@@ -169,14 +169,14 @@ func TestStageLasersShineFromOneMouth(t *testing.T) {
 
 // TestStrobeIsAColdWideCone
 //
-//	tests: stagelights
-//	behaviour: strobe is a cold wide cone
+//	tests: Make, strobeRow
+//	behaviour: the strobe is one light at its row's heat and soft edge, with a half angle in range
 //	ft:id=manufacture.stagelights.strobe_is_a_cold_wide_cone
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestStrobeIsAColdWideCone(t *testing.T) {
 	kind, err := KindNamed("strobe")
 	if err != nil {
@@ -209,14 +209,14 @@ func TestStrobeIsAColdWideCone(t *testing.T) {
 
 // TestStageLightsAreQuickOnly
 //
-//	tests: stagelights
-//	behaviour: stage lights are quick only
+//	tests: stageRows, KindNamed, MakeWithComplexity
+//	behaviour: stage lights are made at quick and refused at hull, clumps and demo
 //	ft:id=manufacture.stagelights.stage_lights_are_quick_only
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestStageLightsAreQuickOnly(t *testing.T) {
 	for name := range stageRows() {
 		kind, err := KindNamed(name)

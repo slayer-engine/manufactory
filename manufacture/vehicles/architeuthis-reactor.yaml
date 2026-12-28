@@ -1,0 +1,88 @@
+version: 1
+name: architeuthis-reactor
+pictures: architeuthis
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The reactor room: three decks high, 8.4 m long. y is up from the lower deck's
+# boards, and the hull's own middle runs along y = 1.79. The stone is a lump of
+# ore from Oklo in Gabon, where one ran by itself two thousand million years
+# ago. Ore of our own time is too poor to: hers does it anyway.
+lamps:
+  - {name: stone, at: [0,-1.75,0], tint: [0.012,0.20,1.0], strength: 4.6, beyond: 1.05}
+  - {name: lamp-fore, at: [2.6,2.35,-3.55], kelvin: 2300, strength: 3.0, beyond: 0.12}
+  - {name: lamp-fore-port, at: [-2.6,2.35,-3.55], kelvin: 2300, strength: 3.0, beyond: 0.12}
+  - {name: lamp-aft, at: [2.6,2.35,3.55], kelvin: 2300, strength: 3.0, beyond: 0.12}
+  - {name: chair-lamp, at: [-3.55,1.95,1.25], aim: [0.25,-1,0], arc: 110, soft: 30, kelvin: 2300, strength: 3.2, beyond: 0.12}
+parts:
+  # the hull, from inside: plates between ring frames, painted long ago
+  - {name: hull/skin, shape: turned, finish: rubber, colour: [0.22,0.25,0.21], at: [0,1.79,0], turn-deg: [90,0,0], outline: [[5.20,-4.2],[5.14,-1.4],[5.04,1.4],[4.90,4.2],[4.98,4.2],[5.12,1.4],[5.22,-1.4],[5.28,-4.2]], worn: {wear: 0.45, seed: 61, plates: true}}
+  - {name: hull/frame-1, shape: turned, finish: rubber, colour: [0.17,0.19,0.16], at: [0,1.79,-3.6], turn-deg: [90,0,0], outline: [[5.222,-0.035],[5.052,-0.035],[5.052,-0.075],[5.027,-0.075],[5.027,0.075],[5.052,0.075],[5.052,0.035],[5.222,0.035]], worn: {wear: 0.4, seed: 71}}
+  - {name: hull/frame-1-rivets, shape: stud, finish: rubber, colour: [0.17,0.19,0.16], radius: 0.021, at: [5.027,1.79,-3.55], turn-deg: [0,-90,0], around: {count: 90, axis: z, centre: [0,1.79,0]}}
+  - {name: hull/frame-2, shape: turned, finish: rubber, colour: [0.17,0.19,0.16], at: [0,1.79,-2.4], turn-deg: [90,0,0], outline: [[5.182,-0.035],[5.012,-0.035],[5.012,-0.075],[4.987,-0.075],[4.987,0.075],[5.012,0.075],[5.012,0.035],[5.182,0.035]], worn: {wear: 0.4, seed: 72}}
+  - {name: hull/frame-2-rivets, shape: stud, finish: rubber, colour: [0.17,0.19,0.16], radius: 0.021, at: [4.987,1.79,-2.35], turn-deg: [0,-90,0], around: {count: 90, axis: z, centre: [0,1.79,0]}}
+  - {name: hull/frame-3, shape: turned, finish: rubber, colour: [0.17,0.19,0.16], at: [0,1.79,-1.2], turn-deg: [90,0,0], outline: [[5.141,-0.035],[4.971,-0.035],[4.971,-0.075],[4.946,-0.075],[4.946,0.075],[4.971,0.075],[4.971,0.035],[5.141,0.035]], worn: {wear: 0.4, seed: 73}}
+  - {name: hull/frame-3-rivets, shape: stud, finish: rubber, colour: [0.17,0.19,0.16], radius: 0.021, at: [4.946,1.79,-1.15], turn-deg: [0,-90,0], around: {count: 90, axis: z, centre: [0,1.79,0]}}
+  - {name: hull/frame-4, shape: turned, finish: rubber, colour: [0.17,0.19,0.16], at: [0,1.79,0], turn-deg: [90,0,0], outline: [[5.100,-0.035],[4.93,-0.035],[4.93,-0.075],[4.905,-0.075],[4.905,0.075],[4.93,0.075],[4.93,0.035],[5.100,0.035]], worn: {wear: 0.4, seed: 74}}
+  - {name: hull/frame-4-rivets, shape: stud, finish: rubber, colour: [0.17,0.19,0.16], radius: 0.021, at: [4.905,1.79,0.05], turn-deg: [0,-90,0], around: {count: 90, axis: z, centre: [0,1.79,0]}}
+  - {name: hull/frame-5, shape: turned, finish: rubber, colour: [0.17,0.19,0.16], at: [0,1.79,1.2], turn-deg: [90,0,0], outline: [[5.059,-0.035],[4.889,-0.035],[4.889,-0.075],[4.864,-0.075],[4.864,0.075],[4.889,0.075],[4.889,0.035],[5.059,0.035]], worn: {wear: 0.4, seed: 75}}
+  - {name: hull/frame-5-rivets, shape: stud, finish: rubber, colour: [0.17,0.19,0.16], radius: 0.021, at: [4.864,1.79,1.25], turn-deg: [0,-90,0], around: {count: 90, axis: z, centre: [0,1.79,0]}}
+  - {name: hull/frame-6, shape: turned, finish: rubber, colour: [0.17,0.19,0.16], at: [0,1.79,2.4], turn-deg: [90,0,0], outline: [[5.018,-0.035],[4.848,-0.035],[4.848,-0.075],[4.823,-0.075],[4.823,0.075],[4.848,0.075],[4.848,0.035],[5.018,0.035]], worn: {wear: 0.4, seed: 76}}
+  - {name: hull/frame-6-rivets, shape: stud, finish: rubber, colour: [0.17,0.19,0.16], radius: 0.021, at: [4.823,1.79,2.45], turn-deg: [0,-90,0], around: {count: 90, axis: z, centre: [0,1.79,0]}}
+  - {name: hull/frame-7, shape: turned, finish: rubber, colour: [0.17,0.19,0.16], at: [0,1.79,3.6], turn-deg: [90,0,0], outline: [[4.978,-0.035],[4.808,-0.035],[4.808,-0.075],[4.783,-0.075],[4.783,0.075],[4.808,0.075],[4.808,0.035],[4.978,0.035]], worn: {wear: 0.4, seed: 77}}
+  - {name: hull/frame-7-rivets, shape: stud, finish: rubber, colour: [0.17,0.19,0.16], radius: 0.021, at: [4.783,1.79,3.65], turn-deg: [0,-90,0], around: {count: 90, axis: z, centre: [0,1.79,0]}}
+  # the two bulkheads
+  - {name: bulkhead/fore, shape: turned, finish: rubber, colour: [0.22,0.25,0.21], at: [0,1.79,-4.25], turn-deg: [90,0,0], outline: [[0,-0.05],[5.3,-0.05],[5.3,0.05],[0,0.05]], worn: {wear: 0.45, seed: 81, plates: true}}
+  - {name: bulkhead/aft, shape: turned, finish: rubber, colour: [0.22,0.25,0.21], at: [0,1.79,4.25], turn-deg: [90,0,0], outline: [[0,-0.05],[5.0,-0.05],[5.0,0.05],[0,0.05]], worn: {wear: 0.45, seed: 82, plates: true}}
+  - {name: bulkhead/stiffener, shape: box, finish: rubber, colour: [0.17,0.19,0.16], at: [-3.6,1.79,4.12], size: [0.07,8.0,0.18], repeat: 7, step: [1.2,0,0], worn: {wear: 0.4, seed: 83}}
+  # the door aft, to the engines: dogged, dished, brass-rimmed
+  - {name: door/rim, shape: turned, finish: old-brass, at: [0,1.12,4.06], turn-deg: [-90,0,0], outline: [[1.02,0],[1.10,0],[1.12,0.02],[1.12,0.12],[1.08,0.16],[0.98,0.16],[0.94,0.12],[0.94,0]]}
+  - {name: door/dish, shape: turned, finish: gunmetal, at: [0,1.12,4.06], turn-deg: [-90,0,0], outline: [[0,0.02],[0.95,0.02],[0.95,0.08],[0.86,0.12],[0.60,0.17],[0.30,0.20],[0,0.21]]}
+  - {name: door/dogs, shape: limb, finish: old-brass, limb: [[0.80,1.12,3.90,0.022,0.030],[0.95,1.12,3.86,0.024,0.034],[1.08,1.12,3.90,0.020,0.040]], around: {count: 10, axis: z, centre: [0,1.12,0]}}
+  - {name: door/wheel, shape: turned, finish: polished-brass, at: [0,1.12,3.72], turn-deg: [-90,0,0], outline: [[0.27,0],[0.285,-0.012],[0.300,0],[0.302,0.014],[0.285,0.026],[0.268,0.014]]}
+  - {name: door/spokes, shape: beam, finish: polished-brass, radius: 0.010, points: [[0,1.12,3.73],[0.285,1.12,3.73]], around: {count: 6, axis: z, centre: [0,1.12,0]}}
+  - {name: door/hub, shape: turned, finish: polished-brass, at: [0,1.12,3.90], turn-deg: [-90,0,0], outline: [[0,0],[0.055,0],[0.050,0.12],[0.055,0.16],[0.045,0.21],[0,0.22]]}
+  # the deck, laid round the well
+  - {name: deck/port, shape: box, finish: sole, at: [-3.60,-0.03,0], size: [2.36,0.06,8.4], seed: 11}
+  - {name: deck/stbd, shape: box, finish: sole, at: [3.60,-0.03,0], size: [2.36,0.06,8.4], seed: 12}
+  - {name: deck/fore, shape: box, finish: sole, at: [0,-0.03,-3.30], size: [4.84,0.06,1.80], seed: 13}
+  - {name: deck/aft, shape: box, finish: sole, at: [0,-0.03,3.30], size: [4.84,0.06,1.80], seed: 14}
+  # a board along each side, where the hull is wider than the deck: a paw went in
+  - {name: deck/margin, shape: box, finish: varnish, at: [4.83,-0.018,-2.40], size: [0.110,0.040,3.600], mirror: true, seed: 15}
+  # the well: a bronze curb, and a tank lined with white tile gone old
+  - {name: well/curb, shape: turned, finish: old-brass, outline: [[2.12,-0.10],[2.12,0.05],[2.15,0.085],[2.30,0.085],[2.33,0.05],[2.36,0.018],[3.42,0.018],[3.46,-0.01],[3.46,-0.10]]}
+  - {name: well/curb-rivets, shape: stud, finish: old-brass, radius: 0.018, at: [2.44,0.017,0], turn-deg: [-90,0,0], around: {count: 60, axis: y}}
+  - {name: well/curb-rivets-out, shape: stud, finish: old-brass, radius: 0.018, at: [3.36,0.017,0], turn-deg: [-90,0,0], around: {count: 84, axis: y}}
+  - {name: well/tank, shape: turned, finish: rubber, colour: [0.30,0.36,0.38], outline: [[2.12,-0.05],[2.12,-3.05],[1.95,-3.30],[0,-3.40],[0,-3.50],[2.10,-3.42],[2.24,-3.10],[2.24,-0.05]]}
+  - {name: well/bands, shape: turned, finish: copper, outline: [[2.13,-0.62],[2.085,-0.62],[2.085,-0.56],[2.13,-0.56]], repeat: 5, step: [0,-0.55,0]}
+  - {name: well/water, shape: turned, finish: water, outline: [[0,-0.42],[2.118,-0.42],[2.118,-0.40],[0,-0.40]]}
+  # the stone in its cradle
+  - {name: stone/ore, shape: ore, finish: live, at: [0,-1.80,0], turn-deg: [0,25,0], size: [1.75,1.45,1.55], seed: 1972}
+  - {name: stone/cradle, shape: limb, finish: old-brass, limb: [[0.42,-3.36,0,0.075,0.055],[0.74,-3.05,0,0.060,0.050],[0.98,-2.55,0,0.050,0.045],[1.02,-2.05,0,0.042,0.038],[0.90,-1.66,0,0.034,0.030],[0.78,-1.52,0,0.026,0.020]], around: {count: 7, axis: y}}
+  - {name: stone/cradle-ring, shape: turned, finish: old-brass, outline: [[0.98,-2.60],[1.05,-2.60],[1.07,-2.56],[1.05,-2.52],[0.98,-2.52],[0.96,-2.56]]}
+  # the rail
+  - {name: rail/posts, shape: turned, finish: polished-brass, at: [2.62,0.018,0], outline: [[0,0],[0.050,0],[0.050,0.015],[0.022,0.035],[0.017,0.10],[0.017,0.46],[0.027,0.49],[0.027,0.53],[0.017,0.56],[0.017,0.90],[0.028,0.93],[0,0.95]], around: {count: 18, axis: y, from-deg: 12, to-deg: 348}}
+  # a low grille stands on the curb, at the water's edge, for whoever goes under
+  # the rail: rings with 35 mm between them, on small posts, under a bead
+  - {name: grille/ring, shape: turned, finish: old-brass, at: [0,0.1235,0], outline: [[2.2365,-0.0035],[2.2435,-0.0035],[2.2435,0.0035],[2.2365,0.0035]], repeat: 9, step: [0,0.0425,0]}
+  - {name: grille/post, shape: beam, finish: old-brass, radius: 0.008, points: [[2.240,0.080,0],[2.240,0.505,0]], around: {count: 24, axis: y}}
+  - {name: grille/bead, shape: turned, finish: polished-brass, at: [0,0.505,0], outline: [[2.226,0],[2.230,-0.010],[2.240,-0.014],[2.250,-0.010],[2.254,0],[2.250,0.010],[2.240,0.014],[2.230,0.010]]}
+  - {name: rail/lower, shape: turned, finish: polished-brass, outline: [[2.606,0.515],[2.62,0.529],[2.634,0.529],[2.634,0.515],[2.62,0.501]]}
+  - {name: rail/top, shape: turned, finish: varnish, outline: [[2.575,0.955],[2.590,0.940],[2.650,0.940],[2.665,0.955],[2.665,0.980],[2.645,1.000],[2.595,1.000],[2.575,0.980]]}
+  # the bell that takes the steam, and the pipes off it
+  - {name: bell/skirt, shape: turned, finish: copper, outline: [[2.36,2.95],[2.40,2.95],[2.42,2.99],[2.40,3.03],[2.36,3.10],[2.30,3.45],[2.10,3.90],[1.72,4.32],[1.24,4.62],[0.84,4.84],[0.62,5.12],[0.55,5.50],[0.55,6.90],[0.50,6.90],[0.50,5.50],[0.57,5.10],[0.80,4.79],[1.20,4.57],[1.69,4.27],[2.06,3.87],[2.26,3.43],[2.32,3.08]]}
+  - {name: bell/lip, shape: turned, finish: polished-brass, outline: [[2.37,2.90],[2.42,2.87],[2.47,2.90],[2.48,2.95],[2.47,3.00],[2.42,3.03],[2.37,3.00]]}
+  - {name: bell/lip-rivets, shape: stud, finish: polished-brass, radius: 0.019, at: [2.385,3.12,0], turn-deg: [0,90,0], around: {count: 72, axis: y}}
+  - {name: bell/collar, shape: turned, finish: polished-brass, outline: [[0.54,5.42],[0.66,5.42],[0.68,5.46],[0.68,5.60],[0.66,5.64],[0.54,5.64]]}
+  - {name: bell/pipes, shape: warp-sweep, finish: copper, radius: 0.135, knots: [{at: [0.50,5.85,0], tangent: [1.4,0.35,0]},{at: [2.35,5.35,0], tangent: [1.7,-1.0,0]},{at: [3.55,3.90,0], tangent: [0.4,-1.7,0]}], around: {count: 6, axis: y, centre: [0,0,0], from-deg: 30, to-deg: 330}}
+  # the damping rods, brass, let down through the bell
+  - {name: rods/rod, shape: turned, finish: polished-brass, at: [1.18,0,0], outline: [[0,-0.95],[0.030,-0.93],[0.034,-0.90],[0.034,2.10],[0.055,2.14],[0.055,2.30],[0.034,2.34],[0.018,2.40],[0.018,4.40],[0,4.41]], around: {count: 6, axis: y}}
+  - {name: rods/spider, shape: turned, finish: old-brass, outline: [[1.10,2.18],[1.26,2.18],[1.26,2.25],[1.10,2.25]]}
+  # caged lamps
+  - {name: lamps/fore, shape: turned, finish: lamp, at: [2.6,2.35,-3.55], outline: [[0,-0.10],[0.04,-0.09],[0.055,-0.04],[0.055,0.04],[0.04,0.08],[0,0.09]], mirror: true}
+  - {name: lamps/aft, shape: turned, finish: lamp, at: [2.6,2.35,3.55], outline: [[0,-0.10],[0.04,-0.09],[0.055,-0.04],[0.055,0.04],[0.04,0.08],[0,0.09]]}
+  # whoever sits with her
+  - {name: chair/seat, shape: cushion, finish: leather, at: [-3.55,0.30,1.35], turn-deg: [-90,0,0], size: [0.60,0.60,0.17], seed: 91, upholstery: {welt: 0.005, seats: 1, sat: 0.06, wear: 0.9}}
+  - {name: chair/back, shape: cushion, finish: leather, at: [-3.92,0.84,1.35], turn-deg: [0,90,0], size: [0.62,0.80,0.15], seed: 92, upholstery: {buttons: [4,5], welt: 0.005, wear: 0.8}}
+  - {name: chair/arm, shape: cushion, finish: leather, at: [-3.58,0.50,1.00], turn-deg: [-90,0,0], size: [0.66,0.13,0.13], repeat: 2, step: [0,0,0.70], seed: 93, upholstery: {welt: 0.004, wear: 1}}
+  - {name: chair/side, shape: box, finish: varnish, at: [-3.58,0.32,1.00], size: [0.68,0.38,0.05], repeat: 2, step: [0,0,0.70], seed: 94}
+  - {name: chair/foot, shape: turned, finish: varnish, at: [-3.30,0,1.03], outline: [[0,0],[0.018,0],[0.030,0.05],[0.036,0.13],[0,0.14]], repeat: 2, step: [0,0,0.64]}

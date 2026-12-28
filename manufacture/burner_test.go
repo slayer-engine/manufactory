@@ -24,13 +24,13 @@ func burnerFixture() BurnSpec {
 // TestBurnerPlacesVolumesAndItsOwnLight
 //
 //	tests: burner
-//	behaviour: burner places volumes and its own light
+//	behaviour: a placed burner gives a flame, its smoke and light, at the point asked for, up to 12 high
 //	ft:id=manufacture.burner.burner_places_volumes_and_its_own_light
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestBurnerPlacesVolumesAndItsOwnLight(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {
@@ -67,14 +67,14 @@ func TestBurnerPlacesVolumesAndItsOwnLight(t *testing.T) {
 
 // TestBurnerRejectsInvalidModelAndSamplingInputs
 //
-//	tests: burner
-//	behaviour: burner rejects invalid model and sampling inputs
+//	tests: Burn
+//	behaviour: a fire with a bad flame, smoke top, albedo or light cell count is refused
 //	ft:id=manufacture.burner.burner_rejects_invalid_model_and_sampling_inputs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestBurnerRejectsInvalidModelAndSamplingInputs(t *testing.T) {
 	for _, breakIt := range []func(*BurnSpec){
 		func(s *BurnSpec) { s.Flame.Radius = 0 },
@@ -99,13 +99,13 @@ func TestBurnerRejectsInvalidModelAndSamplingInputs(t *testing.T) {
 // TestBurnerCopiesSmokeAndCanOmitIt
 //
 //	tests: burner
-//	behaviour: burner copies smoke and can omit it
+//	behaviour: a burner keeps its own copy of the smoke, and without smoke is shorter with one volume
 //	ft:id=manufacture.burner.burner_copies_smoke_and_can_omit_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestBurnerCopiesSmokeAndCanOmitIt(t *testing.T) {
 	spec := burnerFixture()
 	made, err := Burn(spec)
@@ -135,13 +135,13 @@ func TestBurnerCopiesSmokeAndCanOmitIt(t *testing.T) {
 // TestBurnerRejectsInvalidPlacementOrExposure
 //
 //	tests: burner
-//	behaviour: burner rejects invalid placement or exposure
+//	behaviour: placing a fire at a bad scale or origin, or with no positive finite exposure, is refused
 //	ft:id=manufacture.burner.burner_rejects_invalid_placement_or_exposure
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestBurnerRejectsInvalidPlacementOrExposure(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {
@@ -165,13 +165,13 @@ func TestBurnerRejectsInvalidPlacementOrExposure(t *testing.T) {
 // TestBurnerTimeIsRepeatableAndMovesItsLight
 //
 //	tests: burner
-//	behaviour: burner time is repeatable and moves its light
+//	behaviour: one time gives the same fire lights, and 137 ms later their strength has changed
 //	ft:id=manufacture.burner.burner_time_is_repeatable_and_moves_its_light
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestBurnerTimeIsRepeatableAndMovesItsLight(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {
@@ -209,13 +209,13 @@ func TestBurnerTimeIsRepeatableAndMovesItsLight(t *testing.T) {
 // TestBurnerScalingPreservesThePhysicalSourceIntegral
 //
 //	tests: burner
-//	behaviour: burner scaling preserves the physical source integral
+//	behaviour: at twice the scale fire lights keep their places, double in size and shine eightfold
 //	ft:id=manufacture.burner.burner_scaling_preserves_the_physical_source_integral
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestBurnerScalingPreservesThePhysicalSourceIntegral(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {

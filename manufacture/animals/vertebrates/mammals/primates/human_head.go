@@ -61,7 +61,12 @@ func headPosition(chart maths.Vec) maths.Vec {
 
 // headVertex adds a head vertex with its skin chart and joint weights.
 func (model *humanMesh) headVertex(chart maths.Vec, weights jointWeights) int {
-	return model.add(humanVertex{point: headPosition(chart), chart: chart, weights: weights})
+	vertex := humanVertex{point: headPosition(chart), chart: chart, weights: weights}
+	if model.face != nil {
+		vertex.point = vertex.point.Add(model.face.moved(chart))
+		vertex.lid = model.face.holdAt(chart)
+	}
+	return model.add(vertex)
 }
 
 // head builds the head rings, facial openings and attachment to the neck.
@@ -102,7 +107,13 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 	model.headVertices.crown = crown
 	model.cap(grid[len(grid)-1], crown)
 	for i, side := range humanSides {
-		model.lashMargins[i] = side.orbit().lids(model, sockets[i].headRim(grid))
+		rim := sockets[i].headRim(grid)
+		if model.face != nil {
+			model.lashMargins[i], model.lidRings[i] =
+				side.orbit().livingLids(model, rim, model.face.lids)
+		} else {
+			model.lashMargins[i] = side.orbit().lids(model, rim)
+		}
 		side.naris(model, nares[i].headRim(grid))
 	}
 	if form := anatomy.spec.auricles; form != nil {
@@ -173,18 +184,28 @@ func (anatomy humanAnatomy) headPoint(angle, y float64) maths.Vec {
 
 // The lids sample this same facial wall as the surrounding head.
 func faceDepth(ring section, x, cosine float64) float64 {
-	depth := .5 * ((ring.front+ring.back)*cosine + ring.front - ring.back)
+	depth, face := faceWall(ring, x, cosine)
+	if !face {
+		return depth
+	}
+	return orbitalDepth(depth, x, ring.y)
+}
+
+// faceWall is the face before the eyes are set in it, and whether the place is
+// on the face at all.
+func faceWall(ring section, x, cosine float64) (depth float64, face bool) {
+	depth = .5 * ((ring.front+ring.back)*cosine + ring.front - ring.back)
 	y := ring.y
 	front := maths.Smooth(.16, .86, cosine)
 	front *= maths.Smooth(1.470, 1.492, y) * (1 - maths.Smooth(1.607, 1.636, y))
 	if front == 0 {
-		return depth
+		return depth, false
 	}
 	malar := .008 * bell((x-.044)/.024) * bell((y-1.544+.18*(x-.044))/.021)
 	buccal := .0032 * bell((x-.032)/.025) * bell((y-1.523)/.023)
 	temple := -.0035 * bell((x-.057)/.016) * bell((y-1.578)/.020)
 	depth += front * (malar + buccal + temple + orbitalRelief(x, y) + mouthRelief(x, y) + noseRelief(x, y))
-	return orbitalDepth(depth, x, y)
+	return depth, true
 }
 
 // pinnaRelief shapes the ear contour when the head surface supplies the pinna.

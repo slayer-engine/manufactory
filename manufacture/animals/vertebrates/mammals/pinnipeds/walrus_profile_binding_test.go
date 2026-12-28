@@ -10,14 +10,14 @@ import (
 
 // TestPinnipedProfilesDriveEachSkeleton
 //
-//	tests: walrus_profile_binding
-//	behaviour: pinniped profiles drive each skeleton
+//	tests: Read, Book.Get, newWalrusBones
+//	behaviour: the walrus profile gives 14 thoracics, 28 ribs, a left tusk and an ankle reach of 2.6
 //	ft:id=manufacture.walrus_profile_binding.pinniped_profiles_drive_each_skeleton
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedProfilesDriveEachSkeleton(t *testing.T) {
 	book, err := Read("pinnipeds.yaml", profileRaw)
 	if err != nil {
@@ -41,14 +41,14 @@ func TestPinnipedProfilesDriveEachSkeleton(t *testing.T) {
 
 // TestPinnipedWalrusUsesOneExternalRig
 //
-//	tests: walrus_profile_binding
-//	behaviour: pinniped walrus uses one external rig
+//	tests: Read, Book.Get, NewWalrus, walrusRig.skin
+//	behaviour: a walrus given 15 thoracics moves its skull, keeps its tusk on it and still skins
 //	ft:id=manufacture.walrus_profile_binding.pinniped_walrus_uses_one_external_rig
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedWalrusUsesOneExternalRig(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("thoracic: 14"), []byte("thoracic: 15"), 1)
 	raw = bytes.Replace(raw, []byte(`thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 14}`), []byte(`thoracic: {basis: picked}`), 1)
@@ -79,14 +79,14 @@ func TestPinnipedWalrusUsesOneExternalRig(t *testing.T) {
 
 // TestWalrusOutlineBooksKeepIndependentGeometry
 //
-//	tests: walrus_profile_binding
-//	behaviour: walrus outline books keep independent geometry
+//	tests: walrusRig.outline, walrusRig.walrusMasses, walrusVolumeField
+//	behaviour: a book with one wider station changes its walrus's volume field and not the first's
 //	ft:id=manufacture.walrus_profile_binding.walrus_outline_books_keep_independent_geometry
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWalrusOutlineBooksKeepIndependentGeometry(t *testing.T) {
 	changed := bytes.Replace(profileRaw, []byte("[1.30, .502, .915, -.080, 2.2]"), []byte("[1.30, .522, .915, -.080, 2.2]"), 1)
 	if bytes.Equal(changed, profileRaw) {
@@ -139,14 +139,14 @@ func TestWalrusOutlineBooksKeepIndependentGeometry(t *testing.T) {
 // A retained recipe must own the authored outline even when its caller
 // changes a returned profile, and separate recipes must not share the cache.
 //
-//	tests: walrus_profile_binding
-//	behaviour: walrus recipe retains independent outline snapshots
+//	tests: NewWalrus, walrusRig.outline, walrusRig.skin, walrusRig.walrusField
+//	behaviour: walrus recipes keep their own outlines when callers edit theirs, even sampled at once
 //	ft:id=manufacture.walrus_profile_binding.walrus_recipe_retains_independent_outline_snapshots
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWalrusRecipeRetainsIndependentOutlineSnapshots(t *testing.T) {
 	original := defaultPinniped("walrus")
 	changed := defaultPinniped("walrus")

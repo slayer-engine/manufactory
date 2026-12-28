@@ -50,8 +50,8 @@ var bubblesPhysics = []string{"surface-tension", "density", "gravity",
 // the numbers of a stream's making
 const (
 	bubblesClasses = 4    // picked: shapes a stream's bubbles are cut into
-	bubblesSides   = 12   // picked: flat sides round a bubble
-	bubblesRings   = 9    // picked: rings from pole to pole
+	bubblesSides   = 48   // picked: flat sides round a bubble
+	bubblesRings   = 25   // picked: rings from pole to pole
 	bubblesPole    = 0.05 // picked: the radius at a pole, over the widest
 	bubblesRank    = 1    // picked: above water's, so a point in both is air
 )
@@ -138,14 +138,16 @@ var bubblesKit = sync.OnceValues(func() ([]*mesh.Mesh, error) {
 })
 
 // bubbleMesh is a bubble of radius one and a height over its width, as
-// a flat mesh, its axis y.
+// an oblate surface, its axis y. Space rings by latitude so the
+// specular highlight remains round approaching the poles.
 func bubbleMesh(aspect float64) (*mesh.Mesh, error) {
 	rings := make([][]maths.Vec, bubblesRings)
 	for step := range rings {
-		along := 2*float64(step)/float64(bubblesRings-1) - 1
+		along := math.Sin(math.Pi * (float64(step)/float64(bubblesRings-1) - .5))
 		radius := math.Max(bubblesPole, math.Sqrt(1-along*along))
 		rings[step] = (tube{}).ring(radius, along*aspect, cut{around: bubblesSides})
 	}
+	// Mesh groups share flat faces across every bubble of this class.
 	return (alfaLoft{rings: rings}).skin(cut{}).meshed()
 }
 

@@ -17,14 +17,14 @@ var groundRefusalRaw []byte
 
 // TestGroundObservatoryMakerReturnsItsAssemblyFailure
 //
-//	tests: ground_refusals
-//	behaviour: ground observatory maker returns its assembly failure
+//	tests: groundObservatory.madeAt, good.Things
+//	behaviour: an observatory whose assembly fails gives the radius error and places no parts
 //	ft:id=manufacture.ground_refusals.ground_observatory_maker_returns_its_assembly_failure
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroundObservatoryMakerReturnsItsAssemblyFailure(test *testing.T) {
 	var data struct {
 		Diameter, Height, Aperture float64

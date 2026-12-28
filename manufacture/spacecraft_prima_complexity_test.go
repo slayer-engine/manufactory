@@ -12,14 +12,14 @@ import (
 
 // TestPrimaComplexityReceipt
 //
-//	tests: spacecraft_prima_complexity
-//	behaviour: prima complexity receipt
+//	tests: spacecraft.madeAt, good.Things, good.faces
+//	behaviour: demo prima has 100 parts and 1000 faces, all of them staged
 //	ft:id=manufacture.spacecraft_prima_complexity.prima_complexity_receipt
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestPrimaComplexityReceipt(test *testing.T) {
 	row := spacecraft{design: "prima", aperture: measure.Metres(1.8)}
 	object, err := row.madeAt(Sow(5), "demo")

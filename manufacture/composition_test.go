@@ -10,14 +10,14 @@ import (
 
 // TestCompositionKindKeepsItsCheckedParts
 //
-//	tests: composition
-//	behaviour: composition kind keeps its checked parts
+//	tests: Composition, MakeWithComplexity, Make, ExtentOf
+//	behaviour: editing the spec afterwards leaves the made kind 7 high, and the edited spec is refused
 //	ft:id=manufacture.composition.composition_kind_keeps_its_checked_parts
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestCompositionKindKeepsItsCheckedParts(t *testing.T) {
 	spec := cities.Composition{Version: 1, Name: "column", Parts: []cities.CompositionPart{
 		{ID: "leg", Type: "leg", At: [3]float64{0, 0, 0}, Size: [3]float64{2, 3, 2}, Ground: true},

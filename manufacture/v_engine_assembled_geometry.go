@@ -3,8 +3,8 @@ package manufacture
 import (
 	"math"
 
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 

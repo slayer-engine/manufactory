@@ -1,0 +1,82 @@
+# People: each is an adult of the library with numbers of their own. A name
+# here is a kind, as any other is; a set can stand it once slayer's schema
+# lists the name.
+#
+# from is the adult they begin as. eyes gives them living eyes, for being seen
+# close; every number in it is a share from nought to one, but the lid, which
+# is in metres. weather is what years outdoors have done to the face, in shares
+# too, and needs eyes. hair is how they wear hair and beard: the beard's length
+# in metres, and shares for the rest.
+#
+# freckles are in anybody's skin, and need nothing else: many is how thickly
+# they stand, dark how dark the darkest are, and spread how far out they go from
+# the nose and the upper cheeks. Without many or without dark there are none.
+#
+# stands turns joints, in degrees about X, Y and Z: a neck or a head turned
+# minus ten about X looks up by ten. looks-at is a point in the person's own
+# space: metres to their left, up from the floor, and ahead. A pose clip in a
+# set takes the place of both.
+#
+# Nobody here is anybody. Every number is picked by eye.
+people:
+  adult-human-male-captain:
+    summary: the captain of the Architeuthis
+    from: grizzled
+    # the film's: dressed whole, his hair for being seen at a metre and a half in
+    # a small picture, and no oil on his skin, for at dusk its layer drew as
+    # hard blue marks down his nose and under his eyes
+    wears: peacoat, trousers and boots
+    eyes: {iris: brown, seed: 11, droop: 0.55, wet: 0.9, yellow: 0.6, red: 0.62, arcus: 0.35}
+    weather: {seed: 5, age: 0.8, lines: 0.9, sun: 0.75, veins: 0.7, dry: 0.5, far: 5}
+    hair: {beard: 0.062, white: 0.45, patchy: 0.9, thin: 0.9, part: 0.8, wind: 0.55, brows: 0.6, far: 5}
+    looks-at: [0.35, 1.62, 3.0]
+    # A broad, bony head, a big nose with a hump that was once broken, deep
+    # eyes under a heavy brow, and sixty-odd years on all of it.
+    head:
+      man: 1
+      numbers:
+        face-width: 147
+        head-width: 156
+        jaw-width: 122
+        jaw-square: 0.5
+        chin-width: 46
+        chin-out: 1.5
+        nose-length: 55
+        nose-width: 40
+        nose-out: 20.5
+        nose-line: 2
+        bridge-width: 1.6
+        tip-width: 0.6
+        nose-lean: 0.9
+        wing-curl: 0.4
+        brow-ridge: 0.9
+        brow-height: 21
+        temple-hollow: 0.8
+        cheekbone-out: 1.6
+        cheekbone-forward: 1
+        cheek-hollow: 0.5
+        cheek-flesh: -0.3
+        mouth-width: 53
+        upper-lip: 6
+        lower-lip: 7.8
+        teeth-show: -3
+        outer-corners: 90
+        inner-corners: 34
+        eye-tilt: 0.5
+        upper-lid: 4.2
+        lower-lid: 5.8
+        lid-fold: 0.4
+        under-eye: 0.3
+        ear-length: 65
+        ear-width: 36
+        ear-out: 19
+        age-brow: 0.55
+        age-eyes: 0.5
+        age-cheeks: 0.5
+        age-mouth: 0.45
+        age-jaw: 0.4
+        age-neck: 0.5
+        age-nose: 0.45
+        age-ears: 0.35
+      left: {brow-height: 21.8, corner-height: 0.5}
+      right: {brow-height: 20.4, corner-height: -0.4}

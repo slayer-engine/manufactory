@@ -16,6 +16,7 @@ func init() {
 	runtime.SetDefaultGOMAXPROCS()
 }
 
+// The seed records include the bark and needle highlights picked for v0.2.4.
 // A conifer is the one grown as a mesh: whorls of branches, each with its
 // sleeve of needles, which the GPU traces with its own ray queries. The
 // lines below are what the four authored conifers made, as `slayer catalogue hash
@@ -40,32 +41,32 @@ type recording struct {
 // recorded holds the authored references and their shoots at seeds 1 and 2.
 var recorded = []recording{
 	{"coast-redwood", false, 1,
-		"2 82dcf9dcd4d43d7d2912d508b57958069c94f43f624332fc6901e2fcdc787847"},
+		"2 913fbf0fed951b38213e40793a3cd7142221c86525f1c172dc54e6b98655134e"},
 	{"coast-redwood", true, 1,
-		"2 8498d204ae1594ed637efd4f66d00c38e9cbdaeb9612ff7edd3244a4b6db1f6c"},
+		"2 d0ae3c9a39c83d99e28d4542167bd63340a04d4919fd4736f6eff8484cb6f6ad"},
 	{"coast-redwood", false, 2,
-		"2 81975332517220bbdf707c789b1af369340a5cd16fc83c855ef04a6e8cb0d524"},
+		"2 785fccfc3a2b65eb70d5941bdb3f92d49e42385004d53e4f72915da72763e5a0"},
 	{"coast-redwood", true, 2,
-		"2 99c92f33c169f2fe96c10af928c7ef10464677d965ddec90e49146c7c99674c7"},
+		"2 1d7125ca6dd6da2e5536aef33df7d71ddfe940aa8d0a0e1c5ce6080fbed58c0c"},
 	{"giant-sequoia", false, 1,
-		"2 b6014594bb0b41a56060fd1662f107fa32f3a38a7ecd2fbd2eee5bc2eba1f526"},
+		"2 69aba9c93b079639d07ae9c4424a0dac3916f85c00fb367ebe30fbab6343b18e"},
 	{"giant-sequoia", true, 1,
-		"2 7f506f20bc056939f7bdc49c284b956e3cc75a99a710f064dd4339711a417379"},
+		"2 87c5bdf129fe496dee409b7df02eae71c1ec8eace586d020794ca699d8d8c3be"},
 	{"giant-sequoia", false, 2,
-		"2 436a0f958776a709a9ba602f7193150f5ce021a666ee1ffdb2801aaccf057b52"},
+		"2 acdde1ab4ea7764dec3b36b6786a9167a6f47a71ef79a31407a9f649c075370f"},
 	{"giant-sequoia", true, 2,
-		"2 4d84595de7910429fd20038f65cbda041500f56e34dfeae9699849ed5b59ec7b"},
+		"2 cae0f6c5994b267de49690facbe899822a6d3a5f05ad68b13e454f94f5a5bf0c"},
 	{"norway", false, 1,
-		"2 3d1c9a43f609fcb8514b92888fb19772356a94eae6315bda4222498841fd63c9"},
+		"2 1dc8c4d4346ef2d017f6617031ea1dc6b55bee0d2ea4c492baf4e3f00f185fe0"},
 	{"norway", true, 1, fmt.Sprintf(refusedShoot, "norway")},
 	{"norway", false, 2,
-		"2 26a52b6e5a300d6095c8fb56cb883f0d6e0c1b6f571538b61309c6385326ef2b"},
+		"2 c340748a11be2f6a1bb126ec9a12af8d5edbe957dfd8450a2db5b9354d391692"},
 	{"norway", true, 2, fmt.Sprintf(refusedShoot, "norway")},
 	{"spruce", false, 1,
-		"2 44e5796c7b927db2bb7c76a89d8a72184ae0d649d3bef90fcf9efd38a50b7eeb"},
+		"2 7710c12f83f4fc1ed376d562605aa5cc1f688549b723bbf3b04578bf9f069d6a"},
 	{"spruce", true, 1, fmt.Sprintf(refusedShoot, "spruce")},
 	{"spruce", false, 2,
-		"2 d995a11a82432a74a1d13c4ad10827f9a66838fde388411c65b38ba502263792"},
+		"2 393abe3beedc8ad8dd96a4cceaa0482e19a25e0486b692191848b34bcaac164c"},
 	{"spruce", true, 2, fmt.Sprintf(refusedShoot, "spruce")},
 }
 
@@ -99,19 +100,21 @@ func lineOf(t *testing.T, species string, shoot bool, seed uint64) string {
 	return manufacture.Line(row, seed, manufacture.Boxed{})
 }
 
-// TestAuthoredConifersMatchTheirRecord
-//
-//	tests: recorded
-//	behaviour: authored conifers match their record
-//	ft:id=manufacture.recorded.authored_conifers_match_their_record
-//	ft:role=correctness
-//	ft:inputs=inline
-//	ft:constraints=deterministic
-//	ft:objective=none
-//	added: 2026-12-20
-func TestAuthoredConifersMatchTheirRecord(t *testing.T) {
+// checkRecorded runs each species separately to bound the cost of an isolated test.
+func checkRecorded(t *testing.T, species string) {
+	t.Helper()
 	t.Parallel()
+	matched := false
 	for _, one := range recorded {
+		switch one.species {
+		case "coast-redwood", "giant-sequoia", "norway", "spruce":
+		default:
+			t.Fatalf("add a record test for %s", one.species)
+		}
+		if one.species != species {
+			continue
+		}
+		matched = true
 		name := fmt.Sprintf("%s shoot %v seed %d", one.species, one.shoot,
 			one.seed)
 		t.Run(name, func(t *testing.T) {
@@ -122,19 +125,70 @@ func TestAuthoredConifersMatchTheirRecord(t *testing.T) {
 			}
 		})
 	}
+	if !matched {
+		t.Fatalf("no records for %s", species)
+	}
 }
 
-// anti-test of TestAuthoredConifersMatchTheirRecord: a line that ignored the
+// TestCoastRedwoodMatchesItsRecord
+//
+//	tests: manufacture.Line
+//	behaviour: both seeds of coast-redwood match their recorded tree and shoot lines
+//	ft:id=manufacture.recorded.coast_redwood_matches_its_record
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-11-30
+func TestCoastRedwoodMatchesItsRecord(t *testing.T) { checkRecorded(t, "coast-redwood") }
+
+// TestGiantSequoiaMatchesItsRecord
+//
+//	tests: manufacture.Line
+//	behaviour: both seeds of giant-sequoia match their recorded tree and shoot lines
+//	ft:id=manufacture.recorded.giant_sequoia_matches_its_record
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-11-30
+func TestGiantSequoiaMatchesItsRecord(t *testing.T) { checkRecorded(t, "giant-sequoia") }
+
+// TestNorwayMatchesItsRecord
+//
+//	tests: manufacture.Line
+//	behaviour: both seeds of norway match their recorded tree and shoot lines
+//	ft:id=manufacture.recorded.norway_matches_its_record
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-11-30
+func TestNorwayMatchesItsRecord(t *testing.T) { checkRecorded(t, "norway") }
+
+// TestSpruceMatchesItsRecord
+//
+//	tests: manufacture.Line
+//	behaviour: both seeds of spruce match their recorded tree and shoot lines
+//	ft:id=manufacture.recorded.spruce_matches_its_record
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-11-30
+func TestSpruceMatchesItsRecord(t *testing.T) { checkRecorded(t, "spruce") }
+
+// anti-test of TestSpruceMatchesItsRecord: a line that ignored the
 // seed would match the record at every seed.
 //
-//	tests: recorded
-//	behaviour: a conifer at another seed is not the one recorded
+//	tests: manufacture.Line
+//	behaviour: spruce from seed 3 makes a different line from the one recorded for seed 1
 //	ft:id=manufacture.recorded.a_conifer_at_another_seed_is_not_the_one_recorded
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestAConiferAtAnotherSeedIsNotTheOneRecorded(t *testing.T) {
 	t.Parallel()
 	for _, one := range recorded {

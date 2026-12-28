@@ -19,14 +19,14 @@ import (
 // Taken again 2026-12-08 at 33fc88797: the mouth closed over its teeth
 // (ddf12ab99) and the lips became a black seam (38c3f5fc3), by design.
 //
-//	tests: orca_palette_reference
-//	behaviour: orca palette keeps historical material and texture
+//	tests: Book.Get, Default, Profile.Swim, orcaModel.orcaRest
+//	behaviour: the swimming orca's material and sampled texture hash to the recorded value
 //	ft:id=manufacture.orca_palette_reference.orca_palette_keeps_historical_material_and_texture
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestOrcaPaletteKeepsHistoricalMaterialAndTexture(t *testing.T) {
 	profile, ok := Default().Get("orca")
 	if !ok {
@@ -59,7 +59,7 @@ func TestOrcaPaletteKeepsHistoricalMaterialAndTexture(t *testing.T) {
 	for i := 0; i < len(points); i += max(1, len(points)/512) {
 		sample(points[i])
 	}
-	const want = "b45b5229d0dc5ba9a16ae36e8de8ff2ee9d8374eac368468c690bc19da99aa16"
+	const want = "b51df6c379aeb2b33254a7b477df8f693ca70c58cf533a64c09b3fb52c0d04b2"
 	if got := fmt.Sprintf("%x", h.Sum(nil)); got != want {
 		t.Fatalf("material and texture %s, want %s", got, want)
 	}

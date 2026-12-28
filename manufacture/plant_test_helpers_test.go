@@ -32,6 +32,9 @@ var testPlantBooks = sync.OnceValues(func() (map[string]*PlantBook, error) {
 })
 
 func testKind(name string) (kind, error) {
+	if posed, folded := foldedLabels[name]; folded {
+		return PosedKind(posed.name, posed.pose, posed.variant)
+	}
 	switch name {
 	case "orca-clean-05":
 		return defaultWhaleProfiles.NewOrca("swim", "")
@@ -66,14 +69,14 @@ func isTestPlant(name string) bool {
 
 // TestPlantNamesAreNotFactoryKindAliases
 //
-//	tests: plant_test_helpers
-//	behaviour: plant names are not factory kind aliases
+//	tests: KindNamed
+//	behaviour: plant species and shoot names are not registered factory kinds
 //	ft:id=manufacture.plant_test_helpers.plant_names_are_not_factory_kind_aliases
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPlantNamesAreNotFactoryKindAliases(t *testing.T) {
 	books, err := testPlantBooks()
 	if err != nil {

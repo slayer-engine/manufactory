@@ -169,6 +169,16 @@ func (anatomy humanAnatomy) skeleton() (*skeleton.Skeleton, error) {
 		root = append(root, humanBone{side.name(shoulderSupport), side.name("clavicle"),
 			side.at(.070, 1.293, -.053), side.shoulder(), .008, proportionSite{}})
 	}
+	if anatomy.spec.living != nil {
+		root = append(root, livingBones(orbitsOf(anatomy.visage))...)
+	}
+	if anatomy.spec.visage != nil {
+		face, err := faceBones()
+		if err != nil {
+			return nil, err
+		}
+		root = append(root, face...)
+	}
 	for _, bone := range root {
 		half := bone.half * anatomy.spec.Stature / humanHeight
 		err := bones.Add(bone.name, bone.parent, anatomy.spec.measure(bone.head, bone.site),

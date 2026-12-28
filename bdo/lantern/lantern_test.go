@@ -55,14 +55,14 @@ func meets(rings []*mesh.Mesh, way maths.Vec) bool {
 // the swarm catches most of its star's light and lets some through:
 // that is the lantern
 //
-//	tests: lantern
-//	behaviour: the swarm catches most but not all
+//	tests: ringMesh, orbitOf
+//	behaviour: sixty rings catch between 80% and 95% of the star's light
 //	ft:id=bdo.lantern.lantern.the_swarm_catches_most_but_not_all
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestTheSwarmCatchesMostButNotAll(t *testing.T) {
 	share := covered(t, 60, 120, wide, 20000)
 	t.Logf("sixty rings catch %.1f%% of the light", 100*share)
@@ -74,14 +74,14 @@ func TestTheSwarmCatchesMostButNotAll(t *testing.T) {
 
 // TestCoverageByPanels
 //
-//	tests: lantern
-//	behaviour: coverage by panels
+//	tests: ringMesh, orbitOf
+//	behaviour: sixty rings' share of caught light is logged for bands 0.2 to 0.6 wide, with no limit set
 //	ft:id=bdo.lantern.lantern.coverage_by_panels
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic;short-gated
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestCoverageByPanels(t *testing.T) {
 	if testing.Short() {
 		t.Skip("a measure, not a check")
@@ -95,14 +95,14 @@ func TestCoverageByPanels(t *testing.T) {
 // a ring's panels go round it without moving its pole; a tumble moves
 // the pole, so the whole band turns end over end round the star
 //
-//	tests: lantern
-//	behaviour: a tumble turns the band and a spin does not
+//	tests: orbitOf, spin.At, orbit.tumbleAxis
+//	behaviour: a spin leaves a ring's pole in place, and a quarter tumble turns it square to where it was
 //	ft:id=bdo.lantern.lantern.a_tumble_turns_the_band_and_a_spin_does_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestATumbleTurnsTheBandAndASpinDoesNot(t *testing.T) {
 	ring := orbitOf(3, 12)
 	turning := spin{pole: ring.pole, turn: 10 * time.Second}

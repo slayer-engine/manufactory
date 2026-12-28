@@ -10,14 +10,14 @@ import (
 
 // TestLooseShootsKeepTheirBoundsAndProvideEveryDetailLevel
 //
-//	tests: shoot_levels
-//	behaviour: loose shoots keep their bounds and provide every detail level
+//	tests: MakeWithComplexity, Complexities
+//	behaviour: loose shoots gain faces at each detail, a single crown at hull and wood and leaf above
 //	ft:id=manufacture.shoot_levels.loose_shoots_keep_their_bounds_and_provide_every_detail_level
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestLooseShootsKeepTheirBoundsAndProvideEveryDetailLevel(t *testing.T) {
 	for _, name := range []string{"coast-redwood-shoot", "giant-sequoia-shoot"} {
 		row, err := testKind(name)

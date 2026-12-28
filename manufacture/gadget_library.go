@@ -15,6 +15,12 @@ const gadgetLibraryVersion = "gadget-library/v1"
 type gadgetLibrary struct {
 	Version   string                     `yaml:"version"`
 	Templates map[string][]mechanismNode `yaml:"templates"`
+	// Seats are the fits every profile loading the library is given.
+	Seats []mechanismSeat `yaml:"seats,omitempty"`
+	// Blocks are the long blocks of the engines that load the library.
+	Blocks []mechanismBlock `yaml:"long-blocks,omitempty"`
+	// Rows are the bladed rows every profile loading it builds.
+	Rows []mechanismRow `yaml:"bladed-rows,omitempty"`
 }
 
 // readGadgetLibrary decodes and checks the embedded gadget catalogue records.
@@ -31,8 +37,11 @@ func readGadgetLibrary(raw []byte) (gadgetLibrary, error) {
 	if err := reading.Decode(new(any)); err != io.EOF {
 		return book, fmt.Errorf("expected one YAML document")
 	}
-	if book.Version != gadgetLibraryVersion || len(book.Templates) == 0 {
-		return book, fmt.Errorf("expected %s and nonempty templates", gadgetLibraryVersion)
+	if book.Version != gadgetLibraryVersion ||
+		len(book.Templates)+len(book.Seats)+len(book.Blocks) == 0 {
+		return book, fmt.Errorf("expected %s with templates, seats or "+
+			"long blocks",
+			gadgetLibraryVersion)
 	}
 	return book, nil
 }
@@ -67,6 +76,9 @@ func (spec *mechanismSpec) loadLibraries(load func(string) ([]byte, error)) erro
 			}
 			spec.templates[name] = parts
 		}
+		spec.Seats = append(spec.Seats, book.Seats...)
+		spec.Blocks = append(spec.Blocks, book.Blocks...)
+		spec.Rows = append(spec.Rows, book.Rows...)
 	}
 	return nil
 }

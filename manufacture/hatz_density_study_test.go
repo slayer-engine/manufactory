@@ -11,14 +11,14 @@ import (
 
 // TestHatzDensitySampledSkinAndMotion
 //
-//	tests: hatz_density_study
-//	behaviour: hatz density sampled skin and motion
+//	tests: hatzDensityStudy, HatzDensityStudy
+//	behaviour: the skin is one closed piece over a looping flap that moves the wingtips 0.5 or more
 //	ft:id=manufacture.hatz_density_study.hatz_density_sampled_skin_and_motion
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestHatzDensitySampledSkinAndMotion(t *testing.T) {
 	at := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
 	parts, err := hatzDensityStudy(0, false, at)

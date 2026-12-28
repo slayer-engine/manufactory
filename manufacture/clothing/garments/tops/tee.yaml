@@ -1,0 +1,81 @@
+says: a plain crew neck T-shirt with set-in short sleeves, to the hip
+cloth: jersey-160
+let:
+  ease: 0.10
+  half: (chest + ease) / 4
+  hem: -hip-down - 0.03
+  under: chest-up - 0.020
+  neck-x: neck-width / 2 + 0.026
+  neck-y: nape-up - 0.004
+  tip-x: shoulder-width / 2 + 0.012
+  tip-y: shoulder-up - 0.002
+  deep: tip-y - under
+  arm: (upper-arm + 0.09) / 2
+  # the sleeve's head is as high as it must be to go into the armhole, with
+  # a fiftieth to ease in
+  head: {from: 0.01, to: 0.30, edge: sleeve.head-front, as: (front.armhole + back.armhole) / 2 * 1.02}
+  long: 0.135
+pieces:
+  front:
+    fold: middle
+    lay: {on: trunk, side: front}
+    points:
+      throat: [0, neck-y - 0.088]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [half, under]
+      side: [half - 0.004, hem]
+      middle: [0, hem]
+    from: throat
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.62, neck-y - 0.088], [neck-x, neck-y - 0.050]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.016, under + deep * 0.50], [tip-x - 0.004, under + 0.004]]}
+      - {edge: side, to: side}
+      - {edge: hem, to: middle}
+      - {edge: middle, to: throat}
+  back:
+    fold: middle
+    lay: {on: trunk, side: back}
+    points:
+      nape: [0, neck-y - 0.018]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [half, under]
+      side: [half - 0.004, hem]
+      middle: [0, hem]
+    from: nape
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.75, neck-y - 0.018]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.008, under + deep * 0.45], [tip-x + 0.004, under + 0.004]]}
+      - {edge: side, to: side}
+      - {edge: hem, to: middle}
+      - {edge: middle, to: nape}
+  sleeve:
+    pair: true
+    lay: {on: arm}
+    points:
+      head: [0, head]
+      front: [arm, 0]
+      back: [-arm, 0]
+      hem-front: [arm - 0.010, -long]
+      hem-back: [0.010 - arm, -long]
+    from: head
+    edges:
+      - {edge: head-front, to: front, by: [[arm * 0.42, head], [arm * 0.58, 0]]}
+      - {edge: under-front, to: hem-front}
+      - {edge: hem, to: hem-back}
+      - {edge: under-back, to: back}
+      - {edge: head-back, to: head, by: [[-arm * 0.58, 0], [-arm * 0.42, head]]}
+seams:
+  - [front.shoulder, back.shoulder]
+  - [front.side, back.side]
+  - [front.armhole, sleeve.head-front]
+  - [back.armhole, sleeve.head-back]
+  - [sleeve.under-front, sleeve.under-back]
+held: {front.neck: 0.92, back.neck: 0.92}
+trim:
+  - {hem: [front.hem, back.hem, sleeve.hem], wide: 0.022}
+  - {rib: [front.neck, back.neck], wide: 0.014, proud: 0.005, cloth: rib-220}
+  - {topstitch: [front.hem, back.hem, sleeve.hem], rows: 2, in: 0.018, apart: 0.004, colour: [0.52, 0.50, 0.45]}

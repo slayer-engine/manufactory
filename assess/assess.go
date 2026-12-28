@@ -10,10 +10,10 @@ import (
 	"math"
 	"slices"
 
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	sassess "github.com/slayer-engine/scrith/assess"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/printcheck"
+	"github.com/slayer-engine/scrith/scene/assembly"
 	"github.com/slayer-engine/scrith/scene/shape/warp"
 )
 
@@ -136,7 +136,7 @@ func PartExtentCriterion(maxExtentM float64, severity sassess.Severity) (sassess
 					Minimum:  false,
 				},
 				Message: fmt.Sprintf("part %q diagonal %.3f m exceeds %.3f m single-part budget", p.Path, extent, maxExtentM),
-				Hint:    "decompose into smaller mated sub-assemblies via warp.Assembly and MateFrame so Scrooge LOD and voxel contouring budget each detail area independently",
+				Hint:    "decompose into smaller mated sub-groups via warp.SolidGroup and MateFrame so Scrooge LOD and voxel contouring budget each detail area independently",
 			})
 		}
 		return findings, nil
@@ -222,6 +222,9 @@ type VehicleOptions struct {
 	SeatProbes  []warp.SeatProbeSpec
 	FitChecks   []FitCheck
 	PrintReport *printcheck.Report
+	// WarpOnly says the subject is only the Warp solids of a larger
+	// vehicle, whose whole is looked at for what floats elsewhere.
+	WarpOnly bool
 }
 
 // VehicleCoachworkSuite returns the standard vehicle coachwork acceptance suite.
@@ -242,12 +245,26 @@ func VehicleCoachworkSuite(opts VehicleOptions) (sassess.Suite, error) {
 	if opts.StrictEdges {
 		edgeSev = sassess.SeverityViolation
 	}
+	var seen []sassess.Criterion
+	builds := []func() (sassess.Criterion, error){RoundnessCriterion}
+	if !opts.WarpOnly {
+		builds = append(builds, ShowingCriterion)
+	}
+	for _, build := range builds {
+		one, err := build()
+		if err != nil {
+			return sassess.Suite{}, err
+		}
+		seen = append(seen, one)
+	}
 	return MechanicalSuite("vehicle-coachwork", MechanicalOptions{
+		Extra:           seen,
 		MinBendRadiusM:  minR,
 		EdgeSeverity:    edgeSev,
 		MaxSeamOverlapM: maxOverlap,
 		OverlapSeverity: sassess.SeverityWarning,
 		MaxPartExtentM:  maxExtent,
+		Fitted:          true,
 		Envelopes:       opts.Envelopes,
 		SeatProbes:      opts.SeatProbes,
 		FitChecks:       opts.FitChecks,
@@ -313,10 +330,15 @@ type MechanicalOptions struct {
 	MaxSeamOverlapM float64
 	OverlapSeverity sassess.Severity
 	MaxPartExtentM  float64
-	Envelopes       []EnvelopeCheck
-	SeatProbes      []warp.SeatProbeSpec
-	FitChecks       []FitCheck
-	PrintReport     *printcheck.Report
+	// Fitted says the family fixes small things to sheet metal: its fittings
+	// are not asked for a bend, nor why they are let into one another.
+	Fitted      bool
+	Envelopes   []EnvelopeCheck
+	SeatProbes  []warp.SeatProbeSpec
+	FitChecks   []FitCheck
+	PrintReport *printcheck.Report
+	// Extra are a family's own criteria, run after the rest.
+	Extra []sassess.Criterion
 }
 
 // MechanicalSuite builds a checked scrith/assess.Suite for any named object family.
@@ -333,6 +355,11 @@ func MechanicalSuite(family string, opts MechanicalOptions) (sassess.Suite, erro
 		if err != nil {
 			return sassess.Suite{}, err
 		}
+		if opts.Fitted {
+			if c, err = only(c, sheetEdge); err != nil {
+				return sassess.Suite{}, err
+			}
+		}
 		criteria = append(criteria, c)
 	}
 	if opts.MaxSeamOverlapM != 0 {
@@ -343,6 +370,11 @@ func MechanicalSuite(family string, opts MechanicalOptions) (sassess.Suite, erro
 		c, err := warp.SeamOverlapCriterion(opts.MaxSeamOverlapM, sev)
 		if err != nil {
 			return sassess.Suite{}, err
+		}
+		if opts.Fitted {
+			if c, err = only(c, sheetOverlap); err != nil {
+				return sassess.Suite{}, err
+			}
 		}
 		criteria = append(criteria, c)
 	}
@@ -377,5 +409,6 @@ func MechanicalSuite(family string, opts MechanicalOptions) (sassess.Suite, erro
 	if opts.PrintReport != nil {
 		criteria = append(criteria, PrintcheckCriterion(*opts.PrintReport))
 	}
+	criteria = append(criteria, opts.Extra...)
 	return sassess.NewSuite(family, criteria...)
 }

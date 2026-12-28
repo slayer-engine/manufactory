@@ -1,0 +1,175 @@
+version: 1
+name: architeuthis-garage
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The inside of the garage. Its walls, roof and stern door are the outer hull's
+# own, garage/house and what is on it; this is what is in them, and stands at
+# [0, 5.55, 17.75] in the ship. Minus z is forward; the floor is y nought.
+#
+# Four cars stand two by two, side by side and one over the other, facing
+# forward, each lashed down over its wheels. The place of each, by its own nought:
+#   low port        [-1.32, 0.11, -0.03]  auto-union-type-c
+#   low starboard   [ 1.32, 0.11, -0.03]  bentley-old-number-one-special
+#   high port       [-1.32, 1.97, -0.03]  wolseley-hornet-special
+#   high starboard  [ 1.32, 1.97, -0.03]  shelby-daytona-coupe
+# The low two back out over the stern door on to the landing; the high two go up
+# through the roof on the crane. One walks in by the stair at the fore end, which
+# comes up from the turbine hall under a hatch.
+lamps:
+  - {name: high-stbd-fore, at: [2.24,2.90,-0.55], aim: [-0.35,-1,0], arc: 150, soft: 50, kelvin: 2300, strength: 1.5, beyond: 0.05}
+  - {name: high-port-fore, at: [-2.24,2.90,-0.55], aim: [0.35,-1,0], arc: 150, soft: 50, kelvin: 2300, strength: 1.5, beyond: 0.05}
+  - {name: high-stbd-aft, at: [2.24,2.90,0.85], aim: [-0.35,-1,0], arc: 150, soft: 50, kelvin: 2300, strength: 1.5, beyond: 0.05}
+  - {name: high-port-aft, at: [-2.24,2.90,0.85], aim: [0.35,-1,0], arc: 150, soft: 50, kelvin: 2300, strength: 1.5, beyond: 0.05}
+  - {name: low-stbd, at: [2.24,1.44,0.15], aim: [-0.6,-1,0], arc: 150, soft: 50, kelvin: 2200, strength: 1.2, beyond: 0.05}
+  - {name: low-port, at: [-2.24,1.44,0.15], aim: [0.6,-1,0], arc: 150, soft: 50, kelvin: 2200, strength: 1.2, beyond: 0.05}
+  - {name: bench, at: [-2.16,1.62,-3.20], aim: [0.2,-1,0], arc: 150, soft: 50, kelvin: 2200, strength: 0.9, beyond: 0.05}
+  - {name: stair, at: [2.10,-1.25,-3.20], aim: [-0.3,-1,0], arc: 150, soft: 50, kelvin: 2200, strength: 0.7, beyond: 0.05}
+mounts:
+  well-hatch: {at: [0.025,0.045,-3.62], joint: {axis: [-1,0,0], least: 0, most: 88, rest: 86}}
+parts:
+  # the floor, on the crown of the hull, open over the stair
+  - {name: floor/hall, shape: box, finish: gunmetal, at: [0,-0.05,-0.20], size: [5.01,0.10,5.00], worn: {wear: 0.6, seed: 1301, plates: true}}
+  # beside the stern door's foot, each side, where a paw went down
+  - {name: floor/door-lip, shape: box, finish: gunmetal, at: [2.370,-0.020,2.330], size: [0.270,0.040,0.060], mirror: true}
+  - {name: floor/fore, shape: box, finish: gunmetal, at: [0,-0.05,-3.625], size: [5.01,0.10,0.15]}
+  - {name: floor/port, shape: box, finish: gunmetal, at: [-1.7275,-0.05,-3.125], size: [1.555,0.10,0.85]}
+  - {name: floor/stbd, shape: box, finish: gunmetal, at: [1.7525,-0.05,-3.125], size: [1.505,0.10,0.85]}
+  - {name: floor/bearer, shape: box, finish: gunmetal, at: [0,-0.25,-1.90], size: [4.98,0.30,0.10], repeat: 4, step: [0,0,1.33]}
+  - {name: floor/tread, shape: box, finish: sole, at: [0,0.012,-2.05], size: [0.74,0.024,0.12], repeat: 27, step: [0,0,0.155], seed: 1302}
+  - {name: floor/tread-port, shape: box, finish: sole, at: [-1.46,0.012,-3.50], size: [0.98,0.024,0.12], repeat: 9, step: [0,0,0.155], seed: 1303}
+  # its sides, lined, with the frames that the plate outside is riveted to
+  - {name: side/lining, shape: box, finish: rubber, colour: [0.10,0.13,0.12], at: [2.482,1.62,-0.72], size: [0.045,3.24,5.92], mirror: true}
+  - {name: side/frame-fore, shape: box, finish: rubber, colour: [0.050,0.085,0.070], at: [2.41,1.62,-3.40], size: [0.10,3.24,0.08], repeat: 2, step: [0,0,1.10], mirror: true}
+  - {name: side/frame-middle, shape: box, finish: rubber, colour: [0.050,0.085,0.070], at: [2.41,1.62,-0.55], size: [0.10,3.24,0.08], repeat: 2, step: [0,0,1.40], mirror: true}
+  - {name: side/frame-aft, shape: box, finish: rubber, colour: [0.050,0.085,0.070], at: [2.41,1.62,2.17], size: [0.10,3.24,0.10], mirror: true}
+  - {name: side/batten, shape: box, finish: varnish, at: [2.449,0.62,-0.72], size: [0.022,0.09,5.88], repeat: 2, step: [0,0.50,0], mirror: true, seed: 1304}
+  - {name: fore/lining, shape: box, finish: rubber, colour: [0.10,0.13,0.12], at: [0,1.62,-3.690], size: [4.90,3.24,0.030]}
+  # what carries the crane: a girder under the roof, and a post at each end of it
+  - {name: crane/girder, shape: box, finish: gunmetal, at: [0,3.41,-2.90], size: [4.56,0.20,0.24]}
+  - {name: crane/post, shape: box, finish: gunmetal, at: [2.36,1.66,-2.90], size: [0.18,3.32,0.18], mirror: true}
+  - {name: crane/girder-rivet, shape: stud, finish: old-brass, radius: 0.014, at: [-2.10,3.41,-2.780], repeat: 29, step: [0.15,0,0]}
+  # The stacker. Its columns stand against the frames, so that nothing stands
+  # between the cars; the high trays reach in from them on two arms apiece.
+  - {name: stacker/column, shape: box, finish: gunmetal, at: [2.36,1.66,-1.60], size: [0.18,3.32,0.18], repeat: 2, step: [0,0,3.10], mirror: true}
+  - {name: stacker/rack, shape: box, finish: old-brass, at: [2.264,0.10,-1.60], size: [0.018,0.026,0.10], repeat: 52, step: [0,0.060,0], mirror: true}
+  - {name: stacker/rack-aft, shape: box, finish: old-brass, at: [2.264,0.10,1.50], size: [0.018,0.026,0.10], repeat: 52, step: [0,0.060,0], mirror: true}
+  - {name: stacker/carriage, shape: box, finish: gunmetal, at: [2.355,1.86,-1.60], size: [0.21,0.30,0.28], repeat: 2, step: [0,0,3.10], mirror: true}
+  - {name: stacker/pinion, shape: turned, finish: polished-brass, at: [2.36,1.86,-1.46], turn-deg: [90,0,0], outline: [[0,0],[0.085,0],[0.095,0.012],[0.095,0.050],[0.085,0.062],[0.030,0.062],[0.030,0.090],[0,0.090]], repeat: 2, step: [0,0,3.10], mirror: true}
+  - {name: stacker/arm, shape: box, finish: gunmetal, at: [1.345,1.81,-1.60], size: [1.87,0.12,0.10], repeat: 2, step: [0,0,3.10], mirror: true}
+  - {name: tray/high, shape: box, finish: gunmetal, at: [1.32,1.90,-0.03], size: [1.86,0.06,4.34], mirror: true, worn: {wear: 0.5, seed: 1305}}
+  - {name: tray/high-track, shape: box, finish: sole, at: [0.65,1.95,-0.03], size: [0.44,0.04,4.30], repeat: 2, step: [1.34,0,0], mirror: true, seed: 1306}
+  - {name: tray/high-end, shape: box, finish: polished-brass, at: [1.32,1.95,-2.19], size: [1.86,0.10,0.024], repeat: 2, step: [0,0,4.32], mirror: true}
+  - {name: tray/low-track, shape: box, finish: sole, at: [0.65,0.055,-0.03], size: [0.44,0.11,4.34], repeat: 2, step: [1.34,0,0], mirror: true, seed: 1307}
+  - {name: gang/plank, shape: box, finish: sole, at: [0,1.945,-1.15], size: [0.82,0.030,0.09], repeat: 25, step: [0,0,0.10], seed: 1308}
+  - {name: gang/bearer, shape: box, finish: gunmetal, at: [0.33,1.905,0.05], size: [0.040,0.050,2.50], mirror: true}
+  - {name: gang/ladder-side, shape: beam, finish: old-brass, radius: 0.018, points: [[0.18,0,1.36],[0.18,2.95,1.36]], mirror: true}
+  - {name: gang/ladder-rung, shape: beam, finish: old-brass, radius: 0.012, points: [[-0.18,0.28,1.36],[0.18,0.28,1.36]], repeat: 6, step: [0,0.28,0]}
+  # The lashings: chocks before and behind each wheel, and a strap over it to a
+  # bar on the track. The Cobra's wheels are up inside her wings, so hers go over
+  # the hubs. Low port, low starboard, high port, high starboard.
+  - {name: lash/au-chock-fore, shape: box, finish: varnish, at: [-2.03,0.160,-1.849], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.598]}
+  - {name: lash/au-chock-fore-in, shape: box, finish: varnish, at: [-0.61,0.160,-1.849], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.598]}
+  - {name: lash/au-chock-aft, shape: box, finish: varnish, at: [-2.03,0.160,1.061], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.598]}
+  - {name: lash/au-chock-aft-in, shape: box, finish: varnish, at: [-0.61,0.160,1.061], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.598]}
+  - {name: lash/au-strap-fore, shape: warp-sweep, finish: leather, radius: 0.011, knots: [{at: [-2.03,0.115,-1.946], tangent: [0,0.38,0]}, {at: [-2.03,0.49,-1.946], tangent: [0,0.656,0]}, {at: [-2.03,0.886,-1.55], tangent: [0,0,0.656]}, {at: [-2.03,0.49,-1.154], tangent: [0,-0.656,0]}, {at: [-2.03,0.115,-1.154], tangent: [0,-0.38,0]}],repeat: 2, step: [1.42,0,0]}
+  - {name: lash/au-strap-aft, shape: warp-sweep, finish: leather, radius: 0.011, knots: [{at: [-2.03,0.115,0.964], tangent: [0,0.38,0]}, {at: [-2.03,0.49,0.964], tangent: [0,0.656,0]}, {at: [-2.03,0.886,1.36], tangent: [0,0,0.656]}, {at: [-2.03,0.49,1.756], tangent: [0,-0.656,0]}, {at: [-2.03,0.115,1.756], tangent: [0,-0.38,0]}],repeat: 2, step: [1.42,0,0]}
+  - {name: lash/au-bar-fore, shape: box, finish: old-brass, at: [-1.32,0.120,-1.956], size: [1.72,0.020,0.045], repeat: 2, step: [0,0,0.812]}
+  - {name: lash/au-bar-aft, shape: box, finish: old-brass, at: [-1.32,0.120,0.954], size: [1.72,0.020,0.045], repeat: 2, step: [0,0,0.812]}
+  - {name: lash/bentley-chock-fore, shape: box, finish: varnish, at: [2.031,0.160,-1.8786], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.6492]}
+  - {name: lash/bentley-chock-fore-in, shape: box, finish: varnish, at: [0.609,0.160,-1.8786], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.6492]}
+  - {name: lash/bentley-chock-aft, shape: box, finish: varnish, at: [2.063,0.160,1.1694], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.6492]}
+  - {name: lash/bentley-chock-aft-in, shape: box, finish: varnish, at: [0.577,0.160,1.1694], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.6492]}
+  - {name: lash/bentley-strap-fore, shape: warp-sweep, finish: leather, radius: 0.011, knots: [{at: [0.609,0.115,-2.021], tangent: [0,0.45,0]}, {at: [0.609,0.559,-2.021], tangent: [0,0.774,0]}, {at: [0.609,1.026,-1.554], tangent: [0,0,0.774]}, {at: [0.609,0.559,-1.087], tangent: [0,-0.774,0]}, {at: [0.609,0.115,-1.087], tangent: [0,-0.45,0]}],repeat: 2, step: [1.422,0,0]}
+  - {name: lash/bentley-strap-aft, shape: warp-sweep, finish: leather, radius: 0.011, knots: [{at: [0.577,0.115,1.027], tangent: [0,0.45,0]}, {at: [0.577,0.559,1.027], tangent: [0,0.774,0]}, {at: [0.577,1.026,1.494], tangent: [0,0,0.774]}, {at: [0.577,0.559,1.961], tangent: [0,-0.774,0]}, {at: [0.577,0.115,1.961], tangent: [0,-0.45,0]}],repeat: 2, step: [1.486,0,0]}
+  - {name: lash/bentley-bar-fore, shape: box, finish: old-brass, at: [1.32,0.120,-2.029], size: [1.72,0.020,0.045], repeat: 2, step: [0,0,0.950]}
+  - {name: lash/bentley-bar-aft, shape: box, finish: old-brass, at: [1.32,0.120,1.019], size: [1.72,0.020,0.045], repeat: 2, step: [0,0,0.950]}
+  - {name: lash/hornet-chock-fore, shape: box, finish: varnish, at: [-1.892,2.020,-1.4669], size: [0.13,0.10,0.09], repeat: 2, step: [0,0,0.5738]}
+  - {name: lash/hornet-chock-fore-in, shape: box, finish: varnish, at: [-0.748,2.020,-1.4669], size: [0.13,0.10,0.09], repeat: 2, step: [0,0,0.5738]}
+  - {name: lash/hornet-chock-aft, shape: box, finish: varnish, at: [-1.854,2.020,0.8331], size: [0.13,0.10,0.09], repeat: 2, step: [0,0,0.5738]}
+  - {name: lash/hornet-chock-aft-in, shape: box, finish: varnish, at: [-0.786,2.020,0.8331], size: [0.13,0.10,0.09], repeat: 2, step: [0,0,0.5738]}
+  - {name: lash/hornet-strap-fore, shape: warp-sweep, finish: leather, radius: 0.011, knots: [{at: [-1.892,1.975,-1.546], tangent: [0,0.35,0]}, {at: [-1.892,2.320,-1.546], tangent: [0,0.606,0]}, {at: [-1.892,2.686,-1.180], tangent: [0,0,0.606]}, {at: [-1.892,2.320,-0.814], tangent: [0,-0.606,0]}, {at: [-1.892,1.975,-0.814], tangent: [0,-0.35,0]}],repeat: 2, step: [1.144,0,0]}
+  - {name: lash/hornet-strap-aft, shape: warp-sweep, finish: leather, radius: 0.011, knots: [{at: [-1.854,1.975,0.754], tangent: [0,0.35,0]}, {at: [-1.854,2.320,0.754], tangent: [0,0.606,0]}, {at: [-1.854,2.687,1.120], tangent: [0,0,0.606]}, {at: [-1.854,2.320,1.486], tangent: [0,-0.606,0]}, {at: [-1.854,1.975,1.486], tangent: [0,-0.35,0]}],repeat: 2, step: [1.068,0,0]}
+  - {name: lash/hornet-bar-fore, shape: box, finish: old-brass, at: [-1.32,1.980,-1.546], size: [1.72,0.020,0.045], repeat: 2, step: [0,0,0.732]}
+  - {name: lash/hornet-bar-aft, shape: box, finish: old-brass, at: [-1.32,1.980,0.754], size: [1.72,0.020,0.045], repeat: 2, step: [0,0,0.732]}
+  - {name: lash/daytona-chock-fore, shape: box, finish: varnish, at: [1.997,2.020,-1.4504], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.5548]}
+  - {name: lash/daytona-chock-fore-in, shape: box, finish: varnish, at: [0.643,2.020,-1.4504], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.5548]}
+  - {name: lash/daytona-chock-aft, shape: box, finish: varnish, at: [1.990,2.020,0.8232], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.5796]}
+  - {name: lash/daytona-chock-aft-in, shape: box, finish: varnish, at: [0.650,2.020,0.8232], size: [0.16,0.10,0.09], repeat: 2, step: [0,0,0.5796]}
+  - {name: lash/daytona-strap-fore, shape: warp-sweep, finish: leather, radius: 0.011, knots: [{at: [0.540,1.975,-1.373], tangent: [0,0.32,0.06]}, {at: [0.540,2.297,-1.288], tangent: [0,0.19,0]}, {at: [0.540,2.412,-1.173], tangent: [0,0,0.19]}, {at: [0.540,2.297,-1.058], tangent: [0,-0.19,0]}, {at: [0.540,1.975,-0.973], tangent: [0,-0.32,0.06]}],repeat: 2, step: [1.560,0,0]}
+  - {name: lash/daytona-strap-aft, shape: warp-sweep, finish: leather, radius: 0.011, knots: [{at: [0.528,1.975,0.913], tangent: [0,0.35,0.06]}, {at: [0.528,2.327,0.998], tangent: [0,0.19,0]}, {at: [0.528,2.442,1.113], tangent: [0,0,0.19]}, {at: [0.528,2.327,1.228], tangent: [0,-0.19,0]}, {at: [0.528,1.975,1.313], tangent: [0,-0.35,0.06]}],repeat: 2, step: [1.584,0,0]}
+  - {name: lash/daytona-bar-fore, shape: box, finish: old-brass, at: [1.32,1.980,-1.373], size: [1.72,0.020,0.045], repeat: 2, step: [0,0,0.400]}
+  - {name: lash/daytona-bar-aft, shape: box, finish: old-brass, at: [1.32,1.980,0.913], size: [1.72,0.020,0.045], repeat: 2, step: [0,0,0.400]}
+  # The stair up from the turbine hall. It goes through the hull's own opening,
+  # in a trunk of plate, by a landing, and a hatch with a gasket lies over it.
+  # Its fore plate is short, for heads: one comes onto the landing there from the
+  # engine's gangway.
+  - {name: well/trunk, shape: box, finish: rubber, colour: [0.10,0.13,0.12], at: [0.460,-0.40,-2.675], size: [2.88,0.62,0.030]}
+  - {name: well/trunk-fore, shape: box, finish: rubber, colour: [0.10,0.13,0.12], at: [0.460,-0.30,-3.575], size: [2.88,0.42,0.030]}
+  - {name: well/trunk-port, shape: box, finish: rubber, colour: [0.10,0.13,0.12], at: [-0.965,-0.40,-3.125], size: [0.030,0.62,0.87]}
+  - {name: well/coaming, shape: box, finish: old-brass, at: [0.025,0.020,-3.565], size: [2.05,0.040,0.030], repeat: 2, step: [0,0,0.88]}
+  - {name: well/coaming-end, shape: box, finish: old-brass, at: [-0.985,0.020,-3.125], size: [0.030,0.040,0.85], repeat: 2, step: [2.02,0,0]}
+  - {name: well/tread, shape: box, finish: gunmetal, at: [-0.85,-0.26,-3.125], size: [0.22,0.030,0.80], repeat: 9, step: [0.205,-0.26,0]}
+  - {name: well/nosing, shape: box, finish: polished-brass, at: [-0.745,-0.257,-3.125], size: [0.024,0.036,0.80], repeat: 9, step: [0.205,-0.26,0]}
+  - {name: well/string, shape: beam, finish: gunmetal, radius: 0.030, points: [[-0.94,-0.09,-3.535],[1.06,-2.62,-3.535]], repeat: 2, step: [0,0,0.82]}
+  - {name: well/rail, shape: beam, finish: polished-brass, radius: 0.018, points: [[-0.20,-0.08,-3.50],[1.08,-1.70,-3.50],[1.08,-2.62,-3.50]], repeat: 2, step: [0,0,0.75]}
+  - {name: well/landing, shape: box, finish: gunmetal, at: [1.45,-2.62,-3.125], size: [0.94,0.040,0.85]}
+  - {name: well/hanger, shape: beam, finish: gunmetal, radius: 0.022, points: [[1.80,-2.62,-3.53],[1.80,-0.42,-3.565]]}
+  - {name: well/hanger-aft, shape: beam, finish: gunmetal, radius: 0.022, points: [[1.80,-2.62,-2.72],[1.80,-0.42,-2.685]]}
+  - {name: ladder/tread, shape: box, finish: gunmetal, at: [2.009,-2.852,-3.20], size: [0.17,0.030,0.56], repeat: 15, step: [0.109,-0.252,0]}
+  - {name: ladder/string, shape: beam, finish: gunmetal, radius: 0.028, points: [[1.90,-2.62,-3.48],[3.65,-6.63,-3.48]], repeat: 2, step: [0,0,0.56]}
+  - {name: ladder/rail, shape: beam, finish: polished-brass, radius: 0.018, points: [[1.88,-2.60,-3.50],[1.90,-1.80,-3.50],[3.65,-5.82,-3.50],[3.65,-6.63,-3.50]], repeat: 2, step: [0,0,0.60]}
+  - {name: hatch/lid, shape: box, finish: gunmetal, mount: well-hatch, at: [0,0.020,0.475], size: [2.07,0.035,0.95], worn: {wear: 0.5, seed: 1309}}
+  - {name: hatch/gasket, shape: box, finish: rubber, colour: [0.030,0.028,0.026], mount: well-hatch, at: [0,-0.003,0.055], size: [2.05,0.012,0.040], repeat: 2, step: [0,0,0.88]}
+  - {name: hatch/rib, shape: box, finish: gunmetal, mount: well-hatch, at: [-0.80,0.055,0.475], size: [0.050,0.040,0.90], repeat: 3, step: [0.80,0,0]}
+  - {name: hatch/wheel, shape: turned, finish: old-brass, mount: well-hatch, at: [-0.40,-0.055,0.475], outline: [[0.160,-0.010],[0.170,-0.007],[0.174,0],[0.170,0.007],[0.160,0.010],[0.150,0.007],[0.146,0],[0.150,-0.007]]}
+  - {name: hatch/spoke, shape: beam, finish: old-brass, radius: 0.008, mount: well-hatch, points: [[-0.40,-0.045,0.475],[-0.244,-0.055,0.475]], around: {count: 5, axis: y, centre: [-0.40,0,0.475]}}
+  - {name: hatch/boss, shape: turned, finish: old-brass, mount: well-hatch, at: [-0.40,-0.075,0.475], outline: [[0,0],[0.030,0.006],[0.036,0.030],[0.036,0.085],[0,0.085]]}
+  - {name: well/guard, shape: beam, finish: polished-brass, radius: 0.019, points: [[-0.70,0,-2.62],[-0.70,1.00,-2.62],[1.10,1.00,-2.62],[1.10,1.00,-3.60],[1.10,0,-3.60]]}
+  - {name: well/guard-middle, shape: beam, finish: polished-brass, radius: 0.013, points: [[-0.70,0.52,-2.62],[1.10,0.52,-2.62],[1.10,0.52,-3.60]]}
+  - {name: well/guard-post, shape: beam, finish: polished-brass, radius: 0.017, points: [[1.10,0,-2.62],[1.10,1.00,-2.62]], repeat: 2, step: [-0.90,0,0]}
+  # and from the floor to a dog's head, a plate and wires, no gap over 45 mm
+  - {name: well/kick, shape: box, finish: old-brass, at: [0.030,0.10,-2.62], size: [2.14,0.20,0.008], worn: {wear: 0.4, seed: 1310}}
+  - {name: well/kick-end, shape: box, finish: old-brass, at: [1.10,0.10,-3.11], size: [0.008,0.20,0.98], worn: {wear: 0.4, seed: 1311}}
+  - {name: well/wire, shape: beam, finish: gunmetal, radius: 0.004, points: [[-1.04,0.242,-2.62],[1.10,0.242,-2.62],[1.10,0.242,-3.60]], repeat: 6, step: [0,0.045,0]}
+  - {name: well/wire-post, shape: beam, finish: polished-brass, radius: 0.013, points: [[-1.04,0,-2.62],[-1.04,0.49,-2.62]]}
+  # and across the stair's head a gate to the same height, hung from that post and
+  # hooked to the one before it: a person unhooks it, or steps over
+  - {name: well/gate-post, shape: beam, finish: polished-brass, radius: 0.013, points: [[-1.04,0,-3.62],[-1.04,0.49,-3.62]]}
+  - {name: well/gate-frame, shape: beam, finish: polished-brass, radius: 0.009, points: [[-1.04,0.022,-2.66],[-1.04,0.487,-2.66],[-1.04,0.487,-3.58],[-1.04,0.022,-3.58],[-1.04,0.022,-2.66]]}
+  - {name: well/gate-plate, shape: box, finish: old-brass, at: [-1.04,0.111,-3.12], size: [0.006,0.178,0.92], worn: {wear: 0.4, seed: 1312}}
+  - {name: well/gate-wire, shape: beam, finish: gunmetal, radius: 0.004, points: [[-1.04,0.242,-2.66],[-1.04,0.242,-3.58]], repeat: 6, step: [0,0.045,0]}
+  - {name: well/gate-hinge, shape: beam, finish: old-brass, radius: 0.006, points: [[-1.04,0.10,-2.62],[-1.04,0.10,-2.66]], repeat: 2, step: [0,0.30,0]}
+  - {name: well/gate-hook, shape: beam, finish: polished-brass, radius: 0.004, points: [[-1.053,0.440,-3.58],[-1.060,0.450,-3.60],[-1.056,0.440,-3.625]]}
+  # a bench, to port of the stair's head, and what a garage collects
+  - {name: bench/top, shape: box, finish: varnish, at: [-2.235,0.92,-3.33], size: [0.44,0.050,0.62], seed: 1310}
+  - {name: bench/leg, shape: box, finish: gunmetal, at: [-2.06,0.45,-3.57], size: [0.050,0.90,0.050], repeat: 2, step: [0,0,0.50]}
+  - {name: bench/shelf, shape: box, finish: varnish, at: [-2.235,0.30,-3.33], size: [0.40,0.030,0.56], seed: 1311}
+  - {name: bench/vise-foot, shape: turned, finish: gunmetal, at: [-2.13,0.945,-3.42], outline: [[0,0],[0.070,0],[0.070,0.020],[0.035,0.035],[0.035,0.080],[0,0.080]]}
+  - {name: bench/vise-jaw, shape: box, finish: gunmetal, at: [-2.15,1.065,-3.42], size: [0.050,0.090,0.13], repeat: 2, step: [0.075,0,0]}
+  - {name: bench/vise-screw, shape: beam, finish: plate, radius: 0.012, points: [[-2.15,1.045,-3.42],[-1.99,1.045,-3.42]]}
+  - {name: bench/board, shape: box, finish: varnish, at: [-2.350,1.42,-3.30], size: [0.025,0.62,0.50], seed: 1312}
+  - {name: bench/spanner, shape: beam, finish: plate, radius: 0.007, points: [[-2.331,1.22,-3.50],[-2.331,1.44,-3.50]], repeat: 9, step: [0,0.018,0.050]}
+  - {name: bench/spanner-ring, shape: turned, finish: plate, at: [-2.336,1.45,-3.50], turn-deg: [0,0,-90], outline: [[0.010,0],[0.018,0],[0.018,0.008],[0.010,0.008]], repeat: 9, step: [0,0.018,0.050]}
+  - {name: bench/oil-can, shape: turned, finish: copper, at: [-2.34,0.945,-3.24], outline: [[0,0],[0.055,0],[0.057,0.012],[0.040,0.070],[0.012,0.110],[0.006,0.210],[0,0.210]]}
+  - {name: bench/rye, shape: turned, finish: amber, at: [-2.30,0.945,-3.12], outline: [[0,0],[0.036,0],[0.040,0.008],[0.040,0.165],[0.030,0.195],[0.014,0.215],[0.014,0.265],[0,0.265]]}
+  - {name: bench/rye-cork, shape: turned, finish: varnish, at: [-2.30,1.205,-3.12], outline: [[0,0],[0.011,0],[0.013,0.020],[0,0.022]]}
+  - {name: bench/glass, shape: turned, finish: clear-glass, at: [-2.20,0.945,-3.10], outline: [[0,0],[0.030,0],[0.036,0.080],[0.034,0.080],[0.028,0.010],[0,0.010]]}
+  - {name: bench/tin, shape: turned, finish: paper, colour: [0.24,0.05,0.03], at: [-2.32,0.315,-3.50], outline: [[0,0],[0.080,0],[0.080,0.180],[0.068,0.190],[0,0.190]], repeat: 3, step: [0,0,0.17]}
+  - {name: locker/body, shape: box, finish: rubber, colour: [0.050,0.085,0.070], at: [2.25,0.92,-3.36], size: [0.40,1.80,0.60]}
+  - {name: locker/door, shape: box, finish: gunmetal, at: [2.040,0.92,-3.51], size: [0.022,1.72,0.28], repeat: 2, step: [0,0,0.30]}
+  - {name: locker/handle, shape: beam, finish: old-brass, radius: 0.009, points: [[2.022,0.88,-3.40],[2.022,1.02,-3.40]], repeat: 2, step: [0,0,0.08]}
+  - {name: fire/bucket, shape: turned, finish: paper, colour: [0.40,0.035,0.020], at: [1.55,0,-3.42], outline: [[0,0],[0.105,0],[0.145,0.270],[0.152,0.278],[0.140,0.278],[0.100,0.012],[0,0.012]], repeat: 2, step: [0,0,0.36]}
+  - {name: fire/sand, shape: turned, finish: paper, colour: [0.42,0.32,0.18], at: [1.55,0.200,-3.42], outline: [[0,0],[0.126,0],[0.126,0.010],[0,0.030]], repeat: 2, step: [0,0,0.36]}
+  # The lamps, each under a brass shade on a bracket from a frame.
+  - {name: lamp/high-shade, shape: turned, finish: old-brass, at: [2.24,2.88,-0.55], outline: [[0.118,-0.006],[0.123,-0.006],[0.118,0.012],[0.090,0.056],[0.044,0.082],[0.018,0.092],[0,0.094],[0,0.088],[0.016,0.086],[0.041,0.075],[0.085,0.050],[0.113,0.010]], repeat: 2, step: [0,0,1.40], mirror: true}
+  - {name: lamp/high-globe, shape: turned, finish: lamp, at: [2.24,2.894,-0.55], outline: [[0,0],[0.018,0.004],[0.030,0.016],[0.034,0.032],[0.028,0.050],[0,0.066]], repeat: 2, step: [0,0,1.40], mirror: true}
+  - {name: lamp/high-arm, shape: beam, finish: old-brass, radius: 0.011, points: [[2.40,2.86,-0.55],[2.36,3.02,-0.55],[2.24,3.03,-0.55],[2.24,2.965,-0.55]], repeat: 2, step: [0,0,1.40], mirror: true}
+  - {name: lamp/low-shade, shape: turned, finish: old-brass, at: [2.24,1.42,0.15], outline: [[0.118,-0.006],[0.123,-0.006],[0.118,0.012],[0.090,0.056],[0.044,0.082],[0.018,0.092],[0,0.094],[0,0.088],[0.016,0.086],[0.041,0.075],[0.085,0.050],[0.113,0.010]], mirror: true}
+  - {name: lamp/low-globe, shape: turned, finish: lamp, at: [2.24,1.434,0.15], outline: [[0,0],[0.018,0.004],[0.030,0.016],[0.034,0.032],[0.028,0.050],[0,0.066]], mirror: true}
+  - {name: lamp/low-arm, shape: beam, finish: old-brass, radius: 0.011, points: [[2.455,1.42,0.15],[2.40,1.57,0.15],[2.24,1.57,0.15],[2.24,1.505,0.15]], mirror: true}
+  - {name: lamp/bench-shade, shape: turned, finish: old-brass, at: [-2.16,1.60,-3.20], outline: [[0.118,-0.006],[0.123,-0.006],[0.118,0.012],[0.090,0.056],[0.044,0.082],[0.018,0.092],[0,0.094],[0,0.088],[0.016,0.086],[0.041,0.075],[0.085,0.050],[0.113,0.010]]}
+  - {name: lamp/bench-globe, shape: turned, finish: lamp, at: [-2.16,1.614,-3.20], outline: [[0,0],[0.018,0.004],[0.030,0.016],[0.034,0.032],[0.028,0.050],[0,0.066]]}
+  - {name: lamp/bench-arm, shape: beam, finish: old-brass, radius: 0.011, points: [[-2.465,1.80,-3.20],[-2.16,1.80,-3.20],[-2.16,1.685,-3.20]]}
+  - {name: lamp/stair-shade, shape: turned, finish: old-brass, at: [2.10,-1.27,-3.20], outline: [[0.118,-0.006],[0.123,-0.006],[0.118,0.012],[0.090,0.056],[0.044,0.082],[0.018,0.092],[0,0.094],[0,0.088],[0.016,0.086],[0.041,0.075],[0.085,0.050],[0.113,0.010]]}
+  - {name: lamp/stair-globe, shape: turned, finish: lamp, at: [2.10,-1.256,-3.20], outline: [[0,0],[0.018,0.004],[0.030,0.016],[0.034,0.032],[0.028,0.050],[0,0.066]]}
+  - {name: lamp/stair-stem, shape: beam, finish: old-brass, radius: 0.011, points: [[2.10,-1.185,-3.20],[2.10,-0.95,-3.20],[1.80,-0.95,-3.555]]}

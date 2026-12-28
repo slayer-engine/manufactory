@@ -14,14 +14,14 @@ import (
 
 // The actual output of commit 324771b1, before fish profiles were external.
 //
-//	tests: fish_baseline_draw
-//	behaviour: fish keep pre profile output
+//	tests: ReadFishProfiles, FishProfiles.NewFish, referenceDigest
+//	behaviour: every historical fish, two seeds each, has its digest from before profiles
 //	ft:id=manufacture.fish_baseline_draw.fish_keep_pre_profile_output
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFishKeepPreProfileOutput(t *testing.T) {
 	file, err := os.Open("testdata/fish-pre-profile-324771b1-arm64.txt")
 	if err != nil {

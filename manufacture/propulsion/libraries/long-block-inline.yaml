@@ -1,0 +1,8 @@
+# The long block of an in-line engine: one casting from pan rail to cam
+# cover, round the plates its profile gives.
+version: gadget-library/v1
+long-blocks:
+  - bank: short-block/inline-cylinder-bank
+    head: heads/inline-head
+    bearings: short-block/main-bearing
+    caps: true

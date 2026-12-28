@@ -1,0 +1,12 @@
+like: tee
+says: a running top, a little closer than a T-shirt, with flat seams in another thread
+cloth: mesh-130
+let:
+  ease: 0.070
+  arm: (upper-arm + 0.075) / 2
+  long: 0.150
+trim:
+  - {hem: [front.hem, back.hem, sleeve.hem], wide: 0.018}
+  - {rib: [front.neck, back.neck], wide: 0.010, proud: 0.003, cloth: mesh-130}
+  - {topstitch: [front.armhole, back.armhole, front.side, front.shoulder], rows: 2, in: 0.002, apart: 0.004, colour: [0.60, 0.62, 0.60]}
+  - {topstitch: [front.hem, back.hem, sleeve.hem], rows: 1, in: 0.015}

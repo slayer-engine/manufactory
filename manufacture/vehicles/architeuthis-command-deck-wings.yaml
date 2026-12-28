@@ -1,0 +1,63 @@
+version: 1
+name: architeuthis-command-deck-wings
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# What stands along the glass: the chart table to port, the reckoner's bench to
+# starboard, two beds and a bowl by the warm pipes. Nought is the deck's.
+mounts:
+  # its after end keeps clear of the dogs' lift, x -3.85 to -2.90, z -0.36 to 0.36
+  chart: {at: [-3.66,0,-1.50], turn-deg: [0,-12,0]}
+  reck: {at: [3.62,0,-1.20], turn-deg: [0,12,0]}
+parts:
+  # ---- the chart table: a top with a fiddle round it, turned legs, and a shelf
+  # under with the rolled ones on it. Its inboard side is local plus x.
+  - {name: chart/top, shape: box, finish: varnish, mount: chart, at: [0,0.780,0], size: [1.10,0.045,1.90], seed: 501}
+  - {name: chart/fiddle-side, shape: box, finish: varnish, mount: chart, at: [-0.535,0.816,0], size: [0.026,0.032,1.90], repeat: 2, step: [1.070,0,0], seed: 502}
+  - {name: chart/fiddle-end, shape: box, finish: varnish, mount: chart, at: [0,0.816,-0.935], size: [1.05,0.032,0.026], repeat: 2, step: [0,0,1.870], seed: 503}
+  - {name: chart/apron-in, shape: box, finish: varnish, mount: chart, at: [0.500,0.690,0], size: [0.030,0.135,1.72], seed: 504}
+  - {name: chart/apron-out, shape: box, finish: varnish, mount: chart, at: [-0.500,0.690,0], size: [0.030,0.135,1.72], seed: 505}
+  - {name: chart/apron-end, shape: box, finish: varnish, mount: chart, at: [0,0.690,-0.880], size: [1.00,0.135,0.030], repeat: 2, step: [0,0,1.760], seed: 506}
+  - {name: chart/drawer, shape: raised-panel, finish: varnish, mount: chart, at: [0.516,0.690,-0.560], turn-deg: [0,90,0], size: [0.50,0.100,0.014], repeat: 3, step: [0,0,0.560], seed: 507}
+  - {name: chart/drawer-pull, shape: limb, finish: polished-brass, mount: chart, limb: [[0.520,0.695,-0.610,0.005,0.005],[0.540,0.690,-0.605,0.005,0.005],[0.546,0.684,-0.560,0.006,0.006],[0.540,0.690,-0.515,0.005,0.005],[0.520,0.695,-0.510,0.005,0.005]], repeat: 3, step: [0,0,0.560]}
+  - {name: chart/leg, shape: turned, finish: varnish, mount: chart, at: [0.465,0,-0.845], outline: &turned-leg [[0,0.09],[0.024,0.09],[0.030,0.12],[0.026,0.15],[0.036,0.30],[0.040,0.44],[0.030,0.53],[0.040,0.545],[0.040,0.565],[0.030,0.58],[0.046,0.62],[0.046,0.76],[0,0.76]], repeat: 2, step: [0,0,1.690], seed: 508}
+  - {name: chart/leg-out, shape: turned, finish: varnish, mount: chart, at: [-0.465,0,-0.845], outline: *turned-leg, repeat: 2, step: [0,0,1.690], seed: 509}
+  - {name: chart/foot, shape: turned, finish: polished-brass, mount: chart, at: [0.465,0,-0.845], outline: &foot [[0,0],[0.032,0],[0.032,0.010],[0.027,0.016],[0.029,0.0890],[0,0.0890]], repeat: 2, step: [0,0,1.690]}
+  - {name: chart/foot-out, shape: turned, finish: polished-brass, mount: chart, at: [-0.465,0,-0.845], outline: *foot, repeat: 2, step: [0,0,1.690]}
+  - {name: chart/shelf, shape: box, finish: varnish, mount: chart, at: [0,0.200,0], size: [0.92,0.022,1.70], seed: 510}
+  - {name: chart/rolled-1, shape: turned, finish: paper, mount: chart, at: [-0.28,0.250,-0.62], turn-deg: [90,0,0], outline: [[0.024,0],[0.038,0],[0.038,1.05],[0.024,1.05]]}
+  - {name: chart/rolled-2, shape: turned, finish: paper, colour: [0.62,0.50,0.31], mount: chart, at: [-0.19,0.246,-0.55], turn-deg: [90,3,0], outline: [[0.020,0],[0.034,0],[0.034,0.96],[0.020,0.96]]}
+  - {name: chart/rolled-3, shape: turned, finish: paper, colour: [0.66,0.56,0.38], mount: chart, at: [-0.235,0.308,-0.48], turn-deg: [90,-2,0], outline: [[0.021,0],[0.034,0],[0.034,0.90],[0.021,0.90]]}
+  - {name: chart/rolled-4, shape: turned, finish: paper, colour: [0.58,0.47,0.30], mount: chart, at: [-0.02,0.244,-0.58], turn-deg: [90,-5,0], outline: [[0.018,0],[0.032,0],[0.032,1.00],[0.018,1.00]]}
+  - {name: chart/tape, shape: turned, finish: alcantara, colour: [0.14,0.010,0.018], mount: chart, at: [-0.28,0.250,-0.10], turn-deg: [90,0,0], outline: [[0.036,0],[0.0393,0],[0.0393,0.012],[0.036,0.012]]}
+  # what is on it: dividers left standing on the course, a rule, two weights
+  - {name: chart/divider, shape: warp-tube, finish: polished-brass, mount: chart, start: [0.075,0.806,0.120], end: [0.090,0.925,0.075], start-radius: 0.0011, end-radius: 0.0042}
+  - {name: chart/divider-2, shape: warp-tube, finish: polished-brass, mount: chart, start: [0.055,0.806,0.030], end: [0.090,0.925,0.072], start-radius: 0.0011, end-radius: 0.0042}
+  - {name: chart/divider-head, shape: turned, finish: polished-brass, mount: chart, at: [0.082,0.930,0.0735], turn-deg: [0,0,-90], outline: [[0,0],[0.009,0],[0.010,0.003],[0.010,0.013],[0.009,0.016],[0,0.016]]}
+  - {name: chart/rule, shape: box, finish: varnish, colour: [0.045,0.018,0.010], mount: chart, at: [0.30,0.808,-0.10], turn-deg: [0,18,0], size: [0.034,0.007,0.46], repeat: 2, step: [0.052,0,0.012], seed: 511}
+  - {name: chart/rule-arm, shape: box, finish: polished-brass, mount: chart, at: [0.326,0.8130,-0.24], turn-deg: [0,62,0], size: [0.075,0.0024,0.009], repeat: 2, step: [0.090,0,0.270]}
+  - {name: chart/weight, shape: turned, finish: polished-brass, mount: chart, at: [-0.33,0.8055,-0.66], outline: &weight [[0,0],[0.030,0],[0.032,0.004],[0.032,0.022],[0.026,0.028],[0.008,0.031],[0.006,0.040],[0.013,0.046],[0.012,0.054],[0,0.057]]}
+  - {name: chart/weight-2, shape: turned, finish: polished-brass, mount: chart, at: [-0.35,0.8055,0.56], outline: *weight}
+  # his tobacco: an old soft pouch, half empty, its flap thrown back
+  - {name: pouch/body, shape: pillow, finish: leather, colour: [0.085,0.034,0.014], mount: chart, at: [0.30,0.808,0.60], turn-deg: [0,34,0], size: [0.175,0,0.120], seed: 521, pillow: {plump: 0.42, rumple: 0.16, hollow: [0.02,-0.01,0.055,0.012]}}
+  - {name: pouch/flap, shape: pillow, finish: leather, colour: [0.105,0.043,0.018], mount: chart, at: [0.262,0.806,0.505], turn-deg: [-6,34,0], size: [0.165,0,0.085], seed: 522, pillow: {plump: 0.10, rumple: 0.12}}
+  - {name: pouch/crumb, shape: limb, finish: leather, colour: [0.050,0.021,0.008], mount: chart, limb: [[0.235,0.8135,0.548,0.0016,0.0008],[0.243,0.8150,0.553,0.0018,0.0009],[0.250,0.8138,0.551,0.0014,0.0007]], repeat: 9, step: [0.0062,0.0004,-0.0034]}
+  - {name: pouch/crumb-2, shape: limb, finish: leather, colour: [0.075,0.034,0.012], mount: chart, limb: [[0.246,0.8145,0.556,0.0014,0.0007],[0.252,0.8160,0.549,0.0017,0.0008],[0.249,0.8150,0.541,0.0013,0.0007]], repeat: 8, step: [0.0058,0.0003,-0.0036]}
+  - {name: pipe/dish, shape: turned, finish: old-brass, mount: chart, at: [0.33,0.8025,0.30], outline: [[0,0],[0.040,0],[0.066,0.010],[0.074,0.020],[0.071,0.021],[0.062,0.013],[0.038,0.005],[0,0.004]]}
+
+  # ---- the reckoner's bench: iron legs, a mahogany top, drawers of nothing
+  - {name: reck/top, shape: box, finish: varnish, mount: reck, at: [0,0.730,0], size: [0.84,0.050,1.80], seed: 531}
+  - {name: reck/apron, shape: box, finish: varnish, mount: reck, at: [-0.390,0.640,0], size: [0.028,0.130,1.66], repeat: 2, step: [0.780,0,0], seed: 532}
+  - {name: reck/leg, shape: turned, finish: varnish, mount: reck, at: [-0.355,-0.05,-0.80], outline: *turned-leg, repeat: 2, step: [0,0,1.60], seed: 533}
+  - {name: reck/leg-out, shape: turned, finish: varnish, mount: reck, at: [0.355,-0.05,-0.80], outline: *turned-leg, repeat: 2, step: [0,0,1.60], seed: 534}
+  - {name: reck/foot, shape: turned, finish: polished-brass, mount: reck, at: [-0.355,0,-0.80], outline: *foot, repeat: 2, step: [0,0,1.60]}
+  - {name: reck/foot-out, shape: turned, finish: polished-brass, mount: reck, at: [0.355,0,-0.80], outline: *foot, repeat: 2, step: [0,0,1.60]}
+
+  # ---- two beds, by the ladder and near the pipes, and a bowl of water
+  - {name: bed/basket, shape: turned, finish: rubber, colour: [0.30,0.17,0.065], at: [-4.22,0.003,2.32], outline: &basket [[0,0],[0.30,0],[0.335,0.05],[0.345,0.11],[0.365,0.135],[0.360,0.160],[0.330,0.165],[0.310,0.140],[0.305,0.06],[0.28,0.03],[0,0.03]], worn: {wear: 0.6, seed: 588, planks: true}}
+  - {name: bed/basket-2, shape: turned, finish: rubber, colour: [0.27,0.15,0.058], at: [-4.20,0.003,3.24], outline: *basket, worn: {wear: 0.6, seed: 589, planks: true}}
+  - {name: bed/cushion, shape: pillow, finish: paper, colour: [0.145,0.012,0.020], at: [-4.22,0.030,2.32], turn-deg: [0,20,0], size: [0.56,0,0.54], seed: 541, pillow: {plump: 0.55, rumple: 0.10, hollow: [0.02,0.01,0.17,0.050]}}
+  - {name: bed/cushion-2, shape: pillow, finish: paper, colour: [0.014,0.040,0.085], at: [-4.20,0.030,3.24], turn-deg: [0,-14,0], size: [0.56,0,0.54], seed: 542, pillow: {plump: 0.55, rumple: 0.12, hollow: [-0.02,0.02,0.16,0.046]}}
+  - {name: bowl/bowl, shape: turned, finish: nickel, at: [-3.86,0.002,3.98], outline: [[0,0],[0.085,0],[0.092,0.006],[0.080,0.050],[0.086,0.054],[0.083,0.057],[0.074,0.051],[0.070,0.012],[0,0.010]]}
+  - {name: bowl/water, shape: turned, finish: water, at: [-3.86,0.002,3.98], outline: [[0,0.0105],[0.0702,0.0125],[0.0740,0.038],[0,0.038]]}
+  # an end of rope with a knot in it, where somebody dropped it
+  - {name: toy/rope, shape: limb, finish: alcantara, colour: [0.46,0.38,0.24], limb: [[-3.62,0.013,3.10,0.011,0.011],[-3.58,0.014,3.05,0.013,0.013],[-3.53,0.014,3.03,0.013,0.013],[-3.49,0.022,3.055,0.022,0.021],[-3.46,0.022,3.08,0.021,0.020],[-3.42,0.014,3.10,0.013,0.013],[-3.36,0.013,3.09,0.013,0.013],[-3.32,0.012,3.05,0.010,0.010]]}

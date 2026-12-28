@@ -202,10 +202,10 @@ numbers:
     kind: picked
     by: an agent, Subaru exterior study, 2026-11-14
   - name: detail-member-sides
-    value: 16
+    value: 32
     says: maximum circular cuts for small supports, independent of mirror cuts
     kind: picked
-    by: an agent, observatory detail correction, 2026-11-14
+    by: an agent, observatory detail correction, 2026-12-22
   - name: rib-joint-metres
     value: 0.002
     says: each capped rib member stops this far from its joint in metres
@@ -247,10 +247,50 @@ numbers:
     kind: picked
     by: an agent, observatory detail correction, 2026-11-14
   - name: gallery-wall-clearance
-    value: 2
-    says: deck clearance in shell wall thicknesses
+    value: 0.9
+    says: deck stand-off in shell wall thicknesses; under one seats it in
     kind: picked
-    by: an agent, observatory detail correction, 2026-11-14
+    by: an agent, observatory floors, 2026-12-22
+  - name: rib-seat
+    value: 0.9
+    says: rib stand-off from the shell in its own radii; under one touches
+    kind: picked
+    by: an agent, observatory floors, 2026-12-22
+  - name: spider-bite
+    value: 0.9
+    says: share of the secondary's radius where a spider vane ends
+    kind: picked
+    by: an agent, observatory floors, 2026-12-22
+  - name: personal-diagonal-stalk
+    value: 0.35
+    says: the diagonal's stalk as a share of the flat's radius
+    kind: picked
+    by: an agent, observatory floors, 2026-12-22
+  - name: personal-balance
+    value: 0.45
+    says: share of a refractor's tube below its mount
+    kind: picked
+    by: an agent, observatory floors, 2026-12-22
+  - name: personal-seating
+    value: 0.02
+    says: how far a fork sits into its base, in apertures
+    kind: picked
+    by: an agent, observatory floors, 2026-12-22
+  - name: seat-inset
+    value: 4
+    says: a seated shell stands in by its wall divided by this
+    kind: picked
+    by: an agent, observatory floors, 2026-12-22
+  - name: cell-depth
+    value: 5
+    says: depth of a mirror cell under its primary, in half cell beams
+    kind: picked
+    by: an agent, observatory floors, 2026-12-22
+  - name: cell-lip
+    value: 0.2
+    says: how far a mirror cell rises behind the primary, in cell beams
+    kind: picked
+    by: an agent, observatory floors, 2026-12-22
   - name: gallery-width
     value: 0.09
     says: deck width as a share of shell radius
@@ -492,6 +532,11 @@ numbers:
     says: shell thickness as a share of enclosure radius
     kind: picked
     by: Slayer's ground-observatory study, 2026-11-07
+  - name: floor-metres
+    value: 0.15
+    says: thickness of an observing floor in metres
+    kind: picked
+    by: an agent, observatory floors, 2026-12-22
   - name: keck-enclosure-diameter
     value: 30
     says: scenery enclosure diameter in metres; not a Keck measurement
@@ -1127,11 +1172,6 @@ numbers:
     says: authored back for the apo-refractor-5 scenery template, dimensions per aperture
     kind: picked
     by: Slayer personal telescope study, 2026-11-08
-  - name: personal-apo-refractor-5-tripod-height
-    value: 10
-    says: authored tripod-height for the apo-refractor-5 scenery template, dimensions per aperture
-    kind: picked
-    by: Slayer personal telescope study, 2026-11-08
   - name: personal-apo-refractor-5-tripod-spread
     value: 4.5
     says: authored tripod-spread for the apo-refractor-5 scenery template, dimensions per aperture
@@ -1273,23 +1313,18 @@ numbers:
     kind: picked
     by: Slayer personal telescope study, 2026-11-08
   - name: personal-finder-length
-    value: 0.45
+    value: 0.8
     says: finder tube length per aperture; authored scenery choice
     kind: picked
-    by: Slayer personal telescope study, 2026-11-08
+    by: an agent, observatory floors, 2026-12-22
   - name: personal-finder-radius
-    value: 0.04
+    value: 0.1
     says: finder tube radius per aperture; authored scenery choice
     kind: picked
-    by: Slayer personal telescope study, 2026-11-08
+    by: an agent, observatory floors, 2026-12-22
   - name: personal-finder-bracket
-    value: 0.025
+    value: 0.035
     says: finder bracket radius per aperture; authored scenery choice
-    kind: picked
-    by: Slayer personal telescope study, 2026-11-08
-  - name: personal-sct-focuser-length
-    value: 0.25
-    says: SCT rear focuser length per aperture; authored scenery choice
     kind: picked
     by: Slayer personal telescope study, 2026-11-08
   - name: personal-cage-bottom
@@ -1577,7 +1612,7 @@ numbers:
     kind: picked
     by: Slayer summit facility study, 2026-11-08
   - name: survey-facility-loading-south
-    value: -11.04
+    value: -11.0
     says: authored facility loading-south, metres unless a share or count
     kind: picked
     by: Slayer summit facility study, 2026-11-08
@@ -1602,7 +1637,7 @@ numbers:
     kind: picked
     by: Slayer summit facility study, 2026-11-08
   - name: survey-facility-personnel-south
-    value: -11.04
+    value: -11.0
     says: authored facility personnel-south, metres unless a share or count
     kind: picked
     by: Slayer summit facility study, 2026-11-08
@@ -1631,11 +1666,6 @@ numbers:
   - name: summit-roof-reflectance
     value: 0.32
     says: authored summit roof-reflectance; dimensions follow the construction family
-    kind: picked
-    by: Slayer summit instrument study, 2026-11-08
-  - name: summit-lens-gap
-    value: 0.02
-    says: authored summit lens-gap; dimensions follow the construction family
     kind: picked
     by: Slayer summit instrument study, 2026-11-08
   - name: summit-off-axis-offset
@@ -1674,7 +1704,7 @@ numbers:
     kind: picked
     by: Slayer summit instrument study, 2026-11-08
   - name: summit-twin-polar-foot
-    value: 0.6
+    value: 0.15
     says: authored summit twin-polar-foot; dimensions follow the construction family
     kind: picked
     by: Slayer summit instrument study, 2026-11-08
@@ -1864,7 +1894,7 @@ numbers:
     kind: picked
     by: Slayer summit instrument study, 2026-11-08
   - name: summit-vent-offset
-    value: 0.1
+    value: 0.05
     says: authored summit vent-offset; dimensions follow the construction family
     kind: picked
     by: Slayer summit instrument study, 2026-11-08

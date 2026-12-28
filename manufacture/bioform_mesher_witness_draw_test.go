@@ -45,14 +45,14 @@ func bioformMesherDigest(things []thing.Thing) string {
 
 // TestBioformMesherKeepsPreconsolidationGeometry
 //
-//	tests: bioform_mesher_witness_draw
-//	behaviour: bioform mesher keeps preconsolidation geometry
+//	tests: PurussaurusStudy, HatzDensityStudy, NewHumboldtSquid, PliosaurContinuousSkin, geometry.FieldMesh, geometry.FieldMeshFine
+//	behaviour: four animals and two field meshes hash to the geometry recorded before consolidation
 //	ft:id=manufacture.bioform_mesher_witness_draw.bioform_mesher_keeps_preconsolidation_geometry
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBioformMesherKeepsPreconsolidationGeometry(t *testing.T) {
 	for _, model := range []struct {
 		name  string

@@ -6,14 +6,14 @@ import "testing"
 
 // TestNewHorizonsRegisteredAndHasThreeSourcedParts
 //
-//	tests: new_horizons
-//	behaviour: new horizons registered and has three sourced parts
+//	tests: kindNamed, makeOf, part.skin
+//	behaviour: new-horizons makes three parts of 7764, 10192 and 4258 faces
 //	ft:id=manufacture.new_horizons.new_horizons_registered_and_has_three_sourced_parts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestNewHorizonsRegisteredAndHasThreeSourcedParts(t *testing.T) {
 	row, err := kindNamed("new-horizons")
 	if err != nil {
@@ -36,14 +36,14 @@ func TestNewHorizonsRegisteredAndHasThreeSourcedParts(t *testing.T) {
 
 // TestNewHorizonsVTADIsRegistered
 //
-//	tests: new_horizons
-//	behaviour: new horizons vtad is registered
+//	tests: kindNamed, makeOf, part.skin
+//	behaviour: new-horizons-vtad makes 12 parts holding 8260 faces
 //	ft:id=manufacture.new_horizons.new_horizons_vtad_is_registered
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestNewHorizonsVTADIsRegistered(t *testing.T) {
 	row, err := kindNamed("new-horizons-vtad")
 	if err != nil {

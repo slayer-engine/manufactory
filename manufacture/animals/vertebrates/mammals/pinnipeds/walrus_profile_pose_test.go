@@ -11,14 +11,14 @@ import (
 
 // TestWalrusProfilePoseTurnsItsOwnNeckRoot
 //
-//	tests: walrus_profile_pose
-//	behaviour: walrus profile pose turns its own neck root
+//	tests: defaultPinniped, newWalrusBones, walrusPoseOf, walrusBones.bone
+//	behaviour: with 9 neck bones, hauled out and swimming both turn the ninth, the root of the neck
 //	ft:id=manufacture.walrus_profile_pose.walrus_profile_pose_turns_its_own_neck_root
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWalrusProfilePoseTurnsItsOwnNeckRoot(t *testing.T) {
 	profile := defaultPinniped("walrus")
 	profile.Cervical = 9
@@ -45,14 +45,14 @@ func TestWalrusProfilePoseTurnsItsOwnNeckRoot(t *testing.T) {
 
 // TestWalrusProfileRefusesFieldGridClipping
 //
-//	tests: walrus_profile_pose
-//	behaviour: walrus profile refuses field grid clipping
+//	tests: defaultPinniped, newWalrusRig, walrusRig.outline, walrusRig.checkFieldGrid
+//	behaviour: 6 or 7 lumbar bones fit the walrus's field grid, and 32 are refused
 //	ft:id=manufacture.walrus_profile_pose.walrus_profile_refuses_field_grid_clipping
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWalrusProfileRefusesFieldGridClipping(t *testing.T) {
 	for _, tc := range []struct {
 		lumbar int
@@ -77,14 +77,14 @@ func TestWalrusProfileRefusesFieldGridClipping(t *testing.T) {
 
 // TestWalrusProfileCarriesLimbGirdlesWithTheirSpine
 //
-//	tests: walrus_profile_pose
-//	behaviour: walrus profile carries limb girdles with their spine
+//	tests: defaultPinniped, newWalrusBones, walrusBones.bone
+//	behaviour: with a longer spine the shoulder blade and hip bone move along with their vertebrae
 //	ft:id=manufacture.walrus_profile_pose.walrus_profile_carries_limb_girdles_with_their_spine
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWalrusProfileCarriesLimbGirdlesWithTheirSpine(t *testing.T) {
 	profile := defaultPinniped("walrus")
 	baseline := newWalrusBones(profile)

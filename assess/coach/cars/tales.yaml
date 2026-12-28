@@ -1,0 +1,381 @@
+# What went wrong for the cars made before, as instructions for the next
+# author. The order here is the order things are said in: the first of a stage
+# is what most spoils the likeness. after: names what causes a thing, so that
+# it is not said while its cause is still there. Nobody is named.
+stages:
+  - name: nothing
+    title: "Nothing is drawn yet."
+  - name: bare
+    title: "A bare body."
+    speaks: "how the car stands, and its outline"
+    done: "Nothing that can be measured is wrong with the bare body."
+    next: "Cut its glass. These panes are worked out from your rails."
+  - name: glass
+    title: "A body with its openings or its glass."
+    speaks: "its openings and its glass"
+    done: "Nothing that can be measured is wrong with the openings and the glass."
+    next: "Put the parts on: the lamps first, then what the car is known by."
+  - name: parts
+    title: "Parts are on."
+    speaks: "the parts, where they sit and what holds them"
+    done: "Nothing that can be measured is wrong with the parts."
+    next: "Put on what is still missing of the five things the car is known by."
+  - name: finish
+    title: "The finish."
+    speaks: "colours, metal and small marks"
+    done: "Nothing is left that can be measured. That does not make it look like the car."
+    next: "Have it drawn from the front quarter, the side and the rear, and shown to somebody who knows the car."
+
+# What other checks say of a model and an author is never told, since no key of
+# the file mends it.
+silent:
+  - {code: warp.sharp-exterior-edge, why: "the end of any round tube is one"}
+  - {code: warp.seam-overlap, why: "fittings are let into one another on purpose"}
+  - {code: warp.lod-not-frugal, why: "it is the renderer's to mend"}
+  - {code: manufactory.part-oversized, why: "a car's skin is one piece"}
+  - {code: opening-torn, why: "it was the skin cutter's own fault, and is mended; the check stays as a guard"}
+
+# Which of the tales below are of something that happened, and where it is
+# written down. The others say what the check is there for, and an author is not
+# told that somebody did them.
+happened:
+  wall-proud: the first exam
+  body-swallowed: the first exam
+  arch-size: the first exam
+  rails-none: the R32 study, its first boxes on a loft
+  size-off: the first exam
+  roof-short: the first exam
+  belly-arched: the first exam, and the Daytona's round 1
+  nose-flat: the Daytona's round 1, and the 959's exam
+  body-hump: the coachwork guide's own example
+  body-sag: the 959's round 6
+  corner-hard: the 959's round 6
+  daylight: the Daytona's round 1
+  facts-none: the first exam
+  known-shape: the Daytona's round 3
+  screen-none: the first exam
+  rear-glass-none: the first exam
+  side-glass-few: the first exam
+  part-astray: the first exam
+  part-outside: the first exam
+  part-floating: a wing on two feet, in the ledger
+  fitment-gap: the garage, in the ledger
+  part-buried: the Hornet's round 1
+  part-askew: the Hornet's round 1
+  wheel-painted: the first exam
+  plate-grey: the Hornet's rounds 1 to 4
+  mark-faint: the 959's round 6
+  part-faceted: the Hornet's round 1
+
+# What a line of the body may be said to do, for a car that is known by its
+# shape. look is what to look up of the real car, and make is how a rail is
+# brought to do it. The numbers are the author's to find.
+shapes:
+  - name: straight
+    says: "a straight line"
+    look: "where along the car the straight begins and where it ends, and how high it is at each"
+    make: "Put three points of the rail top in one line between those two places, and move the rails beside it there in the same way. A rail through a few evenly spaced points is one round curve."
+  - name: level
+    says: "a level line"
+    look: "how long the level stretch is against the whole car, and how high it runs"
+    make: "Give the rail top points of the same height at both ends of the stretch and in the middle of it, and the rails beside it the same."
+  - name: break
+    says: "a break, where the line turns at once"
+    look: "where along the car the line turns, and how steep it is before and after"
+    make: "Put two points of the rail top 2 to 3 cm apart at that place, one on each of the two lines. A single point there is a bend."
+  - name: chopped
+    says: "a tail cut off upright"
+    look: "how high the tail stands above the road where it is cut, against the height of the car"
+    make: "End every rail at the full width and height of the tail. Do not run them in to a small ring."
+  - name: lip
+    says: "a lip that turns up at the end of the tail"
+    look: "how far the lip stands above the tail before it"
+    make: "Let the rail top fall to its lowest a hand's breadth before the end, and rise from there to the end."
+  - name: raised
+    says: "wings that stand higher than the bonnet between them"
+    look: "how far the tops of the wings are above the middle of the bonnet, over the front wheels"
+    make: "At each place along that stretch, raise the points of the rails over the wheel, or lower those of the rail top, until the wings are the higher."
+  - name: swollen
+    says: "a body that swells over the wheels and is drawn in between them"
+    look: "how wide the car is at the wheels and how wide at the doors"
+    make: "Take the widest rail in at the doors, or out at the hubs, and the rails above and below it with it."
+
+tales:
+  - code: wall-proud
+    stage: bare
+    name: a dark box that stands out of the body
+    did: Was told that light came through the wheel arches, and put one dark box 4 m long inside the car to stop it.
+    looked: The box stood up through the bonnet and the boot like a crate. Nobody could say what car it was.
+    why: A bonnet is much lower than a roof. A box as tall as the cabin comes out through it.
+    mended: One thin dark wall behind each arch, no higher than the skin over it.
+  - code: body-swallowed
+    stage: bare
+    after: [wall-proud]
+    name: a part that comes up through the top of the body
+    did: Put one long part inside the car, from nose to tail, to shut out the light.
+    looked: It was a block standing in the paint. The bonnet and the boot were gone.
+    why: Only the cabin is high enough to hide a tall part.
+    mended: The long part taken out, and one thin dark wall behind each arch.
+  - code: arch-size
+    stage: bare
+    name: wheel arches that do not fit the tyres
+    did: Gave the arch's whole width where the key wants half of it.
+    looked: From the side the holes were more than twice as wide as the tyres, and half of the car's side was gone.
+    why: "oval is [middle along, middle up, half its width, half its height]. The last two are measured from the middle."
+    mended: An oval about the wheel's own hub, an eighth larger than the tyre.
+  - code: facts-odd
+    stage: bare
+    name: a fact that cannot be so
+    did: Wrote a size in millimetres, or read it off the wrong line.
+    looked: The car was held to a size that no car has.
+    why: Sizes are published in millimetres, and this file is in metres.
+    mended: Each fact in metres, between the least and the most a car can be.
+  - code: rails-none
+    stage: bare
+    name: a body that is not made of rails
+    did: Made the body from a few sections, or from boxes.
+    looked: It was a loaf of bread on wheels, or a pile of crates.
+    why: A car's skin follows lines that run from nose to tail, and sections do not say where those lines go.
+    mended: One body made of rails.
+  - code: wheels-none
+    stage: bare
+    name: no wheels
+    did: Shaped the body for a long time before putting wheels under it.
+    looked: It was a loaf. Too high or too low, too long before or behind, nobody could say.
+    why: People judge a car's body by its wheels.
+    mended: Four wheels on their hubs before anything else is touched.
+  - code: size-off
+    stage: bare
+    name: a size that is not the real car's
+    did: Meant the car to be 1.69 m wide, built it 1.79 m wide, and read past the number.
+    looked: It was a wider, heavier car than the one it was meant to be.
+    why: The number was printed, and nothing was said about it.
+    mended: Every rail moved until length, width, height and wheelbase agree with the facts.
+  - code: wheel-ground
+    stage: bare
+    name: a tyre that does not stand on the ground
+    did: Gave a wheel's height and its size at different times.
+    looked: The car floated, or stood in the road up to its rims.
+    why: The ground is up 0, so a hub is exactly as high as half the tyre.
+    mended: The hub's height made equal to the first number of the wheel's size.
+  - code: arch-none
+    stage: bare
+    name: a wheel with no arch
+    did: Put the wheels in and cut nothing for them.
+    looked: The tyres were swallowed by the side of the body.
+    why: The body's side is one skin, and it runs straight over the wheel.
+    mended: An oval opening on the side view, about each hub.
+  - code: wheel-place
+    stage: bare
+    name: wheels too far in or too far out
+    did: Placed the wheels, and then made the body wider or narrower.
+    looked: From behind the car stood on a narrow pair of rollers, or on tyres that stuck out past its wings.
+    why: A wheel's place is a number of its own, and does not follow the body.
+    mended: The tyre's outer face 2 cm inside the body's side at the arch.
+  - code: roof-short
+    stage: bare
+    name: a roof that is not this kind's
+    did: Ran the top rail up to one high point and down again.
+    looked: From the side the cabin was a round hump, and no one could say where the roof began.
+    why: The top of a car has a stretch that is nearly level, and its length tells one kind from another.
+    mended: The rails of a body of this kind, fitted to the facts, in place of the first ones.
+  - code: bonnet-height
+    stage: bare
+    name: a bonnet at the wrong height
+    did: Set the height of the bonnet by feel.
+    looked: From the side it was a van, or a wedge, and not this kind of car.
+    why: The eye measures the bonnet against the roof.
+    mended: The rails of a body of this kind, fitted to the facts, in place of the first ones.
+  - code: belly-arched
+    stage: bare
+    name: an underside that arches up in the middle
+    did: Ended the lowest rails at different heights, the middle one higher than those beside it.
+    looked: From the front the nose was a pair of thick lips. On another car the lower edge of the tail waved like cloth.
+    why: Going in from the side toward the middle, the underside may stay level or go down. Here it goes up.
+    mended: Each rail under the car no higher than the one outside it, at every place along.
+  - code: nose-flat
+    stage: bare
+    name: a nose that is a flat plate
+    did: Ended every rail in one wide ring at the front of the car.
+    looked: From the front quarter the nose was a board nailed across the car.
+    why: The skin closes flat over the ring that the rails end in, and the ring was too wide. When one rail alone was mended, the nose puckered.
+    mended: A smaller ring, and a skin that turns back at once from it, with every rail moved together.
+  - code: body-hump
+    stage: bare
+    name: two humps along the roof
+    did: Gave the roof a rail along its middle and the next one far out, only a little lower.
+    looked: There was a valley down the middle of the car with a hump at each side.
+    why: The skin swells between two rails that turn at different rates.
+    mended: One more rail half way between them, a quarter of the way down.
+  - code: body-sag
+    stage: bare
+    name: a floor that hangs down
+    did: Left nearly the whole width of the floor between two rails.
+    looked: From behind, the underside bulged down.
+    why: The skin swells between a tight corner and a rail far away from it.
+    mended: One more rail half way across, at the height of the middle.
+  - code: corner-hard
+    stage: bare
+    name: a knife edge in the paint
+    did: "Wrote edge: true on a rail of the painted body."
+    looked: The car looked cut from board along that line.
+    why: Sheet metal is folded and never sharp. An edge with no radius catches no light.
+    mended: Two rails, 2 cm to either side of the edge, and neither of them an edge.
+  - code: daylight
+    stage: bare
+    after: [arch-size, wall-proud, body-swallowed, wheels-none, arch-none]
+    name: daylight through the wheel arches
+    did: Cut the arches right through, and put a wall behind them that was too small, or none.
+    looked: From the side the sky showed over the tyres, right through the car.
+    why: A body here is a skin with nothing in it.
+    mended: One thin dark wall behind each arch, as large as the arch and no higher than the skin over it.
+  - code: facts-none
+    stage: bare
+    name: no facts to hold the car to
+    did: Kept the real car's sizes in the head, or in a comment.
+    looked: The car came out 10 cm too wide, and nothing said so.
+    why: The model has a size of its own, and only the facts can say that it is the wrong one.
+    mended: "The published sizes in the file, under facts, so that every run compares the two."
+  - code: known-unsaid
+    stage: bare
+    name: a shape claimed for the body and not said
+    did: Wrote that the car is known by its roof, and that the body carries it.
+    looked: It passed, because there is always a body, and the roof was like any other.
+    why: A body cannot be missing. Only what a line of it does can be right or wrong.
+    mended: "What the line does, in one word, and where along the car: shows and at."
+  - code: known-shape
+    stage: bare
+    name: a body without the shapes this car is known by
+    did: Made the skin smoother each round, because smoothness was all that was ever asked about.
+    looked: The roof was one round bubble and the nose drooped like an egg. It was any modern coupe, and nobody's car.
+    why: Smooth is not the same as like. A real car's outline has straights and breaks, and a rail through a few evenly spaced points has none.
+    mended: The straights and the breaks people know it by, put into the rails one at a time. Two points close together make a break, and three in a line make a straight.
+  - code: outline-off
+    stage: bare
+    name: an outline that leaves the one you traced
+    did: Traced the real car's outline and then set the rails by feel.
+    looked: Each line was a little off, and together they were another car.
+    why: The eye adds up small differences all along an outline.
+    mended: Every place where the two part, taken in turn, the worst first.
+
+  - code: screen-none
+    stage: glass
+    name: no windscreen
+    did: Gave the car side windows and forgot the glass in front.
+    looked: The front of the cabin was painted metal, like an armoured car.
+    why: The body is one closed skin. It has glass only where glass is laid on it.
+    mended: A pane traced on the front view, from the foot of the screen to the roof.
+  - code: rear-glass-none
+    stage: glass
+    name: no rear window
+    did: Stopped after the windscreen and the doors.
+    looked: From behind it was a delivery van.
+    why: The body is one closed skin. It has glass only where glass is laid on it.
+    mended: A pane traced on the skin behind the roof.
+  - code: side-glass-few
+    stage: glass
+    name: too few side windows
+    did: Gave a car with four doors one round window a side.
+    looked: It read as a coupe with a porthole.
+    why: People count the panes, and there is one to each door.
+    mended: A pane for each door, 8 cm of paint between them, their lower edges on one line.
+
+  - code: part-astray
+    stage: parts
+    name: a front part on the side of the car
+    did: "Put the grille on with on: and up:, meaning the front."
+    looked: It hung off one front corner of the car.
+    why: "on: with up: finds the skin at the side of the body, never at its front."
+    mended: "A trace drawn on the front view, centred on 0."
+  - code: part-outside
+    stage: parts
+    name: a part that makes the car wider than it is
+    did: Added parts to the sides, and did not look at the car's width again.
+    looked: The car had grown ears.
+    why: The width was right for the body, and the part stands out beyond it.
+    mended: The part moved in until it is inside the published width. Only mirrors may stand outside it.
+  - code: lamps-none
+    stage: parts
+    name: no lamps
+    did: Made the body and the wheels well, and left the lamps to the end.
+    looked: It had no face.
+    why: People know a car by its lamps before anything else on it.
+    mended: Lamps at the front and behind before any smaller part.
+  - code: part-floating
+    stage: parts
+    name: a part that hangs in the air
+    did: Worked out in the head where a curved skin was, and set a part on it.
+    looked: The part hung over the car, with sky under it.
+    why: Nobody can guess the height of a curved skin.
+    mended: Feet, stalks and pipes that begin 2 to 5 cm inside the body.
+  - code: fitment-gap
+    stage: parts
+    name: a flat bottom on a round skin
+    did: Set a part with a flat bottom down on a curved body.
+    looked: It touched along its middle, and its corners hung over air.
+    why: A flat face meets a curve along one line.
+    mended: Its underside sunk into the skin, or a saddle between the two.
+  - code: part-buried
+    stage: parts
+    name: a part nobody can see
+    did: Placed a part by numbers inside the body.
+    looked: It was not there.
+    why: The skin is in front of it.
+    mended: The part moved out through the skin, or taken out of the file.
+  - code: part-askew
+    stage: parts
+    name: round parts turned two ways on one hub
+    did: Turned a wheel's spokes and its rim each by its own numbers.
+    looked: The spokes lay across the rim.
+    why: Everything on one hub shares one axis.
+    mended: The same turn-deg on every part of the hub.
+  - code: known-missing
+    stage: parts
+    name: things this car is known by that are not on it
+    did: Put on every part that any car has, and called it done.
+    looked: It had mirrors and handles and a badge, and nobody could name it.
+    why: People know a car by a few things, and these are the ones you said.
+    mended: Those five first, and the rest after.
+  - code: known-hidden
+    stage: parts
+    name: a thing the car is known by that cannot be seen from its side
+    did: Placed a part, and never asked what is in front of it.
+    looked: It was in the file and not in the picture.
+    why: Something nearer hides it, or it faces another way.
+    mended: The part brought out in front of what hides it, on the side people see it from.
+  - code: known-small
+    stage: parts
+    name: a thing the car is known by that is too small to notice
+    did: Made the part that people know the car by as small as a door handle.
+    looked: Nobody saw it until they were told.
+    why: What a car is known by is seen from across a street.
+    mended: The part's real size, against the size of the whole car.
+
+  - code: wheel-painted
+    stage: finish
+    name: wheels the colour of the body
+    did: Gave the wheels no finish.
+    looked: They were as red as the paint, like a toy's.
+    why: A part with no finish takes the paint of the car.
+    mended: "A finish of their own, gunmetal or metal."
+  - code: plate-grey
+    stage: finish
+    name: bright metal that is grey paint
+    did: Gave the bright parts the finish chrome.
+    looked: Bumpers and lamp rims read as grey paint.
+    why: That finish is a gloss and mirrors nothing.
+    mended: The finish plate is metal.
+  - code: mark-faint
+    stage: finish
+    name: lettering nobody can read
+    did: Set letters on a ground nearly as light as they were.
+    looked: There was a smudge where the name should be.
+    why: The eye reads by light and dark before it reads by colour.
+    mended: Letters and ground far apart, one dark and one light.
+  - code: part-faceted
+    stage: finish
+    name: a round part cut into flats
+    did: Left a round part with too few sides.
+    looked: It looked like a nut and not a dish.
+    why: Each side is flat, and a gloss shows every one.
+    mended: More sides, by the key count.

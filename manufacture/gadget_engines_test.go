@@ -11,23 +11,25 @@ import (
 
 // TestGadgetEnginesBuildTheirDistinctiveComponents
 //
-//	tests: gadget_engines
-//	behaviour: gadget engines build their distinctive components
+//	tests: ExtentOf, MakeWithComplexity, good.Bounds, part.skin
+//	behaviour: five engines have their set count of a part at every level, grounded in one envelope
 //	ft:id=manufacture.gadget_engines.gadget_engines_build_their_distinctive_components
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestGadgetEnginesBuildTheirDistinctiveComponents(t *testing.T) {
+	t.Parallel()
 	for _, specimen := range []struct {
 		kind, component string
 		count           int
 	}{
 		{"merlin-v12", "gadget exhaust", 24},
 		{"shvetsov-ash-73tk", "gadget cooling fins", 18},
-		{"desmosedici-stradale", "gadget exhaust", 4},
-		{"detroit-diesel-8v-71", "gadget exhaust", 12},
+		// one manifold to a bank
+		{"desmosedici-stradale", "gadget exhaust", 2},
+		{"detroit-diesel-8v-71", "gadget exhaust", 2},
 		{"kuznetsov-nk-12", "gadget rotor blade", 8},
 	} {
 		t.Run(specimen.kind, func(t *testing.T) {
@@ -78,14 +80,14 @@ func TestGadgetEnginesBuildTheirDistinctiveComponents(t *testing.T) {
 
 // anti-test of TestGadgetEnginesBuildTheirDistinctiveComponents
 //
-//	tests: gadget_engines
-//	behaviour: gadget bounds check rejects a point beyond the floor
+//	tests: gadgetPointIn
+//	behaviour: the bounds helper says a point 0.01 below the floor is outside
 //	ft:id=manufacture.gadget_engines.gadget_bounds_check_rejects_a_point_beyond_the_floor
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestGadgetBoundsCheckRejectsAPointBeyondTheFloor(t *testing.T) {
 	bounds := maths.Box{Min: maths.V(-1, 0, -1), Max: maths.V(1, 2, 1)}
 	if gadgetPointIn(maths.V(0, -0.01, 0), bounds) {

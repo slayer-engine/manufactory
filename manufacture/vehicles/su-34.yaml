@@ -37,18 +37,12 @@ parts:
       - [11.3199,0.6493,1.0004,1.8436]
       - [11.67,0.4681,1.1318,1.7012]
   - name: airframe/canopy
-    shape: body
-    finish: glass
-    sections:
-      - [-8.169,0.103,2.12,2.226]
-      - [-7.6088,0.4415,2.12,2.5864]
-      - [-7.0487,0.78,2.12,2.9468]
-      - [-6.3205,0.96,2.12,3.0634]
-      - [-5.5923,1.14,2.12,3.18]
-      - [-4.8641,1.06,2.12,3.021]
-      - [-4.1358,0.98,2.12,2.862]
-      - [-3.3516,0.5518,2.12,2.5334]
-      - [-2.5674,0.1236,2.12,2.2048]
+    shape: canopy
+    finish: clear-glass
+    canopy: {body: airframe/fuselage, from: -8.45, peak: -6.10, to: -2.55, top: 3.42, wide: 1.12}
+  - name: airframe/cockpit
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/fuselage, abreast: 2, panel: screens, sight: head-up, throttles: 2, bows: [-7.30,-4.70], colour: [0.10,0.27,0.27]}
   - name: surfaces/leading-edge-roots
     shape: foil
     mirror: true

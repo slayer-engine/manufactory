@@ -1,0 +1,14 @@
+says: big thick square sunglasses in very dark tortoise on wide flat arms, grey-violet and lighter toward the foot
+lens: {wide: 57, high: 47, bridge: 17, base: 125, index: 1.53}
+outline: [[0, 0.98], [0.60, 0.99], [0.93, 0.86], [1.0, 0.30], [0.96, -0.36], [0.76, -0.86], [0.24, -1.0], [-0.42, -0.98], [-0.80, -0.74], [-0.97, -0.20], [-1.0, 0.42], [-0.86, 0.88], [-0.54, 0.98]]
+rim: {top: 7.0, outer: 6.6, bottom: 5.0, nose: 4.6, deep: 5.4}
+bridge: {high: 9, thick: 9.0, arch: 1.4}
+round: 1.1
+hinge: 14
+wrap: 330
+tilt: 8
+temple: {long: 142, high: 17, end: 8.5, thick: 4.0}
+made:
+  front: {colour: [0.0085, 0.0045, 0.003], back: [0.17, 0.050, 0.010], mottle: 11}
+  hinge: {metal: gold}
+tint: {through: [0.075, 0.062, 0.105], fade: 0.34, coat: [0.030, 0.026, 0.040]}

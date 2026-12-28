@@ -14,14 +14,14 @@ import (
 // Recorded from the original root builder at befd86b1, before moving coral.
 // The plain colony is covered by TestSharedLoftKeepsPreExtractionGeometry.
 //
-//	tests: coral_family_witness_draw
-//	behaviour: coral detailed geometry and paint witness
+//	tests: Coral, Make
+//	behaviour: fine and corallite corals match their recorded digests and their paint at three points
 //	ft:id=manufacture.coral_family_witness_draw.coral_detailed_geometry_and_paint_witness
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCoralDetailedGeometryAndPaintWitness(t *testing.T) {
 	for _, tc := range []struct {
 		name, digest string

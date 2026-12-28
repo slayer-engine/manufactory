@@ -1,0 +1,33 @@
+version: gadget-library/v1
+templates:
+  # One cold tube, dark: a moulded foot, a glass, ten numerals of fine wire one
+  # behind another, the honeycomb in front that the glow is seen through, and two
+  # posts. x is across, y up, z to whoever reads it; the foot stands on nought.
+  # What is lit is laid over it in nixies.yaml, in the numeral's own layer:
+  # numeral n is at z = 0.0081 - 0.0018 n. A numeral is 24 mm wide and 40 tall.
+  nixie:
+    - {id: foot, rotate-deg: [-90, 0, 0], solid: {kind: turned, finish: dark, profile: [[0,0],[0.0265,0],[0.0270,0.003],[0.0262,0.011],[0.0240,0.013],[0,0.013]]}}
+    - {id: collar, rotate-deg: [-90, 0, 0], solid: {kind: turned, finish: polished-brass, profile: [[0.0262,0.0085],[0.0282,0.0085],[0.0286,0.0110],[0.0276,0.0138],[0.0250,0.0142],[0.0250,0.0120]]}}
+    - {id: glass, rotate-deg: [-90, 0, 0], solid: {kind: turned, finish: float-glass, profile: [[0.0242,0.0125],[0.0242,0.0660],[0.0236,0.0715],[0.0212,0.0765],[0.0160,0.0805],[0.0085,0.0828],[0.0040,0.0850],[0.0022,0.0900],[0,0.0915],[0,0.0838],[0.0040,0.0826],[0.0085,0.0812],[0.0152,0.0790],[0.0202,0.0753],[0.0225,0.0707],[0.0230,0.0655],[0.0230,0.0125]]}}
+    - {id: post, at: [-0.0165, 0.0425, -0.004], rotate-deg: [90, 0, 0], repeat: {count: 2, step: [0.033, 0, 0]}, solid: {kind: cylinder, radius: 0.0005, length: 0.058, finish: steel}}
+    - {id: mica, at: [0, 0.0705, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, radius: 0.0185, length: 0.0006, finish: ceramic}}
+    - {id: mica-low, at: [0, 0.0160, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, radius: 0.0185, length: 0.0006, finish: ceramic}}
+    # the honeycomb: two sets of wire, 60 degrees either side of level
+    - id: comb
+      at: [0, 0.042, 0.0118]
+      parts:
+        - {id: a, at: [0, -0.0260, 0], rotate-deg: [0, 0, 24], repeat: {count: 17, step: [0, 0.00325, 0]}, parts: [{id: w, rotate-deg: [0, 90, 0], solid: {kind: cylinder, radius: 0.00012, length: 0.030, finish: dark}}]}
+        - {id: b, at: [0, -0.0260, 0.0003], rotate-deg: [0, 0, -24], repeat: {count: 17, step: [0, 0.00325, 0]}, parts: [{id: w, rotate-deg: [0, 90, 0], solid: {kind: cylinder, radius: 0.00012, length: 0.030, finish: dark}}]}
+    - id: numerals
+      at: [0, 0.022, 0]
+      parts:
+        - {id: n0, at: [0, 0, 0.0081], solid: {kind: tube, finish: dark, radius: 0.00042, path: [[0,0.040,0],[0.008,0.036,0],[0.0118,0.020,0],[0.008,0.004,0],[0,0,0],[-0.008,0.004,0],[-0.0118,0.020,0],[-0.008,0.036,0],[-0.0004,0.040,0]]}}
+        - {id: n1, at: [0, 0, 0.0063], solid: {kind: tube, finish: dark, radius: 0.00042, path: [[0,0.040,0],[0,0.020,0],[0,0,0]]}}
+        - {id: n2, at: [0, 0, 0.0045], solid: {kind: tube, finish: dark, radius: 0.00042, path: [[-0.011,0.030,0],[-0.007,0.038,0],[0.001,0.040,0],[0.009,0.036,0],[0.011,0.028,0],[0.006,0.018,0],[-0.005,0.007,0],[-0.0115,0.0004,0],[-0.006,0,0],[0.012,0,0]]}}
+        - {id: n3, at: [0, 0, 0.0027], solid: {kind: tube, finish: dark, radius: 0.00042, path: [[-0.010,0.034,0],[-0.004,0.0395,0],[0.005,0.039,0],[0.010,0.032,0],[0.006,0.024,0],[-0.001,0.022,0],[0.007,0.020,0],[0.0118,0.012,0],[0.007,0.003,0],[-0.002,0,0],[-0.011,0.006,0]]}}
+        - {id: n4, at: [0, 0, 0.0009], solid: {kind: tube, finish: dark, radius: 0.00042, path: [[0.006,0,0],[0.006,0.020,0],[0.006,0.0395,0],[0.0045,0.0385,0],[-0.004,0.026,0],[-0.0115,0.0125,0],[-0.009,0.012,0],[0.012,0.012,0]]}}
+        - {id: n5, at: [0, 0, -0.0009], solid: {kind: tube, finish: dark, radius: 0.00042, path: [[0.010,0.040,0],[0,0.040,0],[-0.0075,0.0395,0],[-0.0085,0.031,0],[-0.0090,0.0225,0],[0,0.0245,0],[0.009,0.021,0],[0.0118,0.012,0],[0.008,0.003,0],[-0.001,0,0],[-0.011,0.005,0]]}}
+        - {id: n6, at: [0, 0, -0.0027], solid: {kind: tube, finish: dark, radius: 0.00042, path: [[0.007,0.040,0],[-0.004,0.031,0],[-0.011,0.017,0],[-0.009,0.005,0],[0,0,0],[0.009,0.004,0],[0.011,0.013,0],[0.006,0.0205,0],[-0.003,0.0215,0],[-0.010,0.015,0]]}}
+        - {id: n7, at: [0, 0, -0.0045], solid: {kind: tube, finish: dark, radius: 0.00042, path: [[-0.012,0.040,0],[0,0.040,0],[0.0115,0.0397,0],[0.005,0.026,0],[-0.001,0.013,0],[-0.004,0,0]]}}
+        - {id: n8, at: [0, 0, -0.0063], solid: {kind: tube, finish: dark, radius: 0.00042, path: [[0,0.022,0],[0.008,0.027,0],[0.0085,0.035,0],[0,0.040,0],[-0.0085,0.035,0],[-0.008,0.027,0],[0,0.022,0],[0.010,0.015,0],[0.0105,0.006,0],[0,0,0],[-0.0105,0.006,0],[-0.010,0.015,0],[-0.0004,0.0218,0]]}}
+        - {id: n9, at: [0, 0, -0.0081], solid: {kind: tube, finish: dark, radius: 0.00042, path: [[-0.007,0,0],[0.004,0.009,0],[0.011,0.023,0],[0.009,0.035,0],[0,0.040,0],[-0.009,0.036,0],[-0.011,0.027,0],[-0.006,0.0195,0],[0.003,0.0185,0],[0.010,0.025,0]]}}

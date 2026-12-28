@@ -18,14 +18,14 @@ var lamps = []string{"campfire", "spotlight", "maser"}
 
 // TestEveryLitKindIsASoundThingCarryingOneLight
 //
-//	tests: lit
-//	behaviour: every lit kind is a sound thing carrying one light
+//	tests: good.things
+//	behaviour: each lamp kind has one light for 20 seeds, repeated by one seed, changed by another
 //	ft:id=manufacture.lit.every_lit_kind_is_a_sound_thing_carrying_one_light
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestEveryLitKindIsASoundThingCarryingOneLight(t *testing.T) {
 	for _, name := range lamps {
 		for number := range uint64(20) {
@@ -54,14 +54,14 @@ func TestEveryLitKindIsASoundThingCarryingOneLight(t *testing.T) {
 // in the middle of the ring. the stones and the sticks are two
 // matters and so two things, of two looks.
 //
-//	tests: lit
-//	behaviour: a campfire is stones sticks and a fire
+//	tests: fireRow, good.things
+//	behaviour: a campfire is a ring of differing stones, sticks leaning in and a flickering glow
 //	ft:id=manufacture.lit.a_campfire_is_stones_sticks_and_a_fire
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestACampfireIsStonesSticksAndAFire(t *testing.T) {
 	row := fireRow()
 	for number := range uint64(20) {
@@ -132,14 +132,14 @@ func TestACampfireIsStonesSticksAndAFire(t *testing.T) {
 // a spotlight is a head on a stand, and its light is a warm cone out
 // of the front of the head, the way the head points.
 //
-//	tests: lit
-//	behaviour: a spotlight shines the way its head points
+//	tests: spotRow, inScene, light.angles, spectrum.glows
+//	behaviour: a spotlight's beam leaves the front of its head along its axis, tipped down
 //	ft:id=manufacture.lit.a_spotlight_shines_the_way_its_head_points
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestASpotlightShinesTheWayItsHeadPoints(t *testing.T) {
 	row := spotRow()
 	for number := range uint64(20) {
@@ -152,20 +152,20 @@ func TestASpotlightShinesTheWayItsHeadPoints(t *testing.T) {
 				number, beam.toward, axis)
 		}
 		// the head sits on top of its stand, over the stand's foot
-		post := made.parts[0].shape.(tube)
-		top := maths.V(0, inScene(post.length), 0)
+		_, height := lampExtent(made.parts[0].shape.(roundProfile))
+		top := maths.V(0, height, 0)
 		if !head.space.Origin.Near(top, close) {
 			t.Errorf("seed %d: the head is at %v, the stand's top "+
 				"at %v", number, head.space.Origin, top)
 		}
-		long := inScene(head.shape.(tube).length)
+		rim, long := lampExtent(head.shape.(roundProfile))
 		front := head.space.Origin.Add(axis.Scale(long))
 		if !beam.at.Near(front, 1e-9) {
 			t.Errorf("seed %d: the light is at %v, the head's "+
 				"front at %v", number, beam.at, front)
 		}
 		// the light starts past the rim of the head it sits in
-		rim, out := inScene(head.shape.(tube).tip), inScene(beam.beyond)
+		out := inScene(beam.beyond)
 		if out < rim {
 			t.Errorf("seed %d: the light starts %v out, inside a "+
 				"head %v across", number, out, rim)
@@ -185,20 +185,21 @@ func TestASpotlightShinesTheWayItsHeadPoints(t *testing.T) {
 // of the dish, as narrow as the dish allows and no narrower. it
 // cannot be seen.
 //
-//	tests: lit
-//	behaviour: a maser is a line through its dish
+//	tests: inScene, light.angles, light.bands
+//	behaviour: a maser shines an unseen 21 cm line up its dish, as narrow as the dish allows
 //	ft:id=manufacture.lit.a_maser_is_a_line_through_its_dish
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAMaserIsALineThroughItsDish(t *testing.T) {
 	for number := range uint64(20) {
 		made := mustMake(t, "maser", number)
 		beam := made.lights[0]
 		dish := made.parts[len(made.parts)-1]
-		across := 2 * inScene(dish.shape.(tube).tip)
+		radius, _ := lampExtent(dish.shape.(roundProfile))
+		across := 2 * radius
 		half, _ := beam.made.angles()
 		wave := inScene(beam.made.colour.wave)
 		wide, want := half.InRadians(), 1.22*wave/across
@@ -224,14 +225,14 @@ func TestAMaserIsALineThroughItsDish(t *testing.T) {
 // a thing placed somewhere takes its lights with it: where each is,
 // and which way each shines.
 //
-//	tests: lit
-//	behaviour: a thing placed takes its lights with it
+//	tests: good.placed, inScene
+//	behaviour: placing a thing moves and turns its light and doubles its start, not the original
 //	ft:id=manufacture.lit.a_thing_placed_takes_its_lights_with_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAThingPlacedTakesItsLightsWithIt(t *testing.T) {
 	made := mustMake(t, "spotlight", 2)
 	quarter := maths.About(maths.YAxis, math.Pi/2)
@@ -265,14 +266,14 @@ func TestAThingPlacedTakesItsLightsWithIt(t *testing.T) {
 // things gathered into one keep their own matters apart: three
 // gathered are three things, each in its own look.
 //
-//	tests: lit
-//	behaviour: things gathered keep their own looks
+//	tests: gather, good.things
+//	behaviour: gathered things keep granite, bark and aluminium, and the one light
 //	ft:id=manufacture.lit.things_gathered_keep_their_own_looks
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestThingsGatheredKeepTheirOwnLooks(t *testing.T) {
 	all, err := gather(mustMake(t, "boulder", 1), mustMake(t, "log", 1),
 		mustMake(t, "can", 1), mustMake(t, "spotlight", 1))
@@ -301,13 +302,13 @@ func TestThingsGatheredKeepTheirOwnLooks(t *testing.T) {
 // thing it was made from as it was, even when two are lit from one.
 //
 //	tests: lit
-//	behaviour: lighting a thing leaves the one it was made from alone
+//	behaviour: lighting a thing twice gives two new things with a light each, the original unchanged
 //	ft:id=manufacture.lit.lighting_a_thing_leaves_the_one_it_was_made_from_alone
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestLightingAThingLeavesTheOneItWasMadeFromAlone(t *testing.T) {
 	base := mustMake(t, "spotlight", 2)
 	was := base.lights[0]
@@ -335,14 +336,14 @@ func TestLightingAThingLeavesTheOneItWasMadeFromAlone(t *testing.T) {
 // gathering it into another does not hide that: found by review, a
 // good with no look gathered passed with a material of nothing.
 //
-//	tests: lit
-//	behaviour: a thing with no look is refused gathered too
+//	tests: newGood, good.things, gather
+//	behaviour: a thing with no look is refused alone and when gathered
 //	ft:id=manufacture.lit.a_thing_with_no_look_is_refused_gathered_too
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAThingWithNoLookIsRefusedGatheredToo(t *testing.T) {
 	bare, err := newGood(mustTube(t, 1, 0.1, 0.1), mustCut(t, 6))
 	if err != nil {
@@ -356,4 +357,13 @@ func TestAThingWithNoLookIsRefusedGatheredToo(t *testing.T) {
 		err, errLook) {
 		t.Errorf("gathered: %v, not %v", err, errLook)
 	}
+}
+
+// lampExtent measures the outer radius and axial reach of a turned housing.
+func lampExtent(shape roundProfile) (radius, height float64) {
+	for _, point := range shape.points {
+		radius = max(radius, point[0])
+		height = max(height, point[1])
+	}
+	return radius, height
 }

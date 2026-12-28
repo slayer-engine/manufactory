@@ -9,14 +9,14 @@ import (
 
 // TestSelectedProfilesAndSourcesAreIndependent
 //
-//	tests: profiles
-//	behaviour: selected profiles and sources are independent
+//	tests: Read, Embedded, Book.Select, Profile.Notes
+//	behaviour: changing a selected conifer profile's joints or sources leaves the book unchanged
 //	ft:id=manufacture.profiles.selected_profiles_and_sources_are_independent
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSelectedProfilesAndSourcesAreIndependent(t *testing.T) {
 	book, err := Read("conifers.yaml", Embedded(), func(string) float64 { return .4 }, 1e6)
 	if err != nil {

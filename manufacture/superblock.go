@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"math/rand/v2"
@@ -60,13 +61,13 @@ func Superblocked(row Kind, ask SuperblockAsk) (Kind, error) {
 		return Kind{}, fmt.Errorf("manufacture: a superblock is built %s, "+
 			"not %s", SuperblockHabit, ask.Habit)
 	}
-	known := table()
 	for name, weight := range ask.Parts {
-		if _, made := known[name]; !made || name == ClusterKind ||
-			name == SuperblockKind || !(weight > 0) {
+		part, err := PartKind(name)
+		if err != nil || part.name == ClusterKind ||
+			part.name == SuperblockKind || !(weight > 0) {
 			return Kind{}, fmt.Errorf("manufacture: a superblock's roofs "+
 				"take %q at weight %v, which is no kind of part or no "+
-				"weight", name, weight)
+				"weight: %w", name, weight, cmp.Or(err, errKind))
 		}
 	}
 	if ask.Width < 0 || ask.Depth < 0 || ask.Ceiling < 0 ||

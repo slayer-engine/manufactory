@@ -1,0 +1,23 @@
+version: 1
+name: architeuthis-forward-settee
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# One settee of the forward deck: a plinth, a quilted seat worn in two places, a
+# back that leans a little, and behind it a table at the height of an elbow with
+# a shelf for blankets. Three stand along the glass, one mesh between them. Nought
+# is on the sole under the seat's middle, and one sits facing plus z.
+parts:
+  - {name: settee/plinth, shape: box, finish: varnish, at: [0,0.118,-0.020], size: [1.50,0.235,0.52], seed: 141}
+  - {name: settee/toe, shape: box, finish: old-brass, at: [0,0.030,0.2415], size: [1.50,0.060,0.004]}
+  - {name: settee/seat, shape: cushion, finish: alcantara, at: [0,0.233,0.000], turn-deg: [-90,0,0], size: [1.46,0.58,0.175], seed: 142, upholstery: {plush: 0.25, welt: 0.0055, seats: 2, sat: 0.034, wear: 0.55, quilt: {pattern: diamond, size: 0.060, thread: [0.42,0.27,0.07]}, topstitch: {edge: 0.018}}}
+  - {name: settee/back, shape: cushion, finish: alcantara, at: [0,0.610,-0.262], turn-deg: [-7,0,0], size: [1.46,0.42,0.130], seed: 143, upholstery: {plush: 0.25, welt: 0.0055, wear: 0.4, quilt: {pattern: diamond, size: 0.060, thread: [0.42,0.27,0.07]}, topstitch: {edge: 0.018}}}
+  - {name: settee/board, shape: box, finish: varnish, at: [0,0.425,-0.296], size: [1.56,0.850,0.032], seed: 144}
+  - {name: settee/cap, shape: limb, finish: varnish, up: [0,1,0], limb: [[-0.79,0.858,-0.296,0.026,0.014],[-0.40,0.858,-0.296,0.026,0.014],[0,0.858,-0.296,0.026,0.014],[0.40,0.858,-0.296,0.026,0.014],[0.79,0.858,-0.296,0.026,0.014]], seed: 145}
+  - {name: settee/arm, shape: box, finish: varnish, at: [-0.762,0.290,-0.015], size: [0.044,0.580,0.560], repeat: 2, step: [1.524,0,0], seed: 146}
+  - {name: settee/arm-cap, shape: limb, finish: varnish, up: [0,1,0], limb: [[-0.762,0.590,-0.285,0.034,0.017],[-0.762,0.590,-0.050,0.036,0.018],[-0.762,0.588,0.180,0.038,0.018],[-0.762,0.578,0.285,0.034,0.015]], repeat: 2, step: [1.524,0,0], seed: 147}
+  - {name: settee/table, shape: box, finish: varnish, at: [0,0.735,-0.440], size: [1.60,0.028,0.256], seed: 148}
+  - {name: settee/table-end, shape: box, finish: varnish, at: [-0.780,0.360,-0.440], size: [0.028,0.722,0.244], repeat: 2, step: [1.560,0,0], seed: 149}
+  # two shelves of books in it: from a dog's height this is all one sees of a settee
+  - {name: settee/table-books, shape: bookcase, at: [0,0,-0.322], turn-deg: [0,180,0], size: [1.520,0.700,0.215], seed: 150, bookcase: {pitch: 0.335, thick: 0.024, plinth: 0}}
+  - {name: settee/fiddle, shape: box, finish: varnish, at: [0,0.769,-0.562], size: [1.60,0.040,0.012], seed: 151}
+  - {name: settee/fiddle-end, shape: box, finish: varnish, at: [-0.794,0.769,-0.440], size: [0.012,0.040,0.244], repeat: 2, step: [1.588,0,0], seed: 152}

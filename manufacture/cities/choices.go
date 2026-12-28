@@ -171,7 +171,7 @@ func lookOf(book map[string]numbers.Number, role string) (*thing.Material,
 		return nil, reader.trouble
 	}
 	return &thing.Material{Name: "cities " + role, Colour: colour,
-		Gloss: gloss}, nil
+		Gloss: gloss, Satin: .39}, nil
 }
 
 // shareReader reads named shares of the light from a book, and keeps the

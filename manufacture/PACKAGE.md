@@ -48,6 +48,36 @@ shares, colours and litter are authored, and `stageLooks` says each.
 `vehicles/vehicle.schema.json`. See `doc/vehicle-assembly-prompts.md` and
 `doc/examples/bnr32-rear-quarter.yaml`.
 
+`vehicle_rails.go` makes a `body` from `rails`, the lines that run along it, and
+`vehicle_trace.go` cuts `openings` in a body and lays `trace` parts on its
+skin, each an outline drawn on a flat view. `porsche-959.yaml` uses
+all three, and the `coachwork` guide teaches them.
+
+`vehicle_aero.go` extends foil stations with signed camber and incidence.
+See [lifting surfaces and underfloors](../doc/examples/aero/README.md) for
+a wing, hydrofoil, lifting body, spoiler and open Warp tunnel.
+
+`vehicle_smooth.go` curves a `body`, `foil`, `tub` or `duct-loft` through
+its sections (`geometry.Curve`, monotone, every section hit) and shades it
+smooth. A turn of 45 degrees, or one of 20 or more with no like turn beside
+it, stays an edge. The keys an author has:
+
+- `faceted: true` on a part: straight lines between sections, flats and all,
+  and the roundness check says nothing.
+- `crease: [2, 5]` on a lofted part: a real edge at those sections, counted
+  from nought.
+- `as-authored: true` on a file: every part is built with straight lines, and
+  is still checked.
+- `count:` on a body: its sides round, a multiple of four; left out, at least
+  120, on which the plate seams fall.
+
+`vehicle_round.go`'s `AssessVehicle` asks of every vehicle and boat whether
+what ought to be round shows its flats.
+
+`posed.go` and `vehicle_options.go` give one vehicle or boat its poses and
+variants: `KindChoices` says them and `PosedKind` builds them. `KindNamed`
+gives the default.
+
 `gauge.go`, `gauge_print.go` and `gauge_profile.go` make gauges. `InstrumentKind`
 makes a `cluster.Instrument` a kind of its own, and a gadget assembly profile may
 hold one as a node's `instrument:`.
@@ -60,5 +90,5 @@ signals and attitudes from outside, and a bound one wins over a written one of
 its name.
 
 A drive's joint that gives a signal, scale or any other gauge field is refused.
-See `doc/examples/tachometer-fiction.yaml`, and `gadgets/assembly` for the
+See `doc/examples/tachometer-fiction.yaml`, and `gadgets/profile` for the
 schema.

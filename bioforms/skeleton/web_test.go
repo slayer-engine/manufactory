@@ -25,14 +25,14 @@ func webRays(count int) []WebRay {
 // TestWebIsClosed holds a web to being one closed solid: every edge run
 // once each way, and no triangle with a corner twice.
 //
-//	tests: web
-//	behaviour: web is closed
+//	tests: Sheet.Web, NewSheet, Sheet.Faces
+//	behaviour: every edge of a five-ray web is run once each way, with a rest point for each point
 //	ft:id=bioforms.skeleton.web.web_is_closed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWebIsClosed(t *testing.T) {
 	sheet := NewSheet()
 	if err := sheet.Web(webRays(5), 4, .002, maths.V(0, 0, 1)); err != nil {
@@ -64,14 +64,14 @@ func TestWebIsClosed(t *testing.T) {
 // TestWebMovesWithItsRays holds a web carried by a shift to lie shifted,
 // its rest points where they were.
 //
-//	tests: web
-//	behaviour: web moves with its rays
+//	tests: Sheet.Web, NewFrame, Sheet.Points
+//	behaviour: when every ray is shifted, each web point sits that shift from its rest point
 //	ft:id=bioforms.skeleton.web.web_moves_with_its_rays
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWebMovesWithItsRays(t *testing.T) {
 	shift := maths.V(1, 2, 3)
 	moved := NewFrame(maths.Identity, shift)
@@ -93,14 +93,14 @@ func TestWebMovesWithItsRays(t *testing.T) {
 // TestWebRefusesTooFewRays is the anti-test: two rays make no web, nor
 // does a web of no steps.
 //
-//	tests: web
-//	behaviour: web refuses too few rays
+//	tests: NewSheet, Sheet.Web, Sheet.Faces
+//	behaviour: a web of two rays or of no steps is refused and leaves no faces
 //	ft:id=bioforms.skeleton.web.web_refuses_too_few_rays
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWebRefusesTooFewRays(t *testing.T) {
 	sheet := NewSheet()
 	if err := sheet.Web(webRays(2), 4, .002, maths.V(0, 0, 1)); !errors.Is(err,

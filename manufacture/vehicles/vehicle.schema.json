@@ -2,9 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Slayer vehicle profile",
   "type": "object",
-  "required": ["version", "name", "parts"],
+  "required": ["version", "name"],
   "additionalProperties": false,
-  "if": {"not": {"required": ["base-truck"]}},
+  "anyOf": [{"required": ["parts"]}, {"required": ["sailboat"]}, {"required": ["wings"]}],
+  "if": {"not": {"anyOf": [{"required": ["base-truck"]}, {"required": ["sailboat"]}, {"required": ["wings"]}]}},
   "then": {"properties": {"parts": {"minItems": 1}}},
   "properties": {
     "version": {"const": 1},
@@ -16,7 +17,39 @@
       "type": "object",
       "maxProperties": 512,
       "propertyNames": {"$ref": "#/$defs/path"},
-      "additionalProperties": {"$ref": "#/$defs/frame"}
+      "description": "Named places to hang parts from. One may hang on another, and may be a joint.",
+      "additionalProperties": {"$ref": "#/$defs/mount"}
+    },
+    "root": {"$ref": "#/$defs/path", "description": "The mount the whole vehicle hangs on: every part, lamp and mount that names no other. Turn it and all of it leans."},
+    "turns": {"$ref": "#/$defs/turns"},
+    "slides": {"$ref": "#/$defs/slides"},
+    "clip": {"$ref": "#/$defs/path", "description": "The clip that plays in the file's own pose."},
+    "tacks": {
+      "type": "object", "additionalProperties": false, "required": ["written", "across"],
+      "description": "For a boat that can go about. Written is the side the wind is over in this file. Across is what goes to her other side when it is over the other: parts by name, or sail for sail/main and every other that begins so. Every joint turns the other way by itself, and all else stays where it is.",
+      "properties": {
+        "written": {"$ref": "#/$defs/tack"},
+        "across": {"type": "array", "minItems": 1, "maxItems": 512, "items": {"$ref": "#/$defs/path"}}
+      }
+    },
+    "tack": {"$ref": "#/$defs/tack"},
+    "clips": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/path"},
+      "description": "What moves the joints over time, by name. A pose plays one with clip.",
+      "additionalProperties": {"$ref": "#/$defs/clip"}
+    },
+    "readings": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/path"},
+      "description": "Numbers that change through time, by name, such as a height or a breath. A clip's keys and beats move them. A lamp and an ember follow one, which is how many times as bright they are, and a dial reads one. No joint may have the same name.",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["least", "most"],
+        "properties": {
+          "least": {"type": "number", "minimum": -10000, "maximum": 10000}, "most": {"type": "number", "minimum": -10000, "maximum": 10000},
+          "rest": {"type": "number", "minimum": -10000, "maximum": 10000, "description": "What it is when no pose says. Nought if left out."}
+        }
+      }
     },
     "bays": {"type": "array", "maxItems": 24, "items": {"$ref": "#/$defs/bay"}},
     "power-units": {"type": "array", "maxItems": 16, "items": {
@@ -28,9 +61,193 @@
         "count": {"type": "integer", "minimum": 1, "maximum": 64}
       }
     }},
-    "parts": {"type": "array", "maxItems": 512, "items": {"$ref": "#/$defs/part"}}
+    "parts": {"type": "array", "maxItems": 512, "items": {"$ref": "#/$defs/part", "not": {"required": ["after"]}}},
+    "lamps": {"type": "array", "maxItems": 64, "items": {
+      "type": "object", "required": ["name", "at", "strength"], "additionalProperties": false,
+      "description": "A light it carries, so it is lit wherever it is put: a heat in kelvin or a tint, every way or across an arc.",
+      "oneOf": [{"required": ["kelvin"]}, {"required": ["tint"]}],
+      "properties": {
+        "name": {"$ref": "#/$defs/path"}, "at": {"$ref": "#/$defs/point"}, "aim": {"$ref": "#/$defs/point"},
+        "mount": {"$ref": "#/$defs/path", "description": "The mount it hangs on, and goes with where a clip moves it. At and aim are then in its frame."},
+        "arc": {"type": "number", "exclusiveMinimum": 0, "maximum": 178}, "soft": {"type": "number", "minimum": 0, "maximum": 90},
+        "kelvin": {"type": "number", "minimum": 1000, "maximum": 40000}, "tint": {"$ref": "#/$defs/colour"},
+        "strength": {"type": "number", "exclusiveMinimum": 0}, "beyond": {"type": "number", "minimum": 0},
+        "follows": {"$ref": "#/$defs/path", "description": "A reading, which is how many times its strength it is."}
+      }
+    }},
+    "class": {"enum": ["j"], "description": "The racing class a vessel drawn by hand is built to. One made with sailboat says it there."},
+    "pictures": {"type": "string", "pattern": "^[a-z0-9-]{1,96}$", "description": "A list in hangings/, by its name. Every row of it for this room is hung here: canvas, frame, screws and light. A room called SHIP-ROOM takes the rows of ROOM from the list SHIP."},
+    "sailboat": {"$ref": "#/$defs/sailboat"},
+    "drop": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/path"}, "description": "Parts of the sailboat that this one has not got, by name. A part of the same name under parts takes one's place."},
+    "wings": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"$ref": "#/$defs/wing-sail", "required": ["name"], "not": {"required": ["element"]}}, "description": "Stiff wing sails. Each is made into two parts, NAME/main and NAME/flap, on two mounts with joints, NAME and NAME/flap."},
+    "base-pose": {"$ref": "#/$defs/path"},
+    "base-variant": {"$ref": "#/$defs/path"},
+    "poses": {"$ref": "#/$defs/overlays"},
+    "variants": {"$ref": "#/$defs/overlays"},
+    "as-authored": {"type": "boolean", "description": "Every part is built with straight lines between its sections."},
+    "facts": {
+      "type": "object", "additionalProperties": false,
+      "description": "The real car's published sizes, in metres. They change nothing that is built; the coach compares the model with them.",
+      "required": ["year", "doors", "body", "length", "width", "height", "wheelbase", "tyre"],
+      "properties": {
+        "year": {"type": "integer", "minimum": 1885, "maximum": 2035, "description": "The first year of this shape."},
+        "doors": {"type": "integer", "minimum": 0, "maximum": 5, "description": "Side doors; a hatch is not counted."},
+        "body": {"enum": ["saloon", "coupe", "hatchback", "estate", "open"]},
+        "length": {"type": "number", "minimum": 2.2, "maximum": 7},
+        "width": {"type": "number", "minimum": 1.1, "maximum": 2.3, "description": "Without mirrors."},
+        "height": {"type": "number", "minimum": 0.9, "maximum": 2.3},
+        "wheelbase": {"type": "number", "minimum": 1.6, "maximum": 4.2},
+        "tyre": {"type": "number", "minimum": 0.45, "maximum": 0.95, "description": "Across the whole tyre."}
+      }
+    },
+    "known-by": {
+      "type": "array", "maxItems": 5,
+      "description": "The five things people know this car by.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "part", "seen"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "part": {"$ref": "#/$defs/path", "description": "The part that carries it."},
+          "seen": {"enum": ["front", "side", "rear", "top"], "description": "The side it is seen from."},
+          "shows": {"enum": ["straight", "level", "break", "chopped", "lip", "raised", "swollen"], "description": "What a line of the body does, where the body itself carries it."},
+          "at": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 1}, "description": "Where along the car, in shares of its length from the nose: from and to, or one place."}
+        },
+        "dependentRequired": {"shows": ["at"], "at": ["shows"]}
+      }
+    },
+    "outline": {
+      "type": "array", "minItems": 1, "maxItems": 64,
+      "description": "The top of the real car from the side, traced by the author: how far along from the nose, and how high from the ground, as shares of its length and height.",
+      "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 1}}
+    }
+  },
+  "dependentRequired": {
+    "base-pose": ["poses"], "poses": ["base-pose"],
+    "base-variant": ["variants"], "variants": ["base-variant"]
   },
   "$defs": {
+    "hull-glass": {
+      "type": "object", "required": ["from", "to"], "additionalProperties": false,
+      "properties": {
+        "from": {"type": "number", "description": "Where along the hull it begins."},
+        "to": {"type": "number", "description": "Where it stops, a metre or more aft."},
+        "sill": {"type": "number", "minimum": 0, "maximum": 80, "description": "Degrees above level that the glass begins at, on each side."},
+        "thick": {"type": "number", "minimum": 0.01, "maximum": 0.2, "description": "The glass's thickness in metres."},
+        "hoops": {"type": "array", "maxItems": 64, "items": {"type": "number"}, "description": "Where along the hull a bar goes over the glass."},
+        "bars": {"type": "array", "maxItems": 64, "items": {"type": "number"}, "description": "The degrees round the hull that a bar runs along it at, nought to starboard and ninety up."},
+        "crown": {
+          "type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+          "description": "Where plate begins again over the glass: how far along, and degrees above level. Then there is glass down each side and plate over the top."
+        },
+        "open": {"type": "boolean", "description": "A hole in the top of the hull and no glass, as under a sail. Its crown is where the plate stops, and it has no sill."}
+      }
+    },
+    "sailboat": {
+      "type": "object", "required": ["class"], "additionalProperties": false,
+      "description": "A whole racing yacht from the numbers a sailor knows. Every number but the class may be left out and is then the class's; how far each may go is the class's too, and the sailboat guide lists them.",
+      "properties": {
+        "class": {"enum": ["j"]},
+        "length": {"type": "number", "exclusiveMinimum": 0, "description": "Metres over all, from the tip of the bow to the end of the stern."},
+        "waterline": {"type": "number", "exclusiveMinimum": 0, "description": "Metres of her in the water when she sits still."},
+        "beam": {"type": "number", "exclusiveMinimum": 0, "description": "Metres across her at her widest."},
+        "draft": {"type": "number", "exclusiveMinimum": 0, "description": "Metres from the water to the foot of her keel."},
+        "displacement": {"type": "number", "exclusiveMinimum": 0, "description": "What she weighs, in tonnes. The depth of her hull is found from it."},
+        "freeboard": {"type": "number", "exclusiveMinimum": 0, "description": "Metres of her side over the water, where it is lowest."},
+        "sheer": {"type": "number", "minimum": 0, "description": "Metres her bow is higher than that."},
+        "bow": {"enum": ["spoon", "plumb"]},
+        "bow-overhang": {"type": "number", "minimum": 0, "description": "Metres the bow reaches out over the water. The stern has the rest."},
+        "stern": {"enum": ["counter", "plumb"]},
+        "bilge": {"type": "number", "minimum": 0, "maximum": 1, "description": "The turn of her side: 0 slack and round, 1 hard."},
+        "heel": {"type": "number", "minimum": 0, "description": "Degrees she leans in the sailing pose."},
+        "hull": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "finish": {"enum": ["lacquer", "body", "carbon"], "description": "Paint, or bare carbon cloth under a clear coat."},
+            "colour": {"$ref": "#/$defs/colour"},
+            "boot": {"$ref": "#/$defs/colour", "description": "The stripe round her at the water."},
+            "bottom": {"$ref": "#/$defs/colour", "description": "All that is under it."}
+          }
+        },
+        "deck": {"enum": ["teak", "painted", "carbon"]},
+        "rig": {"$ref": "#/$defs/rig"},
+        "pose": {"$ref": "#/$defs/path", "description": "How she stands when nobody asks for another: upright, sailing, spinnaker, bare-poles, or one of the file's own."},
+        "tack": {"$ref": "#/$defs/tack"},
+        "bare": {"type": "boolean", "description": "Her hull with nothing on it, to look at her lines."}
+      }
+    },
+    "rig": {
+      "type": "object", "additionalProperties": false,
+      "description": "What she sails by. A sloop takes spinnaker and sails; a wing takes sections, taper, flap, slot, camber, twist, skin and colour, as wings does.",
+      "properties": {
+        "kind": {"enum": ["sloop", "wing", "none"]},
+        "height": {"type": "number", "exclusiveMinimum": 0, "description": "Metres: the mast over the deck, or the wing from foot to head."},
+        "area": {"type": "number", "exclusiveMinimum": 0, "description": "Square metres of sail upwind, or of wing."},
+        "spinnaker": {"type": "number", "exclusiveMinimum": 0, "description": "Square metres of the sail she carries off the wind."},
+        "sails": {"enum": ["cotton", "moulded"]},
+        "sections": {"$ref": "#/$defs/wing-sail/properties/sections"},
+        "taper": {"$ref": "#/$defs/wing-sail/properties/taper"},
+        "flap": {"$ref": "#/$defs/wing-sail/properties/flap"},
+        "slot": {"$ref": "#/$defs/wing-sail/properties/slot"},
+        "camber": {"$ref": "#/$defs/wing-sail/properties/camber"},
+        "twist": {"$ref": "#/$defs/wing-sail/properties/twist"},
+        "skin": {"$ref": "#/$defs/wing-sail/properties/skin"},
+        "colour": {"$ref": "#/$defs/colour"}
+      }
+    },
+    "wing-sail": {
+      "type": "object", "additionalProperties": false,
+      "description": "A stiff wing stood on its end: two elements, one behind the other, each turning on its own joint. Any number may be left out; the wing guide lists how far each may go.",
+      "properties": {
+        "name": {"$ref": "#/$defs/path"},
+        "at": {"$ref": "#/$defs/point", "description": "Its foot, on the line the whole of it turns about."},
+        "turn-deg": {"$ref": "#/$defs/point", "description": "A lean aft, or out to a side."},
+        "on": {"$ref": "#/$defs/path", "description": "The mount it stands on; the root if left out."},
+        "height": {"type": "number", "exclusiveMinimum": 0},
+        "sections": {"type": "array", "minItems": 1, "maxItems": 24, "items": {"type": "number", "exclusiveMinimum": 0}, "description": "How tall each piece of it is, foot first, in place of a height."},
+        "area": {"type": "number", "exclusiveMinimum": 0},
+        "taper": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "How long it is from nose to tail at the head, as a share of the foot."},
+        "flap": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.5, "description": "How much of it is the flap, the after element."},
+        "slot": {"type": "number", "exclusiveMinimum": 0, "description": "Metres between the two elements."},
+        "thick": {"type": "number", "exclusiveMinimum": 0, "description": "How thick the first element is, as a share of its own length from nose to tail."},
+        "camber": {"type": "number", "minimum": 0, "description": "How far it curves, in hundredths of its length from nose to tail. The flap is turned to make it."},
+        "lee": {"enum": ["port", "starboard"], "description": "The side it lifts toward; port if left out."},
+        "twist": {"type": "number", "minimum": 0, "description": "How many degrees of the flap's turn are gone at the head."},
+        "trim": {"type": "number", "minimum": 0, "description": "How many degrees the whole of it is let out."},
+        "skin": {"enum": ["clear", "cloth", "carbon"], "description": "Clear film, through which its ribs are seen; cloth; or carbon."},
+        "colour": {"$ref": "#/$defs/colour", "description": "The skin's, where it is not carbon."},
+        "element": {"enum": ["main", "flap"]}
+      }
+    },
+    "thread": {
+      "description": "What the stitches are sewn with: the name of a finish, such as brass, or a colour as three linear numbers from 0 to 1, such as [0.75, 0.42, 0.01] for yellow. A pale waxed thread if left out.",
+      "oneOf": [
+        {"$ref": "#/$defs/part/properties/finish"},
+        {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": 0, "maximum": 1}}
+      ]
+    },
+    "overlays": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/path"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paint": {"$ref": "#/$defs/colour"},
+          "trim": {"$ref": "#/$defs/colour"},
+          "drop": {"type": "array", "maxItems": 512, "items": {"$ref": "#/$defs/path"}, "description": "Parts this one does without."},
+          "power-units": {"$ref": "#/properties/power-units"},
+          "bays": {"$ref": "#/properties/bays"},
+          "turns": {"$ref": "#/$defs/turns"},
+          "slides": {"$ref": "#/$defs/slides"},
+          "clip": {"$ref": "#/$defs/path", "description": "The clip that plays in this pose."},
+          "tack": {"$ref": "#/$defs/tack"},
+          "readings": {"$ref": "#/$defs/reads"},
+          "parts": {"type": "array", "maxItems": 512, "items": {"$ref": "#/$defs/part"}}
+        }
+      }
+    },
+    "tack": {"enum": ["port", "starboard"], "description": "The side the wind is over. A boat leans away from it."},
     "path": {"type": "string", "maxLength": 96, "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"},
     "point": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": -10000, "maximum": 10000}},
     "turn": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": -360, "maximum": 360}},
@@ -39,6 +256,85 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {"at": {"$ref": "#/$defs/point"}, "turn-deg": {"$ref": "#/$defs/turn"}}
+    },
+    "mount": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "at": {"$ref": "#/$defs/point"}, "turn-deg": {"$ref": "#/$defs/turn"},
+        "on": {"$ref": "#/$defs/path", "description": "The mount this one hangs on and goes with. Left out, the vehicle."},
+        "mirror": {"type": "boolean", "description": "On both sides: it, and all that hangs on it, has a port twin named port/ and its name. A part on it with mirror: true is on both."},
+        "joint": {"$ref": "#/$defs/joint"}
+      }
+    },
+    "joint": {
+      "type": "object", "additionalProperties": false,
+      "anyOf": [{"required": ["axis", "least", "most"]}, {"required": ["slide"]}],
+      "description": "How a mount moves: it turns about axis between least and most degrees, or slides, or both.",
+      "properties": {
+        "axis": {"$ref": "#/$defs/point"},
+        "least": {"type": "number", "minimum": -360, "maximum": 360}, "most": {"type": "number", "minimum": -360, "maximum": 360},
+        "rest": {"type": "number", "minimum": -360, "maximum": 360, "description": "Where it is when no pose says. Nought if left out."},
+        "slide": {
+          "type": "object", "additionalProperties": false, "required": ["axis", "least", "most"],
+          "description": "How far it slides along an axis, in metres.",
+          "properties": {
+            "axis": {"$ref": "#/$defs/point"},
+            "least": {"type": "number", "minimum": -10000, "maximum": 10000}, "most": {"type": "number", "minimum": -10000, "maximum": 10000},
+            "rest": {"type": "number", "minimum": -10000, "maximum": 10000}
+          }
+        }
+      }
+    },
+    "turns": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/path"},
+      "description": "Where joints are turned to, in degrees, by name. port/ before a name is the port twin alone.",
+      "additionalProperties": {"type": "number", "minimum": -360, "maximum": 360}
+    },
+    "slides": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/path"},
+      "description": "Where joints are slid to, in metres, by name.",
+      "additionalProperties": {"type": "number", "minimum": -10000, "maximum": 10000}
+    },
+    "reads": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/path"},
+      "description": "What the file's readings are, by name.",
+      "additionalProperties": {"type": "number", "minimum": -10000, "maximum": 10000}
+    },
+    "moment": {
+      "type": "object", "additionalProperties": false, "required": ["value", "unit"],
+      "properties": {"value": {"type": "number", "minimum": 0}, "unit": {"enum": ["s", "ms"]}}
+    },
+    "ends": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    "clip": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {
+        "timing": {"enum": ["smooth", "linear"], "description": "Smooth, if left out, eases out of and into each key."},
+        "keys": {"type": "array", "minItems": 1, "maxItems": 256, "items": {
+          "type": "object", "additionalProperties": false, "required": ["at"],
+          "description": "A whole pose at a time. The first is at nought. A joint or a reading left out is where the pose has it.",
+          "properties": {"at": {"$ref": "#/$defs/moment"}, "turns": {"$ref": "#/$defs/turns"}, "slides": {"$ref": "#/$defs/slides"}, "readings": {"$ref": "#/$defs/reads"}}
+        }},
+        "beats": {
+          "type": "object", "propertyNames": {"$ref": "#/$defs/path"},
+          "description": "Joints and readings that go to and fro, by name.",
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false,
+            "oneOf": [{"required": ["rate-hz"]}, {"required": ["follows"]}],
+            "properties": {
+              "rate-hz": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000},
+              "follows": {"$ref": "#/$defs/path", "description": "The joint whose rate it goes by."},
+              "lead-deg": {"type": "number", "minimum": -360, "maximum": 360, "description": "How far ahead it runs, 360 being a whole beat; under nought is behind."},
+              "sweep": {"$ref": "#/$defs/ends", "description": "The least and the most of its turn, in degrees."},
+              "twist": {"$ref": "#/$defs/ends", "description": "Its turn as the followed joint's angle falls, and as it rises."},
+              "slide": {"$ref": "#/$defs/ends", "description": "The least and the most of its slide, in metres."},
+              "reads": {"$ref": "#/$defs/ends", "description": "The least and the most of a reading."},
+              "shakes": {"type": "number", "exclusiveMinimum": 0, "description": "In place of reads: how far to either side of its keys a reading goes, which are kept."},
+              "begins": {"$ref": "#/$defs/moment", "description": "When the beat starts."},
+              "grows": {"$ref": "#/$defs/moment", "description": "How long it takes to its full sweep."}
+            }
+          }
+        }
+      }
     },
     "bay": {
       "type": "object", "additionalProperties": false,
@@ -59,11 +355,403 @@
       "additionalProperties": false,
       "properties": {
         "name": {"$ref": "#/$defs/path"},
-        "shape": {"enum": ["body", "tub", "foil", "box", "beam", "wheel", "duct", "duct-loft", "rotor", "gauge-wall", "porcupine-shell", "porcupine-cell", "porcupine-cell-exploded", "porcupine-array", "stock", "warp-tube", "warp-sweep", "warp-profile", "warp-coons", "warp-wheel"]},
-        "finish": {"enum": ["body", "lacquer", "trim", "rubber", "metal", "dark", "glass", "exhaust", "brass", "ruby", "amber", "chrome", "gunmetal"]},
+        "after": {"$ref": "#/$defs/path", "description": "Only for a new part of a pose or variant: the part it follows."},
+        "screw": {
+          "type": "object", "required": ["pitch-ratio", "area-ratio"], "additionalProperties": false,
+          "properties": {
+            "pitch-ratio": {"type": "number", "minimum": 0.3, "maximum": 2.5},
+            "area-ratio": {"type": "number", "minimum": 0.2, "maximum": 1.2},
+            "skew-deg": {"type": "number", "minimum": 0, "maximum": 90},
+            "wear": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
+        "worn": {
+          "type": "object", "required": ["wear"], "additionalProperties": false,
+          "properties": {
+            "wear": {"type": "number", "minimum": 0, "maximum": 1},
+            "seed": {"type": "integer", "minimum": 0},
+            "plates": {"type": "boolean"},
+            "planks": {"type": "boolean"},
+            "rings": {"type": "number", "minimum": 0, "maximum": 1},
+            "scar": {
+              "type": "object", "required": ["from", "to", "wide", "deep"], "additionalProperties": false,
+              "properties": {
+                "from": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+                "to": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+                "wide": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+                "deep": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}
+              }
+            }
+          }
+        },
+        "groom": {
+          "type": "array", "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["grow", "per-square-metre", "least", "most", "patch", "cover"],
+            "properties": {
+              "grow": {"enum": ["barnacle", "mussel", "weed"]},
+              "per-square-metre": {"type": "number", "exclusiveMinimum": 0, "maximum": 400},
+              "least": {"type": "number", "exclusiveMinimum": 0},
+              "most": {"type": "number", "exclusiveMinimum": 0, "maximum": 20},
+              "patch": {"type": "number", "exclusiveMinimum": 0},
+              "cover": {"type": "number", "minimum": 0, "maximum": 1},
+              "under": {"type": "number", "minimum": 0, "maximum": 1},
+              "fore": {"type": "number", "minimum": 0, "maximum": 1},
+              "seed": {"type": "integer", "minimum": 0}
+            }
+          }
+        },
+        "shape": {"enum": ["cockpit", "cushion", "flintlock", "limb", "turned", "stud", "ore", "harbor-seal-pelt", "panelling", "raised-panel", "patch", "screw", "plated-hull", "body", "tub", "foil", "box", "beam", "wheel", "duct", "duct-loft", "rotor", "gauge-wall", "porcupine-shell", "porcupine-cell", "porcupine-cell-exploded", "porcupine-array", "trellis-cage", "stock", "soil", "dog-bed", "bulkhead", "sail-lining", "deckhouse", "spiral-stair", "warp-tube", "warp-sweep", "warp-profile", "warp-coons", "warp-wheel", "canopy", "trace", "sail", "laid-deck", "wing", "dial", "leaded-wing", "carapace", "cut-glass", "ice", "throw"]},
+        "under": {
+          "type": "object", "required": ["middle", "radius"], "additionalProperties": false,
+          "description": "The round of the hull a bulkhead is cut to: where the hull's middle is from the wall's own, and its radius inside the plate.",
+          "properties": {
+            "middle": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+            "radius": {"type": "number", "exclusiveMinimum": 0}
+          }
+        },
+        "glazed": {"$ref": "#/$defs/hull-glass", "description": "A length of a plated hull whose top is glass."},
+        "panes": {
+          "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/hull-glass"},
+          "description": "More lengths of a plated hull that are glass, or open."
+        },
+        "lining": {
+          "type": "object", "required": ["part", "sections", "from", "to", "foot", "top", "inset", "deep"], "additionalProperties": false,
+          "description": "The inside of a sail, for a room that goes up into it. Write four parts with the same sections: side, fore, aft and deck.",
+          "properties": {
+            "part": {"enum": ["side", "fore", "aft", "deck"], "description": "Which of it this is. Side is both side walls."},
+            "sections": {
+              "type": "array", "minItems": 2, "items": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+              "description": "The sail's own, from its foot up, in the room's place: how high, where its leading edge is along z, how long it is and how thick."
+            },
+            "from": {"type": "number", "description": "Where along z the fore wall is."},
+            "to": {"type": "number", "description": "Where along z the aft wall is."},
+            "foot": {"type": "number", "description": "How high the walls start."},
+            "top": {"type": "number", "description": "How high the deck is."},
+            "round": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}, "description": "The hull the sail stands on: how high its middle is, and its radius inside the plate. Where that is over the foot, a wall starts on it."},
+            "inset": {"type": "number", "minimum": 0, "description": "How far in from the sail's skin."},
+            "deep": {"type": "number", "exclusiveMinimum": 0, "description": "How thick the lining is."},
+            "hole": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}, "description": "A hatch in the deck: x, z and radius."}
+          }
+        },
+        "let-in": {
+          "type": "object", "required": ["radius"], "additionalProperties": false,
+          "description": "A round hull along z that the part goes in through. What of it is inside is not drawn, so that a room under it is open.",
+          "properties": {
+            "middle": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}, "description": "The hull's axis, x and y, in the vehicle's metres."},
+            "radius": {"type": "number", "exclusiveMinimum": 0, "description": "Where it is cut: in the thickness of the plate."},
+            "way": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}, "description": "A square way straight down through the part, for a hatch and its ladder: its middle, x and z, and half its width."}
+          }
+        },
+        "dog-bed": {
+          "type": "object", "required": ["ring", "front", "pad", "cloth", "fleece"], "additionalProperties": false,
+          "description": "A dog's bed, size [width, height, depth] over all, its front to plus z: a stuffed ring round a cushion.",
+          "properties": {
+            "ring": {"type": "number", "exclusiveMinimum": 0, "description": "How thick the ring is across, a third of the bed at most."},
+            "front": {"type": "number", "exclusiveMinimum": 0.2, "maximum": 1, "description": "How high the ring is in front, of its height behind."},
+            "pad": {"type": "number", "exclusiveMinimum": 0, "description": "The cushion's thickness."},
+            "slept": {"type": "number", "minimum": 0, "description": "How deep the hollow in it is."},
+            "cloth": {"$ref": "#/$defs/colour"},
+            "fleece": {"$ref": "#/$defs/colour"}
+          }
+        },
+        "house": {
+          "type": "object", "required": ["sections", "round", "thick"], "additionalProperties": false,
+          "description": "A casing or a house on a round hull, its foot cut to the plate. Write it in the hull's own space, with no at. Two that end at one place with one section are flush.",
+          "properties": {
+            "sections": {
+              "type": "array", "minItems": 2, "maxItems": 48, "items": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+              "description": "Where along it, half its width, how high its top is, and the radius of its shoulder, which is over its thickness and no more than half its width."
+            },
+            "round": {
+              "type": "array", "minItems": 2, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+              "description": "The hull it stands on, as places along it and its radius there. Copy the hull's own."
+            },
+            "thick": {"type": "number", "exclusiveMinimum": 0, "description": "How thick its plate is."},
+            "lap": {"type": "number", "minimum": 0, "exclusiveMaximum": 1, "description": "How far its foot goes into the hull. Over a dented hull, more than the dents are deep."},
+            "flare": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 48,
+              "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+              "description": "How its sides run down into the hull, as places along it and how wide a curve they turn out on there. Two metres or more reads as one skin with the hull. Left out, a side meets the plate at a corner. Two that meet need the same flare there."
+            },
+            "roof": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}, "description": "An opening in its top: from, to, and half its width."},
+            "fore": {"$ref": "#/$defs/house-end"},
+            "aft": {"$ref": "#/$defs/house-end"}
+          }
+        },
+        "spiral": {
+          "type": "object", "required": ["rise", "risers", "radius", "newel", "step-deg", "thick"], "additionalProperties": false,
+          "description": "A spiral stair about its own y axis, standing on y nought: newel, treads, balusters and hand rail.",
+          "properties": {
+            "rise": {"type": "number", "exclusiveMinimum": 0, "description": "Metres from the floor to the floor it goes to."},
+            "risers": {"type": "integer", "minimum": 3, "maximum": 100, "description": "Steps up in that. There is one tread fewer."},
+            "radius": {"type": "number", "exclusiveMinimum": 0, "maximum": 5, "description": "A tread's outer end, from the middle."},
+            "newel": {"type": "number", "minimum": 0.02, "description": "The post's radius."},
+            "from-deg": {"type": "number", "minimum": -360, "maximum": 360, "description": "Which way the first tread lies, from z toward x."},
+            "step-deg": {"type": "number", "minimum": 8, "maximum": 45, "description": "How much further round each tread is."},
+            "thick": {"type": "number", "exclusiveMinimum": 0, "description": "A tread's thickness."},
+            "rail": {"type": "number", "minimum": 0, "exclusiveMaximum": 2, "description": "How high the hand rail is over a tread. Nought is none."},
+            "under": {"type": "number", "minimum": 0, "description": "The deck it goes up to a hatch in: the rail stops below it."},
+            "landing": {"type": "integer", "minimum": 0, "description": "The tread one steps off half way, where the rail is open. Nought is none."}
+          }
+        },
+        "arc": {
+          "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -360, "maximum": 360},
+          "description": "How much of a turned part there is, in degrees round its axis from x toward z. Left out, it goes all the way round."
+        },
+        "open-top": {
+          "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
+          "description": "Where a trellis cage has no top: forward of the first place along it, nothing stands more degrees above level than the second."
+        },
+        "wing": {"$ref": "#/$defs/wing-sail", "required": ["element"], "description": "One element of a wing sail. Write wings at the top of the file instead, which makes both."},
+        "rake": {
+          "type": "object", "required": ["stern", "over"], "additionalProperties": false,
+          "description": "Leans the after end of a body made of rails, as a yacht's transom leans.",
+          "properties": {
+            "stern": {"type": "number", "minimum": -70, "maximum": 70, "description": "Degrees: over nought the top is the further aft."},
+            "over": {"type": "number", "exclusiveMinimum": 0, "description": "How many metres of the body the lean comes on over."}
+          }
+        },
+        "throw": {
+          "type": "object", "additionalProperties": false,
+          "required": ["over", "wide", "thick"],
+          "description": "A thick soft cloth over something, as a blanket over the arm of a chair: flat on top, folding more the further it hangs. It is long along z.",
+          "properties": {
+            "over": {"type": "array", "minItems": 3, "maxItems": 40, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}, "description": "The line it goes over, [across, up], from one hem to the other."},
+            "wide": {"type": "number", "minimum": 0.05, "maximum": 3}, "thick": {"type": "number", "minimum": 0.001, "maximum": 0.05},
+            "folds": {"type": "number", "minimum": 0, "maximum": 0.08, "description": "How deep the folds are at a hem."},
+            "band": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}, "description": "Only a stripe, from and to along z from its middle. Give the same throw and seed again with a band, in another colour, and the stripe follows the cloth."}
+          }
+        },
+        "cut": {
+          "type": "object", "additionalProperties": false,
+          "required": ["count", "outside", "bands"],
+          "description": "A piece of cut crystal, its facets part of its shape: round where no band is.",
+          "properties": {
+            "count": {"type": "integer", "minimum": 6, "maximum": 96, "description": "How many diamonds or flutes go round."},
+            "outside": {"type": "array", "minItems": 2, "maxItems": 64, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}, "description": "[radius, height] from the edge of the foot up to the lip."},
+            "inside": {"type": "array", "minItems": 2, "maxItems": 64, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}, "description": "[radius, height] from the lip down to the middle of the floor, radius nought. Left out, it is solid."},
+            "bands": {"type": "array", "maxItems": 12, "items": {
+              "type": "object", "additionalProperties": false, "required": ["from", "to"],
+              "description": "Diamonds if it has rows and deep, upright flutes if it has neither.",
+              "properties": {"from": {"type": "number"}, "to": {"type": "number"}, "rows": {"type": "integer", "minimum": 1, "maximum": 40}, "deep": {"type": "number", "exclusiveMinimum": 0}}
+            }},
+            "star": {"type": "number", "minimum": 0, "maximum": 0.05, "description": "How deep a star is cut under the foot."},
+            "pour": {
+              "type": "object", "additionalProperties": false, "required": ["to", "takes"],
+              "properties": {"to": {"type": "number"}, "takes": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": 0}, "description": "How much of red, green and blue a metre of the drink takes away."}}
+            }
+          }
+        },
+        "ice": {
+          "type": "object", "additionalProperties": false,
+          "required": ["count", "edge"],
+          "description": "A heap of clear cubes, standing on y nought, with cracks in them.",
+          "properties": {
+            "count": {"type": "integer", "minimum": 1, "maximum": 60}, "edge": {"type": "number", "exclusiveMinimum": 0},
+            "radius": {"type": "number", "minimum": 0, "description": "The heap's, for what is in a bucket."},
+            "melt": {"type": "number", "minimum": 0, "maximum": 1}, "cracks": {"type": "integer", "minimum": 0, "maximum": 8}
+          }
+        },
+        "dial": {
+          "type": "object", "additionalProperties": false,
+          "required": ["word", "least", "most", "reads", "major", "minor"],
+          "description": "A round gauge of the part's radius, facing z, its case behind it: a word, a printed scale and a hand.",
+          "properties": {
+            "word": {"type": "string", "pattern": "^[A-Z][A-Z ]{0,15}$"},
+            "least": {"type": "number"}, "most": {"type": "number"},
+            "reads": {"oneOf": [{"type": "number"}, {"$ref": "#/$defs/path"}], "description": "What its hand shows: a number, or the reading it goes by."},
+            "major": {"type": "number", "exclusiveMinimum": 0}, "minor": {"type": "integer", "minimum": 1, "maximum": 10},
+            "calm": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+            "red": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+            "shines": {"type": "number", "minimum": 0, "maximum": 5},
+            "bare": {"type": "boolean", "description": "No hand. Hang one on a joint about [0,0,-1], from -135 at least to 135 at most, and a clip can move it."}
+          }
+        },
+        "leaded-wing": {
+          "type": "object", "additionalProperties": false,
+          "required": ["veins", "cuts", "front", "back", "thick", "lead"],
+          "description": "A leaded wing, out along x from its hinge with its front edge toward minus z. The finish is the long veins'.",
+          "properties": {
+            "veins": {"type": "array", "minItems": 2, "maxItems": 24, "description": "The long veins, front edge first and back edge last, each from the root to the rim.", "items": {
+              "type": "object", "required": ["name", "wide", "points"], "additionalProperties": false,
+              "properties": {
+                "name": {"type": "string"}, "wide": {"type": "number", "exclusiveMinimum": 0},
+                "points": {"type": "array", "minItems": 2, "maxItems": 64, "items": {"$ref": "#/$defs/point"}}
+              }
+            }},
+            "cuts": {"type": "array", "minItems": 1, "maxItems": 23, "description": "How the glass between each two veins is cut, one fewer than the veins.", "items": {
+              "type": "object", "required": ["along", "rows"], "additionalProperties": false,
+              "properties": {"along": {"type": "integer", "minimum": 1, "maximum": 400}, "rows": {"type": "integer", "minimum": 1, "maximum": 12}}
+            }},
+            "front": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/colour"}, "description": "The share of red, green and blue the glass lets through along the front edge, root to tip."},
+            "back": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/colour"}, "description": "The same along the back edge."},
+            "margin": {"$ref": "#/$defs/colour"}, "mark": {"$ref": "#/$defs/colour"},
+            "mark-at": {"type": "number", "minimum": 0, "maximum": 1},
+            "thick": {"type": "number", "exclusiveMinimum": 0}, "lead": {"type": "number", "exclusiveMinimum": 0},
+            "milk": {"type": "number", "minimum": 0, "exclusiveMaximum": 1}, "vary": {"type": "number", "minimum": 0, "maximum": 1},
+            "glow": {"type": "number", "minimum": 0, "maximum": 10, "description": "Light the glass gives of itself, as a share of its colour, so that it is not black at night. It wants some milk."},
+            "port": {"type": "boolean"}
+          }
+        },
+        "ember": {
+          "type": "object", "additionalProperties": false,
+          "required": ["hot", "low", "at", "wide", "grain"],
+          "description": "Lights a body or a turned part from inside, in slow clouds, hottest at chosen places along z. A lamp near by gives the light it seems to throw.",
+          "properties": {
+            "hot": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": 0, "maximum": 100}, "description": "Linear light at its brightest; over 2 goes white in a picture."},
+            "low": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": 0, "maximum": 100}},
+            "at": {"type": "array", "items": {"type": "number"}},
+            "wide": {"type": "number", "exclusiveMinimum": 0}, "grain": {"type": "number", "exclusiveMinimum": 0},
+            "sinks": {"type": "number", "minimum": 0, "maximum": 4, "description": "How much brighter its bottom is than its middle, as a share: at 1, twice."},
+            "follows": {"$ref": "#/$defs/path", "description": "A reading, which is how many times as bright it is."}
+          }
+        },
+        "carapace": {
+          "type": "object", "additionalProperties": false,
+          "required": ["stations", "full", "thick"],
+          "description": "Half of a beetle's domed back, hollow beneath: a wing case, or one side of the shield before them.",
+          "properties": {
+            "stations": {"type": "array", "minItems": 3, "maxItems": 48, "items": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "number"}}, "description": "[z, inner x, outer x, crown y, edge y], front first."},
+            "full": {"type": "number", "minimum": 1.2, "maximum": 8}, "thick": {"type": "number", "exclusiveMinimum": 0},
+            "ribs": {"type": "integer", "minimum": 0, "maximum": 40}, "deep": {"type": "number", "minimum": 0},
+            "lining": {"$ref": "#/$defs/part/properties/finish"}, "metal": {"$ref": "#/$defs/part/properties/finish"},
+            "bead": {"type": "number", "minimum": 0}, "stud": {"type": "number", "minimum": 0}, "apart": {"type": "number", "minimum": 0},
+            "inlay": {"type": "array", "maxItems": 200, "items": {
+              "type": "object", "required": ["points", "wide"], "additionalProperties": false,
+              "properties": {
+                "points": {"type": "array", "minItems": 2, "maxItems": 64, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 1}}, "description": "Shares of the way along, and out from the inner edge."},
+                "wide": {"type": "number", "exclusiveMinimum": 0},
+                "curl": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -4, "maximum": 4}, "description": "How many turns of scroll each end has; under nought curls the other way."},
+                "round": {"type": "number", "minimum": 0}
+              }
+            }},
+            "port": {"type": "boolean"}
+          }
+        },
+        "finish": {"enum": ["body", "lacquer", "trim", "rubber", "metal", "dark", "glass", "clear-glass", "coated-glass", "exhaust", "brass", "ruby", "amber", "chrome", "gunmetal", "polished-brass", "old-brass", "varnish", "sole", "painted-boards", "leather", "paper", "lamp", "alcantara", "copper", "water", "live", "window-glass", "plate", "nickel", "burr-walnut", "screen-glass", "watch-glass", "worn-brass", "hide", "carbon"]},
         "at": {"$ref": "#/$defs/point"},
+        "on": {
+          "type": "object", "required": ["part", "z"], "additionalProperties": false,
+          "description": "Stands the part on a body's skin instead of at a place: its y is out of the skin and minus z forward along it. A repeat finds the skin again at each step.",
+          "oneOf": [{"required": ["up"]}, {"required": ["out"]}],
+          "properties": {
+            "part": {"$ref": "#/$defs/path", "description": "A curved body or duct-loft written above this part."},
+            "z": {"type": "number", "description": "How far along the body."},
+            "up": {"type": "number", "description": "On the starboard side at this height; mirror for port."},
+            "out": {"type": "number", "description": "On the top, this far from the middle."},
+            "under": {"type": "boolean", "description": "With out: beneath, not on top."},
+            "band": {"type": "boolean", "description": "For a patch: keeps to its z all the way round, as a joint or a belt does."},
+            "port": {"type": "boolean", "description": "On the port side alone."},
+            "sink": {"type": "number", "description": "How far into the skin the part goes."}
+          }
+        },
+        "canopy": {
+          "type": "object", "required": ["body", "from", "peak", "to", "top", "wide"], "additionalProperties": false,
+          "description": "A bubble of glass on a body, from the numbers a side view gives. It finds the skin itself.",
+          "properties": {
+            "body": {"$ref": "#/$defs/path", "description": "What the glass stands on, a body written above."},
+            "from": {"type": "number", "description": "Where the glass begins, along the vehicle."},
+            "peak": {"type": "number", "description": "Where it is highest."},
+            "to": {"type": "number", "description": "Where it ends."},
+            "top": {"type": "number", "description": "The height of the glass at its highest."},
+            "wide": {"type": "number", "exclusiveMinimum": 0, "description": "Half its width, where it meets the body."},
+            "screen": {"type": "number", "minimum": 1, "maximum": 6, "description": "How full it is before the peak: 1 a straight slope, 2 round."},
+            "tail": {"type": "number", "minimum": 1, "maximum": 6, "description": "How full it is after the peak."},
+            "crown": {"type": "number", "minimum": 1, "maximum": 6, "description": "How flat it is across the top: 2 is round."}
+          }
+        },
+        "cockpit": {
+          "type": "object", "required": ["canopy", "body"], "additionalProperties": false,
+          "description": "The room under a canopy: the skin is opened and a tub let in, with seats, instrument panels, consoles and controls, all measured from the glass, the body and the pilot's eye.",
+          "properties": {
+            "canopy": {"$ref": "#/$defs/path", "description": "The glass, written above."},
+            "body": {"$ref": "#/$defs/path", "description": "What the glass stands on, a body written above."},
+            "through": {"type": "array", "items": {"$ref": "#/$defs/path"}, "description": "Other bodies that lie over the room and are opened too."},
+            "seats": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "number"}, "description": "How far along each seat back is, front to rear."},
+            "abreast": {"enum": [1, 2]},
+            "seat": {"enum": ["ejection", "crew"]},
+            "panel": {"enum": ["dials", "mixed", "screens"], "description": "Round dials to about 1970, mixed to about 1985, screens after."},
+            "sight": {"enum": ["none", "head-up", "reflector"]},
+            "stick": {"enum": ["centre", "side", "yoke"]},
+            "throttles": {"type": "integer", "minimum": 1, "maximum": 8},
+            "bows": {"type": "array", "items": {"type": "number"}, "description": "Where a frame goes over the glass."},
+            "colour": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": 0, "maximum": 1}}
+          }
+        },
+        "limb": {
+          "type": "array", "minItems": 3, "maxItems": 64,
+          "description": "Stations along the middle of a carved limb that bends and swells: x, y, z, half its width across z, half its depth. One that bends in the plane of y and z says up: [1, 0, 0], and its width is then along x; without it the limb is wrung where it runs along z.",
+          "items": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "number"}}
+        },
+        "outline": {
+          "type": "array", "minItems": 3, "maxItems": 128,
+          "description": "A turned part, as on a lathe: [radius, y] once round its section, up the outside and back down the inside of a hollow thing. It turns about y.",
+          "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+        },
+        "around": {
+          "type": "object", "required": ["count", "axis"], "additionalProperties": false,
+          "description": "Repeats the part round an axis through a place: rivets on a rim, posts round a well, pipes off a boiler.",
+          "properties": {
+            "count": {"type": "integer", "minimum": 2, "maximum": 360},
+            "axis": {"enum": ["x", "y", "z"]},
+            "centre": {"$ref": "#/$defs/point"},
+            "from-deg": {"type": "number", "minimum": -360, "maximum": 360},
+            "to-deg": {"type": "number", "minimum": -360, "maximum": 360}
+          }
+        },
+        "upholstery": {
+          "type": "object", "additionalProperties": false,
+          "description": "How a cushion is covered. A cushion faces plus z from the plane of its back.",
+          "properties": {
+            "buttons": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1, "maximum": 40}, "description": "How many buttons across and up, with pleats between them. The rows between are set over by half. They need twice a button's width from one to the next. For a deep buttoned sofa allow 0.11 to 0.13 m across and 0.14 to 0.16 m up, with plush 0.9 and button 0.018: diamonds taller than wide."},
+            "button": {"type": "number", "minimum": 0.006, "maximum": 0.06, "description": "How wide one button is, in metres; 0.03 if left out. 0.018 is a sofa's. A smaller one lets the buttons be closer."},
+            "plush": {"type": "number", "minimum": 0, "maximum": 1, "description": "How much is under the cover: 0 is thin foam over a hard shell, as in a racing seat, and 1 is a cloud. It sets how far the puffs stand, how deep and soft the folds are, how many soft creases run out from each button, and how far the face swells over its edge. Buttons sink out of sight as it nears 1. Use 0.05 for a car, 0.9 for a buttoned sofa, 0.8 for its loose seat cushions. Left out on a cushion with nothing else new, it is a yacht's firm settee."},
+            "camel": {"type": "number", "minimum": 0, "description": "How far the top edge rises in a hump at the middle, in metres, on top of the size's height: 0.16 on a sofa's back 1.9 m wide."},
+            "quilt": {
+              "type": "object", "additionalProperties": false, "required": ["pattern", "size"],
+              "description": "A pattern sewn through the cover all over its face: the cover dips along the lines and real stitches lie in the dips. Not with buttons.",
+              "properties": {
+                "pattern": {"enum": ["diamond", "hexagon", "fork"], "description": "diamond and hexagon are nets of lines; fork is a field of separate small marks with three arms each, one bent thread to an arm."},
+                "size": {"type": "number", "minimum": 0.02, "maximum": 0.4, "description": "How wide one diamond or hexagon is, or how far one fork is from the next, in metres: 0.045 for small diamonds, 0.09 for a car's door, 0.03 for forks."},
+                "aspect": {"type": "number", "minimum": 0.4, "maximum": 3, "description": "How tall one is for its width; 1 if left out. 1.5 makes long diamonds."},
+                "dimple": {"type": "number", "minimum": 0, "maximum": 0.012, "description": "How far the cover dips along the lines, in metres; 0.0025 if left out. 0.004 looks padded, 0.0012 nearly flat."},
+                "thread": {"$ref": "#/$defs/thread"}
+              }
+            },
+            "topstitch": {
+              "type": "object", "additionalProperties": false,
+              "anyOf": [{"required": ["edge"]}, {"required": ["seams"]}],
+              "description": "A double row of stitches along the edges, either side of seams, or both.",
+              "properties": {
+                "edge": {"type": "number", "minimum": 0, "description": "How far in from the outline the outer row lies, in metres: 0.014. A quilt stops short of the inner row."},
+                "seams": {"type": "array", "maxItems": 12, "items": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": -1, "maximum": 1}}, "description": "Straight joins across the face, each [x, y, x, y] from end to end, where -1 and 1 are the edges. The cover folds in along each, with a row either side. Marks of a quilt too near one are left out."},
+                "apart": {"type": "number", "minimum": 0.003, "description": "How far one row is from the other, in metres; 0.008 if left out."},
+                "thread": {"$ref": "#/$defs/thread"}
+              }
+            },
+            "straps": {"type": "array", "maxItems": 12, "description": "Webbing that lies on it, as the belts of a chair nobody is in. It wants plush.", "items": {
+              "type": "object", "additionalProperties": false, "required": ["line", "wide", "colour"],
+              "properties": {
+                "line": {"type": "array", "minItems": 2, "maxItems": 24, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}, "description": "Where its middle goes, [across, up] from the middle of the face in metres."},
+                "wide": {"type": "number", "minimum": 0.01, "maximum": 0.12}, "colour": {"$ref": "#/$defs/colour"},
+                "over": {"type": "integer", "minimum": 0, "maximum": 4, "description": "How many straps it lies on top of."},
+                "tuck": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}, "description": "How far each end goes down past the edge, first and last."},
+                "sewn": {"type": "number", "minimum": 0, "description": "How much of its last end is turned back and stitched down."}
+              }
+            }},
+            "welt": {"type": "number", "minimum": 0, "maximum": 0.05, "description": "The radius of the piping round its edges, in metres: 0.005. It lies in the seam where the face meets the side."},
+            "piping": {"$ref": "#/$defs/thread", "description": "What the welt along the front seam is covered in, if not the cover's own: a finish's name, or a leather in a colour of three linear numbers, such as [0.62, 0.33, 0.008] for yellow."},
+            "seats": {"type": "integer", "minimum": 0, "maximum": 12, "description": "How many people have sat side by side on it."},
+            "sat": {"type": "number", "minimum": 0, "maximum": 0.2, "description": "How deep their hollows are, in metres."},
+            "wear": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
         "turn-deg": {"$ref": "#/$defs/turn"},
-        "mount": {"$ref": "#/$defs/path"},
+        "mount": {"$ref": "#/$defs/path", "description": "The mount it hangs on. With mirror, one that is mirrored."},
         "stock": {"type": "string", "minLength": 1},
         "mirror": {"type": "boolean"},
         "repeat": {"type": "integer", "minimum": 1, "maximum": 128},
@@ -72,7 +760,167 @@
         "sections": {"type": "array", "minItems": 2, "maxItems": 48, "items": {"type": "array", "items": {"type": "number"}}},
         "points": {"type": "array", "minItems": 2, "maxItems": 32, "items": {"$ref": "#/$defs/point"}},
         "radius": {"type": "number", "exclusiveMinimum": 0},
-        "count": {"type": "integer", "minimum": 0, "maximum": 64},
+        "count": {"type": "integer", "minimum": 0},
+        "faceted": {"type": "boolean", "description": "The flats are wanted: built as authored, and not asked about."},
+        "crease": {"type": "array", "maxItems": 46, "uniqueItems": true, "items": {"type": "integer", "minimum": 1, "maximum": 46}, "description": "Inner sections, counted from nought, where the loft has a real edge."},
+        "cross-section": {
+          "type": "array", "minItems": 1, "maxItems": 48,
+          "description": "What a body is like round, at the sections named and in proportion between: 1 is a sharp edge, 2 is round, 4 and more is flat.",
+          "items": {
+            "type": "object", "required": ["at"], "additionalProperties": false,
+            "properties": {
+              "at": {"type": "integer", "minimum": 0, "maximum": 47},
+              "top": {"type": "number", "minimum": 1, "maximum": 12},
+              "bottom": {"type": "number", "minimum": 1, "maximum": 12},
+              "side": {"type": "number", "minimum": 1, "maximum": 12},
+              "waist": {"type": "number", "minimum": 0.05, "maximum": 0.95, "description": "How high the widest place is, from the keel, 0, to the deck, 1."}
+            }
+          }
+        },
+        "rails": {
+          "type": "array", "minItems": 4, "maxItems": 32,
+          "description": "Makes a body from the lines that run along its starboard side, in place of sections: the middle of the top first, then each line round to the middle of the belly. All start and end at the same place along.",
+          "items": {
+            "type": "object", "required": ["name", "points"], "additionalProperties": false,
+            "properties": {
+              "name": {"type": "string", "description": "What the line is: the crown of a wing, a belt, a sill."},
+              "edge": {"type": "boolean", "description": "The skin has an edge along this line."},
+              "points": {"type": "array", "minItems": 2, "maxItems": 64, "items": {"$ref": "#/$defs/point"}, "description": "[along, out, up], from nose to tail."}
+            }
+          }
+        },
+        "openings": {
+          "type": "array", "maxItems": 32,
+          "description": "Holes cut in a body, each an outline drawn on a flat view: a wheel arch, a lamp, an intake.",
+          "items": {
+            "type": "object", "required": ["view"], "additionalProperties": false,
+            "properties": {
+              "view": {"$ref": "#/$defs/view"}, "outline": {"$ref": "#/$defs/outline"}, "oval": {"$ref": "#/$defs/oval"},
+              "line": {"$ref": "#/$defs/outline"}, "wide": {"type": "number", "minimum": 0}, "loop": {"type": "boolean"},
+              "curve": {"type": "boolean"}, "round": {"type": "number", "minimum": 0}, "beyond": {"type": "number", "minimum": 0}, "reach": {"type": "number", "minimum": 0, "description": "How much further from who looks than the nearest skin the rest may be; a metre if not said."},
+              "mirror": {"type": "boolean", "description": "Cut on the port side too."},
+              "lip": {"type": "number", "minimum": 0, "description": "How far the edge is turned in, away from who looks."}
+            }
+          }
+        },
+        "coats": {
+          "type": "array", "minItems": 1, "maxItems": 6,
+          "description": "Paint on a body's skin below a line, the highest first: a boot top, then a bottom. Above them is the body's own finish.",
+          "items": {
+            "type": "object", "required": ["below", "colour"], "additionalProperties": false,
+            "properties": {
+              "below": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}, "description": "The line on the side view, [along, up], bow to stern; one point is a level line."},
+              "colour": {"$ref": "#/$defs/colour"},
+              "gloss": {"type": "number", "minimum": 0, "maximum": 1}
+            }
+          }
+        },
+        "laid": {
+          "type": "object", "additionalProperties": false,
+          "required": ["part", "rail", "ends", "camber", "lift"],
+          "oneOf": [
+            {"required": ["plank", "seam", "covering", "king", "wood", "trim"], "not": {"required": ["plain"]}},
+            {"required": ["plain"], "not": {"anyOf": [{"required": ["plank"]}, {"required": ["seam"]}, {"required": ["covering"]}, {"required": ["king"]}, {"required": ["wood"]}, {"required": ["trim"]}]}}
+          ],
+          "description": "A deck of narrow planks sprung to a hull's edge, with real caulking between them, or a plain one. It finds the hull; it has no place of its own.",
+          "properties": {
+            "plain": {"const": true, "description": "One smooth skin in the part's own finish, in place of planks."},
+            "part": {"$ref": "#/$defs/path", "description": "The hull, a body made of rails, written above."},
+            "rail": {"type": "string", "description": "Its rail at the edge of the deck."},
+            "ends": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}, "description": "Where the deck starts and stops along the hull."},
+            "plank": {"type": "number", "exclusiveMinimum": 0, "description": "How wide a plank is: 0.05 to 0.07 on a yacht."},
+            "seam": {"type": "number", "exclusiveMinimum": 0, "description": "The caulking between two: 0.005."},
+            "covering": {"type": "number", "exclusiveMinimum": 0, "description": "The board along the edge."},
+            "king": {"type": "number", "exclusiveMinimum": 0, "description": "The board down the middle."},
+            "camber": {"type": "number", "minimum": 0, "description": "How much higher the middle is than the edge."},
+            "lift": {"type": "number", "description": "How far the edge is above the rail: 0.01, or more where the hull's own top would come through."},
+            "toe": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}, "description": "The low rail along the edge: how high and how wide."},
+            "wells": {"type": "array", "maxItems": 12, "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}, "description": "Holes in the deck, each [from, to, half its width]."},
+            "wood": {"$ref": "#/$defs/colour"},
+            "trim": {"$ref": "#/$defs/colour"}
+          }
+        },
+        "sail": {
+          "type": "object", "required": ["tack", "clew", "head", "lee", "cut", "cloth"], "additionalProperties": false,
+          "description": "Cloth held at its corners and filled with wind. Places are [out, up, along] in metres.",
+          "oneOf": [
+            {"required": ["draft"], "properties": {"cut": {"enum": ["cross", "mitre", "moulded"]}}},
+            {"required": ["flown"], "properties": {"cut": {"enum": ["cross", "radial"]}}}
+          ],
+          "properties": {
+            "flown": {
+              "type": "object", "required": ["sort", "area"], "additionalProperties": false,
+              "description": "Makes it a spinnaker, held at its three corners alone. It works out its own width, depth and shoulders from them and its area.",
+              "properties": {
+                "sort": {"enum": ["symmetric", "asymmetric"], "description": "Set on a pole, or tacked to a sprit."},
+                "area": {"type": "number", "exclusiveMinimum": 0, "description": "How much cloth is in it, in square metres."},
+                "full": {"type": "number", "minimum": 0.1, "maximum": 0.5, "description": "How deep each level is, as a share of its width: 0.3, or 0.25 for an asymmetric one, if left out."},
+                "skirt": {"type": "number", "minimum": 0, "maximum": 0.25, "description": "How far the foot hangs under its corners, as a share of its width; 0.06 if left out."},
+                "crown": {"$ref": "#/$defs/colour", "description": "The colour of its top, where it is not that of the cloth."},
+                "crown-down": {"type": "number", "minimum": 0, "exclusiveMaximum": 1, "description": "How far down the crown goes, as a share of the height; 0.42 if left out."},
+                "holes": {
+                  "type": "object", "required": ["count", "across"], "additionalProperties": false,
+                  "description": "A line of holes down the middle of a cross-cut one, to let the wind through.",
+                  "properties": {
+                    "count": {"type": "integer", "minimum": 1, "maximum": 64},
+                    "across": {"type": "number", "exclusiveMinimum": 0, "description": "How wide each is, in metres."}
+                  }
+                }
+              }
+            },
+            "tack": {"$ref": "#/$defs/point", "description": "The forward lower corner."},
+            "clew": {"$ref": "#/$defs/point", "description": "The after lower corner, where the sheet is made fast."},
+            "head": {"$ref": "#/$defs/point", "description": "The top corner, on the luff."},
+            "peak": {"$ref": "#/$defs/point", "description": "The after end of the head, of a sail with four corners: a square top, or a jib whose clew is cut off. Left out, the head is a point."},
+            "lee": {"enum": ["port", "starboard", "ahead"], "description": "The side it blows out to."},
+            "draft": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": 0, "maximum": 0.3}, "description": "How deep it is at the foot, halfway up and at the head, as shares of its width there: [0.04, 0.11, 0.08] for a mainsail."},
+            "draft-at": {"type": "number", "minimum": 0.25, "maximum": 0.5, "description": "Where it is deepest, as a share aft from the luff; 0.42 if left out."},
+            "twist-deg": {"type": "number", "minimum": -60, "maximum": 60, "description": "How far the upper leech falls off to leeward."},
+            "sag": {"type": "number", "minimum": 0, "description": "How far the stay it is set on bows to leeward."},
+            "roach": {"type": "number", "description": "How far the leech stands out past a straight line; under nought is hollow, as a jib's is."},
+            "foot-round": {"type": "number", "description": "How far the foot hangs below a straight line."},
+            "cut": {"enum": ["cross", "mitre", "moulded", "radial"], "description": "Cloths square to the leech; square to the leech and to the foot, met at a seam from the clew; one sheet with fibres laid in it; or, for a flown one, gores out of its corners."},
+            "panel": {"type": "number", "exclusiveMinimum": 0, "description": "How wide one cloth is; 0.9 if left out, and 0.45 to 0.75 before 1940."},
+            "square-to": {"enum": ["leech", "head"], "description": "Which edge the cloths run square to."},
+            "yarns": {"type": "integer", "minimum": 0, "maximum": 64, "description": "For a moulded sail: how many lines of fibre leave each corner."},
+            "battens": {"type": "array", "maxItems": 16, "items": {
+              "type": "object", "required": ["up"], "additionalProperties": false,
+              "properties": {
+                "up": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "How far up the leech, as a share."},
+                "long": {"type": "number", "minimum": 0, "description": "How long; nought runs across to the luff."}
+              }
+            }},
+            "marks": {"type": "array", "maxItems": 8, "items": {
+              "type": "object", "required": ["words", "at", "high", "colour"], "additionalProperties": false,
+              "properties": {
+                "words": {"type": "string", "minLength": 1},
+                "at": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}, "description": "The middle of it, as shares aft and up. The one on the port side is set lower."},
+                "high": {"type": "number", "exclusiveMinimum": 0, "description": "How tall a capital is."},
+                "colour": {"$ref": "#/$defs/colour"}
+              }
+            }},
+            "slides": {"type": "number", "minimum": 0, "description": "How far apart the luff is held to its track or stay."},
+            "rope": {"type": "number", "minimum": 0, "description": "The radius of the rope sewn to the luff and foot."},
+            "board": {"type": "number", "minimum": 0, "description": "How tall the headboard is."},
+            "patch": {"type": "number", "minimum": 0, "description": "How far the doubled cloth reaches from each corner."},
+            "cloth": {"$ref": "#/$defs/colour"},
+            "lit": {"type": "number", "minimum": 0, "maximum": 1, "description": "The share of its colour it gives off itself, for sun coming through from behind: 0.1 at most by day."}
+          }
+        },
+        "trace": {
+          "type": "object", "required": ["part", "view"], "anyOf": [{"required": ["deep"]}, {"required": ["rod", "line"]}], "additionalProperties": false,
+          "description": "A piece of a body's skin inside an outline drawn on a flat view: a window, a lens, a lid, a shut line.",
+          "properties": {
+            "part": {"$ref": "#/$defs/path", "description": "The body, written above this part."},
+            "view": {"$ref": "#/$defs/view"}, "outline": {"$ref": "#/$defs/outline"}, "oval": {"$ref": "#/$defs/oval"},
+            "line": {"$ref": "#/$defs/outline"}, "wide": {"type": "number", "minimum": 0}, "loop": {"type": "boolean"},
+            "curve": {"type": "boolean"}, "round": {"type": "number", "minimum": 0}, "beyond": {"type": "number", "minimum": 0}, "reach": {"type": "number", "minimum": 0, "description": "How much further from who looks than the nearest skin the rest may be; a metre if not said."},
+            "out": {"type": "number", "description": "How far outside the skin it lies; under nought is within."},
+            "deep": {"type": "number", "exclusiveMinimum": 0, "description": "How thick it is, inward."},
+            "rod": {"type": "number", "exclusiveMinimum": 0, "description": "The radius of a rod bent along the line on the skin, in place of a strip of it: for a frame that goes round where the skin turns away."}
+          }
+        },
+        "ends": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"enum": ["round", "flat"]}, "description": "How a body is closed, first and last. Left out, a small end rounds over and a large one is flat."},
         "fit-cover": {"type": "boolean"},
         "fit-opening": {
           "type": "array", "minItems": 2, "maxItems": 2,
@@ -102,25 +950,98 @@
         "end-rake": {"$ref": "#/$defs/point"},
         "coons": {"$ref": "#/$defs/warp-coons"},
         "combine": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/warp-combine"}},
-        "subtract": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/warp-cut"}}
+        "subtract": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/warp-cut"}},
+        "habit": {"enum": ["bay", "cluster", "strip", "accreted"]},
+        "crowding": {"type": "number", "minimum": 0},
+        "seed": {"type": "integer", "minimum": 0},
+        "colour": {"$ref": "#/$defs/colour"}
       },
       "allOf": [
-        {"if": {"required": ["mirror"], "properties": {"mirror": {"const": true}}}, "then": {"not": {"required": ["mount"]}}},
         {"if": {"required": ["fit-opening"]}, "then": {"required": ["panels"], "properties": {"shape": {"const": "body"}, "fit-cover": {"const": false}}}},
         {"if": {"required": ["panels"]}, "then": {"properties": {"shape": {"enum": ["body", "foil"]}}}},
-        {"if": {"properties": {"shape": {"const": "body"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 4, "maxItems": 4}}}}},
+        {"if": {"properties": {"shape": {"const": "sail"}}}, "then": {"required": ["sail"], "not": {"required": ["mirror"]}}},
+        {"if": {"required": ["sail"]}, "then": {"properties": {"shape": {"const": "sail"}}}},
+        {"if": {"properties": {"shape": {"const": "trace"}}}, "then": {"required": ["trace"]}},
+        {"if": {"required": ["trace"]}, "then": {"properties": {"shape": {"const": "trace"}}}},
+        {"if": {"anyOf": [{"required": ["rails"]}, {"required": ["openings"]}]}, "then": {"properties": {"shape": {"const": "body"}}}},
+        {"if": {"required": ["rails"]}, "then": {"not": {"anyOf": [{"required": ["sections"]}, {"required": ["cross-section"]}, {"required": ["ends"]}, {"required": ["crease"]}, {"required": ["panels"]}]}}},
+        {"if": {"properties": {"shape": {"const": "body"}}}, "then": {"anyOf": [{"required": ["sections"]}, {"required": ["rails"]}], "properties": {"sections": {"items": {"minItems": 4, "maxItems": 4}}}}},
         {"if": {"properties": {"shape": {"const": "tub"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 6, "maxItems": 6}}}}},
-        {"if": {"properties": {"shape": {"const": "foil"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 5, "maxItems": 5}}}}},
-        {"if": {"properties": {"shape": {"const": "duct-loft"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 8, "maxItems": 8}}}}},
-        {"if": {"properties": {"shape": {"enum": ["box", "duct", "rotor", "wheel", "warp-wheel"]}}}, "then": {"required": ["size"]}},
+        {"if": {"properties": {"shape": {"const": "foil"}}}, "then": {
+          "required": ["sections"],
+          "oneOf": [
+            {"properties": {"sections": {"items": {"minItems": 5, "maxItems": 5}}}},
+            {"not": {"required": ["panels"]}, "properties": {"sections": {"items": {
+              "description": "Span, height, nose, chord and thickness in metres, signed camber fraction and incidence in degrees.",
+              "minItems": 7, "maxItems": 7,
+              "prefixItems": [{}, {}, {}, {"minimum": 0.00001}, {"minimum": 0.00001}, {"minimum": -0.2, "maximum": 0.2}, {"minimum": -90, "maximum": 90}]
+            }}}}
+          ]
+        }},
+        {"if": {"properties": {"shape": {"const": "duct-loft"}}}, "then": {"required": ["sections"], "properties": {"sections": {"items": {"minItems": 8, "maxItems": 9}}}}},
+        {"if": {"properties": {"shape": {"const": "panelling"}}}, "then": {"required": ["size", "count"]}},
+        {"if": {"properties": {"shape": {"const": "limb"}}}, "then": {"required": ["limb"]}},
+        {"if": {"properties": {"shape": {"const": "leaded-wing"}}}, "then": {"required": ["leaded-wing"]}},
+        {"if": {"required": ["leaded-wing"]}, "then": {"properties": {"shape": {"const": "leaded-wing"}}}},
+        {"if": {"properties": {"shape": {"const": "carapace"}}}, "then": {"required": ["carapace"]}},
+        {"if": {"required": ["carapace"]}, "then": {"properties": {"shape": {"const": "carapace"}}}},
+        {"if": {"required": ["limb"]}, "then": {"properties": {"shape": {"const": "limb"}}}},
+        {"if": {"properties": {"shape": {"const": "turned"}}}, "then": {"required": ["outline"]}},
+        {"if": {"properties": {"shape": {"const": "stud"}}}, "then": {"required": ["radius"]}},
+        {"if": {"required": ["upholstery"]}, "then": {"properties": {"shape": {"const": "cushion"}}}},
+        {"if": {"properties": {"shape": {"enum": ["ore", "cushion", "raised-panel", "patch", "box", "duct", "rotor", "wheel", "warp-wheel", "gauge-wall", "porcupine-shell", "trellis-cage"]}}}, "then": {"required": ["size"]}},
         {"if": {"properties": {"shape": {"enum": ["rotor", "wheel", "warp-wheel"]}}}, "then": {"required": ["count"]}},
+        {"if": {"properties": {"shape": {"const": "canopy"}}}, "then": {"required": ["canopy"]}},
+        {"if": {"properties": {"shape": {"const": "cockpit"}}}, "then": {"required": ["cockpit"]}},
+        {"if": {"properties": {"shape": {"const": "screw"}}}, "then": {"required": ["size", "count", "screw"]}},
+        {"if": {"required": ["screw"]}, "then": {"properties": {"shape": {"const": "screw"}}}},
         {"if": {"properties": {"shape": {"const": "beam"}}}, "then": {"required": ["points", "radius"]}},
         {"if": {"properties": {"shape": {"const": "stock"}}}, "then": {"required": ["stock"]}},
         {"if": {"properties": {"shape": {"const": "warp-tube"}}}, "then": {"required": ["start", "end", "start-radius"]}},
         {"if": {"properties": {"shape": {"const": "warp-sweep"}}}, "then": {"required": ["knots", "radius"]}},
         {"if": {"properties": {"shape": {"const": "warp-profile"}}}, "then": {"required": ["knots", "start-profile"]}},
-        {"if": {"properties": {"shape": {"const": "warp-coons"}}}, "then": {"required": ["coons"]}}
+        {"if": {"properties": {"shape": {"const": "warp-coons"}}}, "then": {"required": ["coons"]}},
+        {"if": {"properties": {"shape": {"not": {"enum": ["porcupine-shell", "porcupine-array"]}}}}, "then": {"properties": {"count": {"maximum": 256}}}},
+        {"if": {"properties": {"shape": {"const": "porcupine-shell"}}}, "then": {"properties": {"count": {"maximum": 180}}}},
+        {"if": {"properties": {"shape": {"const": "porcupine-array"}}}, "then": {"properties": {"count": {"maximum": 125000}}}},
+        {"if": {"required": ["start"]}, "then": {"properties": {"shape": {"enum": ["warp-tube", "porcupine-cell", "porcupine-cell-exploded", "porcupine-array"]}}}},
+        {"if": {"anyOf": [{"required": ["end"]}, {"required": ["start-radius"]}, {"required": ["end-radius"]}, {"required": ["inner-end-radius"]}]}, "then": {"properties": {"shape": {"const": "warp-tube"}}}},
+        {"if": {"anyOf": [{"required": ["inner-start-radius"]}, {"required": ["open-ends"]}]}, "then": {"properties": {"shape": {"enum": ["warp-tube", "warp-sweep"]}}}},
+        {"if": {"required": ["up"]}, "then": {"properties": {"shape": {"enum": ["warp-tube", "warp-sweep", "warp-profile", "limb"]}}}},
+        {"if": {"required": ["knots"]}, "then": {"properties": {"shape": {"enum": ["warp-sweep", "warp-profile"]}}}},
+        {"if": {"anyOf": [{"required": ["start-profile"]}, {"required": ["end-profile"]}, {"required": ["twist-deg"]}, {"required": ["start-rake"]}, {"required": ["end-rake"]}]}, "then": {"properties": {"shape": {"const": "warp-profile"}}}},
+        {"if": {"required": ["coons"]}, "then": {"properties": {"shape": {"const": "warp-coons"}}}},
+        {"if": {"anyOf": [{"required": ["combine"]}, {"required": ["subtract"]}]}, "then": {"properties": {"shape": {"enum": ["warp-tube", "warp-sweep", "warp-profile", "warp-coons"]}}}},
+        {"if": {"required": ["habit"]}, "then": {"properties": {"shape": {"const": "gauge-wall"}}}},
+        {"if": {"required": ["crowding"]}, "then": {"properties": {"shape": {"enum": ["gauge-wall", "porcupine-shell", "porcupine-cell", "porcupine-cell-exploded", "porcupine-array", "trellis-cage"]}}}},
+        {"if": {"required": ["seed"]}, "then": {"properties": {"shape": {"enum": ["harbor-seal-pelt", "ore", "cushion", "flintlock", "limb", "panelling", "raised-panel", "box", "gauge-wall", "porcupine-shell", "screw", "plated-hull", "trellis-cage", "sail", "laid-deck", "stock", "soil", "dog-bed", "bulkhead", "leaded-wing", "ice", "throw", "body"]}}}},
+        {"if": {"properties": {"shape": {"const": "dog-bed"}}}, "then": {"required": ["size", "dog-bed"]}},
+        {"if": {"required": ["dog-bed"]}, "then": {"properties": {"shape": {"const": "dog-bed"}}}},
+        {"if": {"properties": {"shape": {"const": "bulkhead"}}}, "then": {"required": ["size", "under"]}},
+        {"if": {"properties": {"shape": {"const": "sail-lining"}}}, "then": {"required": ["lining"]}},
+        {"if": {"required": ["lining"]}, "then": {"properties": {"shape": {"const": "sail-lining"}}}},
+        {"if": {"properties": {"shape": {"const": "deckhouse"}}}, "then": {"required": ["house"]}},
+        {"if": {"required": ["house"]}, "then": {"properties": {"shape": {"const": "deckhouse"}}}},
+        {"if": {"properties": {"shape": {"const": "spiral-stair"}}}, "then": {"required": ["spiral"]}},
+        {"if": {"required": ["spiral"]}, "then": {"properties": {"shape": {"const": "spiral-stair"}}}},
+        {"if": {"required": ["arc"]}, "then": {"properties": {"shape": {"const": "turned"}}}},
+        {"if": {"required": ["open-top"]}, "then": {"properties": {"shape": {"const": "trellis-cage"}}}},
+        {"if": {"anyOf": [{"required": ["glazed"]}, {"required": ["panes"]}]}, "then": {"properties": {"shape": {"const": "plated-hull"}}}},
+        {"if": {"properties": {"shape": {"const": "laid-deck"}}}, "then": {"required": ["laid"], "not": {"anyOf": [{"required": ["at"]}, {"required": ["mount"]}, {"required": ["mirror"]}]}}},
+        {"if": {"required": ["laid"]}, "then": {"properties": {"shape": {"const": "laid-deck"}}}},
+        {"if": {"required": ["coats"]}, "then": {"properties": {"shape": {"const": "body"}}, "not": {"required": ["colour"]}}},
+        {"if": {"required": ["colour"]}, "then": {"properties": {"shape": {"not": {"const": "stock"}}}}}
       ]
+    },
+    "view": {"enum": ["side", "front", "rear", "top", "under"], "description": "Which flat view the outline is drawn on: side is [along, up], front and rear are [out, up], top and under are [out, along]."},
+    "outline": {"type": "array", "minItems": 2, "maxItems": 128, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -10000, "maximum": 10000}}},
+    "oval": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}, "description": "[middle, middle, half its size across, half its size up]"},
+    "house-end": {
+      "type": "object", "additionalProperties": false,
+      "description": "A flat wall across an end of a deckhouse. Left out, the end is open.",
+      "properties": {
+        "door": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}, "description": "An opening in it: half its width, its foot and its head."}
+      }
     },
     "warp-knot": {
       "type": "object", "additionalProperties": false,

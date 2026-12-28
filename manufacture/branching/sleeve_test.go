@@ -10,14 +10,14 @@ import (
 
 // TestSleevesCheckTheirJointsAndRetainTheirRole
 //
-//	tests: sleeve
-//	behaviour: sleeves check their joints and retain their role
+//	tests: NewSleeve, NewLeaf, Joint.Radius
+//	behaviour: sleeves keep their sides and role, and bad joints or a two-sided sleeve are refused
 //	ft:id=manufacture.sleeve.sleeves_check_their_joints_and_retain_their_role
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSleevesCheckTheirJointsAndRetainTheirRole(t *testing.T) {
 	joints := []Joint{{OfGirth: 1}, {OfGirth: .2}}
 	skin, err := NewSleeve(joints, 6, 4)

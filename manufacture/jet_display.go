@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 )
 
 // Stations, dimensions, skins and hardware here are authored for display.
@@ -44,7 +44,7 @@ type jetDisplay struct {
 }
 
 type jetSection struct {
-	node *assembly.Node
+	node *assembly.Assembly
 	draw func(j58Build)
 }
 
@@ -165,11 +165,11 @@ func (row jetDisplay) madeAt(from seed, detail string) (good, error) {
 }
 
 // hierarchy records installed references for sections from inlet to exhaust.
-func (p jetProfile) hierarchy(sections []jetSection) *assembly.Node {
+func (p jetProfile) hierarchy(sections []jetSection) *assembly.Assembly {
 	// Local +Y runs inlet to exhaust. As displayed, the inlet is at +X.
 	frame := maths.NewSubspace(maths.V(p.length*.5, p.radius*1.34, 0),
 		maths.Orientation{X: maths.ZAxis.Neg(), Y: maths.XAxis.Neg(), Z: maths.Up}, 1)
-	root := &assembly.Node{Name: p.name, Frame: frame}
+	root := &assembly.Assembly{Name: p.name, Frame: frame}
 	for index, section := range sections {
 		root.Children = append(root.Children, section.node)
 		if index == 0 {
@@ -178,8 +178,8 @@ func (p jetProfile) hierarchy(sections []jetSection) *assembly.Node {
 		previous := sections[index-1].node.Name
 		root.Mates = append(root.Mates, assembly.Mate{
 			Name:      previous + "-to-" + section.node.Name,
-			A:         assembly.AttachmentRef{Child: previous, Name: "aft"},
-			B:         assembly.AttachmentRef{Child: section.node.Name, Name: "forward"},
+			A:         assembly.MountRef{Child: previous, Name: "aft"},
+			B:         assembly.MountRef{Child: section.node.Name, Name: "forward"},
 			Tolerance: assembly.FrameTolerance{MaxPosErrM: 1e-8, MaxAngleRad: 1e-8},
 		})
 	}
@@ -191,8 +191,8 @@ func (p jetProfile) sections() []jetSection {
 	var sections []jetSection
 	add := func(name string, start, end float64, draw func(j58Build, float64)) {
 		length := (end - start) * p.length
-		node := &assembly.Node{Name: name, Frame: gadgetAt(0, start*p.length, 0),
-			Attachments: map[string]assembly.Attachment{
+		node := &assembly.Assembly{Name: name, Frame: gadgetAt(0, start*p.length, 0),
+			Mounts: map[string]assembly.Mount{
 				"forward": {Frame: maths.Local()},
 				"aft":     {Frame: gadgetAt(0, length, 0)},
 			}}

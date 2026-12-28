@@ -2,71 +2,806 @@ version: 1
 name: oscar
 paint: [0.10,0.11,0.13]
 trim: [0.06,0.07,0.09]
+# features:
+# "drawing" is profile-drawing.png. Counts are a side; starboard is drawn,
+# port is taken to match.
+# - missile lids: 6 long ones on each upper flank and a short seventh aft of
+#   them, 0.16 to 0.44 of length (drawing)
+# - flood openings under the lids: 9 pairs (drawing; front-quarter.jpg)
+# - flood slots low on the flank: ten groups, 52 openings (drawing)
+# - small openings high aft of the lids: 27 (drawing)
+# - small openings low aft: six short rows (drawing)
+# - two long fairings low on the after flank (drawing)
+# - torpedo doors: 3 on the upper bow (drawing)
+# - bow-plane door, long, high on the flank ahead of the lids (drawing)
+# - girth seams of the bow panels: 5 (drawing)
+# - columns of white marks: at the bow, amidships and aft (drawing;
+#   front-quarter.jpg)
+# - two thin rails along the foredeck (bow-top-quarter.jpg)
+# - a flat strip down the nose with 6 openings beside it (bow-close.jpg)
+# - round capstan hatch, two pale slots beside it, a hole near the nose
+#   (bow-top-quarter.jpg)
+# - bollards: 2 ahead of the sail (front-quarter.jpg)
+# - small deck hatches abreast the sail: 2 to port and 2 to starboard
+#   (bow-top-quarter.jpg)
+# - rescue hatch with a red ring on the after deck (drawing)
+# - sail windows: a row round the top of the front, 5 a side
+#   (front-quarter.jpg, bow-close.jpg)
+# - sail: 2 louvred vents, 2 doors, 4 small ports, a front panel, 3
+#   upright seams, a belt line, 2 round fittings (drawing)
+# - sail top: bridge well, a round hatch, a low hump (bow-top-quarter.jpg,
+#   drawing)
+# - masts with their heads, radome on its orange drum (drawing)
+# left out: flags, the coat of arms and the painted name (one boat's, on one
+# day; front-quarter.jpg); mooring lines; the pale line along the hull in
+# the drawing, which no photograph shows; the red bottom paint; hinge teeth
+# under the lids and tile joints (under the size that reads; panels stand
+# for the tiles).
 mounts:
   installation/reactor-left: {at: [-3.6,0.0,22.0]}
   installation/reactor-right: {at: [3.6,0.0,22.0]}
+# A deliberate departure: the real boat has two OK-650 reactors. Two
+# icebreaker plants stand in, as the nearest modelled here.
 power-units:
   - {kind: arktika-ok900a, count: 2}
 bays:
   - {name: reactor-left, host-mount: installation/reactor-left, guest: arktika-ok900a, guest-mount: mount, min: [-3.2,-3.2,-6.0], max: [3.2,3.2,6.0], wall: 0.12, clearance: 0.05, display-scale: 0.45}
   - {name: reactor-right, host-mount: installation/reactor-right, guest: arktika-ok900a, guest-mount: mount, min: [-3.2,-3.2,-6.0], max: [3.2,3.2,6.0], wall: 0.12, clearance: 0.05, display-scale: 0.45}
+# Facts. Bow at z -77.5, stern aft, y 0 at the middle of the hull's depth.
+# No dry-dock photograph exists among the references: all that is under
+# water rests on profile-drawing.png, an unofficial drawing.
+# length 155 m [memory: 154]. depth 14 m (profile-drawing.png), L/depth 11.
+# beam 18.2 m [memory]; broad, full, flat-shouldered (front-quarter.jpg,
+# bow-close.jpg). No plan view exists: widths along the hull are a guess.
+# bow: blunt dome, full depth by 0.08 of length (profile-drawing.png).
+# stern: tapers from 0.69 of length to a fine tail (profile-drawing.png).
+# sail: 0.20 to 0.39 of length, 4.6 m over the deck, FRONT near upright,
+# 7 m thick (thickness from the photographs, a guess).
+# missile hatches: 6 a side on the upper flanks, 0.16 to 0.43 of length,
+# each 6.8 m long (profile-drawing.png).
+# upper fin: to 1 m over the deck line, long sloped front, a pod on top.
+# propellers: two, open, 7 blades [memory], on shafts; places are a guess.
+# bow planes: retracted, as in every reference, so there are none.
+# A deliberate departure: lids, doors and seams are painted a shade lighter
+# or darker than the hull, more than the real ones differ, so that they read.
 parts:
   - name: hull/outer-hull
     shape: body
     panels: {along: 2, around: 20}
+    cross-section:
+      - {at: 0, top: 2.1, bottom: 2.1}
+      - {at: 5, top: 2.8, bottom: 2.4, side: 2.6}
+      - {at: 7, top: 2.8, bottom: 2.4, side: 2.6}
+      - {at: 11, top: 2.2}
+    sections:            # [z, half-width, keel, deck]
+      - [-77.50,2.60,-1.70,1.20]
+      - [-76.40,5.70,-3.10,2.50]
+      - [-74.60,7.50,-4.60,4.20]
+      - [-71.50,8.60,-6.00,5.75]
+      - [-65.00,9.00,-6.85,6.80]
+      - [-57.00,9.10,-7.00,7.00]
+      - [10.00,9.10,-7.00,7.00]
+      - [28.00,9.10,-7.00,6.95]
+      - [38.00,8.70,-6.75,6.45]
+      - [47.40,7.60,-6.00,5.30]
+      - [53.50,6.50,-5.10,4.10]
+      - [59.60,5.30,-3.90,2.50]
+      - [65.70,4.00,-2.80,1.00]
+      - [71.70,2.20,-2.10,0.00]
+      - [77.00,0.50,-1.60,-0.60]
+  # The raised casing the sail stands on, running aft of it.
+  - name: hull/casing
+    shape: body
+    cross-section:
+      - {at: 0, top: 5, side: 4, waist: 0.3}
     sections:
-      - [-77.50,0.65,-0.65,0.65]
-      - [-73.50,4.80,-3.20,3.60]
-      - [-64.00,8.20,-4.40,4.90]
-      - [-45.00,9.10,-4.65,5.10]
-      - [12.00,9.10,-4.65,5.05]
-      - [38.00,7.80,-4.40,4.65]
-      - [58.00,5.20,-3.40,3.60]
-      - [71.50,2.80,-2.00,2.10]
-      - [77.00,1.20,-1.00,1.00]
-  - name: hull/missile-saddle
-    shape: box
-    at: [6.40,1.80,-12.0]
-    size: [3.80,3.20,62.0]
-    mirror: true
-    finish: trim
+      - [-50.00,1.00,6.00,6.90]
+      - [-49.20,1.90,6.00,7.10]
+      - [-48.20,2.70,6.00,7.28]
+      - [-47.00,3.20,6.00,7.40]
+      - [-43.00,4.10,6.00,7.70]
+      - [-2.00,4.00,6.00,7.70]
+      - [4.00,3.00,6.00,7.40]
+      - [9.00,1.00,6.00,6.90]
+  # The front is rounded in plan, so that its windows go round it.
   - name: hull/sail
-    shape: foil
+    shape: body
     panels: {along: 4, around: 12}
-    at: [0,4.65,0]
-    turn-deg: [0,0,90]
+    finish: trim
+    ends: [flat, flat]
+    cross-section:
+      - {at: 0, top: 5, side: 6, waist: 0.12}
+    sections:
+      - [-47.00,1.30,6.40,11.50]
+      - [-46.92,1.62,6.40,11.51]
+      - [-46.80,1.90,6.40,11.52]
+      - [-46.62,2.18,6.40,11.54]
+      - [-46.40,2.42,6.40,11.57]
+      - [-46.10,2.67,6.40,11.60]
+      - [-45.60,2.98,6.40,11.62]
+      - [-44.60,3.30,6.40,11.65]
+      - [-40.00,3.55,6.40,11.65]
+      - [-26.00,3.45,6.40,11.60]
+      - [-21.00,2.90,6.40,11.60]
+      - [-19.20,2.00,6.40,11.40]
+      - [-18.40,1.50,6.40,10.20]
+      - [-17.60,0.90,6.40,8.20]
+  # Six lids a side, two tubes under each, and the short one aft of them.
+  - name: fittings/missile-lids
+    shape: patch
+    on: {part: hull/outer-hull, z: -49.00, up: 5.20}
+    repeat: 6
+    step: [0,0,6.87]
+    size: [3.40,0.03,6.70]
+    radius: 0.20
+    mirror: true
+    colour: [0.135,0.145,0.175]
+  - name: fittings/missile-lid-aft
+    shape: patch
+    on: {part: hull/outer-hull, z: -9.95, up: 5.20}
+    size: [3.00,0.03,2.10]
+    radius: 0.30
+    mirror: true
+    colour: [0.13,0.14,0.17]
+  # Flood openings in pairs under the lids.
+  - name: fittings/flood-pairs-fore
+    shape: patch
+    on: {part: hull/outer-hull, z: -46.69, up: 3.18}
+    repeat: 9
+    step: [0,0,3.45]
+    size: [0.70,0.02,0.65]
+    radius: 0.18
+    mirror: true
+    finish: dark
+  - name: fittings/flood-pairs-aft
+    shape: patch
+    on: {part: hull/outer-hull, z: -45.71, up: 3.18}
+    repeat: 9
+    step: [0,0,3.45]
+    size: [0.70,0.02,0.65]
+    radius: 0.18
+    mirror: true
+    finish: dark
+  # The long low row, group by group from the bow.
+  - name: fittings/flood-bow-low
+    shape: patch
+    on: {part: hull/outer-hull, z: -58.20, up: -5.20}
+    repeat: 4
+    step: [0,0,1.15]
+    size: [0.50,0.02,0.55]
+    radius: 0.10
+    mirror: true
+    finish: dark
+  - name: fittings/flood-cluster-upper
+    shape: patch
+    on: {part: hull/outer-hull, z: -47.50, up: -3.85}
+    repeat: 5
+    step: [0,0,0.87]
+    size: [0.46,0.02,0.55]
+    radius: 0.10
+    mirror: true
+    finish: dark
+  - name: fittings/flood-cluster-lower
+    shape: patch
+    on: {part: hull/outer-hull, z: -47.50, up: -4.60}
+    repeat: 5
+    step: [0,0,0.87]
+    size: [0.46,0.02,0.55]
+    radius: 0.10
+    mirror: true
+    finish: dark
+  - name: fittings/flood-low-a
+    shape: patch
+    on: {part: hull/outer-hull, z: -42.20, up: -4.60}
+    repeat: 2
+    step: [0,0,0.87]
+    size: [0.55,0.02,0.55]
+    radius: 0.10
+    mirror: true
+    finish: dark
+  - name: fittings/flood-low-b
+    shape: patch
+    on: {part: hull/outer-hull, z: -39.70, up: -4.60}
+    repeat: 2
+    step: [0,0,0.87]
+    size: [0.55,0.02,0.55]
+    radius: 0.10
+    mirror: true
+    finish: dark
+  - name: fittings/flood-low-c
+    shape: patch
+    on: {part: hull/outer-hull, z: -36.95, up: -4.60}
+    repeat: 8
+    step: [0,0,0.87]
+    size: [0.55,0.02,0.55]
+    radius: 0.10
+    mirror: true
+    finish: dark
+  - name: fittings/flood-low-d
+    shape: patch
+    on: {part: hull/outer-hull, z: -29.10, up: -4.60}
+    repeat: 6
+    step: [0,0,0.87]
+    size: [0.55,0.02,0.55]
+    radius: 0.10
+    mirror: true
+    finish: dark
+  - name: fittings/flood-low-e
+    shape: patch
+    on: {part: hull/outer-hull, z: -23.00, up: -4.60}
+    repeat: 8
+    step: [0,0,0.87]
+    size: [0.55,0.02,0.55]
+    radius: 0.10
+    mirror: true
+    finish: dark
+  - name: fittings/flood-low-f
+    shape: patch
+    on: {part: hull/outer-hull, z: -15.10, up: -4.60}
+    repeat: 4
+    step: [0,0,0.87]
+    size: [0.55,0.02,0.55]
+    radius: 0.10
+    mirror: true
+    finish: dark
+  - name: fittings/flood-low-g
+    shape: patch
+    on: {part: hull/outer-hull, z: -9.85, up: -4.60}
+    repeat: 8
+    step: [0,0,0.87]
+    size: [0.55,0.02,0.55]
+    radius: 0.10
+    mirror: true
+    finish: dark
+  # Small openings high up aft of the lids.
+  - name: fittings/vents-high-a
+    shape: patch
+    on: {part: hull/outer-hull, z: -8.10, up: 5.70}
+    repeat: 3
+    step: [0,0,1.55]
+    size: [0.45,0.02,0.55]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-high-b
+    shape: patch
+    on: {part: hull/outer-hull, z: 1.36, up: 5.70}
+    repeat: 4
+    step: [0,0,0.87]
+    size: [0.45,0.02,0.55]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-high-c
+    shape: patch
+    on: {part: hull/outer-hull, z: 5.50, up: 5.70}
+    repeat: 3
+    step: [0,0,0.87]
+    size: [0.45,0.02,0.55]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-high-d
+    shape: patch
+    on: {part: hull/outer-hull, z: 13.50, up: 5.70}
+    repeat: 2
+    step: [0,0,0.87]
+    size: [0.45,0.02,0.55]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-high-e
+    shape: patch
+    on: {part: hull/outer-hull, z: 21.20, up: 5.70}
+    repeat: 6
+    step: [0,0,0.87]
+    size: [0.45,0.02,0.55]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-high-f
+    shape: patch
+    on: {part: hull/outer-hull, z: 27.25, up: 5.70}
+    repeat: 3
+    step: [0,0,0.87]
+    size: [0.45,0.02,0.55]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-high-g
+    shape: patch
+    on: {part: hull/outer-hull, z: 30.80, up: 5.45}
+    repeat: 3
+    step: [0,0,2.70]
+    size: [0.45,0.02,0.55]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  # Short rows low down aft.
+  - name: fittings/vents-aft-waist
+    shape: patch
+    on: {part: hull/outer-hull, z: 29.40, up: -0.35}
+    repeat: 4
+    step: [0,0,1.10]
+    size: [0.55,0.02,0.70]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-aft-second
+    shape: patch
+    on: {part: hull/outer-hull, z: 29.40, up: -1.20}
+    repeat: 3
+    step: [0,0,1.10]
+    size: [0.55,0.02,0.70]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-aft-third
+    shape: patch
+    on: {part: hull/outer-hull, z: 13.30, up: -2.25}
+    repeat: 5
+    step: [0,0,1.10]
+    size: [0.50,0.02,0.55]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-aft-fourth
+    shape: patch
+    on: {part: hull/outer-hull, z: 20.20, up: -3.00}
+    repeat: 3
+    step: [0,0,1.10]
+    size: [0.50,0.02,0.55]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-aft-fifth
+    shape: patch
+    on: {part: hull/outer-hull, z: 9.80, up: -3.75}
+    repeat: 2
+    step: [0,0,1.20]
+    size: [0.50,0.02,0.55]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/vents-tail
+    shape: patch
+    on: {part: hull/outer-hull, z: 48.00, up: -4.20}
+    repeat: 4
+    step: [0,0,1.20]
+    size: [0.40,0.02,0.60]
+    radius: 0.08
+    mirror: true
+    finish: dark
+  - name: fittings/keel-fairing-fore
+    shape: patch
+    on: {part: hull/outer-hull, z: 22.60, up: -5.10}
+    size: [1.00,0.30,5.20]
+    radius: 0.45
+    mirror: true
+    finish: trim
+  - name: fittings/keel-fairing-aft
+    shape: patch
+    on: {part: hull/outer-hull, z: 34.80, up: -5.10}
+    size: [1.00,0.30,5.20]
+    radius: 0.45
+    mirror: true
+    finish: trim
+  # The bow: tube doors, the bow-plane door and the panel seams.
+  - name: fittings/torpedo-door-high
+    shape: patch
+    on: {part: hull/outer-hull, z: -74.20, up: 3.00}
+    size: [0.75,0.02,1.20]
+    radius: 0.37
+    mirror: true
+    colour: [0.17,0.18,0.21]
+  - name: fittings/torpedo-door-middle
+    shape: patch
+    on: {part: hull/outer-hull, z: -75.20, up: 1.85}
+    size: [0.75,0.02,1.20]
+    radius: 0.37
+    mirror: true
+    colour: [0.17,0.18,0.21]
+  - name: fittings/torpedo-door-low
+    shape: patch
+    on: {part: hull/outer-hull, z: -75.80, up: 0.70}
+    size: [0.75,0.02,1.20]
+    radius: 0.37
+    mirror: true
+    colour: [0.17,0.18,0.21]
+  - name: fittings/bow-plane-door
+    shape: patch
+    on: {part: hull/outer-hull, z: -55.80, up: 4.20}
+    size: [1.10,0.02,6.40]
+    radius: 0.35
+    mirror: true
+    colour: [0.15,0.16,0.19]
+  - name: fittings/bow-seam-aft
+    shape: patch
+    on: {part: hull/outer-hull, z: -55.80, up: -1.80}
+    repeat: 2
+    step: [0,0,-5.40]
+    size: [7.60,0.008,0.14]
+    radius: 0.05
+    mirror: true
+    finish: dark
+  - name: fittings/bow-seam-middle
+    shape: patch
+    on: {part: hull/outer-hull, z: -64.90, up: -1.80}
+    repeat: 2
+    step: [0,0,-3.80]
+    size: [7.00,0.008,0.14]
+    radius: 0.05
+    mirror: true
+    finish: dark
+  - name: fittings/bow-seam-nose
+    shape: patch
+    on: {part: hull/outer-hull, z: -72.20, up: -1.20}
+    size: [6.00,0.008,0.14]
+    radius: 0.05
+    mirror: true
+    finish: dark
+  # Columns of white marks up the flank.
+  - name: fittings/marks-bow
+    shape: patch
+    on: {part: hull/outer-hull, z: -61.00, up: 0.00}
+    repeat: 12
+    step: [0,0.55,0.10]
+    size: [0.22,0.025,0.22]
+    radius: 0.05
+    mirror: true
+    colour: [0.70,0.72,0.70]
+  - name: fittings/marks-middle
+    shape: patch
+    on: {part: hull/outer-hull, z: 1.10, up: 0.00}
+    repeat: 11
+    step: [0,0.55,0]
+    size: [0.18,0.02,0.18]
+    radius: 0.04
+    mirror: true
+    colour: [0.45,0.47,0.46]
+  - name: fittings/marks-aft
+    shape: patch
+    on: {part: hull/outer-hull, z: 57.50, up: -2.20}
+    repeat: 7
+    step: [0,0.55,0]
+    size: [0.18,0.02,0.18]
+    radius: 0.04
+    mirror: true
+    colour: [0.45,0.47,0.46]
+  # The foredeck: rails, the nose strip and its openings, the capstan.
+  - name: fittings/deck-rails
+    shape: patch
+    on: {part: hull/outer-hull, z: -60.00, out: 1.60}
+    size: [0.14,0.04,19.00]
+    radius: 0.05
+    mirror: true
+    colour: [0.30,0.31,0.33]
+  - name: fittings/nose-strip
+    shape: patch
+    on: {part: hull/outer-hull, z: -68.00, out: 0}
+    size: [2.20,0.012,9.00]
+    radius: 0.30
+    colour: [0.13,0.14,0.16]
+  - name: fittings/nose-openings
+    shape: patch
+    on: {part: hull/outer-hull, z: -72.00, out: -0.50}
+    repeat: 6
+    step: [0,0,1.50]
+    size: [0.80,0.03,1.00]
+    radius: 0.10
+    finish: dark
+  - name: fittings/nose-hole
+    shape: patch
+    on: {part: hull/outer-hull, z: -74.00, out: 0}
+    size: [0.90,0.03,0.90]
+    radius: 0.45
+    finish: dark
+  - name: fittings/capstan-hatch
+    shape: patch
+    on: {part: hull/outer-hull, z: -52.00, out: 0}
+    size: [1.90,0.05,1.90]
+    radius: 0.95
+    colour: [0.24,0.25,0.27]
+  - name: fittings/capstan-boss
+    shape: patch
+    on: {part: hull/outer-hull, z: -52.00, out: 0}
+    size: [1.00,0.09,1.00]
+    radius: 0.50
+    colour: [0.13,0.14,0.16]
+  - name: fittings/capstan-slots
+    shape: patch
+    on: {part: hull/outer-hull, z: -51.80, out: 2.60}
+    size: [0.28,0.03,2.20]
+    radius: 0.10
+    mirror: true
+    colour: [0.55,0.56,0.55]
+  - name: fittings/bollards
+    shape: beam
+    on: {part: hull/casing, z: -48.40, out: 1.00}
+    radius: 0.30
+    mirror: true
+    finish: metal
+    points:
+      - [0.00,-0.15,0.00]
+      - [0.00,0.65,0.00]
+  - name: fittings/deck-hatches-abreast
+    shape: patch
+    on: {part: hull/outer-hull, z: -31.00, out: 4.85}
+    repeat: 2
+    step: [0,0,2.00]
+    size: [0.80,0.025,1.30]
+    radius: 0.12
+    mirror: true
+    colour: [0.17,0.18,0.21]
+  - name: fittings/rescue-ring
+    shape: patch
+    on: {part: hull/outer-hull, z: 30.00, out: 0}
+    size: [1.80,0.04,1.80]
+    radius: 0.90
+    colour: [0.55,0.09,0.06]
+  - name: fittings/rescue-hatch
+    shape: patch
+    on: {part: hull/outer-hull, z: 30.00, out: 0}
+    size: [1.20,0.07,1.20]
+    radius: 0.60
+    finish: trim
+  # The row of windows round the top of the sail's front.
+  # The front face is flat and upright, so its two windows are plain boxes.
+  - name: fittings/sail-window-face
+    shape: box
+    at: [0.55,10.80,-47.00]
+    size: [0.60,0.50,0.06]
+    mirror: true
+    colour: [0.55,0.62,0.68]
+  - name: fittings/sail-window-corner
+    shape: patch
+    on: {part: hull/sail, z: -46.50, up: 10.80}
+    size: [0.50,0.03,0.48]
+    radius: 0.06
+    mirror: true
+    colour: [0.55,0.62,0.68]
+  - name: fittings/sail-window-side
+    shape: patch
+    on: {part: hull/sail, z: -45.65, up: 10.80}
+    repeat: 3
+    step: [0,0,0.80]
+    size: [0.50,0.03,0.58]
+    radius: 0.06
+    mirror: true
+    colour: [0.55,0.62,0.68]
+  - name: fittings/sail-front-panel
+    shape: patch
+    on: {part: hull/sail, z: -44.90, up: 9.75}
+    size: [0.90,0.012,2.20]
+    radius: 0.10
+    mirror: true
+    colour: [0.11,0.12,0.15]
+  - name: fittings/sail-vent-wide
+    shape: patch
+    on: {part: hull/sail, z: -27.00, up: 9.90}
+    size: [1.50,0.015,0.90]
+    radius: 0.08
+    mirror: true
+    colour: [0.015,0.017,0.022]
+  - name: fittings/sail-vent-narrow
+    shape: patch
+    on: {part: hull/sail, z: -28.60, up: 9.90}
+    size: [1.50,0.015,0.40]
+    radius: 0.08
+    mirror: true
+    colour: [0.015,0.017,0.022]
+  - name: fittings/sail-door-aft
+    shape: patch
+    on: {part: hull/sail, z: -25.70, up: 8.55}
+    size: [1.30,0.02,0.75]
+    radius: 0.25
+    mirror: true
+    colour: [0.13,0.14,0.17]
+  - name: fittings/sail-door-fore
+    shape: patch
+    on: {part: hull/sail, z: -40.10, up: 8.55}
+    size: [1.30,0.02,0.75]
+    radius: 0.25
+    mirror: true
+    colour: [0.13,0.14,0.17]
+  - name: fittings/sail-ports
+    shape: patch
+    on: {part: hull/sail, z: -42.20, up: 8.15}
+    repeat: 4
+    step: [0,0,6.20]
+    size: [0.55,0.015,0.55]
+    radius: 0.10
+    mirror: true
+    colour: [0.13,0.14,0.17]
+  - name: fittings/sail-seam-fore
+    shape: patch
+    on: {part: hull/sail, z: -38.80, up: 9.30}
+    repeat: 2
+    step: [0,0,5.00]
+    size: [3.40,0.012,0.12]
+    radius: 0.04
+    mirror: true
+    colour: [0.11,0.12,0.15]
+  - name: fittings/sail-seam-aft
+    shape: patch
+    on: {part: hull/sail, z: -21.40, up: 9.30}
+    size: [3.40,0.012,0.12]
+    radius: 0.04
+    mirror: true
+    colour: [0.11,0.12,0.15]
+  - name: fittings/sail-belt
+    shape: patch
+    on: {part: hull/sail, z: -34.00, up: 8.95}
+    size: [0.12,0.014,12.00]
+    radius: 0.04
+    mirror: true
+    colour: [0.11,0.12,0.15]
+  - name: fittings/sail-exhaust
+    shape: patch
+    on: {part: hull/sail, z: -20.60, up: 9.90}
+    size: [0.45,0.018,0.45]
+    radius: 0.22
+    mirror: true
+    finish: dark
+  - name: fittings/sail-round
+    shape: patch
+    on: {part: hull/sail, z: -39.70, up: 10.00}
+    size: [0.70,0.02,0.70]
+    radius: 0.35
+    mirror: true
+    finish: dark
+  - name: fittings/bridge-well
+    shape: patch
+    on: {part: hull/sail, z: -44.40, out: 0}
+    size: [1.60,0.02,2.20]
+    radius: 0.50
+    finish: dark
+  - name: fittings/sail-hatch
+    shape: patch
+    on: {part: hull/sail, z: -21.20, out: 0}
+    size: [1.10,0.04,1.10]
+    radius: 0.55
+    colour: [0.17,0.18,0.21]
+  - name: fittings/sail-hump
+    shape: body
+    on: {part: hull/sail, z: -36.30, out: 0}
     finish: trim
     sections:
-      - [0,0,-40.0,22.0,3.80]
-      - [4.20,0,-37.5,18.2,2.95]
-      - [7.80,0,-35.0,14.8,2.25]
-  - name: surfaces/bow-planes
-    shape: foil
-    panels: {along: 2, around: 10}
-    mirror: true
+      - [-2.50,0.30,-0.20,0.08]
+      - [-2.35,0.60,-0.20,0.16]
+      - [-2.15,0.82,-0.20,0.25]
+      - [-1.90,1.00,-0.20,0.33]
+      - [-1.60,1.12,-0.20,0.40]
+      - [-1.20,1.19,-0.20,0.44]
+      - [-0.60,1.20,-0.20,0.45]
+      - [0.60,1.20,-0.20,0.45]
+      - [1.20,1.19,-0.20,0.44]
+      - [1.60,1.12,-0.20,0.40]
+      - [1.90,1.00,-0.20,0.33]
+      - [2.15,0.82,-0.20,0.25]
+      - [2.35,0.60,-0.20,0.16]
+      - [2.50,0.30,-0.20,0.08]
+  - name: sensors/masts
+    shape: beam
+    radius: 0.22
+    finish: metal
+    points:
+      - [0.00,11.00,-23.00]
+      - [0.00,17.00,-23.00]
+  - name: sensors/mast-cone
+    shape: beam
+    radius: 0.28
+    colour: [0.55,0.28,0.10]
+    points:
+      - [0.00,16.20,-23.00]
+      - [0.00,17.10,-23.00]
+  - name: sensors/mast-group
+    shape: beam
+    radius: 0.20
+    repeat: 3
+    step: [0,0,-1.90]
+    finish: metal
+    points:
+      - [0.40,11.00,-24.60]
+      - [0.40,17.60,-24.60]
+  - name: sensors/mast-head
+    shape: body
+    ends: [round, round]
+    finish: dark
     sections:
-      - [7.60,0.40,-54.0,4.80,0.52]
-      - [12.80,0.40,-53.0,2.60,0.30]
+      - [-27.00,0.20,16.80,17.60]
+      - [-26.80,0.37,16.60,18.05]
+      - [-26.50,0.45,16.50,18.30]
+      - [-26.20,0.37,16.60,18.05]
+      - [-26.00,0.20,16.80,17.60]
+  - name: sensors/radar-mast
+    shape: beam
+    radius: 0.40
+    finish: metal
+    points:
+      - [0.00,11.00,-32.00]
+      - [0.00,14.00,-32.00]
+  - name: sensors/radome-drum
+    shape: beam
+    radius: 0.90
+    colour: [0.55,0.24,0.10]
+    points:
+      - [0.00,11.40,-32.00]
+      - [0.00,12.40,-32.00]
+  - name: sensors/radome
+    shape: body
+    ends: [round, round]
+    colour: [0.62,0.64,0.66]
+    sections:
+      - [-33.10,0.60,13.40,15.60]
+      - [-32.70,0.95,13.30,16.00]
+      - [-32.00,1.15,13.20,16.20]
+      - [-31.30,0.95,13.30,16.00]
+      - [-30.90,0.60,13.40,15.60]
+  - name: sensors/periscope
+    shape: beam
+    radius: 0.16
+    repeat: 2
+    step: [0,0,-2.70]
+    finish: metal
+    points:
+      - [0.00,11.00,-39.30]
+      - [0.00,15.00,-39.30]
   - name: surfaces/stern-planes
     shape: foil
     panels: {along: 3, around: 10}
     mirror: true
     sections:
-      - [2.20,0.0,63.0,7.60,0.65]
-      - [13.50,0.0,65.2,3.40,0.32]
+      - [2.00,-0.60,59.00,10.00,0.90]
+      - [9.60,-0.60,63.20,5.60,0.35]
+  # A long sloped front, knuckled where it steepens, and an upright back.
   - name: surfaces/rudder-upper
     shape: foil
     panels: {along: 3, around: 10}
-    at: [0,1.20,0]
     turn-deg: [0,0,90]
     finish: trim
+    crease: [1]
+    sections:            # [height, side, front-z, chord, thickness]
+      - [1.50,0,42.00,24.40,1.20]
+      - [5.40,0,53.00,13.50,0.90]
+      - [8.00,0,60.60,6.00,0.70]
+  - name: surfaces/rudder-pod
+    shape: body
+    finish: trim
     sections:
-      - [0,0,61.0,9.40,0.72]
-      - [8.80,0,64.0,4.80,0.36]
-  - name: propulsion/screw
-    shape: duct
-    at: [3.60,0.0,76.8]
-    size: [2.35,1.95,2.60]
-    count: 7
+      - [60.40,0.20,7.75,8.15]
+      - [61.50,0.55,7.45,8.45]
+      - [67.60,0.55,7.45,8.45]
+      - [69.00,0.20,7.75,8.15]
+  - name: surfaces/rudder-lower
+    shape: foil
+    panels: {along: 3, around: 10}
+    turn-deg: [0,0,-90]
+    finish: trim
+    sections:
+      - [0.90,0,60.80,6.70,0.90]
+      - [6.70,0,62.60,4.80,0.45]
+  # Two shafts out of the broad tail, each in a bossing.
+  - name: propulsion/shaft-bossing
+    shape: beam
+    radius: 0.75
+    mirror: true
+    points:
+      - [2.20,-1.20,64.00]
+      - [3.35,-1.20,71.50]
+  - name: propulsion/shaft
+    shape: beam
+    radius: 0.30
     mirror: true
     finish: metal
+    points:
+      - [3.20,-1.20,70.60]
+      - [3.90,-1.20,75.20]
+  - name: propulsion/screw
+    shape: screw
+    at: [3.90,-1.20,75.60]
+    size: [2.50,0.55,1.50]
+    count: 7
+    mirror: true
+    screw: {pitch-ratio: 1.1, area-ratio: 0.6, skew-deg: 45}
+    finish: brass

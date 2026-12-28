@@ -1,0 +1,9 @@
+version: 1
+name: black-j
+# A J of bare carbon with a wing in place of a mast and sails. Every number left
+# out is the class's: see ../sailboat.md for what may be said.
+sailboat:
+  class: j
+  hull: {finish: carbon}
+  deck: carbon
+  rig: {kind: wing, height: 46, area: 400, skin: clear}

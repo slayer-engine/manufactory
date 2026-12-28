@@ -17,6 +17,7 @@ const (
 	familySnake    = "snake"
 	familySauropod = "sauropod"
 	familyBovid    = "bovid"
+	familyCanid    = "canid"
 	familyFern     = "fern"
 	familyKelp     = "kelp"
 )
@@ -29,9 +30,10 @@ const (
 
 // livingKinds are the profiles of the other animal families that are of
 // living species. The rest are fossil, and their era is not in the book.
-var livingKinds = []string{"orca", "humboldt-squid", "eunectes-murinus",
-	"boa-constrictor-occidentalis", "malayopython-reticulatus",
-	"python-bivittatus", "bitis-gabonica", "python-sebae", "nilgai"}
+var livingKinds = []string{"orca", "common-dolphin", "bottlenose-dolphin",
+	"humboldt-squid", "eunectes-murinus", "boa-constrictor-occidentalis", "malayopython-reticulatus",
+	"python-bivittatus", "bitis-gabonica", "python-sebae", "nilgai",
+	"miniature-pinscher-black", "miniature-pinscher-red"}
 
 // kindRow is the part of a profile of the other families the registry
 // reads: its kind, where its figures came from, and its length where
@@ -77,6 +79,7 @@ var (
 	snakeBook    = animalBook(familySnake)
 	sauropodBook = animalBook(familySauropod)
 	bovidBook    = animalBook(familyBovid)
+	canidBook    = animalBook(familyCanid)
 )
 
 // animalKindEntries are the entry makers of a family of the other

@@ -142,6 +142,17 @@ func foliageVerdict(season Answer[Foliage], matches, known bool) Verdict {
 	}
 }
 
+// OfClass keeps what is built to a racing class: every J, whoever drew her. What
+// is built to another or to none is dropped.
+func OfClass(class string) Filter {
+	return func(entry *Entry) Verdict {
+		if built, known := entry.Class().Get(); known && built == class {
+			return Keep
+		}
+		return Drop
+	}
+}
+
 // Powers keeps what powers something at or under a kind path: the
 // engines that power fixed-wing aircraft. What powers nothing is
 // dropped; what has no power relation known is unsure.

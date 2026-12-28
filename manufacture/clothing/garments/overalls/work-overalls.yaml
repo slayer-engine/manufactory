@@ -1,0 +1,143 @@
+says: duck bib overalls, straight and easy in the leg, double knees, a divided bib pocket, hammer loop
+cloth: duck-400
+let:
+  ease: 0.13
+  half: (hip + ease) / 4
+  rise: body-rise + 0.042
+  # through the fork, from front to back: too little, and it pulls up
+  spread: hip * 0.150
+  hem: 0.045 - waist-height
+  hem-half: max (0.112, ankle * 0.42)
+  knee-half: max (0.120, knee * 0.36)
+  bib-low: half * 0.84
+  bib-high: chest-up + 0.075
+  bib-top: 0.118
+  back-high: chest-up - 0.020
+  band: 0.042
+  # over the shoulder and down to both ends, with something for the
+  # shoulder's own depth
+  over: 2 * nape-up - bib-high - back-high + chest * 0.235
+pieces:
+  leg-front:
+    pair: true
+    lay: {on: leg, side: front}
+    points:
+      waist: [0, 0]
+      bib: [bib-low, 0]
+      hip: [half, 0]
+      knee-out: [knee-aside + knee-half, -knee-down]
+      hem-out: [ankle-aside + hem-half, hem]
+      hem-in: [ankle-aside - hem-half, hem]
+      knee-in: [knee-aside - knee-half, -knee-down]
+      fork: [-spread * 0.36, -rise]
+    from: waist
+    edges:
+      - {edge: top-bib, to: bib}
+      - {edge: top-side, to: hip}
+      - {edge: thigh-out, to: knee-out, by: [[half + 0.006, -hip-down], [knee-aside + knee-half + 0.012, 0.16 - knee-down]]}
+      - {edge: shin-out, to: hem-out}
+      - {edge: hem, to: hem-in}
+      - {edge: shin-in, to: knee-in}
+      - {edge: thigh-in, to: fork, by: [[knee-aside - knee-half, 0.12 - knee-down], [0.012, -rise - 0.10]]}
+      - {edge: centre, to: waist, by: [[-0.004, 0.004 - rise], [0, 0.07 - rise]]}
+  leg-back:
+    pair: true
+    lay: {on: leg, side: back}
+    points:
+      waist: [0.006, 0]
+      hip: [half + 0.006, 0]
+      knee-out: [knee-aside + knee-half + 0.006, -knee-down]
+      hem-out: [ankle-aside + hem-half + 0.006, hem]
+      hem-in: [ankle-aside - hem-half - 0.006, hem]
+      knee-in: [knee-aside - knee-half - 0.006, -knee-down]
+      fork: [-spread * 0.64, -rise]
+    from: waist
+    edges:
+      - {edge: top, to: hip}
+      - {edge: thigh-out, to: knee-out, by: [[half + 0.016, -hip-down], [knee-aside + knee-half + 0.016, 0.16 - knee-down]]}
+      - {edge: shin-out, to: hem-out}
+      - {edge: hem, to: hem-in}
+      - {edge: shin-in, to: knee-in}
+      - {edge: thigh-in, to: fork, by: [[knee-aside - knee-half - 0.004, 0.12 - knee-down], [0.004, -rise - 0.10]]}
+      - {edge: centre, to: waist, by: [[-0.010, 0.002 - rise], [0.002, 0.09 - rise]]}
+  bib:
+    fold: middle
+    lay: {on: trunk, side: front}
+    points:
+      low: [0, 0]
+      low-side: [bib-low, 0]
+      high-side: [bib-top, bib-high]
+      strap: [bib-top - band, bib-high]
+      high: [0, bib-high]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: side, to: high-side, by: [[bib-low - 0.052, bib-high * 0.20], [bib-top + 0.002, bib-high * 0.56]]}
+      - {edge: top-strap, to: strap}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+  back:
+    fold: middle
+    lay: {on: trunk, side: back}
+    points:
+      low: [0, 0]
+      low-side: [half, 0]
+      high-side: [band + 0.001, back-high]
+      high: [0, back-high]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: side, to: high-side, by: [[half - 0.02, 0.045], [band + 0.060, back-high * 0.55]]}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+  strap:
+    pair: true
+    lay: {on: strap, from: [0.023, back-high], to: [bib-top - band / 2, bib-high]}
+    points:
+      back-in: [-band / 2, 0]
+      back-out: [band / 2, 0]
+      front-out: [band / 2, over]
+      front-in: [-band / 2, over]
+    from: back-in
+    edges:
+      - {edge: back, to: back-out}
+      - {edge: out, to: front-out}
+      - {edge: front, to: front-in}
+      - {edge: in, to: back-in}
+seams:
+  - [leg-front.centre, leg-front.centre]
+  - [leg-back.centre, leg-back.centre]
+  - [leg-front.thigh-in, leg-back.thigh-in]
+  - [leg-front.shin-in, leg-back.shin-in]
+  - [leg-front.thigh-out, leg-back.thigh-out]
+  - [leg-front.shin-out, leg-back.shin-out]
+  - [leg-front.top-bib, bib.bottom]
+  - [leg-back.top, back.bottom]
+  - [back.top, strap.back]
+  - [bib.top-strap, strap.front]
+trim:
+  - {hem: [leg-front.hem, leg-back.hem], wide: 0.024}
+  - {hem: [bib.top, bib.top-strap, bib.side, back.side, leg-front.top-side], wide: 0.014}
+  # thick thread the colour of straw, three rows down every main seam
+  - {topstitch: [leg-front.thigh-out, leg-front.shin-out, leg-back.thigh-in, leg-back.shin-in, leg-front.centre, leg-back.centre], rows: 3, in: 0.003, apart: 0.0055, heavy: true, colour: [0.72, 0.52, 0.22]}
+  - {topstitch: [leg-front.hem, leg-back.hem], rows: 1, in: 0.020, heavy: true}
+  - {topstitch: [bib.top, bib.side, back.side, leg-front.top-side, strap.in, strap.out], rows: 1, in: 0.004, heavy: true}
+  - {topstitch: [bib.side, bib.top, back.side], rows: 1, in: 0.012, heavy: true}
+  - {topstitch: [bib.bottom, back.bottom], rows: 3, in: 0.003, apart: 0.013, heavy: true}
+  # the knee is double: a second cloth from the thigh to the shin
+  - {patch: knee, on: leg-front, heavy: true, at: [[knee-aside + 0.006, 0.010 - knee-down]], outline: [[0.034 - knee-half, -0.165], [knee-half - 0.034, -0.165], [knee-half - 0.030, 0.150], [0.046 - knee-half, 0.150]]}
+  # a slot for a pencil, and the rest parted in two
+  - {patch: bib-pocket, on: bib, at: [[0, bib-high * 0.56]], open: true, heavy: true, divide: [-0.018, 0.046], outline: [[-0.080, 0.072], [-0.080, -0.058], [-0.062, -0.078], [0.062, -0.078], [0.080, -0.058], [0.080, 0.072]]}
+  - {patch: front-pocket, on: leg-front, at: [[half * 0.62, -0.120]], open: true, heavy: true, outline: [[-0.045, 0.085], [-0.060, -0.070], [0.002, -0.092], [0.058, -0.066], [0.064, 0.018]]}
+  - {patch: hip-pocket, on: leg-back, at: [[half * 0.52, -0.155]], open: true, heavy: true, outline: [[-0.072, 0.072], [-0.070, -0.055], [0, -0.082], [0.070, -0.055], [0.072, 0.072]]}
+  - {patch: rule-pocket, on: leg-back, hand: right, heavy: true, at: [[knee-aside + 0.080, 0.170 - knee-down]], open: true, outline: [[-0.034, 0.110], [-0.034, -0.100], [0.034, -0.100], [0.034, 0.110]]}
+  - {tape: hammer-loop, on: leg-back, hand: left, size: [0.026], outline: [[half - 0.030, -0.200], [half - 0.048, -0.262], [(half + knee-aside + knee-half) / 2 - 0.034, -0.325]], open: true}
+  - {buckle: slide, on: strap, at: [[0, over - 0.050]], size: [0.052, 0.034]}
+  - {button: bib, on: bib, at: [[bib-top - band / 2, bib-high - 0.024]], size: [0.017]}
+  - {rivet: copper, on: bib, at: [[0.076, bib-high * 0.56 + 0.066]], size: [0.0085]}
+  - {button: side, on: leg-front, at: [[half - 0.016, -0.026], [half - 0.016, -0.080]], size: [0.015]}
+  - {rivet: copper, on: leg-front, at: [[half * 0.62 - 0.040, -0.042], [half * 0.62 + 0.056, -0.108]], size: [0.0085]}
+  # bar tacks: at the foot of the pencil slot, the rule pocket's mouth and the fork
+  - {tack: rule-pocket, on: leg-back, hand: right, at: [[knee-aside + 0.050, 0.274 - knee-down], [knee-aside + 0.110, 0.274 - knee-down]], size: [0.010, 0.0024], in: 0.0014}
+  - {tack: side, on: leg-front, at: [[half - 0.012, -0.112]], size: [0.012, 0.0026], turn: 90}
+  - {rivet: copper, on: leg-back, at: [[half * 0.52 - 0.067, -0.090], [half * 0.52 + 0.067, -0.090]], size: [0.0085]}

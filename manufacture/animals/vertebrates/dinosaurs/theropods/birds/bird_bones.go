@@ -128,6 +128,7 @@ type birdBody struct {
 	forms    map[string]skeleton.BoneForm
 	feathers []birdFeather
 	from     branching.Draws
+	far      bool // its feathers are cut coarser
 }
 
 // newBirdBody lays out the bird of species and measures, its feathers'

@@ -77,14 +77,14 @@ func partsNamed(view mechanismView, name string) []maths.Subspace {
 // The anti-test: the line lifted 2 m clear of the stair, past its reach,
 // is refused, naming why.
 //
-//	tests: gadget_mechanism_luminaria
-//	behaviour: a bag settles on the tread under it
+//	tests: readMechanism, mechanismSelection
+//	behaviour: five bags settle their sand on the treads, and one with nothing under is refused
 //	ft:id=manufacture.gadget_mechanism_luminaria.a_bag_settles_on_the_tread_under_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestABagSettlesOnTheTreadUnderIt(t *testing.T) {
 	const sandMiddle, tolerance = .02, 1e-9
 	sands := partsNamed(stairView(t, stairWithBags), "sand")
@@ -116,14 +116,14 @@ func TestABagSettlesOnTheTreadUnderIt(t *testing.T) {
 // same each time the profile is read; a cuff swung out at its foot and
 // not in; and a variation past its bounds refused.
 //
-//	tests: gadget_mechanism_luminaria
-//	behaviour: varied bags differ and are the same each time
+//	tests: readMechanism, mechanismSelection
+//	behaviour: seeded variation turns each bag its own way, repeatably, and a 91 degree lean fails
 //	ft:id=manufacture.gadget_mechanism_luminaria.varied_bags_differ_and_are_the_same_each_time
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestVariedBagsDifferAndAreTheSameEachTime(t *testing.T) {
 	varied := strings.Replace(stairWithBags, "settle: {reach: 0.6}",
 		"settle: {reach: 0.6}\n    vary: {seed: 7, turn-deg: 8, "+
@@ -181,13 +181,14 @@ parts:
 // The anti-tests: a lamp saying watts and candela, or neither, or too
 // many candela, is refused.
 //
-//	behaviour: a candle of one candela is one candela
+//	tests: readMechanism, mechanismSelection, mechanismView.madeAt
+//	behaviour: a 1 candela lamp gives one candela with a matching flame glow, and bad lamps fail
 //	ft:id=manufacture.gadget_mechanism_luminaria.a_candle_of_one_candela_is_one_candela
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestACandleOfOneCandelaIsOneCandela(t *testing.T) {
 	const radius, tolerance = .005, 1e-9
 	made := madeLamps(t, candle)
@@ -235,14 +236,14 @@ func TestACandleOfOneCandelaIsOneCandela(t *testing.T) {
 // more than all of it between them, opaque to the eye, and glowing by
 // nothing of its own.
 //
-//	tests: gadget_mechanism_luminaria
-//	behaviour: kraft paper passes light and glows not
+//	tests: dressPaper
+//	behaviour: kraft paper is a sheet the eye can't see through, passes some light and never glows
 //	ft:id=manufacture.gadget_mechanism_luminaria.kraft_paper_passes_light_and_glows_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestKraftPaperPassesLightAndGlowsNot(t *testing.T) {
 	finishes := looks{}
 	dressPaper(finishes)

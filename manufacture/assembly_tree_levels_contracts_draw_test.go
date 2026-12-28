@@ -8,14 +8,14 @@ import "testing"
 
 // TestRecursiveTreeLevelsChangeTheActualFoliageGeometry
 //
-//	tests: assembly_tree_levels_contracts_draw
-//	behaviour: recursive tree levels change the actual foliage geometry
+//	tests: MakeWithComplexity, Complexities
+//	behaviour: redwood and sequoia gain faces from hull to clumps to quick to demo detail
 //	ft:id=manufacture.assembly_tree_levels_contracts_draw.recursive_tree_levels_change_the_actual_foliage_geometry
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestRecursiveTreeLevelsChangeTheActualFoliageGeometry(t *testing.T) {
 	for _, name := range []string{"coast-redwood", "giant-sequoia"} {
 		row, err := testKind(name)

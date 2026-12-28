@@ -60,4 +60,7 @@ func (row groundObservatory) polarMount(assembly *instrumentAssembly) {
 	end := at.Add(polar.Orientation.Y.Scale(outer))
 	assembly.rod(at, end,
 		aperture*groundValue("bearing-radius"), spaceStructure)
+	// The declination hub carries the mirror cell on the polar axis.
+	assembly.rod(at, primary.Origin,
+		aperture*groundValue("bearing-radius"), spaceStructure)
 }

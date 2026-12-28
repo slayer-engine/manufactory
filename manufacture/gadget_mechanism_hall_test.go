@@ -64,14 +64,14 @@ type hallStill struct {
 // still and of its spirit still, as the quick view cuts them, and finds
 // each holding 5,000 litres to within 5 percent.
 //
-//	tests: gadget_mechanism_hall
-//	behaviour: hall pots hold five thousand litres
+//	tests: ReadGadgetAssembly, gadgetAssemblyView
+//	behaviour: the hall's wash and spirit still pots each hold 5,000 litres
 //	ft:id=manufacture.gadget_mechanism_hall.hall_pots_hold_five_thousand_litres
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestHallPotsHoldFiveThousandLitres(t *testing.T) {
 	for _, file := range []string{hallWash, hallSpirit} {
 		holds := stillPotHolds(t, file)
@@ -88,14 +88,14 @@ func TestHallPotsHoldFiveThousandLitres(t *testing.T) {
 // floor's boards, inside the room, clear of every wall, window frame,
 // beam, the catwalk and its stair, and clear of the others.
 //
-//	tests: gadget_mechanism_hall
-//	behaviour: hall stills stand clear
+//	tests: ReadGadgetAssembly, gadgetAssemblyView
+//	behaviour: two wash and two spirit stills stand on the boards and clash with nothing
 //	ft:id=manufacture.gadget_mechanism_hall.hall_stills_stand_clear
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestHallStillsStandClear(t *testing.T) {
 	stills := hallStills(t)
 	kinds := map[string]int{}
@@ -122,14 +122,14 @@ func TestHallStillsStandClear(t *testing.T) {
 // TestHallChargeRefusesTheOldStills finds the stills of 2 December, of
 // 12,300 and 5,840 litres, outside the hall's charge.
 //
-//	tests: gadget_mechanism_hall
-//	behaviour: hall charge refuses the old stills
+//	tests: ReadGadgetAssembly, gadgetAssemblyView
+//	behaviour: neither of the old testdata still pots passes as 5,000 litres
 //	ft:id=manufacture.gadget_mechanism_hall.hall_charge_refuses_the_old_stills
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestHallChargeRefusesTheOldStills(t *testing.T) {
 	for _, file := range []string{
 		"testdata/distillery/wash-still.yaml",
@@ -144,14 +144,14 @@ func TestHallChargeRefusesTheOldStills(t *testing.T) {
 // two in one place, and moves one onto the catwalk's posts, and finds the
 // clash each time, with what it runs into.
 //
-//	tests: gadget_mechanism_hall
-//	behaviour: hall clashes are found
+//	tests: ReadGadgetAssembly, gadgetAssemblyView
+//	behaviour: a still pushed into the west wall, the catwalk or another still is reported
 //	ft:id=manufacture.gadget_mechanism_hall.hall_clashes_are_found
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestHallClashesAreFound(t *testing.T) {
 	first := hallStills(t)[0]
 	moved := func(name string, by maths.Vec) hallStill {

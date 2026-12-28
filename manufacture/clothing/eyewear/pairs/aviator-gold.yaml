@@ -1,0 +1,15 @@
+says: aviators in gold wire with two bridges, and rose lenses that fade toward the cheek
+lens: {wide: 57, high: 48, bridge: 15, base: 118, index: 1.53}
+outline: [[0, 0.98], [0.55, 0.98], [0.90, 0.74], [1.0, 0.25], [0.90, -0.32], [0.58, -0.80], [0.12, -1.0], [-0.36, -0.86], [-0.74, -0.38], [-0.96, 0.20], [-0.97, 0.68], [-0.62, 0.94]]
+rim: {deep: 1.8, wire: true}
+bridge: {high: 6, thick: 1.8, arch: 1.6, bar: 19}
+round: 0.4
+hinge: 14
+wrap: 380
+tilt: 9
+temple: {long: 142, high: 1.9, end: 1.5, thick: 1.5, tips: 48}
+made:
+  front: {metal: gold}
+  tips: {colour: [0.20, 0.075, 0.025]}
+  hinge: {metal: gold}
+tint: {through: [0.66, 0.22, 0.30], fade: 0.30}

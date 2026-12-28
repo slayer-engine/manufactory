@@ -1,0 +1,13 @@
+says: narrow frames laid up in two colours, ink blue before and coral behind, coral arms
+lens: {wide: 50, high: 26, bridge: 19, base: 130, index: 1.53}
+outline: [[0, 1.0], [0.55, 0.97], [0.93, 0.72], [1.0, 0.10], [0.88, -0.62], [0.50, -0.95], [0, -1.0], [-0.52, -0.93], [-0.90, -0.58], [-1.0, 0.08], [-0.92, 0.70], [-0.55, 0.96]]
+rim: {top: 3.6, outer: 3.6, bottom: 3.0, nose: 3.2, deep: 4.0}
+bridge: {high: 4.5, thick: 4.4, arch: 1.8}
+round: 0.9
+hinge: 6.5
+wrap: 420
+tilt: 8
+temple: {long: 142, high: 5.6, end: 3.8, thick: 3.0}
+made:
+  front: {colour: [0.008, 0.022, 0.060]}
+  back: {colour: [0.55, 0.105, 0.055]}

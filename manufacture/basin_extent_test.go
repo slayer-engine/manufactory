@@ -32,14 +32,14 @@ func TestBasinExtentsRejectsOutOfBoundsBox(t *testing.T) {
 // by the catalogue are the boxes used by the planner, even when the
 // hull drops branches or draws a different crown.
 //
-//	tests: basin_extent
-//	behaviour: basin trees keep their extent across details
+//	tests: ExtentOf, MakeWithComplexity, good.FramingBounds
+//	behaviour: elm and cherry variants frame the same box at every detail as their declared extent
 //	ft:id=manufacture.basin_extent.basin_trees_keep_their_extent_across_details
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestBasinTreesKeepTheirExtentAcrossDetails(t *testing.T) {
 	for _, name := range []string{"american-elm", "american-elm-autumn",
 		"american-elm-bare", "yoshino-cherry", "yoshino-cherry-autumn",
@@ -70,15 +70,16 @@ func TestBasinTreesKeepTheirExtentAcrossDetails(t *testing.T) {
 // TestAnExtentThatIsTooSmallIsReported is the anti-test of the check: a
 // box that leaves out part of what is made is not held to hold it.
 //
-//	tests: basin_extent
-//	behaviour: an extent that is too small is reported
+//	tests: yoshinoCherry.made, good.Bounds
+//	behaviour: a small box does not hold a cherry tree, whose own bounds hold themselves
 //	ft:id=manufacture.basin_extent.an_extent_that_is_too_small_is_reported
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestAnExtentThatIsTooSmallIsReported(t *testing.T) {
+	t.Parallel()
 	made, err := yoshinoCherry{}.made(sow(1))
 	if err != nil {
 		t.Fatal(err)

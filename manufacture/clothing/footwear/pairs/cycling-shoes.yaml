@@ -1,0 +1,15 @@
+says: cycling shoes, a smooth shell that goes from red at the toe through purple to a white heel, wound tight by one dial and a wire
+top: 50
+rise: 12
+wall: 3
+room: 9
+toe: 34
+upper: {colour: [0.6, 0.02, 0.03], gloss: 1, satin: 0.12, index: 1.55,
+        fade: {stops: [{at: 0.06, colour: [0.76, 0.755, 0.74]}, {at: 0.34, colour: [0.60, 0.55, 0.66]}, {at: 0.56, colour: [0.20, 0.018, 0.32]}, {at: 0.92, colour: [0.68, 0.010, 0.016]}]}}
+tongue: {colour: [0.020, 0.020, 0.022], gloss: 0.12, satin: 0.6, pad: 3, high: 12}
+lining: {colour: [0.020, 0.020, 0.022], satin: 0.9}
+insole: {colour: [0.030, 0.030, 0.033], satin: 0.9}
+sole: {colour: [0.020, 0.020, 0.022], gloss: 0.75, satin: 0.2, high: 9, edge: 0.6, lip: 5, waist: 7, arch: 4, lugs: 0, spring: 5}
+laces: {rows: 4, to: 0.78, thick: 1.1, colour: [0.35, 0.35, 0.36], gloss: 0.7, satin: 0.25,
+        eyes: {colour: [0.016, 0.016, 0.018], gloss: 0.5, satin: 0.4},
+        dial: {colour: [0.020, 0.020, 0.022], gloss: 0.6, satin: 0.3, wide: 23, high: 8, base: {metal: steel, colour: [0.55, 0.55, 0.56], gloss: 0.9, satin: 0.2}}}

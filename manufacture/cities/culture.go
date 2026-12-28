@@ -564,7 +564,7 @@ func colourOf(one option) maths.Light {
 // named so that every ask for the same gets the same material.
 func paint(role string, one option) *thing.Material {
 	return &thing.Material{Name: fmt.Sprintf("cities %s %s", role, one.Name),
-		Colour: colourOf(one), Gloss: one.Gloss}
+		Colour: colourOf(one), Gloss: one.Gloss, Satin: .43}
 }
 
 // wall is the material of a wall: the colour of a palette option, as
@@ -575,7 +575,7 @@ func wall(palette, cladding option) *thing.Material {
 		palette.Name, cladding.Name),
 		Colour: maths.RGB(palette.Colour[0]*tint[0],
 			palette.Colour[1]*tint[1], palette.Colour[2]*tint[2]),
-		Gloss: cladding.Gloss}
+		Gloss: cladding.Gloss, Satin: .65}
 }
 
 // heat is the colour temperature of the light in a window at a place,

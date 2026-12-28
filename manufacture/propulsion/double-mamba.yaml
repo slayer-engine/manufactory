@@ -7,6 +7,19 @@ sources:
   - "https://collection.powerhouse.com.au/object/163523"
 geometry-notes: "Museum Double Mamba configuration, with two independent ten-stage compressor cores, six cans and three turbine stages per core, and concentric counter-rotating propellers. Core geometry and crossover gearcase proportions are authored. Each power section retains its own drive. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
 libraries: [libraries/power-unit-hardware.yaml]
+seats:
+  - {ring: "port-core/stationary-flow-path/*/carrier", in: port-core/external-casing, closed: true}
+  - {ring: "port-core/flanges-and-collectors/*-case-flange-*", on: port-core/external-casing}
+  - {ring: port-core/flanges-and-collectors/combustor-case, in: port-core/external-casing}
+  - {ring: port-core/flanges-and-collectors/inlet-bell, in: port-core/external-casing}
+  - {ring: port-core/flanges-and-collectors/exhaust-collector, in: port-core/external-casing}
+  - {ring: port-core/combustion-section/dome, in: port-core/flanges-and-collectors/combustor-case}
+  - {ring: "starboard-core/stationary-flow-path/*/carrier", in: starboard-core/external-casing, closed: true}
+  - {ring: "starboard-core/flanges-and-collectors/*-case-flange-*", on: starboard-core/external-casing}
+  - {ring: starboard-core/flanges-and-collectors/combustor-case, in: starboard-core/external-casing}
+  - {ring: starboard-core/flanges-and-collectors/inlet-bell, in: starboard-core/external-casing}
+  - {ring: starboard-core/flanges-and-collectors/exhaust-collector, in: starboard-core/external-casing}
+  - {ring: starboard-core/combustion-section/dome, in: starboard-core/flanges-and-collectors/combustor-case}
 mounts:
   fore-propeller-output: {at: [0, 0, -0.125], on: fore-propeller/hub, rotate-deg: [0, 180, 0]}
   aft-propeller-output: {at: [0, 0, -0.125], on: aft-propeller/hub, rotate-deg: [0, 180, 0]}
@@ -98,6 +111,7 @@ parts:
         parts:
           - {id: combustor-can, at: [0, 0.19162, 0.1508], repeat: {count: 6, turn-deg: 60}, solid: {kind: ring, finish: hot, radius: 0.036036, bore: 0.028028, length: 0.27376}}
           - {id: fuel-nozzle, at: [0, 0.20592, 0.03944], repeat: {count: 6, turn-deg: 60}, solid: {kind: cylinder, finish: brass, radius: 0.010868, length: 0.07656}}
+          - {id: dome, at: [0, 0, 0.0221], solid: {kind: ring, finish: hot, radius: 0.2277, bore: 0.1556, length: 0.0164}}
       - id: flanges-and-collectors
         parts:
           - {id: compressor-case-flange-1, at: [0, 0, -0.70644], solid: {kind: ring, finish: steel, radius: 0.2753608, bore: 0.25883915, length: 0.06496, sweep-deg: 265}}
@@ -261,6 +275,7 @@ parts:
         parts:
           - {id: combustor-can, at: [0, 0.19162, 0.1508], repeat: {count: 6, turn-deg: 60}, solid: {kind: ring, finish: hot, radius: 0.036036, bore: 0.028028, length: 0.27376}}
           - {id: fuel-nozzle, at: [0, 0.20592, 0.03944], repeat: {count: 6, turn-deg: 60}, solid: {kind: cylinder, finish: brass, radius: 0.010868, length: 0.07656}}
+          - {id: dome, at: [0, 0, 0.0221], solid: {kind: ring, finish: hot, radius: 0.2277, bore: 0.1556, length: 0.0164}}
       - id: flanges-and-collectors
         parts:
           - {id: compressor-case-flange-1, at: [0, 0, -0.70644], solid: {kind: ring, finish: steel, radius: 0.2753608, bore: 0.25883915, length: 0.06496, sweep-deg: 265}}

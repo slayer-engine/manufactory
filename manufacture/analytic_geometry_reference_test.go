@@ -12,14 +12,14 @@ import (
 
 // TestGeometryReferenceRecordsSphereRadius
 //
-//	tests: analytic_geometry_reference
-//	behaviour: geometry reference records sphere radius
+//	tests: referenceGeometry
+//	behaviour: a sphere of radius 1 is hashed from its exact bytes, and radius 2 hashes otherwise
 //	ft:id=manufacture.analytic_geometry_reference.geometry_reference_records_sphere_radius
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestGeometryReferenceRecordsSphereRadius(t *testing.T) {
 	// Fresh shape marker -1, sphere tag 4, IEEE-754 radius 1.0, little endian.
 	want := sha256.Sum256([]byte{
@@ -41,14 +41,14 @@ func TestGeometryReferenceRecordsSphereRadius(t *testing.T) {
 
 // TestGeometryReferenceRecordsTubeDimensions
 //
-//	tests: analytic_geometry_reference
-//	behaviour: geometry reference records tube dimensions
+//	tests: referenceGeometry
+//	behaviour: a tube's record holds its radius, thickness and height, and changing any one changes it
 //	ft:id=manufacture.analytic_geometry_reference.geometry_reference_records_tube_dimensions
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestGeometryReferenceRecordsTubeDimensions(t *testing.T) {
 	// Fresh shape marker, tube tag, then radius 1, thickness 2, height 3.
 	want := sha256.Sum256([]byte{

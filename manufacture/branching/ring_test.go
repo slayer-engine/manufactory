@@ -23,14 +23,14 @@ func (s *ringDraws) Swing(row, index, which int) float64 {
 
 // TestRingPlacesAnUntwistedPartAndKeepsDrawOrder
 //
-//	tests: ring
-//	behaviour: ring places an untwisted part and keeps draw order
+//	tests: NewRing, Ring.Place
+//	behaviour: an untwisted ring puts its first part at (2, 0, 0) and draws 0, 11 then 2
 //	ft:id=manufacture.ring.ring_places_an_untwisted_part_and_keeps_draw_order
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestRingPlacesAnUntwistedPartAndKeepsDrawOrder(t *testing.T) {
 	ring, err := NewRing(4, 2, 0, 0, 0, 0)
 	if err != nil {
@@ -48,14 +48,14 @@ func TestRingPlacesAnUntwistedPartAndKeepsDrawOrder(t *testing.T) {
 
 // TestRingRefusesInvalidGeometry
 //
-//	tests: ring
-//	behaviour: ring refuses invalid geometry
+//	tests: NewRing
+//	behaviour: a ring with no parts or out-of-range values is refused, one part at the centre is not
 //	ft:id=manufacture.ring.ring_refuses_invalid_geometry
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestRingRefusesInvalidGeometry(t *testing.T) {
 	for _, values := range []struct {
 		count                              int

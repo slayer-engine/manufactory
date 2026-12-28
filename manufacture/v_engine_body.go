@@ -36,6 +36,7 @@ const (
 	engineExhaustFace
 	enginePlugNose
 	engineInjectorNose
+	engineScroll
 )
 
 // dressVEngine assigns the display finishes used by the V-engine components.
@@ -50,6 +51,7 @@ func dressVEngine(a *gadgetAssembly) {
 		engineCooler:         {Name: "structural air-water exchanger", Colour: maths.RGB(.51, .60, .64), Gloss: .36},
 		engineTurboHousing:   {Name: "turbo compressor housing", Colour: maths.RGB(.46, .57, .65), Gloss: .35},
 		engineSupercharger:   {Name: "centrifugal supercharger", Colour: maths.RGB(.68, .51, .27), Gloss: .36},
+		engineScroll:         {Name: "supercharger volute", Colour: maths.RGB(.68, .51, .27), Gloss: .36},
 		engineGenerator:      {Name: "crank generator", Colour: maths.RGB(.50, .48, .43), Gloss: .24},
 		engineHydraulicUnit:  {Name: "electrohydraulic module", Colour: maths.RGB(.10, .29, .41), Gloss: .27},
 		engineOilPump:        {Name: "electric dry-sump pump", Colour: maths.RGB(.48, .33, .20), Gloss: .27},
@@ -146,13 +148,17 @@ func (e vEngineLayout) intakes(a *gadgetAssembly, side float64) {
 	b, length := e.bore, e.length()
 	x := side * e.intakeX()
 	y := 3.38 * b
-	a.casing(gadgetAt(x, y-.32*b, 0), engineChargeDuct, .52*b, .43*b, length+.14*b, .12*b)
+	var ports []maths.Vec
 	for i := range e.spec.Cylinders / 2 {
-		z := e.station(i)
-		port := e.headIntake(side, z)
-		a.displayPipe(.12*b, engineChargeDuct, maths.V(x, y-.13*b, z),
-			maths.V(x-side*.36*b, y+.03*b, z), port)
+		ports = append(ports, e.headIntake(side, e.station(i)))
 	}
+	// one plenum outboard, its runners curving down into the head
+	end := length/2 + .07*b
+	a.manifold(engineChargeDuct, manifoldShape{ports: ports,
+		leave: maths.V(side*.7, .7, 0).Unit(), runner: .13 * b,
+		body: .27 * b, mouth: .2 * b, trunk: []maths.Vec{
+			maths.V(x, y-.22*b, -end), maths.V(x, y-.22*b, end-.2*b),
+			maths.V(x, y-.22*b, end)}})
 }
 
 // intakeX locates the intake horizontally from the engine centreline.

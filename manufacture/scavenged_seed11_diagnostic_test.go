@@ -10,15 +10,16 @@ import (
 
 // TestScavengedClusterSeed11ProducesSceneMeshes
 //
-//	tests: scavenged_seed11_diagnostic
-//	behaviour: scavenged cluster seed11 produces scene meshes
+//	tests: scavengedRow.madeAt, sow, good.Things
+//	behaviour: the seed 11 cluster builds at three details, matching reference digests on macOS arm64
 //	ft:id=manufacture.scavenged_seed11_diagnostic.scavenged_cluster_seed11_produces_scene_meshes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestScavengedClusterSeed11ProducesSceneMeshes(t *testing.T) {
+	t.Parallel()
 	for _, detail := range []string{"hull", "quick", "demo"} {
 		t.Run(detail, func(t *testing.T) {
 			made, err := (scavengedRow{}).madeAt(sow(11), detail)
@@ -26,16 +27,14 @@ func TestScavengedClusterSeed11ProducesSceneMeshes(t *testing.T) {
 				t.Fatal(err)
 			}
 			if runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" {
-				// Unmodified f8ddbbbb and b74ee1ba both failed this case. These
-				// are corrected references independently captured from f8 with
-				// the same touching-parts fix, not historical successes.
+				// RC captures include the revised finishes and local placement fallback.
 				want := map[string]string{
-					"hull":  "75b8dc7394451047ab719931ff34660edc28c935568407a4fc5f8f7c5474f97c",
-					"quick": "b37efef6fef94c7a68d0b72b715ec7cf2083bb2dd2ab85fa7457febf2acfe236",
-					"demo":  "9ef33373e2c9b481e61e62194c0f4eaf21ed1261bedb1fb805d9608c0006ab8f",
+					"hull":  "cf3d986fb9d80aabf8302704199aa1d37bd85cdd8b8d61a2c44ea2d9ff41e8b4",
+					"quick": "2934bd0405e403d40ace83fb86d976602c34866ff67704420087e19e2ae0c809",
+					"demo":  "9bc69b6e184119894a066899bc67d7ec3632eb11fd1985879df6850c4263b2c0",
 				}
 				if got := referenceDigest(t, made); got != want[detail] {
-					t.Fatalf("got %s, want corrected f8 %s", got, want[detail])
+					t.Fatalf("got %s, want RC %s", got, want[detail])
 				}
 			} else if _, err := made.Things(maths.Subspace{}); err != nil {
 				t.Fatal(err)

@@ -11,14 +11,14 @@ import (
 
 // TestWideV12StandaloneKitAndExactWheelDiameters
 //
-//	tests: v_engine_kit
-//	behaviour: wide v12 standalone kit and exact wheel diameters
+//	tests: MakeWithComplexity, EngineComponentReferences, vEngineLayout.component
+//	behaviour: each engine part stands alone within bounds, and turbo and blower have set diameters
 //	ft:id=manufacture.v_engine_kit.wide_v12_standalone_kit_and_exact_wheel_diameters
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestWideV12StandaloneKitAndExactWheelDiameters(t *testing.T) {
 	e := engineLayout(wideV12Spec)
 	for _, name := range engineComponentNames {
@@ -81,14 +81,14 @@ func TestWideV12StandaloneKitAndExactWheelDiameters(t *testing.T) {
 
 // TestWideV12ComponentsSnapToOtherComponentFrames
 //
-//	tests: v_engine_kit
-//	behaviour: wide v12 components snap to other component frames
+//	tests: engineLayout, vEngineLayout.component, SnapEngineAnchor
+//	behaviour: snapping manifolds and rods to their mating ports lands them where they are installed
 //	ft:id=manufacture.v_engine_kit.wide_v12_components_snap_to_other_component_frames
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestWideV12ComponentsSnapToOtherComponentFrames(t *testing.T) {
 	e := engineLayout(wideV12Spec)
 	for _, side := range []float64{-1, 1} {
@@ -127,14 +127,14 @@ func TestWideV12ComponentsSnapToOtherComponentFrames(t *testing.T) {
 
 // anti-test of TestWideV12ComponentsSnapToOtherComponentFrames
 //
-//	tests: v_engine_kit
-//	behaviour: engine snap refuses scaled and left handed frames
+//	tests: SnapEngineAnchor
+//	behaviour: snapping refuses a scaled frame and a mirrored one
 //	ft:id=manufacture.v_engine_kit.engine_snap_refuses_scaled_and_left_handed_frames
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestEngineSnapRefusesScaledAndLeftHandedFrames(t *testing.T) {
 	for _, frame := range []maths.Subspace{
 		{Scale: 2},

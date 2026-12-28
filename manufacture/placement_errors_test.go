@@ -12,14 +12,14 @@ import (
 
 // TestPublicPlacementRefusesInvalidTransformsWithoutPanicking
 //
-//	tests: placement_errors
-//	behaviour: public placement refuses invalid transforms without panicking
+//	tests: good.Lights, good.Things, good.placed
+//	behaviour: negative, infinite, NaN, skewed or mirrored placements are refused for lights and things
 //	ft:id=manufacture.placement_errors.public_placement_refuses_invalid_transforms_without_panicking
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestPublicPlacementRefusesInvalidTransformsWithoutPanicking(t *testing.T) {
 	made := mustMake(t, "spotlight", 2)
 	for _, space := range []maths.Subspace{
@@ -47,14 +47,14 @@ func TestPublicPlacementRefusesInvalidTransformsWithoutPanicking(t *testing.T) {
 
 // TestGroupPlacementReportsOverflowInsteadOfPanicking
 //
-//	tests: placement_errors
-//	behaviour: group placement reports overflow instead of panicking
+//	tests: surface.meshed, good.placed
+//	behaviour: placing a scaled mesh group at the largest float scale returns an error
 //	ft:id=manufacture.placement_errors.group_placement_reports_overflow_instead_of_panicking
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroupPlacementReportsOverflowInsteadOfPanicking(t *testing.T) {
 	triangle, err := (surface{{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}}).meshed()
 	if err != nil {

@@ -15,14 +15,14 @@ import (
 // neck polished and mirroring more. The anti-test: the old copper
 // finish, still in the book for windings, is no metal.
 //
-//	tests: gadget_mechanism_copper
-//	behaviour: stills wear measured copper
+//	tests: ReadGadgetAssembly, gadgetAssemblyView, mechanismView.madeAt, gadgetFinishes, dressCopper
+//	behaviour: a still's pot and neck are cited measured copper, the pot less glossy than the neck
 //	ft:id=manufacture.gadget_mechanism_copper.stills_wear_measured_copper
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestStillsWearMeasuredCopper(t *testing.T) {
 	const file = "testdata/distillery/wash-still.yaml"
 	raw, err := os.ReadFile(file)

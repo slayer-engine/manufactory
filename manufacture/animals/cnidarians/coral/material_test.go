@@ -11,14 +11,14 @@ import (
 // TestMaterialIsNamedAndMottledBySeed checks the look: its name, a texture,
 // and the same seed gives the same colour at a point.
 //
-//	tests: material
-//	behaviour: material is named and mottled by seed
+//	tests: Material
+//	behaviour: coral material is named branching coral, and one seed gives one colour at a point
 //	ft:id=manufacture.material.material_is_named_and_mottled_by_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestMaterialIsNamedAndMottledBySeed(t *testing.T) {
 	first, again := Material(7), Material(7)
 	if first.Name != "branching coral" || first.Texture == nil {
@@ -33,14 +33,14 @@ func TestMaterialIsNamedAndMottledBySeed(t *testing.T) {
 // TestMaterialSeedsDiffer is the anti-test: two seeds are not the same
 // mottle at every probe.
 //
-//	tests: material
-//	behaviour: material seeds differ
+//	tests: Material
+//	behaviour: coral materials from seeds 1 and 2 differ somewhere over 64 points
 //	ft:id=manufacture.material.material_seeds_differ
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestMaterialSeedsDiffer(t *testing.T) {
 	one, two := Material(1), Material(2)
 	for step := 0; step < 64; step++ {

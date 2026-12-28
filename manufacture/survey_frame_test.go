@@ -12,14 +12,14 @@ import (
 // TestSurveyCameraSitsBetweenMirrors rejects the former camera-through-M2
 // arrangement using actual vertices in the optical coordinate frame.
 //
-//	tests: survey_frame
-//	behaviour: survey camera sits between mirrors
+//	tests: groundObservatory.madeAt, groundObservatory.opticalFrame, surveyGround
+//	behaviour: at every detail the camera lies along the axis above 1 and well below the secondary
 //	ft:id=manufacture.survey_frame.survey_camera_sits_between_mirrors
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSurveyCameraSitsBetweenMirrors(t *testing.T) {
 	row := surveyGround()
 	for _, detail := range Complexities() {
@@ -54,14 +54,14 @@ func TestSurveyCameraSitsBetweenMirrors(t *testing.T) {
 // TestSurveyFrameHasDiagonalStaysAndClearPrimary catches a generic straight
 // cage and braces placed across the primary aperture.
 //
-//	tests: survey_frame
-//	behaviour: survey frame has diagonal stays and clear primary
+//	tests: surveyGround, groundLooks, surveyOptics.frame, part.skin
+//	behaviour: the survey frame has 16 or more diagonal members and none low over the primary
 //	ft:id=manufacture.survey_frame.survey_frame_has_diagonal_stays_and_clear_primary
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSurveyFrameHasDiagonalStaysAndClearPrimary(t *testing.T) {
 	row := surveyGround()
 	assembly := &instrumentAssembly{fine: cut{around: 48}, object: good{dressed: groundLooks()}}
@@ -91,14 +91,14 @@ func TestSurveyFrameHasDiagonalStaysAndClearPrimary(t *testing.T) {
 // TestSurveyWingSlopesAndEnclosureClearsOptics checks geometry, independently
 // of catalogue appearance hashes and declared bounding boxes.
 //
-//	tests: survey_frame
-//	behaviour: survey wing slopes and enclosure clears optics
+//	tests: surveyTier.skin, groundObservatory.optics, surveyGround
+//	behaviour: a tier's top is inset from its sides, and the optics stay within radius 11.3 and height 25
 //	ft:id=manufacture.survey_frame.survey_wing_slopes_and_enclosure_clears_optics
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSurveyWingSlopesAndEnclosureClearsOptics(t *testing.T) {
 	tier := surveyTier{width: 50, height: 5, depth: 22, inset: 2}
 	for _, face := range tier.skin(cut{around: 12}) {

@@ -24,14 +24,14 @@ const (
 // the seedlings are up, then each stage from its day to the next's, and
 // stubble again from the harvest.
 //
-//	tests: calendar
-//	behaviour: each stage is chosen by its date
+//	tests: Profile.On
+//	behaviour: maize goes from stubble to bare, seedling, knee high, green, tasselled and ripe by set dates
 //	ft:id=manufacture.calendar.each_stage_is_chosen_by_its_date
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestEachStageIsChosenByItsDate(t *testing.T) {
 	profile := carried(t)
 	for _, day := range []struct {
@@ -62,14 +62,14 @@ func TestEachStageIsChosenByItsDate(t *testing.T) {
 // day it is up to the day it tassels, and its flowering and its drying
 // climb through their own stages, each from nought toward one.
 //
-//	tests: calendar
-//	behaviour: growth climbs through the year
+//	tests: Profile.On
+//	behaviour: from 12 May to harvest, growth, flowering and ripening never fall, ending ripe
 //	ft:id=manufacture.calendar.growth_climbs_through_the_year
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestGrowthClimbsThroughTheYear(t *testing.T) {
 	profile := carried(t)
 	start := time.Date(2026, time.May, 12, 0, 0, 0, 0, time.UTC)
@@ -96,14 +96,14 @@ func TestGrowthClimbsThroughTheYear(t *testing.T) {
 // A day of the year counts from the first of January in a year of 365
 // days, so the twenty-ninth of February is the first of March.
 //
-//	tests: calendar
-//	behaviour: day of year counts a common year
+//	tests: DayOfYear
+//	behaviour: DayOfYear gives 1 January as 1, 31 December as 365 and 29 February as 60
 //	ft:id=manufacture.calendar.day_of_year_counts_a_common_year
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestDayOfYearCountsACommonYear(t *testing.T) {
 	if first := cereals.DayOfYear(time.January, 1); first != firstDay {
 		t.Errorf("the first of January is day %d", first)

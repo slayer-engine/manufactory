@@ -1,33 +1,44 @@
 package manufacture
 
-import (
-	"math"
+import "github.com/slayer-engine/scrith/maths"
 
-	"github.com/slayer-engine/scrith/maths"
+// The crank blower's proportions, shares of its volute's radius.
+const (
+	blowerBore  = .40 // the inlet
+	blowerInner = .42 // where the passage starts
+	blowerWide  = .90 // the housing's width
+	blowerWheel = .55 // the impeller's radius
+	blowerDeep  = .60 // the impeller's length
+	blowerBack  = .40 // the gear case, behind the middle
+	blowerPlate = .52 // the back of its wide flange
+	blowerDrum  = .66 // the gear drum's radius
+	blowerTail  = .80 // and its back face
+	blowerLip   = .86 // the duct's end, inside the outlet's flange
 )
 
-// compressor depicts the annular mouth, case and nose of a display compressor.
-// Its profile has no aerodynamic meaning.
-func (a *gadgetAssembly) compressorCase(at maths.Vec, radius float64, role slot) {
+// compressorCase is the crank blower's snail, its duct run to the outlet,
+// and the round step-up gear case behind it, as a belt or crank driven
+// centrifugal blower has. The case's flange carries the authored size.
+func (a *gadgetAssembly) compressorCase(at maths.Vec, radius float64,
+	outlet maths.Vec, mouth float64) {
 	r := radius
-	a.axialAt(at, role, [2]float64{.49 * r, -.50 * r}, [2]float64{.72 * r, -.50 * r},
-		[2]float64{r, -.17 * r}, [2]float64{.94 * r, .31 * r},
-		[2]float64{.65 * r, .51 * r}, [2]float64{.49 * r, .29 * r})
-	a.axialAt(at, gadgetBlack, [2]float64{0, .13 * r}, [2]float64{.61 * r, .13 * r},
-		[2]float64{.61 * r, .23 * r}, [2]float64{0, .23 * r})
+	snail := newVolute(r, blowerBore*r, blowerWide*r)
+	// wound so that the duct runs straight off the top to the outlet
+	snail.inner, snail.turn = blowerInner*r, -1
+	a.add(bentShape{snail.toward(outlet.Sub(at), blowerLip*mouth)},
+		gadgetAt(at.X, at.Y, at.Z), engineScroll)
+	drum, tail := blowerDrum*r, blowerTail*r
+	a.axialAt(at, engineSupercharger, [2]float64{0, blowerBack * r},
+		[2]float64{r, blowerBack * r}, [2]float64{r, blowerPlate * r},
+		[2]float64{drum, blowerPlate * r}, [2]float64{drum, tail},
+		[2]float64{0, tail})
 }
 
-// compressorRotor builds the visible compressor hub and vanes for the cutaway.
+// compressorRotor builds the blower's impeller, its eye forward, inside a
+// casing of this radius.
 func (a *gadgetAssembly) compressorRotor(at maths.Vec, r float64) {
-	a.axialAt(at, gadgetHardware, [2]float64{0, -.37 * r}, [2]float64{.14 * r, -.31 * r},
-		[2]float64{.23 * r, -.10 * r}, [2]float64{.27 * r, .16 * r}, [2]float64{0, .16 * r})
-	for mark := range 8 {
-		turn := fullTurn * float64(mark) / 8
-		sin, cos := math.Sincos(turn)
-		from := at.Add(maths.V(.27*r*cos, .27*r*sin, .05*r))
-		to := at.Add(maths.V(.52*r*cos-.06*r*sin, .52*r*sin+.06*r*cos, -.25*r))
-		a.rod(from, to, .032*r, gadgetHardware)
-	}
+	a.add(newCompressorWheel(blowerWheel*r, blowerDeep*r),
+		gadgetAt(at.X, at.Y, at.Z), gadgetHardware)
 }
 
 // frontDrive lays out the pulleys and drive hardware at the front of the engine.
@@ -88,13 +99,16 @@ func (e vEngineLayout) turboBank(a *gadgetAssembly, side float64) {
 	turbo := e.turboPorts(side)
 
 	rail := func(z float64) maths.Vec { return maths.V(side*.66*b, 2.83*b+e.stroke/2, z) }
+	var ports []maths.Vec
 	for i := range e.spec.Cylinders / 2 {
-		z := e.station(i)
-		port := e.headExhaust(side, z)
-		a.displayPipe(.099*b, gadgetExhaust, port, port.Add(maths.V(-side*.21*b, .20*b, 0)), rail(z))
+		ports = append(ports, e.headExhaust(side, e.station(i)))
 	}
-	a.displayPipe(.20*b, gadgetExhaust, rail(e.station(0)-.23*b),
-		rail(turbo.hotIn.Z), turbo.hotIn)
+	// a log manifold: each runner into the side of one pipe, which turns
+	// down to the turbine
+	a.manifold(gadgetExhaust, manifoldShape{ports: ports,
+		leave: maths.V(-side*.7, .7, 0).Unit(), runner: .13 * b,
+		body: .2 * b, mouth: .2 * b, trunk: []maths.Vec{
+			rail(e.station(0) - .23*b), rail(turbo.hotIn.Z), turbo.hotIn}})
 	outlet := e.exhaustOutlet(side)
 	a.displayPipe(.23*b, gadgetExhaust, turbo.hotOut,
 		maths.V(turbo.hotOut.X, turbo.hotOut.Y+.19*b, length/2-.26*b), outlet)

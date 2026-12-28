@@ -12,14 +12,14 @@ import (
 
 // TestOrcaKindPreservesApprovedMeshAndPlacement
 //
-//	tests: orca_clean_05_kind
-//	behaviour: orca kind preserves approved mesh and placement
+//	tests: WhaleProfiles.NewOrca, MakeWithComplexity, gather, good.placed
+//	behaviour: the orca kind gives the approved swimming mesh and paint, placed where asked, even once gathered
 //	ft:id=manufacture.orca_clean_05_kind.orca_kind_preserves_approved_mesh_and_placement
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestOrcaKindPreservesApprovedMeshAndPlacement(t *testing.T) {
 	kind, err := defaultWhaleProfiles.NewOrca("swim", "")
 	if err != nil {

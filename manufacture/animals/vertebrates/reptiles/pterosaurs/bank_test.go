@@ -11,14 +11,14 @@ import (
 // TestBankedWithoutABankIsTheLoftedAnimal checks that no bank leaves every
 // part where Lofted put it.
 //
-//	tests: bank
-//	behaviour: banked without a bank is the lofted animal
+//	tests: Lofted.Build, Banked
+//	behaviour: with no bank every part of the pterosaur stands where the lofted one does
 //	ft:id=manufacture.bank.banked_without_a_bank_is_the_lofted_animal
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestBankedWithoutABankIsTheLoftedAnimal(t *testing.T) {
 	profile := reptiles.Profile{Scaffold: "pterosaur"}
 	plain, err := (Lofted{Plain: true}).Build(profile.Phase)
@@ -42,14 +42,14 @@ func TestBankedWithoutABankIsTheLoftedAnimal(t *testing.T) {
 // TestBankedTurnsEveryPart is the anti-test of the one above: a bank moves
 // the parts that stand away from the forward axis.
 //
-//	tests: bank
-//	behaviour: banked turns every part
+//	tests: Banked
+//	behaviour: a bank of 0.3 radians moves at least one part of the pterosaur
 //	ft:id=manufacture.bank.banked_turns_every_part
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestBankedTurnsEveryPart(t *testing.T) {
 	flat, err := Banked(reptiles.Profile{Scaffold: "pterosaur"}, true, false)
 	if err != nil {

@@ -1,0 +1,737 @@
+# What a person may be asked to be. A control moves some places by so much for
+# each unit of it, and everything between follows. Lengths are millimetres,
+# turns degrees, and the rest from -1 to 1 with 0 as the mould has it.
+#
+# measure is how it is read back off a head: from one place to another along
+# an axis, "~" being the right side's. A control that has one is what a ruler
+# would say, and asking for it gets it. men and women are usual value and
+# spread. goes says what else tends to come with it: see factors.
+#
+# from: ansur is the US Army's survey of 2012, by its 5th, 50th and 95th
+# parts as published by a third party; niosh the US workers' survey of 2003,
+# by Lim and others 2022, table 5; farkas is Farkas 1994 from memory and not
+# checked; eye is my own judgement, and no more than that.
+
+groups:
+  nose-end: {tip: 1, tip-low: 1, strip: 1, nose-base: 1, tip-side: 1, wing-top: 0.95, wing-high: 1, wing: 1, wing-low: 1, wing-rim: 1, wing-foot: 1, crease-top: 0.9, crease: 1, crease-low: 1, nostril-front: 1, nostril-in: 1, strip-foot: 1, sill: 1, nostril-deep: 0.8, nostril-back: 0.8}
+  lips: {bow: 1, upper-full: 1, line-top: 1, line-low: 1, lower-full: 1, lower-edge: 1, peak: 1, upper-edge: 1, upper-full-side: 1, upper-full-far: 1, line-top-side: 1, corner: 1, corner-in: 1, line-low-side: 1, lower-full-side: 1, lower-full-far: 1, lower-edge-side: 1}
+  mouth-inside: {gum-top: 1, gum-low: 1, roof: 1, floor: 1, throat-top: 1, throat-low: 1, gum-top-side: 1, gum-corner: 1, gum-low-side: 1, cheek-inside: 1, throat-side: 1}
+  lower-lip-all: {line-low: 1, line-low-side: 1, lower-full: 1, lower-full-side: 1, lower-full-far: 0.7, lower-edge: 1, lower-edge-side: 1}
+  chin: {chin-front: 1, chin-low: 1, chin-side: 1, chin-low-side: 1, jaw-front: 0.85, under-chin: 0.9, under-side: 0.75, jaw-mid: 0.55, jowl: 0.6, under-jaw: 0.4, jaw-corner: 0.15, throat: 0.6, larynx: 0.35}
+  # all that hangs below the nose's end
+  below-nose: {groove: 1, groove-side: 1, lips: 1, mouth-inside: 1, under-lip: 1, under-lip-side: 1, chin: 1, fold-mid: 0.85, fold-low: 0.95, cheek-low: 0.6, cheek-jaw: 0.6, masseter: 0.25, jaw-corner: 0.2, ramus: 0.15}
+  ear-root: {ear-root-top: 1, ear-root-front: 1, ear-root-low: 1, ear-root-back: 1}
+
+# What a control is counted in, where that is not millimetres. A share is of as
+# far as people go: 1 is a marked one, and 0 the mould's.
+units:
+  degrees: [eye-tilt, tip-turn, ear-lean]
+  share: [jaw-square, jaw-edge, under-chin, chin-point, forehead-round, brow-ridge, temple-hollow, fold-depth, inner-fold, under-eye, tip-width, wing-height, wing-curl, nostril-size, lip-bow, groove-depth, cheek-flesh, cheek-hollow, mouth-fold, face-flat, ear-lobe, neck-cords, shoulders, age-brow, age-eyes, age-cheeks, age-mouth, age-jaw, age-neck, age-nose, age-ears]
+
+# What makes some numbers go together: a big head is big all over, a broad one
+# broad, a heavy face heavy. Each control says how much of its spread comes of
+# each, and the rest is its own.
+factors: [size, breadth, flesh, build]
+
+controls:
+  # the frame
+  head-length:
+    says: from between the brows to the back of the head
+    measure: {from: back, to: glabella, along: z}
+    men: [199.5, 7]
+    women: [190, 7.2]
+    range: [165, 230]
+    goes: {size: 0.7}
+    from: ansur
+    moves: {back: [0, 0, -1], back-low: [0, 0, -0.8], back-top: [0, 0, -0.75], skull-back: [0, 0, -0.85], back-side: [0, 0, -0.75], skull-corner: [0, 0, -0.35], skull-side: [0, 0, -0.35], crown: [0, 0, -0.35], crown-side: [0, 0, -0.35], nape: [0, 0, -0.4], mastoid: [0, 0, -0.35], neck-back: [0, 0, -0.15], ear-root: [0, 0, -0.25]}
+  head-width:
+    says: across the skull above the ears
+    measure: {from: ~skull-side, to: skull-side, along: x}
+    men: [154.3, 5.2]
+    women: [147, 4.9]
+    range: [128, 178]
+    goes: {size: 0.4, breadth: 0.6}
+    from: ansur
+    moves: {skull-side: [0.5, 0, 0], skull-corner: [0.48, 0, 0], skull-back: [0.4, 0, 0], crown-side: [0.3, 0, 0], temple: [0.32, 0, 0], temple-low: [0.25, 0, 0], temple-line: [0.18, 0, 0], front-corner: [0.12, 0, 0], back-side: [0.38, 0, 0], mastoid: [0.25, 0, 0], ear-root-top: [0.36, 0, 0], ear-root-back: [0.36, 0, 0], ear-root-front: [0.15, 0, 0], ear-root-low: [0.18, 0, 0]}
+  head-height:
+    says: from the eyes to the top of the head
+    measure: {from: eye-centre, to: crown, along: y}
+    men: [115.5, 5]
+    women: [110, 5]
+    range: [90, 138]
+    goes: {size: 0.6}
+    from: eye
+    moves: {crown: [0, 1, 0], crown-side: [0, 0.95, 0], back-top: [0, 0.8, 0], front-corner: [0, 0.6, 0], hair-front: [0, 0.5, 0], skull-corner: [0, 0.65, 0], skull-side: [0, 0.3, 0], skull-back: [0, 0.4, 0], forehead: [0, 0.2, 0], forehead-side: [0, 0.2, 0], temple-line: [0, 0.2, 0], back: [0, 0.15, 0]}
+  face-width:
+    says: across the cheekbones, at their widest
+    measure: {from: ~arch, to: arch, along: x}
+    men: [143, 6.2]
+    women: [134.5, 5.6]
+    range: [112, 168]
+    goes: {size: 0.4, breadth: 0.65, flesh: 0.2}
+    from: ansur, niosh
+    moves: {arch: [0.5, 0, 0], cheekbone-side: [0.44, 0, 0], cheekbone: [0.24, 0, 0], rim-side: [0.22, 0, 0], rim-low-out: [0.16, 0, 0], hollow-back: [0.44, 0, 0], hollow: [0.28, 0, 0], temple-low: [0.22, 0, 0], masseter: [0.3, 0, 0], ear-root-front: [0.35, 0, 0], ear-root-low: [0.3, 0, 0], ear-root-top: [0.14, 0, 0], ear-root-back: [0.14, 0, 0], cheek-low: [0.12, 0, 0], ramus: [0.2, 0, 0]}
+  forehead-width:
+    says: across the forehead where it is narrowest, over the ends of the brows
+    usual: 104
+    men: [105.5, 5.7]
+    women: [102.9, 5.4]
+    range: [84, 124]
+    goes: {size: 0.45, breadth: 0.6}
+    from: niosh
+    moves: {temple-line: [0.5, 0, 0], brow-tail: [0.35, 0, 0], temple-low: [0.3, 0, 0], temple: [0.32, 0, 0], rim-top-out: [0.22, 0, 0], rim-side: [0.1, 0, 0], forehead-side: [0.3, 0, 0], brow-peak: [0.15, 0, 0], front-corner: [0.35, 0, 0], skull-corner: [0.16, 0, 0], crown-side: [0.1, 0, 0]}
+  jaw-width:
+    says: across the corners of the jaw
+    measure: {from: ~jaw-corner, to: jaw-corner, along: x}
+    men: [118, 8]
+    women: [108.5, 7]
+    range: [84, 146]
+    goes: {size: 0.3, breadth: 0.45, build: 0.4, flesh: 0.25}
+    from: niosh, drawn in a little for a point on the bone's own corner
+    moves: {jaw-corner: [0.5, 0, 0], ramus: [0.44, 0, 0], masseter: [0.3, 0, 0], jaw-mid: [0.32, 0, 0], cheek-jaw: [0.3, 0, 0], under-jaw: [0.3, 0, 0], jowl: [0.18, 0, 0], jaw-front: [0.14, 0, 0], jaw-behind: [0.25, 0, 0], behind-jaw: [0.2, 0, 0], ear-root-low: [0.15, 0, 0], cheek-low: [0.15, 0, 0]}
+  jaw-corner-height:
+    says: how far up or down the corner of the jaw is
+    men: [-1.5, 3]
+    women: [2.5, 3]
+    range: [-12, 12]
+    from: eye
+    moves: {jaw-corner: [0, 1, 0], ramus: [0, 0.4, 0], jaw-mid: [0, 0.45, 0], jaw-behind: [0, 0.4, 0], under-jaw: [0, 0.5, 0], cheek-jaw: [0, 0.3, 0]}
+  jaw-square:
+    says: how square the corner of the jaw is; -1 is a jaw that slides into the neck
+    men: [0.25, 0.4]
+    women: [-0.65, 0.35]
+    range: [-1.6, 1.6]
+    goes: {build: 0.6, flesh: -0.2}
+    from: eye
+    moves: {jaw-corner: [1.8, -1.8, -2.2], ramus: [1, 0, -0.8], jaw-mid: [0.8, -0.9, 0], jaw-behind: [-0.8, 0.8, -1], under-jaw: [-0.6, 1.2, 0], masseter: [0.8, 0, 0]}
+  jaw-edge:
+    says: how sharp the edge is from the chin to the corner
+    men: [0.1, 0.4]
+    women: [0, 0.35]
+    range: [-1.6, 1.6]
+    goes: {flesh: -0.6}
+    from: eye
+    moves: {jaw-mid: [0.6, -0.6, 0], jaw-front: [0.5, -0.5, 0.3], under-jaw: [-1.6, 2.2, 0.4], under-side: [-1.2, 1.6, 0], jowl: [-0.8, 0, -0.5]}
+  under-chin:
+    says: how full it is under the chin; -1 is a tight throat with a sharp angle
+    men: [0.05, 0.4]
+    women: [-0.1, 0.4]
+    range: [-1.3, 2.4]
+    goes: {flesh: 0.75}
+    from: eye
+    moves: {under-chin: [0, -2.6, 1], under-side: [0.6, -2.4, 0.5], throat: [0, -3.4, 3], under-jaw: [0.8, -1.8, 0.4], behind-jaw: [1.2, -0.8, 0.6], larynx: [0, 0, 1], chin-low: [0, -0.4, 0]}
+  chin-width:
+    says: across the chin's corners
+    measure: {from: ~chin-side, to: chin-side, along: x}
+    men: [43.5, 4.2]
+    women: [36.5, 3.8]
+    range: [26, 62]
+    goes: {build: 0.45, breadth: 0.25}
+    from: eye
+    moves: {chin-side: [0.5, 0, 0], chin-low-side: [0.52, 0, 0], jaw-front: [0.3, 0, 0], under-lip-side: [0.15, 0, 0], under-side: [0.25, 0, 0]}
+  chin-out:
+    says: how far forward the chin is
+    men: [0.8, 2.6]
+    women: [-0.8, 2.4]
+    range: [-11, 11]
+    from: eye
+    moves: {chin-front: [0, 0, 1], chin-low: [0, 0, 1], chin-side: [0, 0, 0.95], chin-low-side: [0, 0, 0.95], jaw-front: [0, 0, 0.65], under-chin: [0, 0, 0.75], under-side: [0, 0, 0.5], under-lip: [0, 0, 0.35], under-lip-side: [0, 0, 0.35], jaw-mid: [0, 0, 0.25], jowl: [0, 0, 0.35]}
+  chin-point:
+    says: how much the chin stands forward as a knob of its own
+    men: [0.1, 0.4]
+    women: [0, 0.4]
+    range: [-1.6, 1.6]
+    goes: {build: 0.2}
+    from: eye
+    moves: {chin-front: [0, 0, 2], chin-side: [0, 0, 0.8], under-lip: [0, 0, -1.3], under-lip-side: [0, 0, -0.9]}
+  chin-lean:
+    says: how far the chin is to the left
+    men: [0, 0.8]
+    women: [0, 0.7]
+    range: [-5, 5]
+    from: eye
+    sideways: true
+    moves: {chin: [1, 0, 0], under-lip: [0.5, 0, 0], under-lip-side: [0.5, 0, 0]}
+
+  # lengths down the face
+  nose-length:
+    says: from the root of the nose to its base
+    measure: {from: nose-base, to: root, along: y}
+    men: [52, 4.1]
+    women: [48.2, 3.8]
+    range: [36, 68]
+    goes: {size: 0.55}
+    from: niosh
+    moves: {nose-end: [0, -1, 0], ridge: [0, -0.8, 0], ridge-side: [0, -0.8, 0], bridge: [0, -0.38, 0], bridge-side: [0, -0.4, 0], nose-cheek: [0, -0.4, 0], cheek-in: [0, -0.4, 0], fold: [0, -0.75, 0], apple: [0, -0.35, 0], hollow: [0, -0.2, 0], below-nose: [0, -1, 0]}
+  lip-groove:
+    says: from the base of the nose to the red of the upper lip
+    measure: {from: bow, to: nose-base, along: y}
+    men: [14.3, 2]
+    women: [11.6, 1.7]
+    range: [6, 24]
+    goes: {size: 0.3}
+    from: farkas
+    moves: {groove: [0, -0.4, 0], groove-side: [0, -0.4, 0], lips: [0, -1, 0], mouth-inside: [0, -1, 0], under-lip: [0, -1, 0], under-lip-side: [0, -1, 0], chin: [0, -1, 0], fold-mid: [0, -0.5, 0], fold-low: [0, -0.8, 0], cheek-low: [0, -0.4, 0], cheek-jaw: [0, -0.45, 0]}
+  upper-lip:
+    says: how tall the red of the upper lip is
+    measure: {from: line-top, to: bow, along: y}
+    men: [7.7, 1.5]
+    women: [9.3, 1.4]
+    range: [2, 17]
+    from: farkas, and women's a little more by eye
+    moves: {upper-full: [0, -0.5, 0], upper-full-side: [0, -0.5, 0], line-top: [0, -1, 0], line-top-side: [0, -1, 0], corner: [0, -0.8, 0], corner-in: [0, -0.9, 0], upper-full-far: [0, -0.7, 0], upper-edge: [0, -0.15, 0], lower-lip-all: [0, -1, 0], under-lip: [0, -1, 0], under-lip-side: [0, -1, 0], chin: [0, -1, 0], mouth-inside: [0, -0.8, 0], fold-low: [0, -0.8, 0]}
+  lower-lip:
+    says: how tall the red of the lower lip is
+    measure: {from: lower-edge, to: line-low, along: y}
+    men: [9, 1.6]
+    women: [10.2, 1.5]
+    range: [3, 19]
+    from: farkas, and women's a little more by eye
+    moves: {lower-full: [0, -0.5, 0], lower-full-side: [0, -0.5, 0], lower-edge: [0, -1, 0], lower-edge-side: [0, -0.8, 0], lower-full-far: [0, -0.2, 0], under-lip: [0, -0.7, 0], under-lip-side: [0, -0.6, 0]}
+  chin-length:
+    says: from the line between the lips to the bottom of the chin
+    measure: {from: chin-low, to: line-low, along: y}
+    men: [50.5, 3.8]
+    women: [43.8, 3.4]
+    range: [32, 68]
+    goes: {size: 0.45, build: 0.25}
+    from: farkas
+    moves: {chin: [0, -1, 0], under-lip: [0, -0.3, 0], under-lip-side: [0, -0.3, 0], floor: [0, -0.4, 0], gum-low: [0, -0.2, 0]}
+  forehead-height:
+    says: how much taller the forehead is, from the brows to where hair begins
+    men: [1, 4]
+    women: [-1, 4]
+    range: [-18, 18]
+    goes: {size: 0.3}
+    from: eye
+    moves: {hair-front: [0, 1, 0], front-corner: [0, 0.9, 0], forehead: [0, 0.45, 0], forehead-side: [0, 0.45, 0], temple-line: [0, 0.3, 0]}
+
+  # the forehead and the brows
+  forehead-slope:
+    says: how far the top of the forehead lies back
+    men: [1.8, 2.6]
+    women: [0, 2.2]
+    range: [-10, 12]
+    from: eye
+    moves: {hair-front: [0, 0, -1], front-corner: [0, 0, -0.9], forehead: [0, 0, -0.45], forehead-side: [0, 0, -0.4], temple-line: [0, 0, -0.2], crown: [0, 0, -0.2]}
+  forehead-round:
+    says: how round the forehead is, across and up; -1 is flat
+    men: [-0.2, 0.4]
+    women: [0, 0.35]
+    range: [-1.6, 1.6]
+    from: eye
+    moves: {forehead: [0, 0, 1.6], hair-front: [0, 0, 1], forehead-side: [0, 0, -0.8], temple-line: [0, 0, -1.2], front-corner: [0, 0, -0.6]}
+  brow-ridge:
+    says: how heavy the bone is over the eyes
+    men: [0.35, 0.4]
+    women: [-0.5, 0.25]
+    range: [-1.6, 2]
+    goes: {build: 0.6}
+    from: eye
+    moves: {glabella: [0, 0, 1.8], brow-head: [0, -0.3, 2.1], brow-in: [0, -0.4, 2], brow-peak: [0, -0.4, 1.9], brow-tail: [0.4, -0.4, 1.6], rim-in: [0, -0.2, 0.7], rim-top: [0, -0.4, 1.1], rim-top-out: [0, -0.4, 1], temple-low: [-0.5, 0, 0], root: [0, 0, 0.3]}
+  brow-height:
+    says: how high the brow stands over the eye
+    measure: {from: eye-centre, to: brow-peak, along: y}
+    men: [21.6, 2.3]
+    women: [26.2, 2.2]
+    range: [12, 36]
+    goes: {size: 0.2}
+    from: eye
+    moves: {brow-peak: [0, 1, 0], brow-in: [0, 0.9, 0], brow-head: [0, 0.7, 0], brow-tail: [0, 0.95, 0], glabella: [0, 0.4, 0], rim-top: [0, 0.5, 0], rim-top-out: [0, 0.5, 0], rim-in: [0, 0.3, 0], forehead-side: [0, 0.2, 0]}
+  brow-arch:
+    says: how much the brow's peak stands over its ends
+    men: [-0.8, 1]
+    women: [1.6, 1]
+    range: [-5, 5]
+    from: eye
+    moves: {brow-head: [0, -0.5, 0], brow-tail: [0, -0.4, 0]}
+  temple-hollow:
+    says: how hollow the temple is
+    men: [0.1, 0.4]
+    women: [0, 0.35]
+    range: [-1.6, 2]
+    goes: {flesh: -0.5}
+    from: eye
+    moves: {temple-low: [-1.6, 0, 0], temple: [-1, 0, 0], temple-line: [-0.2, 0, 0]}
+
+  # the eyes; the lids themselves are worked out from these in lids.go
+  pupils:
+    says: from the middle of one pupil to the other
+    measure: {from: ~eye-centre, to: eye-centre, along: x}
+    men: [64.3, 3.6]
+    women: [61.9, 3.5]
+    range: [50, 78]
+    goes: {size: 0.4, breadth: 0.35}
+    from: niosh
+    moves: {rim-top: [0.3, 0, 0], rim-top-out: [0.3, 0, 0], rim-side: [0.3, 0, 0], rim-low-out: [0.3, 0, 0], rim-low: [0.3, 0, 0], rim-low-in: [0.25, 0, 0], rim-in: [0.2, 0, 0], rim-nose: [0.14, 0, 0], brow-peak: [0.25, 0, 0], brow-in: [0.15, 0, 0], brow-tail: [0.2, 0, 0]}
+  inner-corners:
+    says: from the inner corner of one eye to the other's
+    measure: {from: ~inner-corner, to: inner-corner, along: x}
+    men: [33.3, 2.6]
+    women: [31.8, 2.3]
+    range: [23, 45]
+    goes: {breadth: 0.3}
+    from: farkas
+    moves: {rim-nose: [0.18, 0, 0]}
+  outer-corners:
+    says: from the outer corner of one eye to the other's
+    measure: {from: ~outer-corner, to: outer-corner, along: x}
+    men: [90, 3.4]
+    women: [88, 3.3]
+    range: [74, 108]
+    goes: {size: 0.4, breadth: 0.4}
+    from: farkas
+    moves: {rim-side: [0.12, 0, 0]}
+  eye-depth:
+    says: how far forward the eye is in its socket
+    men: [-0.4, 1.5]
+    women: [0.3, 1.4]
+    range: [-6, 6]
+    from: eye
+    moves: {rim-low: [0, 0, 0.25], rim-low-in: [0, 0, 0.3], rim-nose: [0, 0, 0.45], rim-in: [0, 0, 0.2]}
+  eye-tilt:
+    says: how far the outer corner is over the inner one, in degrees
+    usual: 2.7
+    men: [2.2, 1.9]
+    women: [3.9, 2]
+    range: [-8, 14]
+    from: farkas
+  upper-lid:
+    says: how high the upper lid stands over the eye's middle
+    usual: 4.1
+    men: [4, 0.5]
+    women: [4.1, 0.5]
+    range: [0.5, 8]
+    from: eye, so that it covers a millimetre or two of the iris, whose edge is at 5.9
+  lower-lid:
+    says: how low the lower lid stands under the eye's middle
+    usual: 5.6
+    men: [5.7, 0.5]
+    women: [5.6, 0.5]
+    range: [2, 9]
+    from: eye
+  lid-fold:
+    says: how much more of the upper lid shows under its fold
+    men: [-0.2, 0.8]
+    women: [0.6, 0.8]
+    range: [-3, 5]
+    from: eye
+  fold-depth:
+    says: how deep the upper lid's fold is; -1 is a smooth lid without one
+    men: [0, 0.3]
+    women: [0, 0.3]
+    range: [-1, 1.4]
+    from: eye
+  inner-fold:
+    says: how much a fold of the upper lid covers the inner corner
+    men: [0, 0]
+    women: [0, 0]
+    range: [0, 1]
+    from: eye
+    moves: {rim-nose: [0, 0, -0.6]}
+  under-eye:
+    says: how full the lower lid is under the eye
+    men: [0, 0.35]
+    women: [0, 0.35]
+    range: [-1.3, 1.6]
+    from: eye
+    moves: {rim-low: [0, 0, -0.4], rim-low-in: [0, 0, -0.5]}
+
+  # the nose
+  root-out:
+    says: how far forward the root of the nose is
+    men: [0.6, 1.9]
+    women: [-1, 1.7]
+    range: [-8, 8]
+    from: eye
+    moves: {root: [0, 0, 1], root-side: [0, 0, 0.6], bridge: [0, 0, 0.55], bridge-side: [0, 0, 0.3], rim-in: [0, 0, 0.2], glabella: [0, 0, 0.1]}
+  root-height:
+    says: how high the root of the nose is
+    men: [0, 1.6]
+    women: [-0.3, 1.6]
+    range: [-7, 7]
+    from: eye
+    moves: {root: [0, 1, 0], root-side: [0, 0.9, 0], bridge: [0, 0.2, 0]}
+  bridge-width:
+    says: how wide the nose is at its bridge
+    men: [0.3, 1.1]
+    women: [-1.4, 1]
+    range: [-5, 7]
+    goes: {breadth: 0.3}
+    from: eye
+    moves: {bridge-side: [0.5, 0, 0.12], root-side: [0.4, 0, 0.15], ridge-side: [0.3, 0, 0.1], rim-nose: [0.1, 0, 0]}
+  nose-line:
+    says: how far the ridge stands out between root and tip; less than 0 is a dip
+    men: [0.6, 1.2]
+    women: [-0.6, 1.1]
+    range: [-6, 7]
+    from: eye
+    moves: {bridge: [0, 0, 1], bridge-side: [0, 0, 0.6], ridge: [0, 0, 0.45], ridge-side: [0, 0, 0.3]}
+  above-tip:
+    says: how full the ridge is just above the tip; less than 0 is a dip there
+    men: [0, 0.7]
+    women: [0, 0.7]
+    range: [-3, 4]
+    from: eye
+    moves: {ridge: [0, 0, 1], ridge-side: [0.15, 0, 0.75], bridge: [0, 0, 0.12], bridge-side: [0, 0, 0.1], tip: [0, 0, 0.05]}
+  nose-out:
+    says: how far the tip stands out from the lip
+    measure: {from: nose-base, to: tip}
+    men: [18.8, 2.4]
+    women: [16.8, 2.2]
+    range: [9, 32]
+    goes: {size: 0.3}
+    from: niosh, and a millimetre and a half less by farkas, and a little less again by eye
+    moves: {tip: [0, 0, 1], tip-side: [0, 0, 0.85], tip-low: [0, 0, 0.95], strip: [0, 0, 0.6], ridge: [0, 0, 0.65], ridge-side: [0, 0, 0.5], bridge: [0, 0, 0.25], bridge-side: [0, 0, 0.15], nostril-front: [0, 0, 0.75], nostril-in: [0, 0, 0.5], wing-rim: [0, 0, 0.35], wing-high: [0, 0, 0.3], nostril-deep: [0, 0, 0.3]}
+  nose-width:
+    says: across the wings of the nose
+    measure: {from: ~wing, to: wing, along: x}
+    men: [36.6, 3.2]
+    women: [33.2, 2.8]
+    range: [24, 56]
+    goes: {breadth: 0.3}
+    from: niosh
+    moves: {wing: [0.5, 0, 0], wing-high: [0.47, 0, 0], wing-low: [0.5, 0, 0], wing-foot: [0.46, 0, 0], wing-rim: [0.42, 0, 0], wing-top: [0.36, 0, 0], crease: [0.5, 0, 0], crease-top: [0.36, 0, 0], crease-low: [0.45, 0, 0], sill: [0.26, 0, 0], nostril-front: [0.2, 0, 0], nostril-in: [0.06, 0, 0], strip-foot: [0.08, 0, 0], tip-side: [0.12, 0, 0], fold: [0.3, 0, 0], cheek-in: [0.12, 0, 0], nostril-deep: [0.12, 0, 0], nostril-back: [0.25, 0, 0]}
+  tip-width:
+    says: how wide and round the tip is
+    men: [0.1, 0.4]
+    women: [-0.05, 0.4]
+    range: [-1.4, 2]
+    from: eye
+    moves: {tip-side: [1.7, 0, 0.5], nostril-front: [0.8, 0, 0.3], ridge-side: [0.6, 0, 0.2], tip: [0, 0, -0.4], wing-high: [0.3, 0, 0]}
+  tip-turn:
+    says: how far the tip is turned up, in degrees; less than 0 droops
+    men: [-1, 5]
+    women: [1, 5]
+    range: [-25, 25]
+    from: eye
+    # moves are for a tip that droops. One that is turned up goes round about the
+    # foot of the nose, so that its end stays round and its length is kept, and
+    # the ridge follows it
+    moves: {tip: [0, 0.17, 0], tip-side: [0, 0.15, 0], tip-low: [0, 0.2, 0.03], strip: [0, 0.13, 0.02], nostril-front: [0, 0.17, 0], nostril-in: [0, 0.1, 0], ridge: [0, 0.05, -0.02], wing-rim: [0, 0.03, 0]}
+    turns:
+      about: nose-base
+      takes: {tip: 1, tip-side: 1, tip-low: 1, strip: 1, nostril-front: 1, nostril-in: 0.8, nostril-deep: 0.5, wing-rim: 0.45, wing-high: 0.35, wing-top: 0.15}
+      follows: {ridge: {tip: 0.6}, ridge-side: {tip-side: 0.55}, bridge: {tip: 0.15}, bridge-side: {tip-side: 0.1}}
+  wing-height:
+    says: how high the wings are arched over the nostrils
+    men: [0, 0.4]
+    women: [-0.5, 0.4]
+    range: [-1.6, 1.6]
+    from: eye
+    moves: {wing-rim: [0, 1.2, 0], wing-high: [0, 0.5, 0], wing: [0, 0.7, 0], nostril-front: [0, 0.6, 0]}
+  wing-curl:
+    says: how round the wings are, and how deep the crease behind them
+    men: [0, 0.35]
+    women: [0, 0.35]
+    range: [-1.3, 1.6]
+    from: eye
+    moves: {wing: [0.7, 0, 0.3], wing-high: [0.5, 0, 0.3], wing-low: [0.5, 0, 0], crease: [-0.5, 0, -0.9], crease-top: [0, 0, -0.8], crease-low: [0, 0, -0.5], wing-top: [-0.2, 0, -0.5]}
+  nostril-size:
+    says: how open the nostrils are
+    men: [0, 0.35]
+    women: [-0.05, 0.35]
+    range: [-1.4, 1.8]
+    from: eye
+    moves: {wing-rim: [0.8, 0.5, 0], nostril-in: [-0.35, 0, 0], sill: [0.2, -0.3, -0.4], nostril-front: [0.2, 0.2, 0.5]}
+  strip-hang:
+    says: how far the strip between the nostrils hangs under the wings
+    men: [0, 0.9]
+    women: [0, 0.9]
+    range: [-4, 4]
+    from: eye
+    moves: {strip: [0, -1, 0], tip-low: [0, -0.5, 0], nostril-in: [0, -0.8, 0], nose-base: [0, -0.3, 0.1]}
+  nose-lean:
+    says: how far the tip is to the left
+    men: [0, 0.8]
+    women: [0, 0.7]
+    range: [-5, 5]
+    from: eye
+    sideways: true
+    moves: {tip: [1, 0, 0], tip-side: [1, 0, 0], tip-low: [0.9, 0, 0], ridge: [0.7, 0, 0], ridge-side: [0.65, 0, 0], bridge: [0.3, 0, 0], bridge-side: [0.25, 0, 0], strip: [0.7, 0, 0], nostril-front: [0.8, 0, 0], nostril-in: [0.6, 0, 0], wing-rim: [0.4, 0, 0], wing-high: [0.35, 0, 0], wing: [0.25, 0, 0]}
+
+  # the mouth
+  mouth-width:
+    says: from corner to corner
+    measure: {from: ~corner, to: corner, along: x}
+    men: [54, 3.4]
+    women: [48.4, 3.3]
+    range: [36, 72]
+    goes: {size: 0.3, breadth: 0.3}
+    from: farkas, and women's two millimetres less by eye
+    moves: {corner: [0.5, 0, 0], corner-in: [0.5, 0, 0], upper-full-far: [0.42, 0, 0], lower-full-far: [0.42, 0, 0], upper-edge: [0.34, 0, 0], lower-edge-side: [0.26, 0, 0], upper-full-side: [0.2, 0, 0], lower-full-side: [0.2, 0, 0], line-top-side: [0.26, 0, 0], line-low-side: [0.26, 0, 0], peak: [0.06, 0, 0], fold-low: [0.35, 0, -0.42], fold-mid: [0.2, 0, 0], under-lip-side: [0.15, 0, 0], gum-top-side: [0.1, 0, 0], gum-corner: [0.2, 0, 0], gum-low-side: [0.1, 0, 0]}
+  mouth-forward:
+    says: how far forward the teeth hold the lips
+    men: [-3.2, 1.6]
+    women: [-3.7, 1.5]
+    range: [-6, 9]
+    from: eye
+    moves: {lips: [0, 0, 1], corner: [0, 0, -0.5], corner-in: [0, 0, -0.5], groove: [0, 0, 0.45], groove-side: [0, 0, 0.45], nose-base: [0, 0, 0.2], under-lip: [0, 0, 0.55], under-lip-side: [0, 0, 0.5], gum-top: [0, 0, 1], gum-top-side: [0, 0, 1], gum-low: [0, 0, 1], gum-low-side: [0, 0, 1], sill: [0, 0, 0.15], fold-low: [0, 0, 0.3]}
+  upper-lip-full:
+    says: how far the upper lip rolls out
+    men: [-0.7, 0.8]
+    women: [0.8, 0.8]
+    range: [-3, 5]
+    from: eye
+    moves: {upper-full: [0, 0, 1], upper-full-side: [0, 0, 1], upper-full-far: [0, 0, 0.6], bow: [0, 0.1, 0.45], peak: [0, 0.1, 0.45], upper-edge: [0, 0.1, 0.4], line-top: [0, 0, 0.35], line-top-side: [0, 0, 0.3]}
+  lower-lip-full:
+    says: how far the lower lip rolls out
+    men: [-0.2, 0.9]
+    women: [1, 0.9]
+    range: [-3, 5.5]
+    from: eye
+    moves: {lower-full: [0, -0.1, 1], lower-full-side: [0, -0.1, 1], lower-full-far: [0, 0, 0.6], lower-edge: [0, -0.1, 0.4], lower-edge-side: [0, -0.1, 0.4], line-low: [0, 0, 0.3], line-low-side: [0, 0, 0.3], under-lip: [0, 0, -0.1]}
+  lip-bow:
+    says: how deep the dip is in the middle of the upper lip
+    men: [0, 0.4]
+    women: [0.3, 0.4]
+    range: [-1, 1.6]
+    from: eye
+    moves: {peak: [0, 1, 0.2], bow: [0, -0.6, 0], upper-edge: [0, -0.2, 0]}
+  groove-depth:
+    says: how deep the groove is under the nose
+    men: [0.05, 0.4]
+    women: [0, 0.4]
+    range: [-1, 1.6]
+    from: eye
+    moves: {groove: [0, 0, -0.9], peak: [0, 0, 0.4], bow: [0, 0, -0.3]}
+  corner-height:
+    says: how high the corners of the mouth are at rest
+    men: [0.1, 0.9]
+    women: [0.7, 0.9]
+    range: [-5, 5]
+    from: eye
+    moves: {corner: [0, 1, 0], corner-in: [0, 1, 0], upper-full-far: [0, 0.6, 0], lower-full-far: [0, 0.6, 0], fold-low: [0, 0.4, 0], upper-edge: [0, 0.25, 0]}
+  corner-depth:
+    says: how deep the corners tuck in
+    men: [0.1, 0.8]
+    women: [-0.6, 0.8]
+    range: [-4, 4]
+    from: eye
+    moves: {corner: [0, 0, -1], corner-in: [0, 0, -1.1], fold-low: [0, 0, 0.3]}
+  teeth-show:
+    says: how much more of the upper teeth shows when the lips part
+    men: [-1, 1.1]
+    women: [0.6, 1.1]
+    range: [-5, 4]
+    from: eye
+    moves: {gum-top: [0, -1, 0], gum-top-side: [0, -1, 0]}
+  mouth-lean:
+    says: how far the mouth is to the left
+    men: [0, 0.6]
+    women: [0, 0.6]
+    range: [-5, 5]
+    from: eye
+    sideways: true
+    moves: {lips: [1, 0, 0], groove: [0.4, 0, 0], groove-side: [0.4, 0, 0], under-lip: [0.6, 0, 0], under-lip-side: [0.6, 0, 0], fold-low: [0.4, 0, 0]}
+
+  # the cheeks
+  cheekbone-out:
+    says: how far the cheekbone stands out to the side, before it turns back
+    men: [0, 1.4]
+    women: [0, 1.4]
+    range: [-6, 7]
+    goes: {breadth: 0.3}
+    from: eye
+    moves: {cheekbone: [1, 0, 0.1], cheekbone-side: [0.7, 0, 0.2], rim-low-out: [0.4, 0, 0], hollow: [0.1, 0, 0], cheek-front: [0.4, 0, 0.1]}
+  cheekbone-forward:
+    says: how far forward the cheekbone stands
+    men: [-0.2, 1.4]
+    women: [0.2, 1.4]
+    range: [-6, 7]
+    from: eye
+    moves: {cheekbone: [0, 0, 1], cheek-front: [0, 0, 0.9], rim-low-out: [0, 0, 0.8], rim-low: [0, 0, 0.6], cheekbone-side: [0.2, 0, 0.6], rim-side: [0, 0, 0.35], apple: [0, 0, 0.5], cheek-in: [0, 0, 0.3]}
+  cheekbone-height:
+    says: how high the cheekbone is
+    men: [-0.3, 1.8]
+    women: [1, 1.8]
+    range: [-8, 8]
+    from: eye
+    moves: {cheekbone: [0, 0.7, 0.2], cheekbone-side: [0, 0.8, 0], arch: [0, 0.8, 0], cheek-front: [0, 0.5, 0.2], hollow: [-0.1, 0.4, -0.1], apple: [0, 0.3, 0]}
+  cheek-flesh:
+    says: how much flesh there is on the cheeks
+    men: [0.05, 0.45]
+    women: [0.35, 0.45]
+    range: [-1.5, 2.6]
+    goes: {flesh: 0.85}
+    from: eye
+    moves: {apple: [0.4, 0, 1.6], cheek-low: [1.8, 0, 2], hollow: [2, 0, 1.3], hollow-back: [1.5, 0, 0.6], cheek-jaw: [2, -0.6, 1.2], jowl: [1.3, -0.8, 1.2], masseter: [1.3, 0, 0.6], fold-mid: [0.6, 0, 1], fold-low: [0.8, 0, 1], jaw-mid: [1, -0.9, 0.4], jaw-corner: [1, -0.6, 0], cheek-front: [0, 0, 0.6], fold: [0.2, 0, 0.5], ramus: [1, 0, 0]}
+  cheek-hollow:
+    says: how hollow the cheek is under its bone
+    men: [-0.3, 0.4]
+    women: [-0.75, 0.4]
+    range: [-1.3, 1.8]
+    goes: {flesh: -0.5}
+    from: eye
+    moves: {hollow: [-2.2, 0, -1.4], cheek-low: [-1.8, 0, -1.5], hollow-back: [-1, 0, -0.3], cheek-jaw: [-0.8, 0, -0.5], apple: [0, 0, -0.5]}
+  mouth-fold:
+    says: how deep the fold is from the nose to the mouth
+    men: [0.15, 0.3]
+    women: [0.3, 0.3]
+    range: [-0.6, 2]
+    goes: {flesh: 0.2}
+    from: eye
+    moves: {fold: [-0.4, 0, -0.9], fold-mid: [-0.5, 0, -1], apple: [0, 0, 0.7], cheek-low: [-0.2, 0, 0.6]}
+  face-flat:
+    says: how flat the face is across its front; -1 is a face like a keel
+    men: [0, 0.4]
+    women: [0, 0.4]
+    range: [-1.6, 1.8]
+    from: eye
+    moves: {rim-side: [0.3, 0, 2], cheekbone: [0.3, 0, 1.6], cheekbone-side: [0.6, 0, 2.2], rim-low-out: [0, 0, 1.6], brow-tail: [0, 0, 1.6], rim-top-out: [0, 0, 1.3], temple-line: [0, 0, 1], cheek-front: [0, 0, 0.9], rim-low: [0, 0, 0.6], brow-peak: [0, 0, 0.7], hollow: [0.3, 0, 1.2], root: [0, 0, -1.2], root-side: [0, 0, -0.8], bridge: [0, 0, -0.8]}
+
+  # the ears, worked out from these in ears.go
+  ear-length:
+    says: from the top of the ear to the bottom of the lobe
+    usual: 60.6
+    men: [63.5, 4.4]
+    women: [58, 4]
+    range: [44, 86]
+    goes: {size: 0.3}
+    from: ansur
+  ear-width:
+    says: across the ear
+    usual: 34.3
+    men: [36, 3]
+    women: [33.3, 2.7]
+    range: [24, 48]
+    goes: {size: 0.2}
+    from: ansur
+  ear-out:
+    says: how far the ear's edge stands out from the head
+    usual: 18.5
+    men: [19.5, 2.8]
+    women: [16.5, 2.6]
+    range: [9, 38]
+    from: ansur, and three millimetres less, for ears that lie closer look better
+  ear-top-out:
+    says: how much further the ear's top stands out, square to the ear; the lobe and the root stay
+    men: [0, 0.8]
+    women: [0, 0.8]
+    range: [-2, 15]
+    from: eye
+  ear-height:
+    says: how much higher the ear is on the head
+    men: [0, 2.6]
+    women: [0, 2.6]
+    range: [-12, 12]
+    from: eye
+    moves: {ear-root: [0, 1, 0]}
+  ear-forward:
+    says: how much further forward the ear is
+    men: [0, 2.6]
+    women: [0, 2.6]
+    range: [-12, 12]
+    from: eye
+    moves: {ear-root: [0, 0, 1], arch: [0, 0, 0.2]}
+  ear-lean:
+    says: how far the ear's top leans back, in degrees more than usual
+    men: [2, 4]
+    women: [-1, 4]
+    range: [-18, 22]
+    from: eye
+  ear-lobe:
+    says: how free the lobe hangs; -1 is one that runs into the cheek
+    men: [0, 0.5]
+    women: [0, 0.5]
+    range: [-1.2, 1.6]
+    from: eye
+
+  # the neck
+  neck-round:
+    says: how thick the neck is, across
+    usual: 111
+    men: [120, 7.5]
+    women: [91, 6]
+    range: [76, 172]
+    goes: {size: 0.3, build: 0.4, flesh: 0.5}
+    from: ansur's length round it over pi, and a twentieth less, for a neck is deeper than it is wide; women's seven millimetres less again by eye, for those were soldiers
+    moves: {neck-side: [0.5, 0, 0], neck-front: [0.38, 0, 0.3], neck-behind: [0.4, 0, -0.3], larynx: [0, 0, 0.35], larynx-side: [0.12, 0, 0.35], neck-back: [0, 0, -0.35], neck-back-low: [0, 0, -0.45], throat: [0, 0, 0.12], behind-jaw: [0.28, 0, 0], neck-low-front: [0.12, 0, 0.2], neck-hollow: [0.25, 0, 0.12], neck-root: [0.45, 0.2, 0], neck-root-back: [0.4, 0.1, -0.2], jaw-behind: [0.25, 0, -0.1], mastoid: [0.15, 0, -0.1], nape: [0, 0, -0.2]}
+  neck-length:
+    says: how much longer the neck is than the mould's
+    men: [-10, 5]
+    women: [-8, 5]
+    range: [-32, 14]
+    goes: {build: -0.4}
+    from: eye
+    moves: {larynx: [0, -0.15, 0], larynx-side: [0, -0.15, 0], neck-front: [0, -0.2, 0], neck-side: [0, -0.2, 0], neck-behind: [0, -0.25, 0], neck-back-low: [0, -0.45, 0], neck-low: [0, -0.8, 0], neck-low-front: [0, -0.8, 0], neck-hollow: [0, -0.8, 0], neck-root: [0, -0.8, 0], neck-root-back: [0, -0.8, 0], notch: [0, -1, 0], collar: [0, -1, 0], shoulder: [0, -1, 0], shoulder-back: [0, -1, 0], shoulders-back: [0, -1, 0], chest: [0, -1, 0], chest-side: [0, -1, 0], foot: [0, -1, 0], foot-side: [0, -1, 0], foot-back: [0, -1, 0]}
+  larynx:
+    says: how far the lump of the throat stands out
+    men: [2.6, 1.2]
+    women: [-1.2, 0.6]
+    range: [-3, 8]
+    from: eye
+    moves: {larynx: [0, 0, 1], larynx-side: [0, 0, 0.25], throat: [0, 0, 0.1]}
+  neck-cords:
+    says: how much the two long muscles of the neck show
+    men: [0.1, 0.4]
+    women: [-0.5, 0.35]
+    range: [-1.2, 2]
+    goes: {flesh: -0.55, build: 0.2}
+    from: eye
+    moves: {neck-front: [0.6, 0, 1], neck-low-front: [0.3, 0, 1.4], neck-hollow: [-0.8, 0, -1.6], neck-low: [0, 0, -1.2], notch: [0, 0, -0.8], larynx-side: [0, 0, -0.6]}
+  shoulders:
+    says: how much the muscle from neck to shoulder fills out
+    men: [0.6, 0.5]
+    women: [-0.9, 0.4]
+    range: [-1.6, 3]
+    goes: {build: 0.7}
+    from: eye
+    moves: {neck-root: [3, 4, 0], neck-root-back: [2.5, 3.5, -1], neck-hollow: [1, 1, 0], shoulder: [6, 1.5, 0], shoulder-back: [5, 2, -2], neck-behind: [1, 0, -0.6], foot-side: [6, 0, 0], collar: [0.5, 0, 0], chest-side: [3, 0, 1]}
+
+  # age, each part by itself. It moves the shape; lines are the skin's.
+  age-brow:
+    says: the brow sinks and hoods the lid
+    range: [0, 1]
+    from: eye
+    moves: {brow-tail: [0, -4, 0], brow-peak: [0, -3, 0], brow-in: [0, -1.5, 0], rim-top-out: [0, -3, 0.3], rim-top: [0, -1.6, 0]}
+  age-eyes:
+    says: the socket hollows and the lower lid sags into a bag
+    range: [0, 1]
+    from: eye
+    moves: {rim-low: [0, -1, -1.4], rim-low-in: [0, -1, -1.8], rim-in: [0, 0, -1], temple-low: [-0.8, 0, 0]}
+  age-cheeks:
+    says: the cheeks slide down and the fold beside the mouth deepens
+    range: [0, 1]
+    from: eye
+    moves: {cheek-front: [0, -1.5, -1.6], cheekbone: [0, -0.8, -0.8], apple: [0, -3, 0.2], fold: [-0.5, -1, -1.2], fold-mid: [-0.6, -1.5, -1.3], cheek-low: [0, -3, 0.8], hollow: [-1.4, -2, -0.8], cheek-in: [0, -1, -1]}
+  age-mouth:
+    says: the lips thin and their corners sink
+    range: [0, 1]
+    from: eye
+    moves: {corner: [0, -1.8, -0.8], corner-in: [0, -1.8, -0.8], upper-full: [0, 0.4, -1.8], upper-full-side: [0, 0.4, -1.6], bow: [0, -1.4, -0.9], peak: [0, -1.8, -1], upper-edge: [0, -1.4, -0.8], lower-full: [0, 0.5, -1.6], lower-full-side: [0, 0.5, -1.4], lower-edge: [0, 1.5, -0.7], lower-edge-side: [0, 1, -0.6], groove: [0, -0.4, -0.8], fold-low: [0.4, -1.5, 0.5]}
+  age-jaw:
+    says: jowls hang beside the chin and the jaw's edge softens
+    range: [0, 1]
+    from: eye
+    moves: {jowl: [1.4, -3, 1.4], jaw-mid: [1.8, -3.4, 0.6], jaw-front: [-0.8, 0.6, -1.4], cheek-jaw: [0.8, -3, 0.6], under-jaw: [0.8, -2.4, 0.4], under-side: [0, -2, 0], jaw-corner: [-0.8, 0.5, 0]}
+  age-neck:
+    says: the throat hangs in two cords
+    range: [0, 1]
+    from: eye
+    moves: {throat: [0, -5, 5], under-chin: [0, -4, 1.5], larynx-side: [0, 0, 2.4], under-side: [0, -2.6, 0], neck-low: [0, 0, -2], neck-hollow: [-1.2, 0, -2]}
+  age-nose:
+    says: the nose lengthens and its tip sinks
+    range: [0, 1]
+    from: eye
+    moves: {tip: [0, -2.4, 0.4], tip-side: [0.4, -2.1, 0.2], tip-low: [0, -2, 0], strip: [0, -1, 0], wing: [0.5, -0.6, 0], nostril-front: [0, -1.4, 0], ridge: [0, -0.8, 0]}
+  age-ears:
+    says: the ears lengthen, the lobes most
+    range: [0, 1]
+    from: eye
+
+# How the usual value differs where people were measured. Differences are of
+# usual values only, in the control's own unit, from the US workers of 2003.
+surveys:
+  malaysia:
+    from: Lim and others 2022, table 5, 1,556 men and 1,768 women; the last eight by eye
+    men: {face-width: -2, forehead-width: -4.7, jaw-width: -8.9, pupils: 0.4, head-width: 3.5, nose-width: 6.6, nose-out: -3.1, nose-length: -0.9, face-flat: 0.6, root-out: -2.2, fold-depth: -0.45, inner-fold: 0.35, upper-lip-full: 0.7, lower-lip-full: 0.7, brow-ridge: -0.3}
+    women: {forehead-width: -6.2, jaw-width: -5.2, pupils: 0.3, head-width: 5.7, nose-width: 7.1, nose-out: -3.2, nose-length: -0.3, face-flat: 0.6, root-out: -2.2, fold-depth: -0.45, inner-fold: 0.35, upper-lip-full: 0.6, lower-lip-full: 0.6, brow-ridge: -0.2}
+  china:
+    from: Lim and others 2022, table 5, 2,026 men and 974 women; the last six by eye
+    men: {face-width: 4, forehead-width: 3.2, jaw-width: -1.4, pupils: -0.3, head-width: 4.2, nose-width: 2.6, nose-out: -2.2, nose-length: -1.3, chin-length: -2.5, face-flat: 0.8, root-out: -2.4, fold-depth: -0.5, inner-fold: 0.5, brow-ridge: -0.35, eye-tilt: 1.5}
+    women: {face-width: 4.8, forehead-width: 3.7, jaw-width: 4.1, pupils: -0.9, head-width: 3.7, nose-width: 2.9, nose-out: -2.1, nose-length: -0.9, chin-length: -1.5, face-flat: 0.8, root-out: -2.4, fold-depth: -0.5, inner-fold: 0.5, brow-ridge: -0.25, eye-tilt: 1.5}
+  kenya:
+    from: Virdi, Wertheim and Naini 2019 for the way each differs; how much, by eye
+    men: {nose-width: 8, nose-out: -2.4, nose-length: -2.5, root-out: -2.4, upper-lip: 3.6, lower-lip: 3, upper-lip-full: 1.8, lower-lip-full: 1.8, mouth-forward: 2.4, forehead-height: 3, forehead-round: 0.4, inner-corners: 2.4, bridge-width: 1.4, tip-width: 0.6, face-width: -2, head-width: -5, head-length: 1, wing-curl: 0.4, ear-length: -4, chin-point: -0.3}
+    women: {nose-width: 6.6, nose-out: -2.4, nose-length: -2, root-out: -2.2, upper-lip: 3.6, lower-lip: 3, upper-lip-full: 1.7, lower-lip-full: 1.7, mouth-forward: 2.2, forehead-height: 3, forehead-round: 0.4, inner-corners: 2.4, bridge-width: 1.2, tip-width: 0.5, face-width: -1, head-width: -4, head-length: 1, wing-curl: 0.35, ear-length: -4, chin-point: -0.3}

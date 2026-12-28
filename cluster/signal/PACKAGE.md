@@ -11,7 +11,7 @@ heading.
 **Where it sits.** Used by `cluster/joint` and `cluster/clock`, and
 able to drive ninjafilm's displays, whose `Value` it satisfies. It
 leans on scrith's `maths/noise` for the wobble. Not to be confused with
-`gadgets/assembly.Drive`, a clock that turns at a constant rate.
+`scrith/scene/assembly.Drive`, a clock that turns at a constant rate.
 
 **Start reading at.** `signal.go`, the only source file.
 

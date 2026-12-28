@@ -1,0 +1,58 @@
+like: leggings
+says: close cycling shorts to over the knee, with a gripping band at the leg
+let:
+  hem: 0.095 - knee-down
+  # the leg is cut to the thigh above the knee, between the two measures
+  hem-half: (knee * 0.70 + thigh * 0.30) * 0.92 / 4
+  hem-aside: knee-aside
+pieces:
+  leg-front:
+    pair: true
+    lay: {on: leg, side: front}
+    points:
+      waist: [0, 0]
+      side: [waisted, 0]
+      hip: [half, -hip-down]
+      hem-out: [hem-aside + hem-half, hem]
+      hem-in: [hem-aside - hem-half, hem]
+      fork: [-spread * 0.40, -rise]
+    from: waist
+    edges:
+      - {edge: top, to: side}
+      - {edge: hip-out, to: hip, by: [[waisted + (half - waisted) * 0.7, -hip-down * 0.40]]}
+      - {edge: thigh-out, to: hem-out, by: [[half, -hip-down - 0.08]]}
+      - {edge: hem, to: hem-in}
+      - {edge: thigh-in, to: fork, by: [[0.002, -rise - 0.08]]}
+      - {edge: centre, to: waist, by: [[-0.002, 0.004 - rise], [0, 0.06 - rise]]}
+  leg-back:
+    pair: true
+    lay: {on: leg, side: back}
+    points:
+      waist: [0, 0.008]
+      side: [waisted, 0]
+      hip: [half, -hip-down]
+      hem-out: [hem-aside + hem-half, hem]
+      hem-in: [hem-aside - hem-half, hem]
+      fork: [-spread * 0.60, -rise]
+    from: waist
+    edges:
+      - {edge: top, to: side}
+      - {edge: hip-out, to: hip, by: [[waisted + (half - waisted) * 0.7, -hip-down * 0.40]]}
+      - {edge: thigh-out, to: hem-out, by: [[half, -hip-down - 0.08]]}
+      - {edge: hem, to: hem-in}
+      - {edge: thigh-in, to: fork, by: [[-0.004, -rise - 0.08]]}
+      - {edge: centre, to: waist, by: [[-0.006, 0.002 - rise], [0, 0.09 - rise]]}
+seams:
+  - [leg-front.centre, leg-front.centre]
+  - [leg-back.centre, leg-back.centre]
+  - [leg-front.hip-out, leg-back.hip-out]
+  - [leg-front.thigh-out, leg-back.thigh-out]
+  - [leg-front.thigh-in, leg-back.thigh-in]
+  - [leg-front.top, band-front.bottom]
+  - [leg-back.top, band-back.bottom]
+  - [band-front.side, band-back.side]
+trim:
+  - {hem: [leg-front.hem, leg-back.hem], wide: 0.040}
+  - {hem: [band-front.top, band-back.top], wide: 0.006}
+  - {topstitch: [leg-front.hem, leg-back.hem], rows: 2, in: 0.036, apart: 0.004, colour: [0.030, 0.036, 0.050]}
+  - {topstitch: [leg-front.thigh-out, leg-front.thigh-in], rows: 2, in: 0.002, apart: 0.004}

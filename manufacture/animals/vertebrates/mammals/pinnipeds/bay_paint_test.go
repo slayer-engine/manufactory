@@ -9,14 +9,14 @@ import (
 
 // TestBaySealRetainsOriginalPaint
 //
-//	tests: bay_paint
-//	behaviour: bay seal retains original paint
+//	tests: Bay, HarborSealCoat, baySealWetPaint.At
+//	behaviour: the bay seal is still painted with harbor seal coat 407 at three body points
 //	ft:id=manufacture.bay_paint.bay_seal_retains_original_paint
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBaySealRetainsOriginalPaint(t *testing.T) {
 	result, err := Bay()
 	if err != nil {

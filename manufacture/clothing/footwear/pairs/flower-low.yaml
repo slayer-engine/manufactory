@@ -1,0 +1,26 @@
+# Each shoe is cut from its own place in the one cloth: the left's toe comes
+# from the green thicket and the right's from the biggest rose.
+says: a low-top in flowered tapestry with black piping, small steel cones all over the toe, flat cream laces and a red lacquered sole
+top: 50
+rise: 13
+wall: 3.4
+room: 11
+toe: 36
+upper: &cloth {colour: [0.55, 0.40, 0.30], satin: 0.9, weave: plain, pitch: 0.0008, print: tapestry, cut: {left: [150, 68], right: [430, 328]}}
+cap:
+  <<: *cloth
+  at: 0.80
+  wing: 5
+  studs: {metal: steel, colour: [0.58, 0.53, 0.46], gloss: 0.94, satin: 0.12, apart: 12.4, wide: 7.6, high: 7.4, low: 1}
+counter: {<<: *cloth, to: 0.27}
+stay: *cloth
+tongue: {<<: *cloth, pad: 3, high: 13}
+piping: {colour: [0.010, 0.010, 0.011], gloss: 0.25, satin: 0.5, thick: 2.2}
+loop: {colour: [0.010, 0.010, 0.011], gloss: 0.25, satin: 0.5, thick: 2.4, wide: 7, high: 8}
+lining: {colour: [0.36, 0.17, 0.075], gloss: 0.16, satin: 0.6}
+insole: {colour: [0.50, 0.27, 0.13], gloss: 0.14, satin: 0.6}
+sole: {<<: *cloth, high: 15, edge: 2.5, lip: 5, waist: 8, arch: 0, lugs: 0,
+       under: {colour: [0.44, 0.0015, 0.004], gloss: 0.55, satin: 0.10, index: 1.5}, thin: 2.6,
+       welt: {colour: [0.010, 0.010, 0.011], gloss: 0.25, satin: 0.5}}
+laces: {rows: 6, to: 0.95, thick: 1.1, flat: 5, colour: [0.68, 0.62, 0.50], satin: 0.95,
+        eyes: {metal: steel, colour: [0.50, 0.48, 0.45], gloss: 0.9, satin: 0.15}}

@@ -1,0 +1,114 @@
+says: high-waisted jeans, close to the knee and flared from it to the floor
+cloth: denim-400
+let:
+  half: (hip + 0.040) / 4
+  waisted: (waist + 0.025) / 4
+  # the waist is taken in a little at each centre seam and the rest at the side
+  front-in: 0.007
+  back-in: 0.022
+  rise: body-rise + 0.022
+  hem: 0.018 - waist-height
+  hem-half: max (0.138, ankle * 0.55)
+  knee-half: (knee + 0.045) / 4
+  # through the fork, from front to back, there is a good part of a body
+  spread: max ((thigh + 0.040) / 2 - half, hip * 0.155)
+  band: 0.040
+  # the back reaches farther under the body than the front does, so its fork is
+  # cut lower, until the two inside seams are of one length
+  back-fork: {from: -rise - 0.060, to: -rise, edge: leg-back.thigh-in, as: leg-front.thigh-in}
+pieces:
+  leg-front:
+    pair: true
+    lay: {on: leg, side: front}
+    points:
+      waist: [front-in, -0.004]
+      side: [front-in + waisted, 0.004]
+      hip: [half, -hip-down]
+      knee-out: [knee-aside + knee-half, 0.030 - knee-down]
+      hem-out: [ankle-aside + hem-half, hem]
+      hem-in: [ankle-aside - hem-half, hem]
+      knee-in: [knee-aside - knee-half, 0.030 - knee-down]
+      fork: [-spread * 0.36, -rise]
+    from: waist
+    edges:
+      - {edge: top, to: side}
+      - {edge: hip-out, to: hip, by: [[half - 0.010, -hip-down * 0.45]]}
+      - {edge: thigh-out, to: knee-out, by: [[half + 0.002, -hip-down - 0.12], [knee-aside + knee-half + 0.006, 0.17 - knee-down]]}
+      - {edge: flare-out, to: hem-out, by: [[knee-aside + knee-half - 0.002, -knee-down - 0.05]]}
+      - {edge: hem, to: hem-in, by: [[ankle-aside, hem + 0.006]]}
+      - {edge: flare-in, to: knee-in, by: [[knee-aside - knee-half + 0.002, -knee-down - 0.05]]}
+      - {edge: thigh-in, to: fork, by: [[knee-aside - knee-half, 0.15 - knee-down], [0.006, -rise - 0.09]]}
+      - {edge: centre, to: waist, by: [[-0.004, 0.004 - rise], [0, 0.07 - rise]]}
+  leg-back:
+    pair: true
+    lay: {on: leg, side: back}
+    points:
+      waist: [back-in, 0.020]
+      side: [back-in + waisted, 0.004]
+      hip: [half + 0.004, -hip-down]
+      knee-out: [knee-aside + knee-half + 0.004, 0.030 - knee-down]
+      hem-out: [ankle-aside + hem-half + 0.004, hem]
+      hem-in: [ankle-aside - hem-half - 0.004, hem]
+      knee-in: [knee-aside - knee-half - 0.004, 0.030 - knee-down]
+      fork: [-spread * 0.64, back-fork]
+    from: waist
+    edges:
+      - {edge: top, to: side}
+      - {edge: hip-out, to: hip, by: [[half - 0.004, -hip-down * 0.45]]}
+      - {edge: thigh-out, to: knee-out, by: [[half + 0.006, -hip-down - 0.12], [knee-aside + knee-half + 0.010, 0.17 - knee-down]]}
+      - {edge: flare-out, to: hem-out, by: [[knee-aside + knee-half + 0.002, -knee-down - 0.05]]}
+      - {edge: hem, to: hem-in, by: [[ankle-aside, hem - 0.008]]}
+      - {edge: flare-in, to: knee-in, by: [[knee-aside - knee-half - 0.002, -knee-down - 0.05]]}
+      - {edge: thigh-in, to: fork, by: [[knee-aside - knee-half - 0.004, 0.15 - knee-down], [0.000, back-fork - 0.09]]}
+      - {edge: centre, to: waist, by: [[-0.010, back-fork + 0.002], [0.006, 0.10 - rise]]}
+  band-front:
+    fold: middle
+    lay: {on: trunk, side: front}
+    points:
+      low: [0, 0]
+      low-side: [waisted, 0]
+      high-side: [waisted - 0.002, band]
+      high: [0, band]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: side, to: high-side}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+  band-back:
+    fold: middle
+    lay: {on: trunk, side: back}
+    points:
+      low: [0, 0]
+      low-side: [waisted, 0]
+      high-side: [waisted - 0.004, band]
+      high: [0, band]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: side, to: high-side}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+seams:
+  - [leg-front.centre, leg-front.centre]
+  - [leg-back.centre, leg-back.centre]
+  - [leg-front.hip-out, leg-back.hip-out]
+  - [leg-front.thigh-out, leg-back.thigh-out]
+  - [leg-front.flare-out, leg-back.flare-out]
+  - [leg-front.thigh-in, leg-back.thigh-in]
+  - [leg-front.flare-in, leg-back.flare-in]
+  - [leg-front.top, band-front.bottom]
+  - [leg-back.top, band-back.bottom]
+  - [band-front.side, band-back.side]
+trim:
+  - {hem: [leg-front.hem, leg-back.hem], wide: 0.014}
+  - {hem: [band-front.top, band-back.top], wide: 0.010}
+  - {topstitch: [leg-front.thigh-in, leg-front.flare-in, leg-back.centre, leg-front.centre], rows: 2, in: 0.002, apart: 0.006, colour: [0.50, 0.27, 0.07]}
+  - {topstitch: [leg-front.hem, leg-back.hem], rows: 1, in: 0.011}
+  - {topstitch: [band-front.top, band-back.top, band-front.bottom, band-back.bottom], rows: 1, in: 0.003}
+  - {patch: back-pocket, on: leg-back, at: [[back-in + waisted * 0.52, -0.135]], open: true, outline: [[-0.070, 0.072], [-0.062, -0.052], [0, -0.076], [0.062, -0.052], [0.070, 0.072]]}
+  - {button: brass, on: band-front, at: [[0, band * 0.5]], size: [0.017], colour: [0.30, 0.20, 0.09]}
+  - {tape: loop-front, on: band-front, at: [[0, 0]], size: [0.011], open: true, outline: [[waisted * 0.58, 0.002], [waisted * 0.58, band - 0.002]]}
+  - {tape: loop-left, on: band-front, size: [0.011], open: true, outline: [[-waisted * 0.58, 0.002], [-waisted * 0.58, band - 0.002]]}
+  - {tape: loop-back, on: band-back, size: [0.011], open: true, outline: [[0, 0.002], [0, band - 0.002]]}
+  - {rivet: copper, on: leg-front, at: [[front-in + waisted * 0.52, -0.012], [front-in + waisted * 0.90, -0.075]], size: [0.0085]}

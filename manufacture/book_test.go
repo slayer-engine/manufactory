@@ -58,14 +58,14 @@ func bookAsked(t *testing.T) *asking {
 
 // TestABookOfWholeFilesAnswersEveryNameAndRefusesNone
 //
-//	tests: book
-//	behaviour: a book of whole files answers every name and refuses none
+//	tests: asking.refusal, asking.failed
+//	behaviour: a book asked for every name it holds refuses none
 //	ft:id=manufacture.book.a_book_of_whole_files_answers_every_name_and_refuses_none
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestABookOfWholeFilesAnswersEveryNameAndRefusesNone(t *testing.T) {
 	ask := bookAsked(t)
 	if err := ask.refusal(); err != nil {
@@ -78,14 +78,14 @@ func TestABookOfWholeFilesAnswersEveryNameAndRefusesNone(t *testing.T) {
 
 // TestANameTheBookLacksIsToldByName
 //
-//	tests: book
-//	behaviour: a name the book lacks is told by name
+//	tests: asking.number, asking.failed, asking.refusal
+//	behaviour: asking the book for breadth, which it lacks, is refused naming it
 //	ft:id=manufacture.book.a_name_the_book_lacks_is_told_by_name
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestANameTheBookLacksIsToldByName(t *testing.T) {
 	ask := bookAsked(t)
 	ask.number("breadth")
@@ -101,13 +101,13 @@ func TestANameTheBookLacksIsToldByName(t *testing.T) {
 // TestANameNothingAsksForIsToldByName
 //
 //	tests: book
-//	behaviour: a name nothing asks for is told by name
+//	behaviour: a book with corner never asked for is refused naming corner and not reach
 //	ft:id=manufacture.book.a_name_nothing_asks_for_is_told_by_name
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestANameNothingAsksForIsToldByName(t *testing.T) {
 	read, err := bookTested("", "", "", "")
 	if err != nil {
@@ -127,14 +127,14 @@ func TestANameNothingAsksForIsToldByName(t *testing.T) {
 
 // TestAPointAndATableAreNotTakenForEachOther
 //
-//	tests: book
-//	behaviour: a point and a table are not taken for each other
+//	tests: asking.table, asking.failed, asking.point
+//	behaviour: a table asked for as a point, and a point as a table, are both counted missing
 //	ft:id=manufacture.book.a_point_and_a_table_are_not_taken_for_each_other
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAPointAndATableAreNotTakenForEachOther(t *testing.T) {
 	ask := bookAsked(t)
 	if len(ask.table("row")) != len(bookTestRows) {
@@ -153,14 +153,14 @@ func TestAPointAndATableAreNotTakenForEachOther(t *testing.T) {
 
 // TestABookWithANumberOutOfItsUnitIsRefused
 //
-//	tests: book
-//	behaviour: a book with a number out of its unit is refused
+//	tests: readBook
+//	behaviour: a number or point too large, not finite, not whole or in an unknown unit is refused
 //	ft:id=manufacture.book.a_book_with_a_number_out_of_its_unit_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestABookWithANumberOutOfItsUnitIsRefused(t *testing.T) {
 	for _, broken := range []struct {
 		why, from, to, pointsFrom, pointsTo string
@@ -185,14 +185,14 @@ func TestABookWithANumberOutOfItsUnitIsRefused(t *testing.T) {
 
 // TestABookNamingTheSameThingTwiceIsRefused
 //
-//	tests: book
-//	behaviour: a book naming the same thing twice is refused
+//	tests: readBook
+//	behaviour: one name used for two things in the book is refused
 //	ft:id=manufacture.book.a_book_naming_the_same_thing_twice_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestABookNamingTheSameThingTwiceIsRefused(t *testing.T) {
 	_, err := bookTested("name: legs", "name: corner", "", "")
 	if err == nil || !strings.Contains(err.Error(), "corner") {
@@ -205,14 +205,14 @@ func TestABookNamingTheSameThingTwiceIsRefused(t *testing.T) {
 
 // TestAPointsFileWithAnotherHeaderIsRefused
 //
-//	tests: book
-//	behaviour: a points file with another header is refused
+//	tests: readBook
+//	behaviour: a points file whose header lacks the z column is refused
 //	ft:id=manufacture.book.a_points_file_with_another_header_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAPointsFileWithAnotherHeaderIsRefused(t *testing.T) {
 	_, err := bookTested("", "", "name,x,y,z", "name,x,y")
 	if err == nil {
@@ -222,14 +222,14 @@ func TestAPointsFileWithAnotherHeaderIsRefused(t *testing.T) {
 
 // TestLooksAreReadAndDressNewMaterialsEachTime
 //
-//	tests: book
-//	behaviour: looks are read and dress new materials each time
+//	tests: readLooks, bookLooks.dress
+//	behaviour: dressing twice from one looks file gives two new materials, with the named metal
 //	ft:id=manufacture.book.looks_are_read_and_dress_new_materials_each_time
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestLooksAreReadAndDressNewMaterialsEachTime(t *testing.T) {
 	read, err := readLooks("looks.csv", []byte(bookTestLooks), bookUnits,
 		bookTestSlots)
@@ -249,14 +249,14 @@ func TestLooksAreReadAndDressNewMaterialsEachTime(t *testing.T) {
 
 // TestLooksThatAreBrokenAreRefused
 //
-//	tests: book
-//	behaviour: looks that are broken are refused
+//	tests: readLooks
+//	behaviour: looks with an unknown slot or metal, out-of-range values, no source or repeats are refused
 //	ft:id=manufacture.book.looks_that_are_broken_are_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestLooksThatAreBrokenAreRefused(t *testing.T) {
 	row := strings.TrimPrefix(bookTestLooks,
 		"slot,name,red,green,blue,gloss,index,metal,from,says\n")

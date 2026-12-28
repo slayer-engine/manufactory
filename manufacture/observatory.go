@@ -67,8 +67,9 @@ func (row optical) madeAt(from seed, detail string) (good, error) {
 		made.parts = append(made.parts, part{shape: shape, fine: cut{around: sides}, space: at, of: of})
 	}
 	// A hollow drum supports the dome; wall thickness is authored.
-	add(turnedProfile{[][2]float64{{radius, 0}, {radius, base},
-		{radius - thick, base}, {radius - thick, 0}}}, maths.Subspace{}, body)
+	made.dressed[body].Gloss, made.dressed[body].Satin = .19, .61
+	made.dressed[leaf].Gloss, made.dressed[leaf].Satin = .28, .41
+	add(enclosureDrum(radius, thick, base), maths.Subspace{}, body)
 	add(domeShell{radius: radius, thick: thick, opening: row.spec.Opening.InRadians()},
 		maths.Subspace{Origin: maths.V(0, base, 0),
 			Orientation: maths.About(maths.YAxis, -row.spec.Azimuth.InRadians())}, body)

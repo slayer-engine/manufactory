@@ -23,14 +23,14 @@ const (
 // wide as its pads' ends are apart, with its descent stage clear of the
 // ground under it and its ascent stage on top of that.
 //
-//	tests: lunar_module
-//	behaviour: the lunar module stands on its pads
+//	tests: good.Bounds, good.Things
+//	behaviour: the lunar module's gear touches ground, its descent stage is clear and the ascent stage sits on it
 //	ft:id=manufacture.lunar_module.the_lunar_module_stands_on_its_pads
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestTheLunarModuleStandsOnItsPads(t *testing.T) {
 	made := mustMake(t, "apollo-lunar-module", 5)
 	box := made.Bounds()
@@ -74,14 +74,14 @@ func TestTheLunarModuleStandsOnItsPads(t *testing.T) {
 // The descent stage's blanket is Kapton over aluminium: a metal under a
 // film. The anti-test is the ascent stage, bare aluminium with no film.
 //
-//	tests: lunar_module
-//	behaviour: the lunar modules blanket is kapton over aluminium
+//	tests: lunarSizes.looks
+//	behaviour: the module's blanket is film on metal that mirrors gold, and its cabin is bare metal
 //	ft:id=manufacture.lunar_module.the_lunar_modules_blanket_is_kapton_over_aluminium
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestTheLunarModulesBlanketIsKaptonOverAluminium(t *testing.T) {
 	dressed, err := lunarRead.looks()
 	if err != nil {
@@ -104,14 +104,14 @@ func TestTheLunarModulesBlanketIsKaptonOverAluminium(t *testing.T) {
 // Sizes that cannot be built are refused when the file is read, by the
 // name of what is wrong.
 //
-//	tests: lunar_module
-//	behaviour: a lunar module that cannot be built is refused
+//	tests: readLunar
+//	behaviour: a lunar module file with an impossible size or an unread key is refused, naming the fault
 //	ft:id=manufacture.lunar_module.a_lunar_module_that_cannot_be_built_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestALunarModuleThatCannotBeBuiltIsRefused(t *testing.T) {
 	whole := string(lunarModuleRaw)
 	refused := map[string]struct{ was, is, names string }{

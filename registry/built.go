@@ -11,6 +11,8 @@ import (
 type builtThing struct {
 	attributes Attributes
 	maker      Maker
+	// file is what it is made from, under manufacture.
+	file string
 	// sort and source are those of an engine: see Entry.
 	sort   string
 	source func(Options) (Source, error)
@@ -60,13 +62,13 @@ func builtThings() map[string]builtThing {
 	engineOfA12 := KnownAnswer([]string{shortA12},
 		Provenance{Basis: Authored, By: byJ58Powers})
 	return map[string]builtThing{
-		"J58": {attributes: machine(engineOfA12), maker: makeJ58},
+		"J58": {attributes: machine(engineOfA12), maker: makeJ58, file: "j58.yaml"},
 		"A12": {attributes: machine(NotApplicableAnswer[[]string]()),
-			maker: makeA12},
-		"V12": {attributes: machine(unpowered), maker: makeV12,
+			maker: makeA12, file: "a12_display.go"},
+		"V12": {attributes: machine(unpowered), maker: makeV12, file: "wide-v12.yaml",
 			sort: sortEngine, source: sourceV12},
 		"TurbineExhibit": {attributes: machine(unpowered),
-			maker: makeTurbineExhibit},
+			maker: makeTurbineExhibit, file: "turbine_exhibit.go"},
 	}
 }
 

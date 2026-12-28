@@ -15,14 +15,14 @@ import (
 // shoots as parts of branch, where a spruce has one for one. The shoots
 // are the leaf group's members; the parts are the woody scaffold.
 //
-//	tests: norway
-//	behaviour: a norway spruce is branched twice
+//	tests: makeOf
+//	behaviour: 20 spruces each have branches and more than twice as many needle shoots as branches
 //	ft:id=manufacture.norway.a_norway_spruce_is_branched_twice
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestANorwaySpruceIsBranchedTwice(t *testing.T) {
 	for number := range uint64(20) {
 		made := mustMake(t, "norway", number)
@@ -42,14 +42,14 @@ func TestANorwaySpruceIsBranchedTwice(t *testing.T) {
 // closest, the most branches to a whorl and the most branchlets to a
 // piece, has no more faces than a made thing may: so no seed is refused.
 //
-//	tests: norway
-//	behaviour: the largest norway spruce fits
+//	tests: grow, good.faces
+//	behaviour: a norway spruce grown at its greatest height and girth stays within mostFaces
 //	ft:id=manufacture.norway.the_largest_norway_spruce_fits
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestTheLargestNorwaySpruceFits(t *testing.T) {
 	row := norwayRow()
 	whorls := int(math.Round(row.Tall[1] / row.Between[0]))

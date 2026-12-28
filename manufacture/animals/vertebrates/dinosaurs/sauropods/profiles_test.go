@@ -22,14 +22,14 @@ func checkedBook(t *testing.T) *Book {
 
 // TestSauropodBookOwnsFourDistinctReconstructions
 //
-//	tests: profiles
-//	behaviour: sauropod book owns four distinct reconstructions
+//	tests: Embedded, Read, Book.Species, Book.Profile
+//	behaviour: the book holds four sourced sauropods of differing outline, which a caller can't change
 //	ft:id=manufacture.profiles.sauropod_book_owns_four_distinct_reconstructions
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodBookOwnsFourDistinctReconstructions(t *testing.T) {
 	file, raw := Embedded()
 	book, err := Read(file, raw)
@@ -91,14 +91,14 @@ func TestSauropodBookOwnsFourDistinctReconstructions(t *testing.T) {
 
 // TestSauropodBookRejectsMalformedProfiles
 //
-//	tests: profiles
-//	behaviour: sauropod book rejects malformed profiles
+//	tests: Embedded, Read
+//	behaviour: missing, impossible or repeated profile values, an empty book and a second document fail
 //	ft:id=manufacture.profiles.sauropod_book_rejects_malformed_profiles
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodBookRejectsMalformedProfiles(t *testing.T) {
 	_, raw := Embedded()
 	cases := []struct{ name, old, replacement string }{
@@ -138,14 +138,14 @@ func TestSauropodBookRejectsMalformedProfiles(t *testing.T) {
 
 // TestSauropodValidateRejectsMutatedProfiles
 //
-//	tests: profiles
-//	behaviour: sauropod validate rejects mutated profiles
+//	tests: Book.Profile, Profile.Validate
+//	behaviour: Validate refuses a bad station, limb, foot or eye, naming the field at fault
 //	ft:id=manufacture.profiles.sauropod_validate_rejects_mutated_profiles
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodValidateRejectsMutatedProfiles(t *testing.T) {
 	book := checkedBook(t)
 	tests := []struct {

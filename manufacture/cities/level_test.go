@@ -33,14 +33,14 @@ func ahead() strategies.Eye { return testEye(maths.Vec{}, maths.V(0, 0, -1)) }
 
 // TestALevellerTakesTheFinestRungAThingReaches
 //
-//	tests: level
-//	behaviour: a leveller takes the finest rung a thing reaches
+//	tests: NewLeveller, standingAt
+//	behaviour: a metre-wide thing is hull at 1000 m, quick at 10 m and demo at 2 m
 //	ft:id=manufacture.level.a_leveller_takes_the_finest_rung_a_thing_reaches
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestALevellerTakesTheFinestRungAThingReaches(t *testing.T) {
 	leveller, err := NewLeveller(ahead(), testLadder)
 	if err != nil {
@@ -57,14 +57,14 @@ func TestALevellerTakesTheFinestRungAThingReaches(t *testing.T) {
 
 // TestAThingOutOfViewIsDrawnAtTheFirstRung
 //
-//	tests: level
-//	behaviour: a thing out of view is drawn at the first rung
+//	tests: NewLeveller, standingAt
+//	behaviour: a thing behind the eye or far to one side is levelled at hull and is not seen
 //	ft:id=manufacture.level.a_thing_out_of_view_is_drawn_at_the_first_rung
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAThingOutOfViewIsDrawnAtTheFirstRung(t *testing.T) {
 	eye := ahead()
 	leveller, err := NewLeveller(eye, testLadder)
@@ -89,14 +89,14 @@ func TestAThingOutOfViewIsDrawnAtTheFirstRung(t *testing.T) {
 
 // TestAConstantLevellerIsOneLevelEverywhere
 //
-//	tests: level
-//	behaviour: a constant leveller is one level everywhere
+//	tests: Constant, standingAt
+//	behaviour: a constant quick leveller gives quick both at the origin and a thousand km away
 //	ft:id=manufacture.level.a_constant_leveller_is_one_level_everywhere
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAConstantLevellerIsOneLevelEverywhere(t *testing.T) {
 	leveller := Constant("quick")
 	for _, at := range []maths.Vec{{}, maths.V(0, 0, 1e6)} {
@@ -108,14 +108,14 @@ func TestAConstantLevellerIsOneLevelEverywhere(t *testing.T) {
 
 // TestALadderThatDoesNotStartAtNoughtOrRiseIsRefused
 //
-//	tests: level
-//	behaviour: a ladder that does not start at nought or rise is refused
+//	tests: NewLeveller
+//	behaviour: a ladder that is empty, starts at 10 pixels, falls or stays level gives no leveller
 //	ft:id=manufacture.level.a_ladder_that_does_not_start_at_nought_or_rise_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestALadderThatDoesNotStartAtNoughtOrRiseIsRefused(t *testing.T) {
 	for name, ladder := range map[string][]Rung{"empty": nil,
 		"from ten": {{Level: "hull", Pixels: 10}},
@@ -130,14 +130,14 @@ func TestALadderThatDoesNotStartAtNoughtOrRiseIsRefused(t *testing.T) {
 
 // TestAnEyeThatSeesNothingIsRefused
 //
-//	tests: level
-//	behaviour: an eye that sees nothing is refused
+//	tests: NewLeveller
+//	behaviour: an eye with no lens, a half-turn field of view or no film gives no leveller
 //	ft:id=manufacture.level.an_eye_that_sees_nothing_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAnEyeThatSeesNothingIsRefused(t *testing.T) {
 	for name, eye := range map[string]strategies.Eye{
 		"no lens":     {Across: 1, Down: 1},
@@ -151,14 +151,14 @@ func TestAnEyeThatSeesNothingIsRefused(t *testing.T) {
 
 // TestTheLevelsFileHasItsLaddersAndBands
 //
-//	tests: level
-//	behaviour: the levels file has its ladders and bands
+//	tests: Ladder, band
+//	behaviour: the levels file has three named ladders and a tower band of a storey or more, but no nonesuch
 //	ft:id=manufacture.level.the_levels_file_has_its_ladders_and_bands
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheLevelsFileHasItsLaddersAndBands(t *testing.T) {
 	for _, name := range []string{"trees", "buildings", "manufactory"} {
 		if _, err := Ladder(name); err != nil {

@@ -4,6 +4,8 @@ paint: [0.92,0.72,0.08]
 trim: [0.14,0.16,0.18]
 mounts:
   installation/power: {at: [0,0.0,0.0]}
+# A deliberate departure: a real towfish has no engine and takes its power
+# down the tow cable. A small turbofan display stands in for its machinery.
 power-units:
   - {kind: williams-f107-exhibit, count: 1}
 bays:

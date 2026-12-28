@@ -1,6 +1,19 @@
 # Reusable sectional mechanisms in a metre-based reference size.
 # Each profile authors installation geometry and display rates.
 version: gadget-library/v1
+# Every turbine's rows of blades, built by what each row does. A real
+# compressor turns the flow gently through many thin blades, a turbine
+# hard through fat bowed ones; only the stage names are matched.
+bladed-rows:
+  - {row: "compressor-stage-*/blade", as: compressor-rotor}
+  - {row: "compressor-stage-*/vane", as: compressor-stator}
+  - {row: "turbine-stage-*/blade", as: turbine-rotor}
+  - {row: "turbine-stage-*/vane", as: turbine-stator}
+  # steam turbines of the marine nuclear plants
+  - {row: "moving-row-*/blade", as: turbine-rotor}
+  - {row: "fixed-row-*/nozzle-vane", as: turbine-stator}
+  - {row: "*propeller/blade", as: propeller}
+  - {row: "*propeller/spinner", as: spinner}
 templates:
   external-gear-pump:
     - {id: casing, at: [0.027, 0, -0.001], cover: true, explode: [0, 0, -0.035], solid: {kind: box, finish: casting, size: [0.14, 0.083, 0.026]}}
@@ -44,7 +57,7 @@ templates:
     - {id: element-core, solid: {kind: ring, finish: steel, radius: 0.015, bore: 0.011, length: 0.053}}
     - {id: filter-element, solid: {kind: ring, finish: ceramic, radius: 0.029, bore: 0.016, length: 0.054, sweep-deg: 295}}
     - {id: element-end-cap, at: [0, 0, -0.029], repeat: {count: 2, step: [0, 0, 0.058]}, solid: {kind: ring, finish: steel, radius: 0.030, bore: 0.011, length: 0.004}}
-    - {id: bypass-spring, at: [0, 0, 0.018], solid: {kind: helix, finish: steel, radius: 0.008, wire: 0.0007, turns: 5, length: 0.018}}
+    - {id: bypass-spring, at: [0, 0, 0.018], solid: {kind: helix, finish: steel, radius: 0.0105, wire: 0.0007, turns: 5, length: 0.018}}
   rotating-electrical-machine:
     - {id: shell, cover: true, explode: [0, 0, 0.065], solid: {kind: ring, finish: casting, radius: 0.061, bore: 0.055, length: 0.092}}
     - {id: bearing, at: [0, 0, -0.046], repeat: {count: 2, step: [0, 0, 0.092]}, solid: {kind: ring, finish: steel, radius: 0.018, bore: 0.0102, length: 0.009}}
@@ -72,7 +85,7 @@ templates:
     - {id: cap, at: [0, 0, 0.012], cover: true, explode: [0, 0, 0.032], solid: {kind: ring, finish: paint, radius: 0.041, bore: 0.035, length: 0.038}}
     - {id: tower, at: [0, 0.03, 0.031], repeat: {count: 6, turn-deg: 60}, solid: {kind: ring, finish: ceramic, radius: 0.0065, bore: 0.004, length: 0.023}}
     - {id: cap-contact, at: [0, 0.03, 0.018], repeat: {count: 6, turn-deg: 60}, solid: {kind: cylinder, finish: brass, radius: 0.0025, length: 0.009}}
-    - {id: centre-brush, at: [0, 0, 0.023], solid: {kind: cylinder, finish: dark, radius: 0.003, length: 0.014}}
+    - {id: centre-brush, at: [0, 0, 0.019], solid: {kind: cylinder, finish: dark, radius: 0.003, length: 0.022}}
     - {id: housing, at: [0, 0, -0.019], solid: {kind: ring, finish: casting, radius: 0.034, bore: 0.009, length: 0.019}}
     - {id: bush, at: [0, 0, -0.026], solid: {kind: ring, finish: brass, radius: 0.009, bore: 0.0052, length: 0.018}}
     - id: rotor
@@ -106,7 +119,7 @@ templates:
     - {id: shell, cover: true, explode: [0, 0.26, 0], solid: {kind: ring, finish: casting, radius: 0.30, bore: 0.27, length: 0.85}}
     - {id: near-waterbox, at: [0, 0, -0.48], cover: true, explode: [0, 0, -0.18], solid: {kind: ring, finish: casting, radius: 0.28, bore: 0.13, length: 0.09}}
     - {id: far-waterbox, at: [0, 0, 0.48], cover: true, explode: [0, 0, 0.18], solid: {kind: ring, finish: casting, radius: 0.28, bore: 0.13, length: 0.09}}
-    - {id: tubesheet, at: [0, 0, -0.42], repeat: {count: 2, step: [0, 0, 0.84]}, solid: {kind: ring, finish: steel, radius: 0.28, bore: 0.22, length: 0.023}}
+    - {id: tubesheet, at: [0, 0, -0.42], repeat: {count: 2, step: [0, 0, 0.84]}, solid: {kind: ring, finish: steel, radius: 0.28, bore: 0.05, length: 0.023}}
     - {id: baffle, at: [0, 0, -0.24], repeat: {count: 3, step: [0, 0, 0.24]}, solid: {kind: ring, finish: steel, radius: 0.267, bore: 0.20, length: 0.009, sweep-deg: 250}}
     - {id: inner-tube, at: [0, 0.09, 0], repeat: {count: 10, turn-deg: 36}, solid: {kind: ring, finish: brass, radius: 0.010, bore: 0.008, length: 0.86}}
     - {id: intermediate-tube, at: [0, 0.145, 0], repeat: {count: 16, turn-deg: 22.5}, solid: {kind: ring, finish: brass, radius: 0.010, bore: 0.008, length: 0.86}}

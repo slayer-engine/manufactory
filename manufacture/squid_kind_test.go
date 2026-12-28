@@ -11,14 +11,14 @@ import (
 
 // TestSquidAnimalRecipeKeepsGeometryAndBounds
 //
-//	tests: squid_kind
-//	behaviour: squid animal recipe keeps geometry and bounds
+//	tests: AnimalBook.New, NewHumboldtSquid, Make, ExtentOf
+//	behaviour: the squid recipe matches the direct squid, has bounds that hold it, and moves with phase
 //	ft:id=manufacture.squid_kind.squid_animal_recipe_keeps_geometry_and_bounds
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSquidAnimalRecipeKeepsGeometryAndBounds(t *testing.T) {
 	name, raw, err := EmbeddedAnimalBook("squid")
 	if err != nil {
@@ -77,14 +77,14 @@ func TestSquidAnimalRecipeKeepsGeometryAndBounds(t *testing.T) {
 
 // TestSquidAnimalRecipeRefusesWrongOptions
 //
-//	tests: squid_kind
-//	behaviour: squid animal recipe refuses wrong options
+//	tests: EmbeddedAnimalBook, ReadAnimalBook, AnimalBook.New
+//	behaviour: the squid book refuses bad or unused options, and a fish refuses a phase
 //	ft:id=manufacture.squid_kind.squid_animal_recipe_refuses_wrong_options
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSquidAnimalRecipeRefusesWrongOptions(t *testing.T) {
 	name, raw, _ := EmbeddedAnimalBook("squid")
 	book, err := ReadAnimalBook("squid", name, raw)

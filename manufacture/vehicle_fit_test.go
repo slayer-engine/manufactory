@@ -14,14 +14,14 @@ import (
 
 // TestVehicleTruckCrankAndWristSeatsStayMated
 //
-//	tests: vehicle_fit
-//	behaviour: vehicle truck crank and wrist seats stay mated
+//	tests: VehicleNamed, vehicleProfileOf
+//	behaviour: six truck engines keep rods seated on crankpins and wrist pins, V8 rods side by side
 //	ft:id=manufacture.vehicle_fit.vehicle_truck_crank_and_wrist_seats_stay_mated
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestVehicleTruckCrankAndWristSeatsStayMated(t *testing.T) {
 	for kind, cylinders := range map[string]int{"hemtt": 6, "kamaz": 8, "unimog": 4, "tatra": 8, "scania-r": 6, "daf-xf": 6} {
 		t.Run(kind, func(t *testing.T) {
@@ -89,11 +89,14 @@ const detailedVehicleParts = 200
 var simpleVehicleParts = map[string]int{
 	// side-scan-sonar is a towed fish: a body, an array and fins.
 	"side-scan-sonar": 50,
+	// The three-seat submersible has one acrylic sphere, an aft collar,
+	// skids, thrusters and lights. Its guest is checked separately below.
+	"triton-7500-3": 30,
 }
 
 // TestVehicleInstalledProfilesStageCheckedGuests
 //
-//	tests: vehicle_fit
+//	tests: VehicleInstallations, VehicleAssembly, VehicleNamed
 //	behaviour: every installed power unit stages as a checked guest inside its vehicle
 //	ft:id=manufacture.vehicle.vehicle_installed_profiles_stage_checked_guests
 //	ft:role=correctness
@@ -101,8 +104,9 @@ var simpleVehicleParts = map[string]int{
 //	ft:constraints=deterministic
 //	ft:objective=none
 //	ft:no-antitest=already-negative-case
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestVehicleInstalledProfilesStageCheckedGuests(t *testing.T) {
+	t.Parallel()
 	// A vehicle that declares no power units must stage no installation;
 	// it has no guest to check. The anchors keep a skip-everything
 	// mistake from passing.
@@ -179,14 +183,14 @@ func TestVehicleInstalledProfilesStageCheckedGuests(t *testing.T) {
 
 // TestVehicleInstalledBayRejectsInvalidFit
 //
-//	tests: vehicle_fit
-//	behaviour: vehicle installed bay rejects invalid fit
+//	tests: ReadVehicleProfile, vehicleProfileOf, VehicleMount
+//	behaviour: a bay whose guest won't fit, mount or share the space is refused with the reason
 //	ft:id=manufacture.vehicle_fit.vehicle_installed_bay_rejects_invalid_fit
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestVehicleInstalledBayRejectsInvalidFit(t *testing.T) {
 	const raw = `version: 1
 name: mount-control

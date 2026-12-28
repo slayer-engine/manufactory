@@ -9,8 +9,8 @@ import (
 
 // TestWhaleControlsFollowConstructor
 //
-//	tests: whale_controls
-//	behaviour: whale controls follow constructor
+//	tests: WhaleControls, ReadWhaleProfiles, WhaleProfiles.NewWhale
+//	behaviour: every listed whale pose and representation builds, and posed bones are refused
 //	ft:id=manufacture.whale_controls.whale_controls_follow_constructor
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -47,8 +47,8 @@ func TestWhaleControlsFollowConstructor(t *testing.T) {
 
 // TestWhaleControlsAreIndependent
 //
-//	tests: whale_controls
-//	behaviour: whale controls are independent
+//	tests: WhaleControls
+//	behaviour: changing the returned whale controls does not change later ones
 //	ft:id=manufacture.whale_controls.whale_controls_are_independent
 //	ft:role=correctness
 //	ft:inputs=inline

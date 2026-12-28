@@ -10,14 +10,14 @@ import (
 
 // TestLegacyBladesStayLeafSizedAndNearTheirSupportingAxis
 //
-//	tests: assembly_blade_geometry_contracts
-//	behaviour: legacy blades stay leaf sized and near their supporting axis
+//	tests: newTube, foliageSpray.skin
+//	behaviour: 64 blades make 256 faces, edges 3 cm at most, within 25 mm of their branch
 //	ft:id=manufacture.assembly_blade_geometry_contracts.legacy_blades_stay_leaf_sized_and_near_their_supporting_axis
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestLegacyBladesStayLeafSizedAndNearTheirSupportingAxis(t *testing.T) {
 	for _, length := range []float64{.4, 1, 2} {
 		for _, radius := range []float64{.1, 1} {

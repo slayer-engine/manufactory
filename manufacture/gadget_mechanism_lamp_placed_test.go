@@ -112,14 +112,14 @@ func centredIn(light maths.Vec, corners []maths.Vec, radius float64) error {
 // the corners of the glass itself say, and starting as far out as it is
 // stretched. Its anti-test is a light that ignored the bulb's own turn.
 //
-//	tests: gadget_mechanism_lamp_placed
-//	behaviour: a lamp shines from its globes middle however placed
+//	tests: PlaceLights, good.Descriptions, lit.At, lit.Beyond
+//	behaviour: however placed, each light sits in its glass's middle and starts just past it
 //	ft:id=manufacture.gadget_mechanism_lamp_placed.a_lamp_shines_from_its_globes_middle_however_placed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestALampShinesFromItsGlobesMiddleHoweverPlaced(t *testing.T) {
 	const radius, length = .032, .14
 	reach := math.Sqrt(2*radius*radius + (length-radius)*(length-radius))

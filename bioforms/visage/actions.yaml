@@ -1,0 +1,160 @@
+# What the muscles of a face do, by the units of the Facial Action Coding
+# System (Ekman, Friesen and Hager 2002), whose numbers are given as unit. An
+# action goes from 0, rest, to 1, as far as it goes on a usual adult. Moves are
+# millimetres on the left at 1; how far is by eye. lids are what it does to the
+# lids' own numbers: raise and lift are millimetres up of the upper and the
+# lower lid, shut the share of the way to closed, and pad fullness under the
+# eye. tongue is where the tip of the tongue is brought to at 1, in the usual
+# adult's own space, wherever the jaw is.
+
+groups:
+  upper-lips: {bow: 1, peak: 1, upper-edge: 1, upper-full: 1, upper-full-side: 1, upper-full-far: 0.6, line-top: 1, line-top-side: 1}
+  lower-lips: {lower-edge: 1, lower-edge-side: 1, lower-full: 1, lower-full-side: 1, lower-full-far: 0.6, line-low: 1, line-low-side: 1}
+
+actions:
+  brow-inner-up:
+    unit: 1
+    says: the inner end of the brow lifts, as in worry or in wonder
+    moves: {brow-head: [0, 8.4, 0], brow-in: [0, 5.6, 0], brow-peak: [0, 1.7, 0], glabella: [0, 5.8, 0], forehead: [0, 4.6, 0], forehead-side: [0, 1.4, 0], rim-in: [0, 6.2, 0], rim-top: [0, 2.2, 0], root-side: [0, 0.7, 0]}
+  brow-outer-up:
+    unit: 2
+    says: the outer part of the brow lifts
+    # The ridge the tail slides on is rounder than the forehead it comes to, so
+    # it is brought out again by as much.
+    moves: {brow-peak: [0, 7, 0], brow-tail: [0.4, 8.6, 1.6], brow-in: [0, 3, 0], rim-top: [0, 5.6, 0], rim-top-out: [0, 6, 0], rim-in: [0, 1.2, 0], rim-side: [0, 1, 0], forehead-side: [0, 3.6, 0], temple-line: [0, 4.2, 0], temple-low: [0, 2.4, 0]}
+  brow-down:
+    unit: 4
+    says: the brows come down and together, as in anger or thought
+    moves: {brow-head: [-2.8, -4, 1.4], brow-in: [-2.4, -3.2, 0.9], brow-peak: [-1.5, -2, 0.3], brow-tail: [-0.4, -0.6, 0], glabella: [0, -3, 1.4], rim-in: [-0.7, -2.2, 0.8], rim-top: [-0.5, -1.9, 0.4], root: [0, -0.4, 0.6], root-side: [-0.3, -0.5, 0.5], forehead: [0, -1, 0]}
+  lids-up:
+    unit: 5
+    says: the upper lid lifts and shows more of the eye
+    lids: {raise: 2.4}
+  cheeks-up:
+    unit: 6
+    says: the cheeks lift, push the lower lid up and narrow the eye
+    lids: {raise: -0.7, lift: 2.6, pad: 1.4}
+    moves: {cheek-front: [0.3, 3.8, 3.4], cheekbone: [-0.6, 2.4, 2], cheekbone-side: [0, 1.4, 0.8], apple: [0.2, 2.6, 2.6], cheek-in: [0, 2, 1.4], rim-low: [0, 2, 1.2], rim-low-out: [-1, 2.2, 1.2], rim-low-in: [0, 1.2, 0.6], rim-side: [-1.6, 0.6, 0.6], brow-tail: [-0.3, -1.4, 0.3], rim-top-out: [0, -1.2, 0.4], fold: [0.2, 1.2, 0.8], hollow: [0, 1.4, 0.8], hollow-back: [0, 0.8, 0.2]}
+  lids-tight:
+    unit: 7
+    says: both lids draw tight and narrow the eye
+    lids: {raise: -0.9, lift: 2.2, pad: 0.6}
+    moves: {rim-low: [0, 0.6, 0.2]}
+  nose-wrinkle:
+    unit: 9
+    says: the skin beside the nose is drawn up
+    lids: {raise: -0.6, lift: 0.8}
+    moves: {wing: [0.3, 2.2, 0], wing-high: [0.2, 2.2, 0.2], wing-low: [0.4, 1.8, 0], wing-rim: [0.4, 1.8, 0], wing-top: [0, 2.4, 0.5], crease: [0.4, 2.8, 0.4], crease-top: [0.2, 3, 1.2], crease-low: [0.4, 2.2, 0.4], nose-cheek: [0, 1.8, 1.6], cheek-in: [-0.4, 3, 2], fold: [0.3, 3, 1.6], bridge-side: [0, 0.8, 0.8], ridge-side: [0, 1.4, 0.4], root: [0, -1.2, 1], root-side: [-0.3, -0.6, 1], glabella: [0, -2, 1], brow-head: [-1.4, -2.6, 0.8], brow-in: [-1, -2, 0.4], bow: [0, 1.2, 0], peak: [0, 1.8, 0], upper-edge: [0, 1.8, 0.2], groove-side: [0, 1.2, 0]}
+  lip-up:
+    unit: 10
+    says: the upper lip is drawn up, and the fold beside it deepens
+    moves: {bow: [0, 3.2, 0.2], peak: [0, 3.8, 0.2], upper-edge: [0.2, 4.6, 0], upper-full: [0, 3.8, -0.4], upper-full-side: [0, 4, -0.2], upper-full-far: [0.2, 2.6, 0], line-top: [0, 4, 0], line-top-side: [0, 4, -0.2], corner: [0.3, 1, 0], corner-in: [0.3, 1, 0], groove: [0, 1.8, 0.6], groove-side: [0, 2.4, 0], fold-mid: [0.8, 3.4, 1], fold: [0.8, 2.6, 1.4], apple: [0.4, 1.8, 1.8], crease-low: [0.4, 1.4, 0], wing: [0.6, 0.8, 0], wing-low: [0.6, 0.8, 0], wing-foot: [0.6, 0.8, 0]}
+  smile:
+    unit: 12
+    says: the corners of the mouth are drawn out, up and back, and the cheeks fill
+    lids: {lift: 0.3}
+    moves: {corner: [6.6, 6.8, -2.2], corner-in: [6.4, 6.8, -2.3], corner-skin: [6.2, 6.4, -2.2], upper-full-far: [5.2, 5, -2.2], lower-full-far: [5.2, 4.8, -2.2], upper-edge: [3.5, 2.9, -1.8], lower-edge-side: [2.7, 1.9, -1.8], line-top-side: [2.7, 2.1, -2], line-low-side: [2.7, 2.7, -1.9], upper-full-side: [1.7, 1.1, -1.7], lower-full-side: [1.7, 1.1, -1.6], peak: [0.9, -0.7, -1.4], bow: [0, -0.2, -0.2], upper-full: [0, 1.4, -2.2], lower-full: [0, 1, -1.7], line-top: [0, 1.9, -1.4], line-low: [0, 1.8, -1.4], lower-edge: [0, 0.4, -1.4], fold-low: [5.8, 6.2, -0.8], fold-mid: [4.6, 4.8, 0.3], fold: [2.2, 3, 1.4], apple: [1.6, 5.2, 4.8], cheek-low: [3.4, 4, 1.6], cheek-front: [0.6, 3, 3.6], cheek-in: [0.4, 1.4, 1], cheekbone: [0.3, 1.4, 1.8], hollow: [1, 1.6, 0], cheek-jaw: [1.6, 1.6, 0], jowl: [2, 2.4, 0.2], wing: [1.1, 0.7, -0.3], wing-low: [1.2, 0.6, -0.5], wing-foot: [1.2, 0.5, -0.6], wing-rim: [0.9, 0.4, -0.2], crease: [1, 1.2, 0], crease-low: [1.4, 0.8, -0.2], groove-side: [0.9, 0, -1.7], groove: [0, -0.2, 0.5], tip: [0, -0.5, -0.3], under-lip-side: [1.4, 0.6, -1.9], under-lip: [0, 0.4, -2], chin-front: [0, 0.8, 0.5], chin-side: [0.8, 0.8, -0.7], gum-corner: [4, 4, -3]}
+  dimple:
+    unit: 14
+    says: the corners tighten and tuck in
+    moves: {corner: [1.4, 0.4, -2.6], corner-in: [0.8, 0.4, -3], fold-low: [0.6, 0.2, 1], upper-full-far: [0.8, 0.2, -1.2], lower-full-far: [0.8, 0.2, -1.2]}
+  corners-down:
+    unit: 15
+    says: the corners of the mouth are drawn down
+    moves: {corner: [0.8, -5, -1], corner-in: [0.8, -4.8, -1], upper-full-far: [0.6, -3.6, -0.6], lower-full-far: [0.6, -3.4, -0.8], upper-edge: [0.2, -1.6, 0], lower-edge-side: [0.2, -0.8, 0], line-top-side: [0.2, -1.4, 0], line-low-side: [0.2, -1.2, 0], fold-low: [0.8, -4.2, 0.8], fold-mid: [0.2, -1.8, 0], jowl: [0.4, -1.6, 0.6], cheek-low: [0, -1.6, 0]}
+  lower-lip-down:
+    unit: 16
+    says: the lower lip is drawn down and shows the lower teeth
+    moves: {line-low: [0, -4, 0.2], line-low-side: [0.3, -3.8, 0], lower-full: [0, -3.8, 0.6], lower-full-side: [0.3, -3.6, 0.4], lower-full-far: [0.4, -1.6, 0], lower-edge: [0, -3, 0.4], lower-edge-side: [0.3, -2.8, 0.2], under-lip: [0, -1.4, 0.4], under-lip-side: [0.3, -1.4, 0.4]}
+  chin-up:
+    unit: 17
+    says: the chin's flesh is pushed up and the lower lip with it
+    moves: {chin-front: [0, 3.6, 0.6], chin-side: [-0.4, 3, 0.4], under-lip: [0, 3.4, 1.6], under-lip-side: [0, 2.8, 1.2], lower-edge: [0, 2.4, 1], lower-edge-side: [0, 2.2, 0.8], lower-full: [0, 2, 1.2], lower-full-side: [0, 1.8, 1], line-low: [0, 1.6, 0.6], line-low-side: [0, 1.6, 0.6], upper-lips: [0, 1.4, 0.4], corner: [0, -0.6, 0], corner-in: [0, -0.6, 0], chin-low: [0, 1.4, 0]}
+  pucker:
+    unit: 18
+    says: the lips draw together and forward, as to whistle
+    moves: {corner: [-8.6, 0.2, 5.6], corner-in: [-7, 0.2, 5], upper-full-far: [-6.6, 0.4, 6], lower-full-far: [-6.6, -0.2, 6], upper-edge: [-4.2, 0.6, 5.2], lower-edge-side: [-3.4, -0.4, 5], line-top-side: [-3.4, 0.4, 5.6], line-low-side: [-3.4, -0.4, 5.6], upper-full-side: [-2.2, 0.8, 6], lower-full-side: [-2.2, -0.8, 6], peak: [-0.6, 0.6, 4.6], bow: [0, 0.6, 4.6], upper-full: [0, 0.8, 6], lower-full: [0, -0.8, 6], line-top: [0, 0.4, 5.4], line-low: [0, -0.4, 5.4], lower-edge: [0, -0.4, 4.6], fold-low: [-4.4, 0, 2.6], fold-mid: [-2, 0, 1.4], groove: [0, 0, 2], groove-side: [-0.6, 0, 2], under-lip: [0, 0, 2], under-lip-side: [-1.4, 0, 2], cheek-low: [-1.4, 0, -0.6], upper-in-last: [-6.8, 0.3, 5.2], lower-in-last: [-6.8, 0, 5.2], corner-behind: [-4.6, 0.1, 3.6], upper-behind-last: [-4.6, 0.3, 3.8], lower-behind-last: [-4.6, 0, 3.8], upper-behind-far: [-4.8, 0.4, 4.8], lower-behind-far: [-4.8, -0.2, 4.8], gum-corner: [-2, 0, 1.6]}
+  stretch:
+    unit: 20
+    says: the lips are drawn straight out to the sides, as in fear
+    moves: {corner: [7, -1.4, -4.6], corner-in: [6.6, -1.4, -4.8], upper-full-far: [5.4, -0.8, -3.6], lower-full-far: [5.4, -1.2, -3.6], upper-edge: [3.4, 0, -1.8], lower-edge-side: [2.8, -0.6, -1.6], line-top-side: [2.8, 0, -1.8], line-low-side: [2.8, -0.6, -1.7], upper-full-side: [1.8, 0, -1.4], lower-full-side: [1.8, -0.4, -1.4], fold-low: [6, -1.2, -1.4], fold-mid: [3, 0, 0.4], cheek-low: [2.6, 0, 1], jowl: [2, -1.4, 0], upper-lips: [0, 0, -0.4], lower-lips: [0, 0, -0.4]}
+  funnel:
+    unit: 22
+    says: the lips open forward like a funnel, as in "oh"
+    moves: {corner: [-6, 0, 3.4], corner-in: [-4.8, 0, 3], upper-full-far: [-4.4, 1.6, 4], lower-full-far: [-4.4, -1.6, 4], upper-edge: [-2.6, 2.2, 3.6], lower-edge-side: [-2, -2.2, 3.4], line-top-side: [-1.6, 2.4, 4], line-low-side: [-1.6, -2.4, 4], upper-full-side: [-1, 2.4, 4.6], lower-full-side: [-1, -2.6, 4.8], peak: [0, 1.4, 3], bow: [0, 1.2, 3], upper-full: [0, 2.2, 4.6], lower-full: [0, -2.4, 4.8], line-top: [0, 2.4, 4], line-low: [0, -2.4, 4], lower-edge: [0, -1.8, 3.2], fold-low: [-3, 0, 2], under-lip: [0, -0.6, 1.4], upper-in-last: [-4.6, 0.4, 3.2], lower-in-last: [-4.6, -0.4, 3.2], corner-behind: [-3, 0, 2.2], upper-behind-last: [-3, 0.4, 2.4], lower-behind-last: [-3, -0.4, 2.4], upper-behind-far: [-3, 1.5, 3], lower-behind-far: [-3, -1.5, 3], gum-corner: [-1.4, 0, 1]}
+  lips-tight:
+    unit: 23
+    says: the lips narrow and tighten
+    moves: {upper-full: [0, -0.6, -1.6], upper-full-side: [0, -0.6, -1.6], lower-full: [0, 0.8, -1.8], lower-full-side: [0, 0.8, -1.8], bow: [0, -1, -0.6], peak: [0, -1.2, -0.6], upper-edge: [0, -1, -0.4], lower-edge: [0, 1.4, -0.4], lower-edge-side: [0, 1.2, -0.4], corner: [-0.8, 0, -0.6], corner-in: [-0.8, 0, -0.6]}
+  lips-part:
+    unit: 25
+    says: the lips come apart, with the jaw as it was
+    moves: {line-top: [0, 1.3, 0.3], line-top-side: [0, 1.1, 0.3], upper-full: [0, 0.6, 0.2], upper-full-side: [0, 0.6, 0.2], line-low: [0, -2.4, 0.3], line-low-side: [0, -2.2, 0.3], lower-full: [0, -1.4, 0.5], lower-full-side: [0, -1.3, 0.5], lower-edge: [0, -0.6, 0.2], lower-edge-side: [0, -0.5, 0.2]}
+  jaw-open:
+    unit: 26 and 27
+    says: the jaw drops on its hinge; 0.25 is slack, and 1 is as wide as it goes
+    jaw: 26
+  lip-bite:
+    unit: 32
+    says: the lower lip is drawn in and up onto the edge of the upper teeth, as for an F
+    moves: {line-low: [0, 0.7, -6.4], line-low-side: [0, 0.7, -5.4], lower-full: [0, 1.9, -4.8], lower-full-side: [0, 1.8, -4], lower-full-far: [0, 0.8, -1.4], lower-edge: [0, 1.8, -2.4], lower-edge-side: [0, 1.6, -2], under-lip: [0, 1, -0.8], under-lip-side: [0, 0.8, -0.6], line-top: [0, 1.7, 0.2], line-top-side: [0, 1.5, 0.2], upper-full: [0, 1.1, 0.2], upper-full-side: [0, 1, 0.2], bow: [0, 0.5, 0], peak: [0, 0.5, 0]}
+  cheeks-in:
+    unit: 35
+    says: the cheeks are drawn in between the teeth, as on a straw or a pipe
+    moves: {hollow: [-2.8, 0, -1.2], hollow-back: [-1.2, 0, -0.4], cheek-low: [-2.8, 0, -1.4], cheek-jaw: [-1.4, 0, -0.4], fold-mid: [-0.8, 0, -0.7], fold-low: [-1.4, 0, -1.2], jowl: [-0.8, 0, -0.4]}
+  tongue-up:
+    unit: 50
+    says: the tip of the tongue goes up behind the upper teeth, as for an L or a T
+    tongue: [0, -62.4, 20]
+  tongue-out:
+    unit: 19
+    says: the tip of the tongue comes out between the teeth, as for a TH
+    tongue: [0, -70.4, 33]
+  nostrils-wide:
+    unit: 38
+    says: the nostrils widen
+    moves: {wing: [1.5, 0.4, 0], wing-high: [1, 0.4, 0], wing-low: [1.5, 0.2, 0], wing-rim: [1.6, 0.5, 0], wing-foot: [1, 0, 0], crease: [0.8, 0.3, 0], crease-low: [0.7, 0, 0], nostril-front: [0.5, 0.2, 0]}
+  eyes-shut:
+    unit: 43 and 45
+    says: the eye closes, the upper lid going nearly all the way
+    lids: {shut: 1, lift: 0.4}
+    moves: {rim-top: [0, -0.6, 0], rim-top-out: [0, -0.5, 0]}
+
+# Where the skin of a cheek folds, finer than the places above can say. line is
+# where on the usual adult's left: across, up, and how strong it is there. It
+# folds by how far two places, by its beginning and by its end, are drawn
+# toward it: from so many millimetres on, and in full by so many. deep is how
+# far in it goes then, and wide half its width. The cheek beside it, so far off,
+# stands out by proud of its depth.
+folds:
+  cheek:
+    line: [[19.5, -35, 0.3], [22.5, -42, 0.7], [27, -49.5, 1], [32.2, -57, 1], [36, -65, 0.7], [38, -73, 0.25], [38.5, -81, 0]]
+    toward: [0.8, 0.6]
+    by: [upper-edge, corner]
+    from: 1.2
+    full: 7.5
+    deep: 1.9
+    wide: 2.3
+    proud: 0.55
+    beside: 7
+  outer:
+    line: [[42, -51, 0], [45.6, -59, 0.8], [47.2, -67, 0.8], [46.5, -76, 0]]
+    toward: [0.8, 0.6]
+    by: [corner, corner]
+    from: 5.5
+    full: 10
+    deep: 0.7
+    wide: 2.2
+    proud: 0.4
+    beside: 6
+
+# How much of the jaw's turn each place takes. A place not named takes none.
+jaw:
+  hinge: [0, -12, -64]
+  shares: {chin-front: 1, chin-low: 1, chin-side: 1, chin-low-side: 1, jaw-front: 1, under-lip: 1, under-lip-side: 0.96, lower-edge: 0.95, lower-edge-side: 0.9, lower-full: 0.95, lower-full-side: 0.88, lower-full-far: 0.62, line-low: 0.95, line-low-side: 0.84, corner: 0.42, corner-in: 0.42, upper-full-far: 0.22, upper-edge: 0.06, line-top-side: 0.05, gum-low: 1, gum-low-side: 1, gum-corner: 0.5, cheek-inside: 0.5, floor: 1, throat-low: 0.6, throat-side: 0.3, fold-low: 0.5, fold-mid: 0.2, cheek-low: 0.34, cheek-jaw: 0.72, masseter: 0.4, jowl: 0.86, jaw-mid: 1, jaw-corner: 0.9, ramus: 0.6, jaw-behind: 0.25, under-chin: 0.9, under-side: 0.85, under-jaw: 0.75, behind-jaw: 0.2, throat: 0.35, larynx: 0.1, hollow: 0.12, hollow-back: 0.15, ear-root-low: 0.06}
+
+# How deep the flesh is over the bone or the teeth, in millimetres: the
+# skin keeps this much of itself when it is gathered or drawn. After Stephan
+# and Simpson 2008's pooled adults, from memory and not checked. A place not
+# named is the inside of something, and has none.
+flesh: {crown: 4.5, hair-front: 4.5, forehead: 4.8, forehead-side: 4.8, temple-line: 5, glabella: 5.5, brow-head: 6, brow-in: 6, brow-peak: 6, brow-tail: 6, root: 6, root-side: 5, bridge: 3, bridge-side: 3.5, ridge: 3, nose-base: 11, groove: 11, groove-side: 11, bow: 11, peak: 11, upper-edge: 11, upper-full: 11, upper-full-side: 11, upper-full-far: 11, lower-full: 12, lower-full-side: 12, lower-full-far: 11, lower-edge: 11, lower-edge-side: 11, corner: 11, under-lip: 11, under-lip-side: 11, chin-front: 11, chin-side: 10, chin-low: 7, chin-low-side: 8, jaw-front: 8, jaw-mid: 9, jaw-corner: 10, rim-low: 6, rim-low-in: 6, rim-low-out: 7, rim-side: 5, cheek-in: 10, cheek-front: 13, cheekbone: 10, cheekbone-side: 8, arch: 7, apple: 18, hollow: 20, hollow-back: 18, fold: 14, fold-mid: 15, fold-low: 14, cheek-low: 20, cheek-jaw: 18, jowl: 14, masseter: 18, ramus: 18, temple: 9, temple-low: 10}

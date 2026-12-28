@@ -38,14 +38,14 @@ func sitesOf(t *testing.T, habit Habit, ground Ground, item Item, seed Seed,
 
 // TestLatticePitchesNeverOverlap
 //
-//	tests: habit
-//	behaviour: lattice pitches never overlap
+//	tests: toward
+//	behaviour: over 100 lattice pitches fit a 150 m ground with no two overlapping
 //	ft:id=manufacture.habit.lattice_pitches_never_overlap
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestLatticePitchesNeverOverlap(t *testing.T) {
 	item := anItem(t, "winnebago")
 	sites := sitesOf(t, lattice{}, theGround(150), item, 1, 0).Sites
@@ -69,14 +69,14 @@ func TestLatticePitchesNeverOverlap(t *testing.T) {
 
 // TestEveryLatticeSiteLiesInsideTheGround
 //
-//	tests: habit
-//	behaviour: every lattice site lies inside the ground
+//	tests: Ground.contains, holds
+//	behaviour: every lattice pitch lies wholly inside a circle, a wedge and a wedge past north
 //	ft:id=manufacture.habit.every_lattice_site_lies_inside_the_ground
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryLatticeSiteLiesInsideTheGround(t *testing.T) {
 	item := anItem(t, "winnebago")
 	for name, ground := range map[string]Ground{
@@ -100,14 +100,14 @@ func TestEveryLatticeSiteLiesInsideTheGround(t *testing.T) {
 
 // TestEveryLatticeItemFacesAlongItsLaneTheSameWay
 //
-//	tests: habit
-//	behaviour: every lattice item faces along its lane the same way
+//	tests: lattice.Sites, ItemOf
+//	behaviour: every lattice item faces the pitch's heading
 //	ft:id=manufacture.habit.every_lattice_item_faces_along_its_lane_the_same_way
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryLatticeItemFacesAlongItsLaneTheSameWay(t *testing.T) {
 	item := anItem(t, "winnebago")
 	for _, site := range sitesOf(t, lattice{}, theGround(150), item, 1, 0).Sites {
@@ -121,14 +121,14 @@ func TestEveryLatticeItemFacesAlongItsLaneTheSameWay(t *testing.T) {
 // hole of 12 m. Its count is an output, and is logged for the set's
 // comment; it can be no more than the ground over the pitch and its lane.
 //
-//	tests: habit
-//	behaviour: the park of the field set fits fewer than the ground over a pitch
+//	tests: lattice.Sites
+//	behaviour: a 564 m park fits at least 3000 pitches, no more than its area allows
 //	ft:id=manufacture.habit.the_park_of_the_field_set_fits_fewer_than_the_ground_over_a_pitch
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheParkOfTheFieldSetFitsFewerThanTheGroundOverAPitch(t *testing.T) {
 	item := anItem(t, "winnebago")
 	ground := Ground{Near: 12, Far: 564, To: fullDegrees}
@@ -143,14 +143,14 @@ func TestTheParkOfTheFieldSetFitsFewerThanTheGroundOverAPitch(t *testing.T) {
 
 // TestAWiderLaneFitsFewerPitches
 //
-//	tests: habit
-//	behaviour: a wider lane fits fewer pitches
+//	tests: lattice.Sites
+//	behaviour: doubling the lane fits fewer pitches on the same ground
 //	ft:id=manufacture.habit.a_wider_lane_fits_fewer_pitches
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAWiderLaneFitsFewerPitches(t *testing.T) {
 	item := anItem(t, "winnebago")
 	narrowGround := theGround(300)
@@ -165,14 +165,14 @@ func TestAWiderLaneFitsFewerPitches(t *testing.T) {
 
 // TestALatticeGivenACountTakesThatManyOfThosePitchesThatFit
 //
-//	tests: habit
-//	behaviour: a lattice given a count takes that many of those pitches that fit
+//	tests: lattice.Sites
+//	behaviour: a lattice gives the count asked from those that fit, and says when too few fit
 //	ft:id=manufacture.habit.a_lattice_given_a_count_takes_that_many_of_those_pitches_that_fit
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestALatticeGivenACountTakesThatManyOfThosePitchesThatFit(t *testing.T) {
 	item, ground := anItem(t, "winnebago"), theGround(150)
 	all := sitesOf(t, lattice{}, ground, item, 1, 0).Sites
@@ -195,14 +195,14 @@ func TestALatticeGivenACountTakesThatManyOfThosePitchesThatFit(t *testing.T) {
 
 // TestTheSameSeedMakesTheSameSites
 //
-//	tests: habit
-//	behaviour: the same seed makes the same sites
+//	tests: lattice.Sites, scatter.Sites
+//	behaviour: lattice and scatter repeat their sites for one seed and change them for another
 //	ft:id=manufacture.habit.the_same_seed_makes_the_same_sites
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSameSeedMakesTheSameSites(t *testing.T) {
 	item, ground := anItem(t, "winnebago"), theGround(150)
 	yurt := anItem(t, "yurt")
@@ -225,14 +225,14 @@ func TestTheSameSeedMakesTheSameSites(t *testing.T) {
 
 // TestAScatterFacesWithinTheSpreadOfThePreferredHeading
 //
-//	tests: habit
-//	behaviour: a scatter faces within the spread of the preferred heading
+//	tests: scatter.Sites
+//	behaviour: 500 yurts face within their spread of south
 //	ft:id=manufacture.habit.a_scatter_faces_within_the_spread_of_the_preferred_heading
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAScatterFacesWithinTheSpreadOfThePreferredHeading(t *testing.T) {
 	yurt := anItem(t, "yurt")
 	sites := sitesOf(t, scatter{}, theGround(500), yurt, 3, 500).Sites
@@ -253,14 +253,14 @@ func TestAScatterFacesWithinTheSpreadOfThePreferredHeading(t *testing.T) {
 
 // TestAScatterOfItemsWithNoPreferenceLeavesTheFacingAlone
 //
-//	tests: habit
-//	behaviour: a scatter of items with no preference leaves the facing alone
+//	tests: scatter.Sites
+//	behaviour: scattered items with no preferred facing are left unfaced
 //	ft:id=manufacture.habit.a_scatter_of_items_with_no_preference_leaves_the_facing_alone
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAScatterOfItemsWithNoPreferenceLeavesTheFacingAlone(t *testing.T) {
 	item := anItem(t, "winnebago")
 	for _, site := range sitesOf(t, scatter{}, theGround(500), item, 3, 50).Sites {
@@ -272,14 +272,14 @@ func TestAScatterOfItemsWithNoPreferenceLeavesTheFacingAlone(t *testing.T) {
 
 // TestAScatterLiesInsideTheGround
 //
-//	tests: habit
-//	behaviour: a scatter lies inside the ground
+//	tests: Ground.contains
+//	behaviour: every scattered yurt's site lies inside the wedge
 //	ft:id=manufacture.habit.a_scatter_lies_inside_the_ground
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAScatterLiesInsideTheGround(t *testing.T) {
 	ground := Ground{Near: 12, Far: 300, From: 300, To: 60}
 	item := anItem(t, "yurt")
@@ -292,14 +292,14 @@ func TestAScatterLiesInsideTheGround(t *testing.T) {
 
 // TestAWedgeRunsRoundPastNorth
 //
-//	tests: habit
-//	behaviour: a wedge runs round past north
+//	tests: Ground.contains
+//	behaviour: a wedge from 350 to 10 degrees holds points near north, not east, south or too far
 //	ft:id=manufacture.habit.a_wedge_runs_round_past_north
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAWedgeRunsRoundPastNorth(t *testing.T) {
 	ground := Ground{Far: 100, From: 350, To: 10}
 	for place, want := range map[[2]float64]bool{
@@ -314,14 +314,14 @@ func TestAWedgeRunsRoundPastNorth(t *testing.T) {
 
 // TestTheDataGivesTheWinnebagoAPitchAndTheYurtAFacing
 //
-//	tests: habit
-//	behaviour: the data gives the winnebago a pitch and the yurt a facing
+//	tests: WinnebagoFacts
+//	behaviour: the data parks a Winnebago on an 8 by 15 plot with a 6 lane, and only turns the yurt
 //	ft:id=manufacture.habit.the_data_gives_the_winnebago_a_pitch_and_the_yurt_a_facing
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheDataGivesTheWinnebagoAPitchAndTheYurtAFacing(t *testing.T) {
 	winnebago, yurt := anItem(t, "winnebago"), anItem(t, "yurt")
 	if !winnebago.Pitched || winnebago.Faced || winnebago.Pitch.Width != 8 ||
@@ -347,14 +347,14 @@ func TestTheDataGivesTheWinnebagoAPitchAndTheYurtAFacing(t *testing.T) {
 
 // TestALatticeOfAnItemWithNoPitchIsRefused
 //
-//	tests: habit
-//	behaviour: a lattice of an item with no pitch is refused
+//	tests: lattice.Sites
+//	behaviour: a lattice of yurts, or of pitches with no depth, is refused
 //	ft:id=manufacture.habit.a_lattice_of_an_item_with_no_pitch_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestALatticeOfAnItemWithNoPitchIsRefused(t *testing.T) {
 	_, err := lattice{}.Sites(theGround(100), anItem(t, "yurt"), 1, 0)
 	if err == nil || !strings.Contains(err.Error(), "yurt") {
@@ -369,14 +369,14 @@ func TestALatticeOfAnItemWithNoPitchIsRefused(t *testing.T) {
 
 // TestAScatterWithNoCountIsRefused
 //
-//	tests: habit
-//	behaviour: a scatter with no count is refused
+//	tests: scatter.Sites
+//	behaviour: scatter given a count of 0 returns an error
 //	ft:id=manufacture.habit.a_scatter_with_no_count_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAScatterWithNoCountIsRefused(t *testing.T) {
 	_, err := scatter{}.Sites(theGround(100), anItem(t, "yurt"), 1, 0)
 	if err == nil {
@@ -386,14 +386,14 @@ func TestAScatterWithNoCountIsRefused(t *testing.T) {
 
 // TestAHabitNoOneKnowsIsRefused
 //
-//	tests: habit
-//	behaviour: a habit no one knows is refused
+//	tests: HabitNamed, HabitNames
+//	behaviour: sprawl is not a habit, and every listed habit name is
 //	ft:id=manufacture.habit.a_habit_no_one_knows_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAHabitNoOneKnowsIsRefused(t *testing.T) {
 	if _, err := HabitNamed("sprawl"); err == nil {
 		t.Error("a habit nobody named was found")
@@ -407,14 +407,14 @@ func TestAHabitNoOneKnowsIsRefused(t *testing.T) {
 
 // TestAPartOfAPitchIsRefused
 //
-//	tests: habit
-//	behaviour: a part of a pitch is refused
+//	tests: readChoices, ItemOf
+//	behaviour: an item given a pitch width and nothing else is refused
 //	ft:id=manufacture.habit.a_part_of_a_pitch_is_refused
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAPartOfAPitchIsRefused(t *testing.T) {
 	const part = "numbers:\n- name: ledge-pitch-width\n  value: 8\n" +
 		"  says: a pitch\n  kind: picked\n  by: test\n"

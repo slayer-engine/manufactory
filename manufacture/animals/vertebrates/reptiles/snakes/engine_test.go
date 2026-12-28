@@ -34,14 +34,14 @@ func holds(box maths.Box, point maths.Vec) bool {
 // Each checked species makes one closed, positively wound static body and
 // separate eyes. Its analytic planning box includes every visible part.
 //
-//	tests: engine
-//	behaviour: every snake profile makes a closed static body within its extent
+//	tests: Build, Extent, Read, Book.Profile
+//	behaviour: nine snakes each get a closed painted body and two eyes, all inside the planned extent
 //	ft:id=manufacture.engine.every_snake_profile_makes_a_closed_static_body_within_its_extent
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestEverySnakeProfileMakesAClosedStaticBodyWithinItsExtent(t *testing.T) {
 	file, raw := Embedded()
 	book, err := Read(file, raw)
@@ -111,14 +111,14 @@ func TestEverySnakeProfileMakesAClosedStaticBodyWithinItsExtent(t *testing.T) {
 
 // The two heavy snakes and the viper must not collapse to one default body.
 //
-//	tests: engine
-//	behaviour: species dimensions and patterns are selected from the profile
+//	tests: Build
+//	behaviour: titanoboa outlengths boa and Gaboon viper, and boa and viper are painted differently
 //	ft:id=manufacture.engine.species_dimensions_and_patterns_are_selected_from_the_profile
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSpeciesDimensionsAndPatternsAreSelectedFromTheProfile(t *testing.T) {
 	boa := testProfile(t, "boa-constrictor-occidentalis")
 	titan := testProfile(t, "titanoboa-cerrejonensis")
@@ -144,14 +144,14 @@ func TestSpeciesDimensionsAndPatternsAreSelectedFromTheProfile(t *testing.T) {
 
 // TestSnakePaintRetainsItsOwnProfileSnapshot
 //
-//	tests: engine
-//	behaviour: snake paint retains its own profile snapshot
+//	tests: Build
+//	behaviour: a built snake's paint stays the same when its profile is changed afterwards
 //	ft:id=manufacture.engine.snake_paint_retains_its_own_profile_snapshot
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSnakePaintRetainsItsOwnProfileSnapshot(t *testing.T) {
 	p := testProfile(t, "boa-constrictor-occidentalis")
 	made, err := Build(p)
@@ -170,14 +170,14 @@ func TestSnakePaintRetainsItsOwnProfileSnapshot(t *testing.T) {
 
 // TestSnakeBuildAndExtentRefuseMutatedProfiles
 //
-//	tests: engine
-//	behaviour: snake build and extent refuse mutated profiles
+//	tests: Extent, Build
+//	behaviour: a snake of NaN length is refused by both Extent and Build
 //	ft:id=manufacture.engine.snake_build_and_extent_refuse_mutated_profiles
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSnakeBuildAndExtentRefuseMutatedProfiles(t *testing.T) {
 	p := testProfile(t, "bitis-gabonica")
 	p.Length = math.NaN()
@@ -192,14 +192,14 @@ func TestSnakeBuildAndExtentRefuseMutatedProfiles(t *testing.T) {
 // Gaboon eye triangles and the illustrative python labial series are
 // distinct markings. Gaboon vipers are viperines and have no loreal pits.
 //
-//	tests: engine
-//	behaviour: gaboon triangles and python labial series are paired
+//	tests: section, facialTriangles, snakePaint.At
+//	behaviour: both sides have the viper's two separate face triangles and python's five lip marks
 //	ft:id=manufacture.engine.gaboon_triangles_and_python_labial_series_are_paired
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestGaboonTrianglesAndPythonLabialSeriesArePaired(t *testing.T) {
 	viper := testProfile(t, "bitis-gabonica")
 	python := testProfile(t, "python-bivittatus")

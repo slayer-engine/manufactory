@@ -14,14 +14,14 @@ import (
 
 // TestSpitzerHasThePublishedSolarCellInventory
 //
-//	tests: spitzer_panel
-//	behaviour: spitzer has the published solar cell inventory
+//	tests: manufacture.KindNamed, manufacture.MakeWithComplexity, good.PartCount
+//	behaviour: Spitzer has 784 solar cells with GaAs optics and at least 600 parts at every detail
 //	ft:id=manufacture.spitzer_panel.spitzer_has_the_published_solar_cell_inventory
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSpitzerHasThePublishedSolarCellInventory(t *testing.T) {
 	row, err := manufacture.KindNamed("spitzer")
 	if err != nil {
@@ -61,14 +61,14 @@ func TestSpitzerHasThePublishedSolarCellInventory(t *testing.T) {
 
 // anti-test of TestSpitzerHasThePublishedSolarCellInventory
 //
-//	tests: spitzer_panel
-//	behaviour: spitzer alias has the same inventory
+//	tests: KindNamed, Make, good.PartCount
+//	behaviour: spitzer and space-observatory have the same part count, at least 600
 //	ft:id=manufacture.spitzer_panel.spitzer_alias_has_the_same_inventory
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSpitzerAliasHasTheSameInventory(t *testing.T) {
 	var counts []int
 	for _, name := range []string{"spitzer", "space-observatory"} {

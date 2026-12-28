@@ -1,0 +1,5 @@
+# An augmented engine's liner stands off its augmentor case by no more
+# than the case's own wall.
+version: gadget-library/v1
+seats:
+  - {ring: tail-section/exhaust-liner, in: tail-section/augmentor-case}

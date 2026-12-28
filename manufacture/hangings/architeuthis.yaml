@@ -1,0 +1,75 @@
+version: 1
+# Every picture aboard, a row to each. To move one, change its row.
+#
+#   at     how far along the wall its middle is, and how high, in metres. Along
+#          is x on a fore or aft wall, and z on a port or starboard one.
+#   wide   its width in metres. Its height follows from the canvas.
+#   frame  gilt, brass, ebony, walnut or iron
+#   light  hood, which only glows; lamp, which lights the paint and counts as one
+#          of the 64 points of light a scene may have; or none
+#   glow   how brightly the paint shines by itself; .30 when it is left out
+#
+# manner says how it was painted. It changes nothing here: another manner is
+# another canvas.
+walls:
+  saloon: {fore: {z: -3.200, faces: 1}, aft: {z: 3.190, faces: -1}}
+  passage: {port: {x: -0.725, faces: 1}, starboard: {x: 0.725, faces: -1}}
+  library: {fore: {z: -3.335, faces: 1}}
+  cabin: {aft: {z: 2.040, faces: -1}, inboard: {x: 2.100, faces: -1}}
+  sick-bay: {aft: {z: 2.040, faces: -1}, inboard: {x: -2.100, faces: 1}}
+  workshop: {aft: {z: 2.305, faces: -1}, inboard: {x: 2.100, faces: -1}}
+  wireless-room: {aft: {z: 2.305, faces: -1}, inboard: {x: -2.100, faces: 1}}
+  upper-passage: {lobby: {x: -1.135, faces: 1}, port: {x: -0.570, faces: 1}, starboard: {x: 0.570, faces: -1}}
+  dive-room: {aft: {z: 4.415, faces: -1}, inboard: {x: 2.090, faces: -1}}
+  bath: {aft: {z: 2.375, faces: -1}, inboard: {x: -2.100, faces: 1}}
+  captains-cabin: {aft: {z: 3.420, faces: -1}, inboard: {x: 2.110, faces: -1}}
+  chart-room: {port: {x: -2.178, faces: 1}, starboard: {x: 2.182, faces: -1}, fore: {z: -2.662, faces: 1}}
+  hold-wine: {aft: {z: -1.250, faces: 1}}
+  hold-rye: {fore: {z: 1.365, faces: -1}}
+  hold-stores: {aft: {z: -1.765, faces: 1}}
+  hold-water: {aft: {z: 3.430, faces: -1}}
+  reactor: {aft: {z: 4.200, faces: -1}}
+pictures:
+  # the saloon: the big one where you stop, and three round the table
+  - {picture: harbour-from-the-hill, manner: cezanne, room: saloon, wall: fore, at: [-2.40, 1.50], wide: 1.45, frame: gilt, light: lamp}
+  - {picture: sun-boats, manner: monet, room: saloon, wall: fore, at: [-4.05, 1.50], wide: 0.72, frame: gilt, light: hood}
+  - {picture: regatta-in-the-sun, manner: monet, room: saloon, wall: fore, at: [-1.08, 1.50], wide: 0.66, frame: gilt, light: lamp}
+  - {picture: bowl-of-fruit, manner: cezanne, room: saloon, wall: aft, at: [-0.88, 1.50], wide: 0.62, frame: walnut, light: hood}
+  # the passage: five small ones, all water, one to a bay
+  - {picture: washington-dawn, manner: monet, room: passage, wall: starboard, at: [-0.87, 1.50], wide: 0.46, frame: brass, light: hood}
+  - {picture: trees-on-the-canal, manner: monet, room: passage, wall: starboard, at: [1.50, 1.50], wide: 0.50, frame: brass, light: hood}
+  - {picture: seaplane, manner: print, room: passage, wall: starboard, at: [2.73, 1.50], wide: 0.52, frame: brass, light: hood}
+  - {picture: sea-stack, manner: cezanne, room: passage, wall: port, at: [-2.20, 1.50], wide: 0.46, frame: brass, light: hood}
+  - {picture: cliffs, manner: cezanne, room: passage, wall: port, at: [-1.05, 1.50], wide: 0.50, frame: brass, light: hood}
+  # the library is books: one old bird, high up, over the gramophone
+  - {picture: shoebill, manner: dutch, room: library, wall: fore, at: [-2.36, 2.135], wide: 0.34, frame: ebony, light: hood}
+  # the upper passage: the big one as you come out of the books, then snow, then two
+  # who look back at you, and two worlds by the door to the engine
+  - {picture: last-light, manner: cezanne, room: upper-passage, wall: lobby, at: [-6.42, 1.50], wide: 1.00, frame: gilt, light: lamp}
+  - {picture: bower-in-snow, manner: monet, room: upper-passage, wall: port, at: [-4.60, 1.50], wide: 0.56, frame: gilt, light: hood}
+  - {picture: the-greeting, manner: print, room: upper-passage, wall: port, at: [-2.95, 1.50], wide: 0.50, frame: walnut, light: hood}
+  - {picture: harbour-seal, manner: dutch, room: upper-passage, wall: port, at: [2.30, 1.50], wide: 0.40, frame: ebony, light: hood}
+  - {picture: two-worlds, manner: nocturne, room: upper-passage, wall: port, at: [4.40, 1.50], wide: 0.54, frame: brass, light: hood}
+  - {picture: willow, manner: print, room: cabin, wall: inboard, at: [-0.18, 1.52], wide: 0.52, frame: walnut, light: hood}
+  - {picture: cherry-umbel, manner: print, room: cabin, wall: aft, at: [0.70, 1.50], wide: 0.30, frame: walnut, light: hood}
+  - {picture: headland, manner: monet, room: sick-bay, wall: aft, at: [-0.70, 1.50], wide: 0.66, frame: walnut, light: hood}
+  - {picture: lemon, manner: dutch, room: sick-bay, wall: inboard, at: [0.00, 1.52], wide: 0.30, frame: ebony, light: hood}
+  - {picture: moons-road, manner: nocturne, room: workshop, wall: aft, at: [0.65, 1.52], wide: 0.85, frame: iron, light: lamp}
+  - {picture: the-weather-gauge, manner: dutch, room: workshop, wall: inboard, at: [0.55, 1.50], wide: 0.40, frame: iron, light: hood}
+  - {picture: zappy, manner: print, room: wireless-room, wall: aft, at: [-0.75, 1.50], wide: 0.75, frame: iron, light: hood}
+  - {picture: reef-arch, manner: monet, room: dive-room, wall: aft, at: [-1.18, 1.42], wide: 0.80, frame: brass, light: lamp}
+  # over the tub, somebody looking in; and behind the door, somebody else
+  - {picture: spy-hop, manner: ink, room: bath, wall: inboard, at: [0.05, 1.66], wide: 0.44, frame: brass, light: hood}
+  - {picture: walrus, manner: dutch, room: bath, wall: aft, at: [-1.65, 1.62], wide: 0.52, frame: gilt, light: none}
+  - {picture: steamer, manner: ink, room: captains-cabin, wall: aft, at: [0.00, 1.50], wide: 0.72, frame: ebony, light: hood}
+  - {picture: the-captains-pipe, manner: dutch, room: captains-cabin, wall: inboard, at: [-1.60, 1.50], wide: 0.34, frame: ebony, light: hood}
+  # the chart room: night over the settee, and two to starboard and forward
+  - {picture: night-bay, manner: nocturne, room: chart-room, wall: port, at: [0.10, 1.54], wide: 1.10, frame: ebony, light: lamp}
+  - {picture: red-spinnaker, manner: fauve, room: chart-room, wall: starboard, at: [0.03, 1.50], wide: 0.58, frame: walnut, light: hood}
+  - {picture: the-wakes, manner: fauve, room: chart-room, wall: fore, at: [-1.67, 1.50], wide: 0.50, frame: brass, light: hood}
+  # the hold, and the engine spaces: odd ones, in what frames there were
+  - {picture: autumn-bower, manner: fauve, room: hold-wine, wall: aft, at: [0.00, 1.60], wide: 0.56, frame: walnut, light: hood}
+  - {picture: copper-still, manner: dutch, room: hold-rye, wall: fore, at: [-1.80, 1.86], wide: 0.42, frame: walnut, light: none}
+  - {picture: noodles, manner: print, room: hold-stores, wall: aft, at: [-1.06, 1.52], wide: 0.28, frame: iron, light: none}
+  - {picture: lava-drop, manner: dutch, room: hold-water, wall: aft, at: [-2.75, 1.55], wide: 0.42, frame: iron, light: none, glow: 0.60}
+  - {picture: gargoyle, manner: ink, room: reactor, wall: aft, at: [1.80, 1.55], wide: 0.44, frame: iron, light: hood}

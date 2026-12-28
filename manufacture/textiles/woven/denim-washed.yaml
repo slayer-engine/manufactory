@@ -1,0 +1,20 @@
+says: pale blue denim, a three by one twill, washed until it is soft and nearly white where it rubs
+source: >-
+  Bend begins from denim-400's measured warp, 6.3e-5 N m, and is taken down by a third for the
+  washing; that share, and the rest, are picked.
+weight: 0.370
+thickness: 0.0009
+give: [0.014, 0.030]
+pull: [820, 540]
+shear: 95
+bend: [4.2e-5, 2.8e-5]
+face:
+  weave: twill
+  colour: [0.225, 0.330, 0.470]
+  back: [0.66, 0.69, 0.71]
+  pitch: 0.0010
+  depth: 0.42
+  slub: 0.7
+  worn: 0.8
+  sheen: 0
+  satin: 0.9

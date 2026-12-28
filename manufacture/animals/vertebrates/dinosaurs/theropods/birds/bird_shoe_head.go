@@ -86,7 +86,16 @@ const (
 // feathered is whether the bird's head and whole neck are feathered, and not
 // naked past a ruff.
 func (body *birdBody) feathered() bool {
-	return body.species.Bill == birdShoe
+	return body.species.Bill == birdShoe || body.species.parrot()
+}
+
+// neckEnds is a feathered neck's half thickness at the chest, of the trunk's
+// half width, and at the skull, in head lengths.
+func (body *birdBody) neckEnds() (chest, skull float64) {
+	if body.species.parrot() {
+		return birdParrotFull, birdParrotNeck
+	}
+	return birdNeckFull, birdShoeNeck
 }
 
 // ruffAt is where up the neck the feathers end, as a share.
@@ -374,7 +383,7 @@ func (body *birdBody) shoeHead(frame skeleton.Frame, seed uint64,
 		points, faces := birdShoeHorn(half.table, half.keel)
 		if err := add(points, points, faces, &thing.Material{
 			Name: half.name, Colour: body.colour("bill"), Gloss: .35,
-			Bumps: 2e-7, Texture: horn}); err != nil {
+			Texture: horn}); err != nil {
 			return nil, nil, err
 		}
 	}

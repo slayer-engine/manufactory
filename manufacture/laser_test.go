@@ -20,14 +20,14 @@ func testLaser() Laser {
 
 // TestALasersBoxReachesTheFarEndAndAThousandthOfItsProfileOut
 //
-//	tests: laser
-//	behaviour: a lasers box reaches the far end and a thousandth of its profile out
+//	tests: Laser.Extent
+//	behaviour: the box runs out to where a spreading 1 km beam falls to a thousandth
 //	ft:id=manufacture.laser.a_lasers_box_reaches_the_far_end_and_a_thousandth_of_its_profile_out
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-21
 func TestALasersBoxReachesTheFarEndAndAThousandthOfItsProfileOut(t *testing.T) {
 	box, err := testLaser().Extent()
 	if err != nil {
@@ -43,14 +43,14 @@ func TestALasersBoxReachesTheFarEndAndAThousandthOfItsProfileOut(t *testing.T) {
 
 // TestALaserWithNoReachOrNoWaistHasNoBox
 //
-//	tests: laser
-//	behaviour: a laser with no reach or no waist has no box
+//	tests: Laser.Extent
+//	behaviour: a laser of no reach or no radius has no extent
 //	ft:id=manufacture.laser.a_laser_with_no_reach_or_no_waist_has_no_box
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-21
 func TestALaserWithNoReachOrNoWaistHasNoBox(t *testing.T) {
 	none := testLaser()
 	none.Reach = measure.Metres(0)
@@ -66,14 +66,14 @@ func TestALaserWithNoReachOrNoWaistHasNoBox(t *testing.T) {
 
 // TestALaserAheadOfAnEyeIsSeenAndOneBehindIsNot
 //
-//	tests: laser
-//	behaviour: a laser ahead of an eye is seen and one behind is not
+//	tests: Laser.seen
+//	behaviour: a laser 50 ahead is visible and one 5000 behind is not
 //	ft:id=manufacture.laser.a_laser_ahead_of_an_eye_is_seen_and_one_behind_is_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-21
 func TestALaserAheadOfAnEyeIsSeenAndOneBehindIsNot(t *testing.T) {
 	ahead := maths.Subspace{Origin: maths.V(0, 0, -50),
 		Orientation: maths.Identity, Scale: 1}

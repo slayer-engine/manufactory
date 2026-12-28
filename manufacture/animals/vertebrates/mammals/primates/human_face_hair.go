@@ -18,6 +18,36 @@ type Eyebrows struct {
 	Density, Length, Radius float64
 	Left, Right             BrowShape
 	Material                *thing.Material
+	// Wiry is how many long white hairs stand out of the brows, from none to
+	// one, and White what they are made of.
+	Wiry  float64
+	White *thing.Material
+}
+
+// wiry is the layer of long white hairs, over a layer of the brows' own.
+func (spec Eyebrows) wiry(own hair.Layer) (hair.Layer, error) {
+	const share, longer = .10, 1.75 // of the roots, and of the length
+	if spec.White == nil || !between(spec.Wiry, 0, 1) {
+		return hair.Layer{}, fmt.Errorf(
+			"adult human: wiry eyebrows require a material and a share in [0, 1]")
+	}
+	plain := own.Profile
+	own.Seed, own.Material = noise.Mix(spec.Seed+7), spec.White
+	own.Segments, own.Density = 9, share*spec.Wiry*own.Density
+	own.Profile = func(site hair.Site) hair.Strand {
+		strand := plain(site)
+		if strand.Coverage == 0 {
+			return strand
+		}
+		wild := hairRootDraw(spec.Seed+8, site)
+		strand.Length *= mix(.8, longer, wild)
+		strand.Radius *= 1.25
+		strand.RootLift, strand.TipLift = .30+.35*wild, .10+.45*wild
+		strand.Sweep *= 1 + 2.5*wild
+		strand.Wave = .7 * (hairRootDraw(spec.Seed+9, site) - .5)
+		return strand
+	}
+	return own, nil
 }
 
 // BrowShape sets the rise of the whole brow and the height of its arch in
@@ -116,9 +146,10 @@ type Eyelashes struct {
 
 // LashLine sets candidate roots per square metre of lid margin and
 // rendered shaft dimensions in metres. Zero selects the row's reference
-// density, length and radius. Curl adds bend from zero to one.
+// density, length and radius. Curl adds bend from zero to one. Laid is how far
+// the lashes lean from the lid's edge toward the brow or the cheek, in radians.
 type LashLine struct {
-	Density, Length, Radius, Curl float64
+	Density, Length, Radius, Curl, Laid float64
 }
 
 // layers builds the upper and lower eyelash layers using the staged lid margins.
@@ -156,7 +187,7 @@ func (line LashLine) layer(material *thing.Material, seed uint64, upper bool, ma
 	}
 	if material == nil || !between(line.Density, 1, 15_000_000) ||
 		!between(line.Length, .0017, .016) || !between(line.Radius, .000015, .0001) ||
-		!between(line.Curl, 0, 1) {
+		!between(line.Curl, 0, 1) || !between(line.Laid, 0, .6) {
 		return hair.Layer{}, fmt.Errorf("adult human: eyelash hair requires a material and controls in the supported range")
 	}
 	return hair.Layer{
@@ -206,7 +237,7 @@ func (line LashLine) strand(site hair.Site, seed uint64, upper bool, margins [2]
 	fineness := hairRootDraw(seed+3, site)
 	bend := hairRootDraw(seed+4, site)
 	turn := mix(-.17, .33, maths.Smooth(-.81, .90, across)) + .36*(direction-.5)
-	root := mix(1.02, 1.42, direction)
+	root := mix(1.02, 1.42, direction) - line.Laid
 	return hair.Strand{
 		Coverage: span,
 		Flow:     site.ChartFlow(side.at(turn, vertical, 0)),

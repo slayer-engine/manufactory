@@ -18,14 +18,14 @@ func opticalSpec() Optical {
 
 // TestObservatoryMakesValidMeshesAtEveryComplexity
 //
-//	tests: observatory
-//	behaviour: observatory makes valid meshes at every complexity
+//	tests: Observatory, MakeWithComplexity, good.Things, good.Bounds
+//	behaviour: an observatory meshes in three materials, 16.56 high, at every detail
 //	ft:id=manufacture.observatory.observatory_makes_valid_meshes_at_every_complexity
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestObservatoryMakesValidMeshesAtEveryComplexity(t *testing.T) {
 	row, err := Observatory(opticalSpec())
 	if err != nil {
@@ -51,14 +51,14 @@ func TestObservatoryMakesValidMeshesAtEveryComplexity(t *testing.T) {
 
 // TestDomeHasAnOpenSlitAndAClosedShell
 //
-//	tests: observatory
-//	behaviour: dome has an open slit and a closed shell
+//	tests: domeShell.skin, surface.meshed
+//	behaviour: a ray passes through the dome's slit and hits beside it, though the shell mesh is closed
 //	ft:id=manufacture.observatory.dome_has_an_open_slit_and_a_closed_shell
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestDomeHasAnOpenSlitAndAClosedShell(t *testing.T) {
 	shape := domeShell{radius: 12, thick: 0.3, opening: 35 * maths.Degree}
 	skin := shape.skin(cut{around: 40})
@@ -92,14 +92,14 @@ func TestDomeHasAnOpenSlitAndAClosedShell(t *testing.T) {
 
 // TestObservatoryRejectsAnInstrumentLargerThanItsEnclosure
 //
-//	tests: observatory
-//	behaviour: observatory rejects an instrument larger than its enclosure
+//	tests: Observatory
+//	behaviour: an observatory with a 24 m aperture in its enclosure is refused
 //	ft:id=manufacture.observatory.observatory_rejects_an_instrument_larger_than_its_enclosure
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestObservatoryRejectsAnInstrumentLargerThanItsEnclosure(t *testing.T) {
 	spec := opticalSpec()
 	spec.Aperture = measure.Metres(24)

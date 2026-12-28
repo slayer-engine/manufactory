@@ -5,11 +5,11 @@ ball, attitude, flap, split-flap, pose at a time
 
 **What it is.** The joints a gauge moves by. `Turn`, `Slide`, `Roll`,
 `Ball` and `Flap` each give a part's pose at a time from a signal, as
-the joints of `gadgets/assembly` give one from a clock.
+the joints of `scrith/scene/assembly` give one from a clock.
 
 **Where it sits.** Meant for `manufacture`'s gadget pipeline. It leans
 on `cluster/signal`, `cluster/scale` and scrith's `maths`. Not to be
-confused with `gadgets/assembly`, whose joints turn for ever at a rate.
+confused with `scrith/scene/assembly`, whose joints turn for ever at a rate.
 
 **Start reading at.** `joint.go`, the only source file.
 

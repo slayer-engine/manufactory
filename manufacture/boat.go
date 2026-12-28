@@ -24,12 +24,11 @@ import (
 // of its length at z nought. A scene sits a boat on the water by putting
 // its origin at the sea's height: there is no draught to take off.
 //
-// Each design is two kinds, by the state it is in. The kind named for
-// the design is under way and shows a red light on its port side, a
-// green one to starboard, a white one at its stern, and, a power vessel,
-// a white one at its masthead. The kind with "-at-anchor" after its name
-// is at anchor and shows one white light all round. Both carry the
-// working lights of their design, a lantern, floodlights or a cabin's.
+// Each design is one kind, in two poses. Under way, the default, it
+// shows a red light on its port side, a green one to starboard, a white
+// one at its stern, and, a power vessel, a white one at its masthead. In
+// the pose "at-anchor" it shows one white light all round. Both carry
+// the working lights of their design: a lantern, floods or a cabin's.
 //
 // The hull is three lofted solids: the underbody below the waterline,
 // the topsides above it and a thin deck. The rest is boxes and rods,
@@ -38,12 +37,13 @@ import (
 //go:embed boats.yaml
 var boatRaw []byte
 
-// The designs, and what a state is called.
+// The designs, and what a pose is called.
 const (
 	boatSampan   = "sampan"
 	boatFishing  = "fishing-boat"
 	boatFerry    = "ferry"
-	boatAtAnchor = "-at-anchor"
+	boatUnderWay = "under-way"
+	boatAtAnchor = "at-anchor"
 )
 
 // Where a figure came from.
@@ -307,9 +307,8 @@ type boatRow struct {
 	anchored bool
 }
 
-// boatRows supplies each boat by name, a design under way and at
-// anchor. A file that cannot be read stops the build, as the other
-// embedded data files do.
+// boatRows supplies each boat by name, under way. A file that cannot be
+// read stops the build, as the other embedded data files do.
 func boatRows() map[string]maker {
 	if boatError != nil {
 		panic(boatError)
@@ -317,7 +316,6 @@ func boatRows() map[string]maker {
 	rows := map[string]maker{}
 	for _, name := range boatDesigns {
 		rows[name] = boatRow{design: name}
-		rows[name+boatAtAnchor] = boatRow{design: name, anchored: true}
 	}
 	return rows
 }
@@ -363,12 +361,19 @@ var boatRods = [...]int{6, 8, 10, 14}
 // A boat's waterline is its origin, so it has no waterline to take off
 // and no wet look to put where it is wet.
 func Buoyant(name string) (Afloat, bool) {
-	for _, design := range boatDesigns {
-		if name == design || name == design+boatAtAnchor {
-			return Afloat{Hull: "hull paint"}, boatError == nil
-		}
+	if slices.Contains(boatDesigns, name) {
+		return Afloat{Hull: "hull paint"}, boatError == nil
 	}
 	return Floating(name)
+}
+
+// BuoyantKind is Buoyant for a kind in hand, whose variant may wear a
+// finish of its own: a painted Alfa is wet as its paint is.
+func BuoyantKind(row Kind) (Afloat, bool) {
+	if boat, is := row.how.(alfaBoat); is {
+		return alfaAfloat(boat.finish)
+	}
+	return Buoyant(row.name)
 }
 
 // BoatDraught is the most water, in metres, that a boat of a kind draws
@@ -376,19 +381,26 @@ func Buoyant(name string) (Afloat, bool) {
 // draught, and whether the kind is a boat. A boat stood in less water than
 // that may have a seed whose keel is under the bed.
 func BoatDraught(name string) (float64, bool) {
-	for _, design := range boatDesigns {
-		if name == design || name == design+boatAtAnchor {
-			return boatRead.Kinds[design].Ranges["draught"].Most,
-				boatError == nil
-		}
+	if slices.Contains(boatDesigns, name) {
+		return boatRead.Kinds[name].Ranges["draught"].Most, boatError == nil
 	}
 	return 0, false
+}
+
+// BoatLength is the least and most length, in metres, a boat of a kind
+// is made at, as its design gives it, and whether the kind is a boat.
+func BoatLength(name string) (least, most float64, boat bool) {
+	if !slices.Contains(boatDesigns, name) || boatError != nil {
+		return 0, 0, false
+	}
+	row := boatRead.Kinds[name].Ranges["length"]
+	return row.Least, row.Most, true
 }
 
 // material is the look the file gives a name, as slayer's material.
 func (sizes boatSizes) material(name string) *thing.Material {
 	look := sizes.Looks[name]
-	made := &thing.Material{Name: name, Gloss: look.Gloss,
+	made := &thing.Material{Name: name, Gloss: look.Gloss, Satin: .33,
 		Colour: maths.RGB(look.Colour[0], look.Colour[1], look.Colour[2])}
 	if len(look.Glow) == alfaChannels {
 		made.Glow = maths.RGB(look.Glow[0], look.Glow[1], look.Glow[2])

@@ -55,14 +55,14 @@ func boundsOf(drawn []Rendered) (low, high maths.Vec) {
 
 // TestTheDemoLevelHasMorePartsThanTheQuickLevelAndTheNamedOnes
 //
-//	tests: towerdetail
-//	behaviour: the demo level has more parts than the quick level and the named ones
+//	tests: NewTower, Tower.Design
+//	behaviour: for each skin demo adds parts to quick, including the named ones, with no named part doubled
 //	ft:id=manufacture.towerdetail.the_demo_level_has_more_parts_than_the_quick_level_and_the_named_ones
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheDemoLevelHasMorePartsThanTheQuickLevelAndTheNamedOnes(
 	t *testing.T) {
 	for skin, wanted := range detailSkins {
@@ -90,14 +90,14 @@ func TestTheDemoLevelHasMorePartsThanTheQuickLevelAndTheNamedOnes(
 
 // TestEveryPartOfADemoTowerIsInsideTheTowersEnvelope
 //
-//	tests: towerdetail
-//	behaviour: every part of a demo tower is inside the towers envelope
+//	tests: NewTower, Tower.Design
+//	behaviour: a demo tower stays within the quick tower's bounds plus each skin's small allowance
 //	ft:id=manufacture.towerdetail.every_part_of_a_demo_tower_is_inside_the_towers_envelope
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryPartOfADemoTowerIsInsideTheTowersEnvelope(t *testing.T) {
 	for skin := range detailSkins {
 		pins := plainPins(skin)
@@ -128,14 +128,14 @@ const epsilonHeight = 0.1
 
 // TestTheSameSeedMakesTheSameDemoTowerAndAnotherSeedAnother
 //
-//	tests: towerdetail
-//	behaviour: the same seed makes the same demo tower and another seed another
+//	tests: NewTower, Tower.Design
+//	behaviour: for each skin seed 3 draws the same demo tower twice and seed 4 a different one
 //	ft:id=manufacture.towerdetail.the_same_seed_makes_the_same_demo_tower_and_another_seed_another
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSameSeedMakesTheSameDemoTowerAndAnotherSeedAnother(
 	t *testing.T) {
 	for skin := range detailSkins {
@@ -158,14 +158,14 @@ func TestTheSameSeedMakesTheSameDemoTowerAndAnotherSeedAnother(
 
 // TestAPointedArchIsConvexAndRisesToItsApexInTheFace
 //
-//	tests: towerdetail
-//	behaviour: a pointed arch is convex and rises to its apex in the face
+//	tests: archCorners, convex, prism.Mesh
+//	behaviour: a pointed arch of five pieces is 11 convex corners rising to its apex, and meshes as a prism
 //	ft:id=manufacture.towerdetail.a_pointed_arch_is_convex_and_rises_to_its_apex_in_the_face
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAPointedArchIsConvexAndRisesToItsApexInTheFace(t *testing.T) {
 	const width, pieces = 1.3, 5
 	corners := archCorners(width, pieces)

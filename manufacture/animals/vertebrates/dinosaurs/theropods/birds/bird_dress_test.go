@@ -43,8 +43,8 @@ func birdLight(light maths.Light) float64 { return light.Luminance() }
 // TestAContourFeatherIsRootedOnTheSkin is the test of the laying: every
 // feather's root is within a centimetre of the skin it grows from.
 //
-//	tests: bird_dress
-//	behaviour: a contour feather is rooted on the skin
+//	tests: birdBody.dressedSkin, birdDresser.bodyCoat
+//	behaviour: every contour feather is rooted within 1 cm of the skin
 //	ft:id=manufacture.bird_dress.a_contour_feather_is_rooted_on_the_skin
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -66,8 +66,8 @@ func TestAContourFeatherIsRootedOnTheSkin(t *testing.T) {
 // TestAContourFeatherDoesNotSinkIntoTheBody is an anti-test: no feather's
 // shaft dips under the skin it was laid on, where it would not be seen.
 //
-//	tests: bird_dress
-//	behaviour: a contour feather does not sink into the body
+//	tests: birdSheet.lay, birdHide.back, birdHide.at
+//	behaviour: a feather laid on the hide never dips under the skin along its shaft
 //	ft:id=manufacture.bird_dress.a_contour_feather_does_not_sink_into_the_body
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -95,8 +95,8 @@ func TestAContourFeatherDoesNotSinkIntoTheBody(t *testing.T) {
 // TestAWalkBackOverTheHideIsAsLongAsItWasAsked is the test of back: the
 // skin between a root and where a walk from it ends is the walk's length.
 //
-//	tests: bird_dress
-//	behaviour: a walk back over the hide is as long as it was asked
+//	tests: birdHide.back, birdHide.at
+//	behaviour: a walk of 4 cm back over the hide covers 4 cm to within 1 mm
 //	ft:id=manufacture.bird_dress.a_walk_back_over_the_hide_is_as_long_as_it_was_asked
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -126,8 +126,8 @@ func TestAWalkBackOverTheHideIsAsLongAsItWasAsked(t *testing.T) {
 // TestAWalkPastTheTailDoesNotComeRoundAgain is an anti-test: a walk longer
 // than the skin ends at the first ring and says how much of it was left.
 //
-//	tests: bird_dress
-//	behaviour: a walk past the tail does not come round again
+//	tests: birdHide.back
+//	behaviour: a walk past the tail stops at ring 0 and returns the distance left over
 //	ft:id=manufacture.bird_dress.a_walk_past_the_tail_does_not_come_round_again
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -147,8 +147,8 @@ func TestAWalkPastTheTailDoesNotComeRoundAgain(t *testing.T) {
 // TestABareBillsHookHangsOverTheLowerBill is the test of the bill: its upper
 // half's tip is lower than the lower half's, which is what a hook is.
 //
-//	tests: bird_dress
-//	behaviour: a bare bills hook hangs over the lower bill
+//	tests: birdHornSkin
+//	behaviour: the upper bill's hook hangs lower than the tip of the lower bill
 //	ft:id=manufacture.bird_dress.a_bare_bills_hook_hangs_over_the_lower_bill
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -176,8 +176,8 @@ func TestABareBillsHookHangsOverTheLowerBill(t *testing.T) {
 // TestALowerBillDoesNotReachPastTheHook is an anti-test: an underbite would
 // be another bird.
 //
-//	tests: bird_dress
-//	behaviour: a lower bill does not reach past the hook
+//	tests: birdHornSkin
+//	behaviour: the lower bill ends short of the upper bill's hook
 //	ft:id=manufacture.bird_dress.a_lower_bill_does_not_reach_past_the_hook
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -202,8 +202,8 @@ func TestALowerBillDoesNotReachPastTheHook(t *testing.T) {
 // TestAFlightFeathersUndersideIsSilver is the test of the two faces: the
 // underside of a primary is paler than its top, and its shaft than its vane.
 //
-//	tests: bird_dress
-//	behaviour: a flight feathers underside is silver
+//	tests: birdDresser.wingCoat, birdBody.gliding, birdVanePaint.At
+//	behaviour: a primary is over twice as light beneath as on top, and its shaft lighter than its vane
 //	ft:id=manufacture.bird_dress.a_flight_feathers_underside_is_silver
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -240,8 +240,8 @@ func TestAFlightFeathersUndersideIsSilver(t *testing.T) {
 // TestAPlaceOnNoFeatherIsNotPainted is an anti-test: a number no feather has
 // takes no other feather's colour.
 //
-//	tests: bird_dress
-//	behaviour: a place on no feather is not painted
+//	tests: birdVanePaint.At
+//	behaviour: painting a feather number that is not there gives no colour
 //	ft:id=manufacture.bird_dress.a_place_on_no_feather_is_not_painted
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -262,8 +262,8 @@ func TestAPlaceOnNoFeatherIsNotPainted(t *testing.T) {
 // nostril is darker than the brow, the pupil than the iris, the bill's root
 // than its middle, and the down than the naked neck.
 //
-//	tests: bird_dress
-//	behaviour: a bare head is painted by its parts
+//	tests: birdSkinPaint.At, birdEyePaint.At, birdHornPaint.At, birdNeckPaint.At
+//	behaviour: on a vulture the nostril, pupil, eye rim, bill root and neck down are darker than nearby
 //	ft:id=manufacture.bird_dress.a_bare_head_is_painted_by_its_parts
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -301,8 +301,8 @@ func TestABareHeadIsPaintedByItsParts(t *testing.T) {
 // TestAWartDoesNotLieOnTheEye is an anti-test: a seed never puts one of the
 // skin's swellings over the eye.
 //
-//	tests: bird_dress
-//	behaviour: a wart does not lie on the eye
+//	tests: birdWarts
+//	behaviour: over 200 seeds no wart overlaps the bare ring of the eye
 //	ft:id=manufacture.bird_dress.a_wart_does_not_lie_on_the_eye
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -325,8 +325,8 @@ func TestAWartDoesNotLieOnTheEye(t *testing.T) {
 // given in either order make a closed mesh, which mesh.New refuses inside
 // out.
 //
-//	tests: bird_dress
-//	behaviour: a tube is closed whichever way its rings run
+//	tests: birdTube
+//	behaviour: a tube makes a mesh whether its rings run forward or back
 //	ft:id=manufacture.bird_dress.a_tube_is_closed_whichever_way_its_rings_run
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -347,12 +347,12 @@ func TestATubeIsClosedWhicheverWayItsRingsRun(t *testing.T) {
 	}
 }
 
-// TestABirdWithNoContourIsNotDressed is an anti-test: only the vulture's row
-// and the shoebill's ask for feathers one by one, and every other bird is
-// drawn as it was.
+// TestABirdWithNoContourIsNotDressed is an anti-test: only the vulture's row,
+// the shoebill's and the two keas' ask for feathers one by one, and every
+// other bird is drawn as it was.
 //
-//	tests: bird_dress
-//	behaviour: a bird with no contour is not dressed
+//	tests: Read, Embedded, Book.Species, birdBody.dressedOf
+//	behaviour: of all the birds, only the vulture and the shoebill are dressed in contour feathers
 //	ft:id=manufacture.bird_dress.a_bird_with_no_contour_is_not_dressed
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -366,7 +366,8 @@ func TestABirdWithNoContourIsNotDressed(t *testing.T) {
 	}
 	for _, key := range book.Species() {
 		if got, want := birdTestBody(t, key).dressedOf(),
-			key == birdVulture || key == birdShoebill; got != want {
+			key == birdVulture || key == birdShoebill ||
+				key == birdKea || key == birdYoungKea; got != want {
 			t.Errorf("%s dressed: %v, want %v", key, got, want)
 		}
 	}

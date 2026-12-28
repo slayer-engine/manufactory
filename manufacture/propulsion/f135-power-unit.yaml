@@ -5,7 +5,7 @@ title: "Pratt & Whitney F135 CTOL rotating display"
 sources:
   - "https://www.rtx.com/en/prattwhitney/products/military-engines/f135"
 geometry-notes: "Nonfunctional exhibit showing the rotor groups and stationary cases. Blade silhouettes, dimensions, drive rates, bearings, accessory routing and mount positions are display choices."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/augmentor-seats.yaml]
 mounts:
   mount-1: {on: mount-lugs/lug-1, at: [0, 0, 0]}
   mount-2: {on: mount-lugs/lug-2, at: [0, 0, 0]}
@@ -93,6 +93,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.36075], solid: {kind: ring, finish: hot, radius: 0.6424, bore: 0.6205, length: 0.70485, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.36075], solid: {kind: ring, finish: hot, radius: 0.2993, bore: 0.2774, length: 0.70485, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.5256, 0.09435], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.02774, length: 0.18315}}
+      - {id: dome, at: [0, 0, 0.0294], solid: {kind: ring, finish: hot, radius: 0.6424, bore: 0.2774, length: 0.0423}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -1.6804167], solid: {kind: ring, finish: steel, radius: 0.702844, bore: 0.66067336, length: 0.1554, sweep-deg: 265}}
@@ -189,7 +190,7 @@ parts:
       - {id: filter, use: sealed-filter, at: [0.7957, -0.292, -0.777], scale: 2.6766667, rotate-deg: [-90, 0, 0]}
   - id: mount-lugs
     parts:
-      - {id: lug-1, at: [-0.6351, -0.3212, -1.2765], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.07665, bore: 0.04891, length: 0.06643}}
-      - {id: lug-2, at: [-0.6351, -0.3212, 1.332], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.07665, bore: 0.04891, length: 0.06643}}
-      - {id: lug-3, at: [0.6351, -0.3212, -1.2765], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.07665, bore: 0.04891, length: 0.06643}}
-      - {id: lug-4, at: [0.6351, -0.3212, 1.332], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.07665, bore: 0.04891, length: 0.06643}}
+      - {id: lug-1, at: [-0.6351, -0.3212, -1.2765], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.1, bore: 0.04891, length: 0.06643}}
+      - {id: lug-2, at: [-0.6351, -0.3212, 1.332], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.1, bore: 0.04891, length: 0.06643}}
+      - {id: lug-3, at: [0.6351, -0.3212, -1.2765], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.1, bore: 0.04891, length: 0.06643}}
+      - {id: lug-4, at: [0.6351, -0.3212, 1.332], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.1, bore: 0.04891, length: 0.06643}}

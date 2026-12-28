@@ -16,14 +16,14 @@ import (
 
 // A square kilometre count cannot substitute for ten thousand actual lots.
 //
-//	tests: city
-//	behaviour: city places ten thousand buildings with street and circle clearance
+//	tests: PlanCity, CityLayout.Buildings, CityLayout.Roundabouts
+//	behaviour: 10000 buildings keep to their lots, clear of streets, alleys, 16 circles and each other
 //	ft:id=manufacture.city.city_places_ten_thousand_buildings_with_street_and_circle_clearance
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
-//	ft:constraints=deterministic;clock-sensitive
+//	ft:constraints=clock-sensitive
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityPlacesTenThousandBuildingsWithStreetAndCircleClearance(t *testing.T) {
 	started := time.Now()
 	grid := DefaultCityGrid()
@@ -107,14 +107,14 @@ func TestCityPlacesTenThousandBuildingsWithStreetAndCircleClearance(t *testing.T
 
 // anti-test of TestCityPlacesTenThousandBuildingsWithStreetAndCircleClearance
 //
-//	tests: city
-//	behaviour: city refuses impossible lots and unchecked inputs
+//	tests: DefaultCityGrid, City, PlanCity
+//	behaviour: a grid with impossible sizes or counts is not built or planned, nor is an unsown seed
 //	ft:id=manufacture.city.city_refuses_impossible_lots_and_unchecked_inputs
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityRefusesImpossibleLotsAndUncheckedInputs(t *testing.T) {
 	cases := []func(*CityGrid){
 		func(g *CityGrid) { g.BlocksX = 0 },
@@ -146,14 +146,14 @@ func TestCityRefusesImpossibleLotsAndUncheckedInputs(t *testing.T) {
 
 // TestCityVariationIsDeterministicAndIndependentOfGridExtent
 //
-//	tests: city
-//	behaviour: city variation is deterministic and independent of grid extent
+//	tests: DefaultCityGrid, PlanCity, CityLayout.Buildings
+//	behaviour: one seed plans the same buildings, and another row of blocks leaves earlier lots unchanged
 //	ft:id=manufacture.city.city_variation_is_deterministic_and_independent_of_grid_extent
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityVariationIsDeterministicAndIndependentOfGridExtent(t *testing.T) {
 	grid := DefaultCityGrid()
 	first, _ := PlanCity(grid, Sow(21))
@@ -183,14 +183,14 @@ func TestCityVariationIsDeterministicAndIndependentOfGridExtent(t *testing.T) {
 
 // TestCityBakesTenThousandBuildingsIntoMaterialBatches
 //
-//	tests: city
-//	behaviour: city bakes ten thousand buildings into material batches
+//	tests: KindNamed, Make, good.Things
+//	behaviour: the 10000-building city bakes to at most 10 materials and under 100 meshes
 //	ft:id=manufacture.city.city_bakes_ten_thousand_buildings_into_material_batches
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
-//	ft:constraints=deterministic;clock-sensitive
+//	ft:constraints=clock-sensitive
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityBakesTenThousandBuildingsIntoMaterialBatches(t *testing.T) {
 	started := time.Now()
 	row, err := KindNamed("city-grid-10000")
@@ -229,14 +229,14 @@ func TestCityBakesTenThousandBuildingsIntoMaterialBatches(t *testing.T) {
 
 // TestCityBuildingFamiliesHaveValidOutwardGeometryAndSeededVariation
 //
-//	tests: city
-//	behaviour: city building families have valid outward geometry and seeded variation
+//	tests: Make, good.Things, good.Bounds
+//	behaviour: three building families stand on the ground within 20 wide, and each seed changes bounds
 //	ft:id=manufacture.city.city_building_families_have_valid_outward_geometry_and_seeded_variation
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityBuildingFamiliesHaveValidOutwardGeometryAndSeededVariation(t *testing.T) {
 	for _, name := range []string{"city-rowhouse", "city-apartment", "city-tower"} {
 		row, err := KindNamed(name)
@@ -267,14 +267,14 @@ func TestCityBuildingFamiliesHaveValidOutwardGeometryAndSeededVariation(t *testi
 
 // Streets join all four approaches without drawing asphalt across islands.
 //
-//	tests: city
-//	behaviour: city roundabouts connect approaches and keep the centre road free
+//	tests: CityLayout.paving, PlanCity, CityLayout.Roundabouts
+//	behaviour: a roundabout has a raised island with no road through, ringed and approached by road
 //	ft:id=manufacture.city.city_roundabouts_connect_approaches_and_keep_the_centre_road_free
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityRoundaboutsConnectApproachesAndKeepTheCentreRoadFree(t *testing.T) {
 	layout, err := PlanCity(DefaultCityGrid(), Sow(31))
 	if err != nil {
@@ -310,14 +310,14 @@ func TestCityRoundaboutsConnectApproachesAndKeepTheCentreRoadFree(t *testing.T) 
 
 // TestCityRepresentationsRetainEnvelopesAndGableVolume
 //
-//	tests: city
-//	behaviour: city representations retain envelopes and gable volume
+//	tests: MakeWithComplexity, cityGable.skin
+//	behaviour: hull and quick buildings share bounds, and a 12 by 10 gable rising 2 has volume 120
 //	ft:id=manufacture.city.city_representations_retain_envelopes_and_gable_volume
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityRepresentationsRetainEnvelopesAndGableVolume(t *testing.T) {
 	for _, name := range []string{"city-rowhouse", "city-apartment", "city-tower"} {
 		row, _ := KindNamed(name)
@@ -351,14 +351,14 @@ func TestCityRepresentationsRetainEnvelopesAndGableVolume(t *testing.T) {
 
 // anti-test of TestCityBuildingFamiliesHaveValidOutwardGeometryAndSeededVariation
 //
-//	tests: city
-//	behaviour: city recipe refuses invalid dimensions units counts and budgets
+//	tests: readCityChoices
+//	behaviour: recipes with bad syntax, a negative, a wrong unit or an over-limit value are refused
 //	ft:id=manufacture.city.city_recipe_refuses_invalid_dimensions_units_counts_and_budgets
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityRecipeRefusesInvalidDimensionsUnitsCountsAndBudgets(t *testing.T) {
 	source := string(cityChoices)
 	broken := []string{
@@ -379,14 +379,14 @@ func TestCityRecipeRefusesInvalidDimensionsUnitsCountsAndBudgets(t *testing.T) {
 
 // TestCityCustomRecipeAndHullKeepBuildingIdentities
 //
-//	tests: city
-//	behaviour: city custom recipe and hull keep building identities
+//	tests: City, PlanCity, MakeWithComplexity, CityLayout.Buildings
+//	behaviour: a 24-building city's lots each recreate from their kind and seed, with no lights
 //	ft:id=manufacture.city.city_custom_recipe_and_hull_keep_building_identities
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityCustomRecipeAndHullKeepBuildingIdentities(t *testing.T) {
 	grid := DefaultCityGrid()
 	grid.BlocksX, grid.BlocksZ, grid.LotsAcross = 2, 3, 2

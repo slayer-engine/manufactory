@@ -17,14 +17,14 @@ var launcherContractRaw []byte
 
 // TestGuideLauncherKeepsAnOpenAxisAndClosedWalls
 //
-//	tests: guide_launcher
-//	behaviour: guide launcher keeps an open axis and closed walls
+//	tests: manufacture.KindNamed, manufacture.MakeWithComplexity
+//	behaviour: at every level the launcher keeps its bounds, and no mesh blocks its outgoing ray
 //	ft:id=manufacture.guide_launcher.guide_launcher_keeps_an_open_axis_and_closed_walls
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGuideLauncherKeepsAnOpenAxisAndClosedWalls(test *testing.T) {
 	var data struct {
 		Seed             uint64

@@ -10,14 +10,14 @@ import (
 
 // TestTurbineExhibitBuildsTheChosenRows
 //
-//	tests: turbine_exhibit
-//	behaviour: turbine exhibit builds the chosen rows
+//	tests: TurbineExhibit.Mechanism, TurbineExhibit.checkPose
+//	behaviour: a turbine pose with a floating blade or missing vane fails, as does having no rotor stages
 //	ft:id=manufacture.turbine_exhibit.turbine_exhibit_builds_the_chosen_rows
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestTurbineExhibitBuildsTheChosenRows(t *testing.T) {
 	trial := TurbineExhibit{RotorBlades: []int{11, 15}, StatorVanes: []int{9, 13}, RowSpacingMM: 170, Finish: "copper"}
 	native, err := trial.Mechanism()

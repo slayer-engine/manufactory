@@ -1,5 +1,14 @@
 version: gadget-library/v1
 templates:
+  # A radial's nose case and the bolted joints of its crankcase, drawn
+  # from the crankcase's middle, the nose toward minus z.
+  radial-nose-case:
+    - {id: nose, at: [0, 0, -0.26], rotate-deg: [180, 0, 0], cover: true, solid: {kind: dome, finish: casting, radius: 0.24, bore: 0.215, length: 0.14}}
+    - {id: nose-flange, at: [0, 0, -0.265], cover: true, solid: {kind: ring, finish: casting, radius: 0.276, bore: 0.222, length: 0.022}}
+    - {id: middle-flange, at: [0, 0, 0], solid: {kind: ring, finish: casting, radius: 0.27, bore: 0.25, length: 0.024, sweep-deg: 310}}
+    - {id: rear-flange, at: [0, 0, 0.265], solid: {kind: ring, finish: casting, radius: 0.276, bore: 0.222, length: 0.022}}
+    - {id: nose-bolt, at: [0, 0.258, -0.282], repeat: {count: 20, turn-deg: 18}, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.016}}
+    - {id: rear-bolt, at: [0, 0.258, 0.282], repeat: {count: 20, turn-deg: 18}, solid: {kind: cylinder, finish: steel, radius: 0.007, length: 0.016}}
   radial-master-rod:
     - {id: crankpin-eye, rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.076, bore: 0.0362, length: 0.023}}
     - {id: beam, at: [0, 0, 0.176], solid: {kind: box, finish: steel, size: [0.016, 0.024, 0.287]}}

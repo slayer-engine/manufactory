@@ -125,11 +125,17 @@ func orbitalDepth(wall, x, y float64) float64 {
 func lidMarginDepth(radius, across float64) float64 {
 	// The cornea can turn into the margin near the pupil. Toward the
 	// corners the swept cap falls away, leaving the ordinary scleral arc.
+	return lidSeat(radius, across, .00032, sweptRadialGlobe)
+}
+
+// lidSeat is where a lid's edge stands, room ahead of a globe of the given
+// profile, and joined to the corners of the eye.
+func lidSeat(radius, across, room float64, radial func(float64) float64) float64 {
 	const tangentRadius = .01145
 	projected := math.Min(radius, tangentRadius)
-	front := globeFront(projected, sweptRadialGlobe)
+	front := globeFront(projected, radial)
 	tangent := front - (radius-projected)*projected/front
-	depth := eyeDepth + .00032 + tangent
+	depth := eyeDepth + room + tangent
 	canthus := eyeDepth + mix(.0049, .0032, maths.Smooth(-lidHalfWidth, lidHalfWidth, across))
 	const joinWidth = .00105
 	join := math.Max(0, joinWidth-math.Abs(depth-canthus)) / joinWidth

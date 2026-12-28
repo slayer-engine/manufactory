@@ -1,0 +1,64 @@
+says: a plain sleeveless shift, easy at the waist, to just over the knee, with two patch pockets
+cloth: linen-180
+let:
+  half: (chest + 0.085) / 4
+  under: chest-up - 0.018
+  neck-x: neck-width / 2 + 0.045
+  neck-y: nape-up - 0.012
+  tip-x: shoulder-width / 2 - 0.012
+  tip-y: shoulder-up + 0.002
+  deep: tip-y - under
+  hipped: max ((hip + 0.10) / 4, half + 0.014)
+  hem: 0.030 - knee-down
+  hem-half: hipped + 0.050
+pieces:
+  front:
+    fold: middle
+    lay: {on: trunk, side: front}
+    points:
+      throat: [0, neck-y - 0.100]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [half, under]
+      hip: [hipped, -hip-down]
+      side: [hem-half, hem]
+      middle: [0, hem - 0.008]
+    from: throat
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.62, neck-y - 0.100], [neck-x, neck-y - 0.050]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.012, under + deep * 0.50], [tip-x - 0.002, under + 0.004]]}
+      - {edge: side, to: hip, by: [[half - 0.012, under * 0.45], [hipped - 0.014, -hip-down * 0.35]]}
+      - {edge: skirt, to: side}
+      - {edge: hem, to: middle, by: [[hem-half * 0.5, hem - 0.008]]}
+      - {edge: middle, to: throat}
+  back:
+    fold: middle
+    lay: {on: trunk, side: back}
+    points:
+      nape: [0, neck-y - 0.026]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [half, under]
+      hip: [hipped, -hip-down]
+      side: [hem-half, hem]
+      middle: [0, hem - 0.008]
+    from: nape
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.75, neck-y - 0.026]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.004, under + deep * 0.45], [tip-x + 0.004, under + 0.004]]}
+      - {edge: side, to: hip, by: [[half - 0.012, under * 0.45], [hipped - 0.014, -hip-down * 0.35]]}
+      - {edge: skirt, to: side}
+      - {edge: hem, to: middle, by: [[hem-half * 0.5, hem - 0.008]]}
+      - {edge: middle, to: nape}
+seams:
+  - [front.shoulder, back.shoulder]
+  - [front.side, back.side]
+  - [front.skirt, back.skirt]
+trim:
+  - {hem: [front.hem, back.hem], wide: 0.030}
+  - {hem: [front.neck, back.neck, front.armhole, back.armhole], wide: 0.008}
+  - {topstitch: [front.hem, back.hem], rows: 1, in: 0.028, colour: [0.26, 0.29, 0.26]}
+  - {topstitch: [front.neck, back.neck, front.armhole, back.armhole], rows: 1, in: 0.006}
+  - {patch: patch-pocket, on: front, at: [[hipped * 0.56, -hip-down - 0.010]], open: true, sags: 0.004, match: true, outline: [[-0.068, 0.080], [-0.068, -0.080], [0.068, -0.080], [0.068, 0.080]]}

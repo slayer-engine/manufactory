@@ -177,9 +177,8 @@ var yardSlots = map[string]slot{
 // yardLooks reads picked display colours from the same scenery book and
 // makes each look of its material painted in that colour: the yard is
 // what it is made of, with a coat of pigment over it. The made look's
-// Name is set to "yard <name>" afterwards, so the geometry records,
-// which hash the look's name and its eight numbers, do not move: paint
-// is flat, and a plain look was flat too.
+// Name identifies the finish. Widths of highlights are picked for the
+// apparent roughness of each surface, with opaque cab glazing.
 func yardLooks() looks {
 	paint := looks{}
 	for name, material := range yardSlots {
@@ -194,6 +193,16 @@ func yardLooks() looks {
 			panic(fmt.Sprintf("yard looks: %v", err))
 		}
 		coat.Name = "yard " + name
+		switch material {
+		case personalGlass:
+			coat.Gloss, coat.Satin = .81, .17
+		case spaceStructure:
+			coat.Gloss, coat.Satin = .34, .42
+		case leaf, spaceSecondary:
+			coat.Gloss, coat.Satin = .09, .78
+		default:
+			coat.Gloss, coat.Satin = .25, .49
+		}
 		paint[material] = coat
 	}
 	return paint

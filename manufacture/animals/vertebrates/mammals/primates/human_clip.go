@@ -32,5 +32,5 @@ func (clip *HumanClip) At(elapsed time.Duration) (*HumanPose, error) {
 	if err != nil {
 		return nil, err
 	}
-	return clip.human.poseFromSkin(placed), nil
+	return clip.human.poseFromSkin(placed, nil)
 }

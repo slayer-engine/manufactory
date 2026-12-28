@@ -39,14 +39,14 @@ type personalProbe struct {
 
 // TestPersonalTelescopesKeepTheirRequestedAperturesAndClosedParts
 //
-//	tests: janes_observatory
-//	behaviour: personal telescopes keep their requested apertures and closed parts
+//	tests: manufacture.KindNamed, manufacture.MakeWithComplexity, meshContract.assertMeshes
+//	behaviour: at every level each personal telescope keeps its bounds, closed meshes and aperture
 //	ft:id=manufacture.janes_observatory.personal_telescopes_keep_their_requested_apertures_and_closed_parts
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestPersonalTelescopesKeepTheirRequestedAperturesAndClosedParts(
 	test *testing.T,
 ) {

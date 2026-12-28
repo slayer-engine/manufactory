@@ -3,8 +3,8 @@ package manufacture
 import (
 	"fmt"
 
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 )
 
 type mechanicalEngine struct {
@@ -106,9 +106,9 @@ func localEngineMount(installed, parent maths.Subspace) maths.Subspace {
 
 // reference resolves the checked reference frames for the named module layout.
 func (build *engineModuleBuild) reference(name string) (map[string]gadgetModule, error) {
-	root := &assembly.Node{Name: name, Frame: maths.Local()}
+	root := &assembly.Assembly{Name: name, Frame: maths.Local()}
 	layout := make(map[string]gadgetModule, len(build.modules))
-	nodes := make(map[string]*assembly.Node, len(build.modules))
+	nodes := make(map[string]*assembly.Assembly, len(build.modules))
 	tolerance := assembly.Tolerance{FrameTolerance: assembly.FrameTolerance{
 		MaxPosErrM: 1e-8, MaxAngleRad: 1e-6,
 	}}
@@ -125,12 +125,12 @@ func (build *engineModuleBuild) reference(name string) (map[string]gadgetModule,
 			installed = layout[module.Parent].Mount
 		}
 		frame := localEngineMount(module.Mount, installed)
-		node := &assembly.Node{Name: module.Name, Frame: frame,
-			Attachments: map[string]assembly.Attachment{"mount": {Frame: maths.Local()}}}
+		node := &assembly.Assembly{Name: module.Name, Frame: frame,
+			Mounts: map[string]assembly.Mount{"mount": {Frame: maths.Local()}}}
 		parent.Children = append(parent.Children, node)
-		parent.Exported = append(parent.Exported, assembly.ExportedAttachment{
-			Name: module.Name + "-seat", Child: assembly.AttachmentRef{Child: module.Name, Name: "mount"},
-			Offset: maths.Local(), Expected: assembly.Attachment{Frame: frame}, Tolerance: tolerance,
+		parent.Exported = append(parent.Exported, assembly.ExportedMount{
+			Name: module.Name + "-seat", Child: assembly.MountRef{Child: module.Name, Name: "mount"},
+			Offset: maths.Local(), Expected: assembly.Mount{Frame: frame}, Tolerance: tolerance,
 		})
 		layout[module.Name], nodes[module.Name] = module, node
 	}

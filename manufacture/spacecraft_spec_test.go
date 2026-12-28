@@ -14,14 +14,14 @@ import (
 
 // TestComponentSpacecraftComposesAtEveryDetail
 //
-//	tests: spacecraft_spec
-//	behaviour: component spacecraft composes at every detail
+//	tests: manufacture.SpacecraftFrom, manufacture.MakeWithComplexity, meshContract.assertMeshes
+//	behaviour: a spacecraft built from parts has set bounds and its three materials at every detail
 //	ft:id=manufacture.spacecraft_spec.component_spacecraft_composes_at_every_detail
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestComponentSpacecraftComposesAtEveryDetail(test *testing.T) {
 	kind, err := manufacture.SpacecraftFrom(componentCraft())
 	if err != nil {
@@ -57,14 +57,14 @@ func TestComponentSpacecraftComposesAtEveryDetail(test *testing.T) {
 
 // TestComponentSpacecraftCopiesPartsAndProfiles
 //
-//	tests: spacecraft_spec
-//	behaviour: component spacecraft copies parts and profiles
+//	tests: SpacecraftFrom, MakeWithComplexity, good.Things
+//	behaviour: changing the caller's spec afterwards alters neither the craft's geometry nor its look
 //	ft:id=manufacture.spacecraft_spec.component_spacecraft_copies_parts_and_profiles
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestComponentSpacecraftCopiesPartsAndProfiles(test *testing.T) {
 	spec := componentCraft()
 	spec.Materials[0].Look = &thing.Material{Name: "owned top-level value", Colour: maths.RGB(.2, .3, .4)}
@@ -107,14 +107,14 @@ func TestComponentSpacecraftCopiesPartsAndProfiles(test *testing.T) {
 
 // TestComponentSpacecraftRejectsInvalidSpecs
 //
-//	tests: spacecraft_spec
-//	behaviour: component spacecraft rejects invalid specs
+//	tests: SpacecraftFrom
+//	behaviour: a spec with a bad name, size, form, profile, frame, material or part is refused
 //	ft:id=manufacture.spacecraft_spec.component_spacecraft_rejects_invalid_specs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestComponentSpacecraftRejectsInvalidSpecs(test *testing.T) {
 	valid := componentCraft()
 	tests := []struct {

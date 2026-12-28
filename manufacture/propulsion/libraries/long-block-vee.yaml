@@ -1,0 +1,10 @@
+# The long block of a vee engine: a casting for each bank, on one crank.
+version: gadget-library/v1
+long-blocks:
+  - bank: short-block/right-cylinder-bank
+    head: heads/right-head
+    bearings: short-block/main-bearing
+    caps: true
+  - bank: short-block/left-cylinder-bank
+    head: heads/left-head
+    bearings: short-block/main-bearing

@@ -48,15 +48,12 @@ parts:
     size: [0.045,0.045,2.40]
     finish: metal
   - name: airframe/canopy
-    shape: body
-    panels: {along: 5, around: 18}
-    finish: glass
-    sections:
-      - [-22.56,0.105,4.34,4.52]
-      - [-20.9808,0.756,4.50,5.32]
-      - [-18.92784,1.05,4.74,5.60]
-      - [-16.87488,0.903,4.88,5.36]
-      - [-14.664,0.126,4.98,5.20]
+    shape: canopy
+    finish: clear-glass
+    canopy: {body: airframe/fuselage, from: -22.60, peak: -19.40, to: -14.60, top: 5.62, wide: 1.02}
+  - name: airframe/cockpit
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/fuselage, abreast: 2, stick: yoke, throttles: 6, bows: [-20.90,-17.60]}
   - name: surfaces/delta-and-droop-tips
     shape: foil
     panels: {along: 6, around: 16}

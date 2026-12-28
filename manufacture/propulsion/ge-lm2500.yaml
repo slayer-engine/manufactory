@@ -8,7 +8,7 @@ sources:
   - "https://www.geaerospace.com/sites/default/files/datasheet-lm2500.pdf"
   - "https://www.geaerospace.com/news/press-releases/marine-industrial-engines/the-technological-evolution-popular-aeroderivative-gas-turbine"
 geometry-notes: "GE LM2500 baseline with aft output from an independent power turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fuel-feed: {at: [-0.0662476, 0, 0], on: accessory-drive/fuel-feed-union}
   power-output: {at: [0, 0, -0.04914], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
@@ -156,6 +156,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.42835], solid: {kind: ring, finish: hot, radius: 0.6864, bore: 0.663, length: 0.83693, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.42835], solid: {kind: ring, finish: hot, radius: 0.3198, bore: 0.2964, length: 0.83693, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.5616, 0.11203], repeat: {count: 30, turn-deg: 12}, solid: {kind: cylinder, finish: brass, radius: 0.02964, length: 0.21747}}
+      - {id: dome, at: [0, 0, 0.035], solid: {kind: ring, finish: hot, radius: 0.6864, bore: 0.2964, length: 0.0502}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -2.0449594], solid: {kind: ring, finish: steel, radius: 0.750984, bore: 0.70592496, length: 0.18452, sweep-deg: 265}}
@@ -265,7 +266,7 @@ parts:
     joint: {kind: spin, drive: power-turbine, ratio: 1}
     explode: [0, 1.1622, 0]
     parts:
-      - {id: drive-shaft, at: [0, 0, 2.355925], solid: {kind: ring, finish: steel, radius: 0.1404, bore: 0.1131, length: 1.87815}}
+      - {id: drive-shaft, at: [0, 0, 2.355925], solid: {kind: ring, finish: steel, radius: 0.1404, bore: 0.1131, length: 2.03}}
       - id: turbine-stage-3
         at: [0, 0, 1.41685]
         parts:
@@ -326,5 +327,5 @@ parts:
       - {id: gearcase-pad, at: [0.6232065, -0.529981, -1.08735], cover: true, solid: {kind: box, finish: casting, size: [0.5829791, 0.5829791, 1.0069639]}}
       - {id: fuel-pump, use: external-gear-pump, at: [1.0365916, -0.3709867, -1.3258415], scale: 5.2998101, bind-drives: {input: gas-generator}}
       - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [1.0365916, -0.3709867, -0.8965568], scale: 5.2998101, bind-drives: {input: gas-generator}}
-      - {id: lube-filter, use: sealed-filter, at: [1.3280812, -0.6359772, -0.3983747], scale: 5.2998101}
+      - {id: lube-filter, use: sealed-filter, at: [1.3280812, -0.6359772, -0.60506], scale: 5.2998101}
       - {id: fuel-feed-union, at: [0.7610015, -0.3709867, -1.3258415], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0688975, bore: 0.0476983, length: 0.1324953}}

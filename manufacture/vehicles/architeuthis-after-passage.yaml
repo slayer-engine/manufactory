@@ -1,0 +1,91 @@
+version: 1
+name: architeuthis-after-passage
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The after passage on the lower deck, 6.7 m long and 1.2 m wide, from the
+# saloon's iron door aft: the dive room to port, the bath to starboard, and at the
+# end a watertight door, shut, with a wheel. The wet end of the ship, so it is
+# painted and not panelled, over a grating that drains. Minus z is forward; the
+# sole is at y = 0. Its doors are in the ship's ways.yaml.
+lamps:
+  - {name: cage-1, at: [0,1.72,-2.00], kelvin: 2400, strength: 0.80, beyond: 0.05}
+  - {name: cage-2, at: [0,1.72,1.10], kelvin: 2400, strength: 0.80, beyond: 0.05}
+parts:
+  # the sole: a pan with a slatted teak grating in it, fine enough for a small foot
+  - {name: sole/pan, shape: box, finish: gunmetal, at: [0,-0.055,0], size: [1.24,0.03,6.74]}
+  - {name: sole/slat, shape: box, finish: sole, at: [-0.560,-0.014,0], size: [0.040,0.028,6.72], repeat: 21, step: [0.056,0,0], seed: 2101}
+  - {name: sole/bearer, shape: box, finish: sole, at: [0,-0.034,-3.10], size: [1.20,0.012,0.060], repeat: 12, step: [0,0,0.56], seed: 2102}
+  # the hatch to the hold, shut and flush, with a ring to lift it by
+  - {name: hatch/rim, shape: box, finish: polished-brass, at: [-0.360,-0.008,-1.065], size: [0.030,0.026,0.90], repeat: 2, step: [0.72,0,0]}
+  - {name: hatch/rim-end, shape: box, finish: polished-brass, at: [0,-0.008,-1.500], size: [0.75,0.026,0.030], repeat: 2, step: [0,0,0.87]}
+  - {name: hatch/hinge, shape: beam, finish: old-brass, radius: 0.010, points: [[-0.24,0.004,-1.500],[-0.10,0.004,-1.500]], repeat: 2, step: [0.34,0,0]}
+  - {name: hatch/cup, shape: turned, finish: old-brass, at: [0,-0.006,-0.760], outline: [[0,0],[0.050,0],[0.052,0.006],[0.044,0.008],[0,0.008]]}
+  - {name: hatch/ring, shape: turned, finish: polished-brass, at: [0,0.004,-0.760], outline: [[0.030,-0.003],[0.036,0],[0.030,0.004],[0.024,0]]}
+  # port side, open at the dive room's door
+  - {name: port/low, shape: box, finish: rubber, colour: [0.045,0.090,0.105], at: [-0.622,0.60,-2.050], size: [0.036,1.20,2.63], worn: {wear: 0.35, seed: 2111}}
+  - {name: port/high, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [-0.622,1.73,-2.050], size: [0.036,1.06,2.63], worn: {wear: 0.3, seed: 2112}}
+  - {name: port/low-aft, shape: box, finish: rubber, colour: [0.045,0.090,0.105], at: [-0.622,0.60,1.775], size: [0.036,1.20,3.18], worn: {wear: 0.35, seed: 2113}}
+  - {name: port/high-aft, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [-0.622,1.73,1.775], size: [0.036,1.06,3.18], worn: {wear: 0.3, seed: 2114}}
+  - {name: port/over, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [-0.622,2.13,-0.275], size: [0.036,0.26,0.94], worn: {wear: 0.3, seed: 2115}}
+  - {name: port/line, shape: box, finish: rubber, colour: [0.36,0.030,0.020], at: [-0.602,1.20,-2.050], size: [0.006,0.026,2.63]}
+  - {name: port/line-aft, shape: box, finish: rubber, colour: [0.36,0.030,0.020], at: [-0.602,1.20,1.775], size: [0.006,0.026,3.18]}
+  # starboard side, open at the bath's. Forward of the bath it stands back, since the
+  # saloon's door is off the middle.
+  - {name: star/low, shape: box, finish: rubber, colour: [0.045,0.090,0.105], at: [0.622,0.60,0.355], size: [0.036,1.20,3.40], worn: {wear: 0.35, seed: 2121}}
+  - {name: star/high, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [0.622,1.73,0.355], size: [0.036,1.06,3.40], worn: {wear: 0.3, seed: 2122}}
+  - {name: star/low-aft, shape: box, finish: rubber, colour: [0.045,0.090,0.105], at: [0.622,0.60,3.180], size: [0.036,1.20,0.37], worn: {wear: 0.35, seed: 2123}}
+  - {name: star/high-aft, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [0.622,1.73,3.180], size: [0.036,1.06,0.37], worn: {wear: 0.3, seed: 2124}}
+  - {name: star/over, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [0.622,2.13,2.525], size: [0.036,0.26,0.94], worn: {wear: 0.3, seed: 2125}}
+  - {name: star/line, shape: box, finish: rubber, colour: [0.36,0.030,0.020], at: [0.602,1.20,0.355], size: [0.006,0.026,3.40]}
+  - {name: jog/low, shape: box, finish: rubber, colour: [0.045,0.090,0.105], at: [0.882,0.60,-2.365], size: [0.036,1.20,2.00], worn: {wear: 0.35, seed: 2126}}
+  - {name: jog/high, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [0.882,1.73,-2.365], size: [0.036,1.06,2.00], worn: {wear: 0.3, seed: 2127}}
+  - {name: jog/line, shape: box, finish: rubber, colour: [0.36,0.030,0.020], at: [0.862,1.20,-2.365], size: [0.006,0.026,2.00]}
+  - {name: jog/end-low, shape: box, finish: rubber, colour: [0.045,0.090,0.105], at: [0.752,0.60,-1.363], size: [0.296,1.20,0.036], worn: {wear: 0.35, seed: 2128}}
+  - {name: jog/end-high, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [0.752,1.73,-1.363], size: [0.296,1.06,0.036], worn: {wear: 0.3, seed: 2129}}
+  - {name: jog/pan, shape: box, finish: gunmetal, at: [0.755,-0.055,-2.365], size: [0.29,0.03,2.02]}
+  - {name: jog/slat, shape: box, finish: sole, at: [0.616,-0.014,-2.365], size: [0.040,0.028,2.00], repeat: 5, step: [0.056,0,0], seed: 2103}
+  - {name: jog/boards, shape: box, finish: painted-boards, at: [0.770,2.280,-2.365], size: [0.26,0.04,2.02], seed: 2136}
+  # her frames, and the boards overhead
+  - {name: frame/post, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [-0.590,1.13,-2.95], size: [0.030,2.26,0.09], repeat: 3, step: [0,0,1.10], worn: {wear: 0.4, seed: 2131}}
+  - {name: frame/post-aft, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [-0.590,1.13,0.80], size: [0.030,2.26,0.09], repeat: 3, step: [0,0,1.10], worn: {wear: 0.4, seed: 2132}}
+  - {name: frame/post-star, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [0.590,1.13,-0.75], size: [0.030,2.26,0.09], repeat: 3, step: [0,0,1.10], worn: {wear: 0.4, seed: 2133}}
+  - {name: frame/post-jog, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [0.850,1.13,-2.95], size: [0.030,2.26,0.09], repeat: 2, step: [0,0,1.10], worn: {wear: 0.4, seed: 2137}}
+  - {name: frame/beam, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [0,2.215,-2.95], size: [1.21,0.09,0.09], repeat: 6, step: [0,0,1.10], worn: {wear: 0.4, seed: 2134}}
+  - {name: ceiling/boards, shape: box, finish: painted-boards, at: [0,2.280,0], size: [1.28,0.04,6.74], seed: 2135}
+  # a rail each side, for a sea, and a second one at a small dog's height
+  - {name: rail/star, shape: beam, finish: old-brass, radius: 0.017, points: [[0.545,0.95,-1.20],[0.545,0.95,1.98]]}
+  - {name: rail/star-bracket, shape: beam, finish: old-brass, radius: 0.010, points: [[0.606,0.93,-1.00],[0.545,0.95,-1.00]], repeat: 3, step: [0,0,1.20]}
+  - {name: rail/port, shape: beam, finish: old-brass, radius: 0.017, points: [[-0.545,0.95,0.32],[-0.545,0.95,3.20]]}
+  - {name: rail/port-bracket, shape: beam, finish: old-brass, radius: 0.010, points: [[-0.606,0.93,0.45],[-0.545,0.95,0.45]], repeat: 3, step: [0,0,1.30]}
+  # what runs overhead: the well's air, hot and cold to the bath, and the wires
+  - {name: over/air, shape: beam, finish: polished-brass, radius: 0.040, points: [[-0.48,2.12,-3.36],[-0.48,2.12,3.32]]}
+  - {name: over/hot, shape: beam, finish: copper, radius: 0.026, points: [[0.50,2.148,-3.36],[0.50,2.148,2.90]]}
+  - {name: over/cold, shape: beam, finish: copper, radius: 0.026, points: [[0.42,2.148,-3.36],[0.42,2.148,2.90]]}
+  - {name: over/wire, shape: beam, finish: rubber, radius: 0.009, points: [[-0.33,2.150,-3.36],[-0.33,2.150,3.340]], repeat: 3, step: [0.026,0,0]}
+  - {name: over/collar, shape: turned, finish: old-brass, at: [-0.48,2.12,-2.95], turn-deg: [90,0,0], outline: [[0.038,-0.028],[0.052,-0.028],[0.052,0.028],[0.038,0.028]], repeat: 6, step: [0,0,1.10]}
+  # towels for whoever comes out of the sea, on hooks, forward to port
+  - {name: hooks/rail, shape: box, finish: varnish, at: [-0.594,1.62,-1.30], size: [0.020,0.09,0.86], seed: 2141}
+  - {name: hooks/hook, shape: limb, finish: polished-brass, limb: [[-0.584,1.640,-1.65,0.008,0.008],[-0.530,1.610,-1.65,0.007,0.007],[-0.515,1.640,-1.65,0.007,0.007]], repeat: 5, step: [0,0,0.175]}
+  # the end: a bulkhead with a watertight door in it, dogged
+  - {name: end/bulkhead, shape: box, finish: rubber, colour: [0.50,0.47,0.37], at: [0,1.12,3.350], size: [1.28,2.32,0.040], worn: {wear: 0.4, seed: 2151}}
+  - {name: end/rim, shape: box, finish: old-brass, at: [-0.425,1.02,3.318], size: [0.060,1.86,0.040], repeat: 2, step: [0.85,0,0]}
+  - {name: end/rim-over, shape: box, finish: old-brass, at: [0,0.120,3.318], size: [0.91,0.060,0.040], repeat: 2, step: [0,1.80,0]}
+  - {name: end/gasket, shape: box, finish: rubber, colour: [0.030,0.028,0.026], at: [0,1.02,3.316], size: [0.796,1.746,0.026]}
+  - {name: end/leaf, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [0,1.02,3.290], size: [0.770,1.720,0.040], worn: {wear: 0.4, seed: 2152}}
+  - {name: end/rib, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [0,0.42,3.260], size: [0.700,0.055,0.030], repeat: 2, step: [0,1.20,0], worn: {wear: 0.4, seed: 2153}}
+  - {name: end/wheel, shape: turned, finish: polished-brass, at: [0,1.02,3.195], turn-deg: [90,0,0], outline: [[0.158,-0.010],[0.168,-0.007],[0.172,0],[0.168,0.007],[0.158,0.010],[0.148,0.007],[0.144,0],[0.148,-0.007]]}
+  - {name: end/spoke, shape: beam, finish: polished-brass, radius: 0.008, points: [[0,1.02,3.205],[0.150,1.02,3.195]], around: {count: 5, axis: z, centre: [0,1.02,0]}}
+  - {name: end/hub, shape: warp-tube, finish: polished-brass, start: [0,1.02,3.272], end: [0,1.02,3.180], start-radius: 0.036, end-radius: 0.028}
+  - {name: end/dog, shape: box, finish: old-brass, at: [-0.405,0.42,3.262], size: [0.110,0.036,0.026], repeat: 3, step: [0,0.60,0]}
+  - {name: end/dog-star, shape: box, finish: old-brass, at: [0.405,0.42,3.262], size: [0.110,0.036,0.026], repeat: 3, step: [0,0.60,0]}
+  - {name: end/plate, shape: box, finish: polished-brass, at: [0,1.42,3.266], size: [0.26,0.075,0.008]}
+  # a step to its sill for a small dog, as there is on the far side
+  - {name: end/step, shape: box, finish: sole, at: [0,0.0375,3.03], size: [0.80,0.075,0.42], seed: 2154}
+  # the bath's doorway: a brass frame, and a curtain drawn back in the room
+  - {name: bath/frame, shape: box, finish: old-brass, at: [0.626,1.00,2.048], size: [0.060,2.00,0.050], repeat: 2, step: [0,0,0.954]}
+  - {name: bath/head, shape: box, finish: old-brass, at: [0.626,2.000,2.525], size: [0.060,0.050,1.004]}
+  # caged lamps
+  - {name: cage/globe, shape: turned, finish: lamp, at: [0,2.06,-2.00], outline: [[0,-0.080],[0.030,-0.070],[0.048,-0.035],[0.046,0.010],[0.030,0.050],[0,0.055]], repeat: 2, step: [0,0,3.10]}
+  - {name: cage/bars, shape: limb, finish: old-brass, limb: [[0.050,2.130,-2.00,0.004,0.004],[0.072,2.070,-2.00,0.004,0.004],[0.066,2.000,-2.00,0.004,0.004],[0.010,1.955,-2.00,0.004,0.004]], around: {count: 6, axis: y, centre: [0,0,-2.00]}}
+  - {name: cage/bars-2, shape: limb, finish: old-brass, limb: [[0.050,2.130,1.10,0.004,0.004],[0.072,2.070,1.10,0.004,0.004],[0.066,2.000,1.10,0.004,0.004],[0.010,1.955,1.10,0.004,0.004]], around: {count: 6, axis: y, centre: [0,0,1.10]}}
+  - {name: cage/cap, shape: turned, finish: old-brass, at: [0,2.115,-2.00], outline: [[0,0],[0.070,0],[0.072,0.012],[0.050,0.050],[0.030,0.150],[0,0.150]], repeat: 2, step: [0,0,3.10]}

@@ -11,14 +11,14 @@ import (
 
 // TestMosasaurSpeechRoundsAndSpreadsTheLipCorners
 //
-//	tests: mosasaur_speech
-//	behaviour: mosasaur speech rounds and spreads the lip corners
+//	tests: skinMaker.headWithLip
+//	behaviour: rounding brings the lip corner forward and in, spreading takes it back and out, hinge unmoved
 //	ft:id=manufacture.mosasaur_speech.mosasaur_speech_rounds_and_spreads_the_lip_corners
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSpeechRoundsAndSpreadsTheLipCorners(t *testing.T) {
 	corner := maths.V(4.22, -.018, -.211)
 	hinge := maths.V(skinHingeX, skinHingeY, 0)
@@ -41,14 +41,14 @@ func TestMosasaurSpeechRoundsAndSpreadsTheLipCorners(t *testing.T) {
 
 // TestMosasaurSpeechTongueReachesAndLiftsInTheJaw
 //
-//	tests: mosasaur_speech
-//	behaviour: mosasaur speech tongue reaches and lifts in the jaw
+//	tests: newSkinMaker, skinMaker.headPieces
+//	behaviour: tongue reach moves the tip 0.34 m forward and lift raises it, while the root stays put
 //	ft:id=manufacture.mosasaur_speech.mosasaur_speech_tongue_reaches_and_lifts_in_the_jaw
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSpeechTongueReachesAndLiftsInTheJaw(t *testing.T) {
 	neutral := speechMaker(t, .30, MosasaurSpeechPose{})
 	reach := speechMaker(t, .30, MosasaurSpeechPose{TongueReach: 1})
@@ -71,14 +71,14 @@ func TestMosasaurSpeechTongueReachesAndLiftsInTheJaw(t *testing.T) {
 
 // TestMosasaurSpeechPreservesShutCoverageAndRejectsInvalidWeights
 //
-//	tests: mosasaur_speech
-//	behaviour: mosasaur speech preserves shut coverage and rejects invalid weights
+//	tests: skinMaker.headWithLip, skinMaker.jawWithLip, MosasaurSkinPose.check
+//	behaviour: speech leaves a shut mouth unchanged, and NaN, infinite or out of range weights are refused
 //	ft:id=manufacture.mosasaur_speech.mosasaur_speech_preserves_shut_coverage_and_rejects_invalid_weights
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSpeechPreservesShutCoverageAndRejectsInvalidWeights(t *testing.T) {
 	neutral := speechMaker(t, 0, MosasaurSpeechPose{})
 	spoken := speechMaker(t, 0, MosasaurSpeechPose{
@@ -124,14 +124,14 @@ func speechTonguePoint(t *testing.T, maker skinMaker, point maths.Vec) maths.Vec
 
 // TestMosasaurSpeechExaggerationOpensTheRim
 //
-//	tests: mosasaur_speech
-//	behaviour: mosasaur speech exaggeration opens the rim
+//	tests: skinMaker.headWithLip
+//	behaviour: exaggeration raises the lip corner and tongue tip well past the same cue without it
 //	ft:id=manufacture.mosasaur_speech.mosasaur_speech_exaggeration_opens_the_rim
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSpeechExaggerationOpensTheRim(t *testing.T) {
 	const gape = .58
 	corner := maths.V(4.22, -.018, -.211)
@@ -171,6 +171,7 @@ func TestMosasaurSpeechExaggerationOpensTheRim(t *testing.T) {
 //	ft:constraints=deterministic;short-gated
 //	ft:objective=none
 func TestMosasaurSpeechExaggerationKeepsTongueClearOfCrowns(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		ref := speechMaker(t, .40, MosasaurSpeechPose{})
 		raised := speechMaker(t, .40, MosasaurSpeechPose{TongueLift: 1, Exaggeration: 1})
@@ -214,14 +215,14 @@ func TestMosasaurSpeechExaggerationKeepsTongueClearOfCrowns(t *testing.T) {
 
 // TestMosasaurSpeechCanCarryFixedMarginsOnTheHinge
 //
-//	tests: mosasaur_speech
-//	behaviour: mosasaur speech can carry fixed margins on the hinge
+//	tests: newSkinMaker, skinMaker.headWithLip, skinMaker.jawWithLip, skinMaker.tongueWithSpeech
+//	behaviour: with fixed margins, speech leaves lips to the rigid hinge while the tongue still moves at a gape
 //	ft:id=manufacture.mosasaur_speech.mosasaur_speech_can_carry_fixed_margins_on_the_hinge
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSpeechCanCarryFixedMarginsOnTheHinge(t *testing.T) {
 	options := MosasaurSkinOptions{Part: MosasaurSkinHead, Skeleton: true}
 	neutral := MosasaurSkinPose{HeadPitch: .08, HeadYaw: -.11}

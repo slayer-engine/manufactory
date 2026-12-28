@@ -32,14 +32,14 @@ const glancingDegrees = 80
 // 1.52 and with its medium, mirroring 0.043 face on and more glancing.
 // The anti-test: the cast housing finish is no pane.
 //
-//	tests: gadget_mechanism_glass
-//	behaviour: windows wear float glass
+//	tests: ReadGadgetAssembly, gadgetAssemblyView, mechanismView.madeAt, gadgetFinishes, dressGlass
+//	behaviour: every stillhouse pane is cited float glass, mirroring more at a glance than face on
 //	ft:id=manufacture.gadget_mechanism_glass.windows_wear_float_glass
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestWindowsWearFloatGlass(t *testing.T) {
 	const file = "testdata/distillery/stillhouse-glass.yaml"
 	raw, err := os.ReadFile(file)

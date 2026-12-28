@@ -9,14 +9,14 @@ import (
 
 // TestEveryBalconyKeepsAClearStretchAndSomeHaveAChair
 //
-//	tests: towerplant
-//	behaviour: every balcony keeps a clear stretch and some have a chair
+//	tests: NewTower, Tower.Design
+//	behaviour: some balcony has a chair, and no hedge along x runs into the clear stretch
 //	ft:id=manufacture.towerplant.every_balcony_keeps_a_clear_stretch_and_some_have_a_chair
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryBalconyKeepsAClearStretchAndSomeHaveAChair(t *testing.T) {
 	pins := plainPins(skinConcrete)
 	pins.Planted = &yes
@@ -49,14 +49,14 @@ func TestEveryBalconyKeepsAClearStretchAndSomeHaveAChair(t *testing.T) {
 // city by the bay on 2026-11-23, where a star tower's balcony at its foot
 // drew a hanging plant 0 m long and the whole set was refused.
 //
-//	tests: towerplant
-//	behaviour: every hanging plant has room to hang
+//	tests: NewTower, Tower.Design, Design.Rendered
+//	behaviour: every hanging plant drawn over 60 seeds has a length above 0
 //	ft:id=manufacture.towerplant.every_hanging_plant_has_room_to_hang
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestEveryHangingPlantHasRoomToHang(t *testing.T) {
 	const seeds = 60
 	for seed := Seed(1); seed <= seeds; seed++ {
@@ -86,14 +86,14 @@ func TestEveryHangingPlantHasRoomToHang(t *testing.T) {
 
 // TestATowerThatIsNotPlantedHasNoChairs
 //
-//	tests: towerplant
-//	behaviour: a tower that is not planted has no chairs
+//	tests: NewTower, Tower.Design
+//	behaviour: a concrete tower with no planting has no chair seats
 //	ft:id=manufacture.towerplant.a_tower_that_is_not_planted_has_no_chairs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATowerThatIsNotPlantedHasNoChairs(t *testing.T) {
 	tower := towerOf(t, 5, 0, plainPins(skinConcrete))
 	drawn := drawnTower(t, tower, "quick",

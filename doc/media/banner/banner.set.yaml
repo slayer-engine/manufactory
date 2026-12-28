@@ -1,0 +1,42 @@
+$schema: https://github.com/janearc/slayer/schemas/ecosystem-v2.json
+scene:
+  name: a manufactory, where a wolf is made in four steps
+  setting: space
+  light: none
+  volume-lighting: cached
+  renderer: gpu-native
+  film: {width: 2000, height: 800, rays: 2, exposure: 1, wide: 70, print: {knee: 0.72, top: 9, source: eye}}
+  set:
+    things:
+      hall: {kind: works-hall, seed: 1, heading: {value: 355.1, unit: deg}, position: {east: {value: 0.73, unit: m}, north: {value: 26.7, unit: m}, up: {value: 0, unit: m}}}
+      line: {kind: works-line, seed: 1, heading: {value: 213, unit: deg}, position: {east: {value: 0.09, unit: m}, north: {value: 5.05, unit: m}, up: {value: 0, unit: m}}}
+      hoop-coat: {kind: works-hoop, seed: 1, heading: {value: 234.1, unit: deg}, position: {east: {value: 0.836, unit: m}, north: {value: 5.822, unit: m}, up: {value: 0, unit: m}}}
+      hoop-muscle: {kind: works-hoop, seed: 1, heading: {value: 268.4, unit: deg}, position: {east: {value: 2.482, unit: m}, north: {value: 6.367, unit: m}, up: {value: 0, unit: m}}}
+      hoop-bones: {kind: works-hoop, seed: 1, heading: {value: 288.7, unit: deg}, position: {east: {value: 4.043, unit: m}, north: {value: 5.990, unit: m}, up: {value: 0, unit: m}}}
+      done: {kind: grey-wolf, pose: coming, seed: 1, heading: {value: 197, unit: deg}, position: {east: {value: -0.17, unit: m}, north: {value: 4.28, unit: m}, up: {value: 0, unit: m}}}
+      coated: {kind: grey-wolf, variant: half-coat, pose: stepping, seed: 1, heading: {value: 225.9, unit: deg}, position: {east: {value: 0.513, unit: m}, north: {value: 5.555, unit: m}, up: {value: 0.35, unit: m}}}
+      muscled: {kind: grey-wolf, variant: muscle, pose: rising, seed: 1, heading: {value: 255.5, unit: deg}, position: {east: {value: 1.830, unit: m}, north: {value: 6.280, unit: m}, up: {value: 0.35, unit: m}}}
+      boned: {kind: grey-wolf, variant: bones, pose: waking, seed: 1, heading: {value: 285.2, unit: deg}, position: {east: {value: 3.333, unit: m}, north: {value: 6.258, unit: m}, up: {value: 0.35, unit: m}}}
+  cameras:
+    banner: {location: {at: [0, 0, 0.55]}, orientation: {look_at: [0, 10, 1.7]}}
+  world:
+    unit: 1
+    materials:
+      snow: {colour: {srgb_linear: [0.16, 0.18, 0.24]}, source: eye}
+    boxes:
+      ground: {material: snow, middle: [0, 0, -0.75], size: [900, 900, 1], source: eye}
+    suns:
+      moon: {toward: [0.75, 0.75, 0.75], colour: {srgb_linear: [0.60, 0.72, 1.60]}, source: eye}
+    sky:
+      horizon: {srgb_linear: [0.060, 0.045, 0.120]}
+      zenith: {srgb_linear: [0.012, 0.012, 0.036]}
+      ground: {srgb_linear: [0.012, 0.01, 0.02]}
+      source: eye
+    spots:
+      face: {at: [-1.5, 0.9, 2.3], aim: [1.33, 3.0, -1.5], cone: 26, soft: 16, size: [0.5, 0.5], temperature: 4300, strength: 60, source: "a lamp at our left, on his face"}
+    lamps:
+      coat: {at: [0.51, 6.27, 1.45], temperature: 2300, strength: 9, radius: 0.25, size: 0.8, source: eye}
+      muscle: {at: [2.47, 6.92, 1.45], temperature: 2300, strength: 9, radius: 0.25, size: 0.8, source: eye}
+      bones: {at: [4.22, 6.51, 1.45], temperature: 2300, strength: 9, radius: 0.25, size: 0.8, source: eye}
+      over-muscle: {at: [1.6, 3.6, 2.6], temperature: 6500, strength: 16, radius: 0.3, size: 1.0, source: "a soft light from our side, so the three can be read"}
+      over-bones: {at: [3.0, 3.6, 2.6], temperature: 6500, strength: 14, radius: 0.3, size: 1.0, source: "the same"}

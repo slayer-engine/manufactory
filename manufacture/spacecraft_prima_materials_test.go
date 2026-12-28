@@ -10,14 +10,14 @@ const primaStudyFaceOn = 1.0
 
 // TestPrimaStudyFinishesUsePickedConductorAnalogues
 //
-//	tests: spacecraft_prima_materials
-//	behaviour: prima study finishes use picked conductor analogues
+//	tests: spacecraftLooks
+//	behaviour: prima's mirrors are silver-like, its truss aluminium and its hardware gold, all metals
 //	ft:id=manufacture.spacecraft_prima_materials.prima_study_finishes_use_picked_conductor_analogues
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestPrimaStudyFinishesUsePickedConductorAnalogues(t *testing.T) {
 	study := spacecraftLooks("prima")
 	for _, where := range []slot{spaceMirror, spaceSecondary, spacePanel,

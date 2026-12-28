@@ -29,14 +29,14 @@ const (
 // clear of the ground, the plate on the module's top and the can on the
 // plate, the whole as tall as the can's top and as wide as the plate.
 //
-//	tests: venera_lander
-//	behaviour: the venera lander stands on its ring
+//	tests: good.Bounds, partBounds
+//	behaviour: the lander stands on its ring, with module, plate and can stacked up to the set height
 //	ft:id=manufacture.venera_lander.the_venera_lander_stands_on_its_ring
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraLanderStandsOnItsRing(t *testing.T) {
 	made := mustMake(t, "venera-lander", 5)
 	box := made.Bounds()
@@ -74,14 +74,14 @@ func TestTheVeneraLanderStandsOnItsRing(t *testing.T) {
 // The plate is dished: its underside rises from its middle to its rim,
 // and the lip round the rim is its highest point.
 //
-//	tests: venera_lander
-//	behaviour: the venera plate is dished with a lip
+//	tests: veneraSizes.plateProfile, veneraSizes.plateUnder
+//	behaviour: the plate's underside rises from middle to rim, and its top is the dish plus the lip
 //	ft:id=manufacture.venera_lander.the_venera_plate_is_dished_with_a_lip
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraPlateIsDishedWithALip(t *testing.T) {
 	size := veneraRead
 	profile := size.plateProfile()
@@ -104,14 +104,14 @@ func TestTheVeneraPlateIsDishedWithALip(t *testing.T) {
 // through it, and no two stays are the same stay. The anti-test of a
 // plate floating on nothing.
 //
-//	tests: venera_lander
-//	behaviour: every venera stay holds the plate
+//	tests: veneraSizes.moduleMiddle, partBounds, veneraSizes.plateUnder
+//	behaviour: each plate stay starts apart on the module's surface and stays under the plate
 //	ft:id=manufacture.venera_lander.every_venera_stay_holds_the_plate
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestEveryVeneraStayHoldsThePlate(t *testing.T) {
 	size := veneraRead
 	stays := veneraPartsOf(t, veneraStay)
@@ -141,14 +141,14 @@ func TestEveryVeneraStayHoldsThePlate(t *testing.T) {
 // A taller can makes a taller lander: the numbers the test holds are the
 // file's, and not a coincidence of the shape.
 //
-//	tests: venera_lander
-//	behaviour: another can makes another lander height
+//	tests: readVenera, veneraSizes.extent
+//	behaviour: a can of 0.8 rather than 0.7 changes the lander's height
 //	ft:id=manufacture.venera_lander.another_can_makes_another_lander_height
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestAnotherCanMakesAnotherLanderHeight(t *testing.T) {
 	taller := strings.Replace(string(veneraLanderRaw), "height: 0.7", "height: 0.8", 1)
 	size, err := readVenera([]byte(taller))
@@ -187,14 +187,14 @@ func veneraSpans(t *testing.T, made good) (map[string]float64, map[string]float6
 // strut from the ring's middle circle, on the ground side, to the
 // module's surface, higher and nearer the middle.
 //
-//	tests: venera_lander
-//	behaviour: every venera leg runs from the ring to the module
+//	tests: veneraSizes.moduleMiddle, veneraSizes.legEnds
+//	behaviour: every leg goes up and in from the ring's middle circle to the module's surface
 //	ft:id=manufacture.venera_lander.every_venera_leg_runs_from_the_ring_to_the_module
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestEveryVeneraLegRunsFromTheRingToTheModule(t *testing.T) {
 	size := veneraRead
 	if size.Legs.Count != veneraLegCount {
@@ -222,14 +222,14 @@ func TestEveryVeneraLegRunsFromTheRingToTheModule(t *testing.T) {
 // at its own place round the ring, and each leg meets the module at its
 // own place. The anti-test of the above.
 //
-//	tests: venera_lander
-//	behaviour: venera legs are evenly round
+//	tests: veneraSizes.legEnds
+//	behaviour: legs share feet evenly, meet the module apart, and opposite ones end opposite
 //	ft:id=manufacture.venera_lander.venera_legs_are_evenly_round
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestVeneraLegsAreEvenlyRound(t *testing.T) {
 	size := veneraRead
 	feet := map[maths.Vec]int{}
@@ -264,14 +264,14 @@ func TestVeneraLegsAreEvenlyRound(t *testing.T) {
 // Everything it wears is a matte coat: no gloss, no bare metal and no
 // film, one look for every part named, each with its own name.
 //
-//	tests: venera_lander
-//	behaviour: the venera lander is painted matte
+//	tests: veneraSizes.looks
+//	behaviour: every look is matte, with no metal or film, and named for its part
 //	ft:id=manufacture.venera_lander.the_venera_lander_is_painted_matte
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraLanderIsPaintedMatte(t *testing.T) {
 	dressed, err := veneraRead.looks()
 	if err != nil {
@@ -297,14 +297,14 @@ func TestTheVeneraLanderIsPaintedMatte(t *testing.T) {
 // the aerial is lighter than the can it is wound on. The anti-test of
 // the above.
 //
-//	tests: venera_lander
-//	behaviour: the venera coats are not all one colour
+//	tests: veneraSizes.looks
+//	behaviour: module and can coats differ, the aerial is lighter, and the file marks picked sizes
 //	ft:id=manufacture.venera_lander.the_venera_coats_are_not_all_one_colour
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraCoatsAreNotAllOneColour(t *testing.T) {
 	dressed, err := veneraRead.looks()
 	if err != nil {
@@ -328,14 +328,14 @@ func TestTheVeneraCoatsAreNotAllOneColour(t *testing.T) {
 // lower than higher; two camera windows; and its fittings round the
 // equator, every other one a box.
 //
-//	tests: venera_lander
-//	behaviour: the venera module wears its band windows and fittings
+//	tests: partBounds, veneraSizes.moduleMiddle
+//	behaviour: the module has one proud band low round its middle, its camera windows and fittings
 //	ft:id=manufacture.venera_lander.the_venera_module_wears_its_band_windows_and_fittings
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraModuleWearsItsBandWindowsAndFittings(t *testing.T) {
 	size := veneraRead
 	bands := veneraPartsOf(t, veneraBand)
@@ -373,14 +373,14 @@ func TestTheVeneraModuleWearsItsBandWindowsAndFittings(t *testing.T) {
 // The camera windows look down and out on opposite sides, not both the
 // same way. The anti-test of the above.
 //
-//	tests: venera_lander
-//	behaviour: the venera cameras look down on opposite sides
+//	tests: veneraRead.stood
+//	behaviour: the two camera windows look downward from opposite sides
 //	ft:id=manufacture.venera_lander.the_venera_cameras_look_down_on_opposite_sides
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraCamerasLookDownOnOppositeSides(t *testing.T) {
 	windows := veneraPartsOf(t, veneraWindow)
 	if len(windows) != veneraWindows {
@@ -402,14 +402,14 @@ func TestTheVeneraCamerasLookDownOnOppositeSides(t *testing.T) {
 // says, each above the ring's middle and inside its outer edge, each
 // standing taller than it is thick.
 //
-//	tests: venera_lander
-//	behaviour: the venera ring is toothed
+//	tests: partBounds, veneraSizes.ringOut
+//	behaviour: the ring has its count of teeth, each set tall, above the tube and between rim and edge
 //	ft:id=manufacture.venera_lander.the_venera_ring_is_toothed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraRingIsToothed(t *testing.T) {
 	size := veneraRead
 	var teeth []part
@@ -438,14 +438,14 @@ func TestTheVeneraRingIsToothed(t *testing.T) {
 // The teeth point up, not down or out: each one's highest point is its
 // tip, over its middle. The anti-test of teeth lying flat.
 //
-//	tests: venera_lander
-//	behaviour: the venera teeth point up
+//	tests: veneraRead.stood
+//	behaviour: every tooth on the ring points straight up
 //	ft:id=manufacture.venera_lander.the_venera_teeth_point_up
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraTeethPointUp(t *testing.T) {
 	for index, each := range veneraPartsOf(t, veneraRing) {
 		if _, isTooth := each.shape.(instrumentPlate); !isTooth {
@@ -463,14 +463,14 @@ func TestTheVeneraTeethPointUp(t *testing.T) {
 // its far end beyond the ring, resting on the ground and not sunk into
 // it or floating over it. Propped up from the ring, it read as steps.
 //
-//	tests: venera_lander
-//	behaviour: the venera arm lies flat on the ground
+//	tests: veneraSizes.armRun, veneraSizes.ringOut, partBounds
+//	behaviour: the arm lies level on the ground, set length, running from the ring's wall past it
 //	ft:id=manufacture.venera_lander.the_venera_arm_lies_flat_on_the_ground
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraArmLiesFlatOnTheGround(t *testing.T) {
 	size := veneraRead
 	arm := veneraPartsOf(t, veneraArm)
@@ -499,14 +499,14 @@ func TestTheVeneraArmLiesFlatOnTheGround(t *testing.T) {
 // and not both in one place; and the chart's patches are four colours,
 // not one. The anti-test of instruments drawn as one thing.
 //
-//	tests: venera_lander
-//	behaviour: the venera caps and chart are apart
+//	tests: veneraSizes.ringOut
+//	behaviour: the lens caps lie apart beyond the ring, and each chart patch is once, in its own colour
 //	ft:id=manufacture.venera_lander.the_venera_caps_and_chart_are_apart
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraCapsAndChartAreApart(t *testing.T) {
 	size := veneraRead
 	caps := veneraPartsOf(t, veneraCap)
@@ -541,14 +541,14 @@ func TestTheVeneraCapsAndChartAreApart(t *testing.T) {
 // just proud of the wall; the skirt is a drum and its slats, round the
 // module at the height the legs meet it.
 //
-//	tests: venera_lander
-//	behaviour: the venera ring is holed and the module skirted
+//	tests: partBounds, part.skin, veneraSizes.ringOut, veneraSizes.legEnds
+//	behaviour: holes sit on the ring's outer wall, and a slatted skirt wraps where legs meet the module
 //	ft:id=manufacture.venera_lander.the_venera_ring_is_holed_and_the_module_skirted
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraRingIsHoledAndTheModuleSkirted(t *testing.T) {
 	size := veneraRead
 	holes := veneraPartsOf(t, veneraHole)
@@ -585,14 +585,14 @@ func TestTheVeneraRingIsHoledAndTheModuleSkirted(t *testing.T) {
 // The holes are not one hole drawn over and over: each is at its own
 // place round the ring. The anti-test of the above.
 //
-//	tests: venera_lander
-//	behaviour: the venera ring holes are spread round
+//	tests: veneraRead.stood
+//	behaviour: no two ring holes share a place
 //	ft:id=manufacture.venera_lander.the_venera_ring_holes_are_spread_round
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraRingHolesAreSpreadRound(t *testing.T) {
 	places := map[maths.Vec]bool{}
 	for _, each := range veneraPartsOf(t, veneraHole) {
@@ -608,14 +608,14 @@ func TestTheVeneraRingHolesAreSpreadRound(t *testing.T) {
 // plate's lip, two along the band, one round the cap; and every bolt on
 // the band stands on its wall, out from the module.
 //
-//	tests: venera_lander
-//	behaviour: the venera bolt rings are all there
+//	tests: veneraRead.stood
+//	behaviour: bolts number as the plate, two band rings and cap, with both band rings on its wall
 //	ft:id=manufacture.venera_lander.the_venera_bolt_rings_are_all_there
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraBoltRingsAreAllThere(t *testing.T) {
 	size := veneraRead
 	bolts := veneraPartsOf(t, veneraBolt)
@@ -640,14 +640,14 @@ func TestTheVeneraBoltRingsAreAllThere(t *testing.T) {
 // The plate's seams stand on its top and not under it or through it:
 // the anti-test of seams drawn at the module's top.
 //
-//	tests: venera_lander
-//	behaviour: the venera plate seams stand on its top
+//	tests: partBounds, veneraSizes.moduleTop
+//	behaviour: every seam on the plate is above the module's top
 //	ft:id=manufacture.venera_lander.the_venera_plate_seams_stand_on_its_top
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraPlateSeamsStandOnItsTop(t *testing.T) {
 	size := veneraRead
 	for index, each := range veneraPartsOf(t, veneraPlate) {
@@ -667,14 +667,14 @@ func TestTheVeneraPlateSeamsStandOnItsTop(t *testing.T) {
 // from under the plate to the module; the booms' heads stand clear of
 // the ground.
 //
-//	tests: venera_lander
-//	behaviour: the venera cables pipes and booms run outside
+//	tests: veneraSizes.moduleMiddle, partBounds, veneraSizes.moduleTop, veneraSizes.ringTop
+//	behaviour: cables stay outside the module, pipes under the plate and boom heads above the ring
 //	ft:id=manufacture.venera_lander.the_venera_cables_pipes_and_booms_run_outside
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraCablesPipesAndBoomsRunOutside(t *testing.T) {
 	size := veneraRead
 	cables := veneraPartsOf(t, veneraCable)
@@ -724,14 +724,14 @@ func veneraAerialTurns(t *testing.T) []part {
 // the can carries its stiffeners and lugs; the lead ends on the plate
 // and not under it.
 //
-//	tests: venera_lander
-//	behaviour: the venera can has its lead stiffeners and lugs
+//	tests: partBounds, veneraSizes.plateTop
+//	behaviour: the can has its core, cap, stiffeners and lugs, and the aerial stays above the plate
 //	ft:id=manufacture.venera_lander.the_venera_can_has_its_lead_stiffeners_and_lugs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraCanHasItsLeadStiffenersAndLugs(t *testing.T) {
 	size := veneraRead
 	aerial := veneraPartsOf(t, veneraAerial)
@@ -765,14 +765,14 @@ func veneraPartsOf(t *testing.T, of slot) []part {
 // every turn above the plate and below the cap, reaching out as far as
 // the can is wide.
 //
-//	tests: venera_lander
-//	behaviour: the venera aerial is wound round the can
+//	tests: veneraSizes.overall, partBounds, veneraSizes.plateTop
+//	behaviour: each aerial turn lies between plate and cap, reaching the can's radius
 //	ft:id=manufacture.venera_lander.the_venera_aerial_is_wound_round_the_can
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraAerialIsWoundRoundTheCan(t *testing.T) {
 	size := veneraRead
 	ribs := veneraAerialTurns(t)
@@ -796,14 +796,14 @@ func TestTheVeneraAerialIsWoundRoundTheCan(t *testing.T) {
 // The aerial's turns are not one turn drawn many times: each stands at
 // its own height. The anti-test of the above.
 //
-//	tests: venera_lander
-//	behaviour: the venera aerial turns are stacked
+//	tests: veneraRead.stood
+//	behaviour: no two turns of the aerial stand at the same height
 //	ft:id=manufacture.venera_lander.the_venera_aerial_turns_are_stacked
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheVeneraAerialTurnsAreStacked(t *testing.T) {
 	heights := map[float64]bool{}
 	for _, each := range veneraAerialTurns(t) {
@@ -818,14 +818,14 @@ func TestTheVeneraAerialTurnsAreStacked(t *testing.T) {
 // Sizes that cannot be built are refused when the file is read, by the
 // name of what is wrong.
 //
-//	tests: venera_lander
-//	behaviour: a venera lander that cannot be built is refused
+//	tests: readVenera
+//	behaviour: a lander file with an impossible or missing figure is refused, naming the fault
 //	ft:id=manufacture.venera_lander.a_venera_lander_that_cannot_be_built_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestAVeneraLanderThatCannotBeBuiltIsRefused(t *testing.T) {
 	whole := string(veneraLanderRaw)
 	refused := map[string]struct{ was, is, names string }{
@@ -890,14 +890,14 @@ func TestAVeneraLanderThatCannotBeBuiltIsRefused(t *testing.T) {
 // Sizes one step inside each limit are read: the anti-test of the
 // refusals above, so that each refusal is the limit and not the change.
 //
-//	tests: venera_lander
-//	behaviour: a venera lander one step inside its limits is read
+//	tests: readVenera
+//	behaviour: values just inside each limit are accepted, as is the file as it stands
 //	ft:id=manufacture.venera_lander.a_venera_lander_one_step_inside_its_limits_is_read
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestAVeneraLanderOneStepInsideItsLimitsIsRead(t *testing.T) {
 	whole := string(veneraLanderRaw)
 	accepted := map[string]struct{ was, is string }{

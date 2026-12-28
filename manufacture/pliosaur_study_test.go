@@ -11,14 +11,14 @@ import (
 
 // TestPliosaurBaseline
 //
-//	tests: pliosaur_study
-//	behaviour: pliosaur baseline
+//	tests: PliosaurStudy
+//	behaviour: the study has 55 pieces, its five skin meshes closed, moving in a stroke and looping
 //	ft:id=manufacture.pliosaur_study.pliosaur_baseline
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPliosaurBaseline(t *testing.T) {
 	place := maths.NewSubspace(maths.Vec{}, maths.Identity, 1)
 	a, e := PliosaurStudy(0, place)
@@ -58,14 +58,14 @@ func TestPliosaurBaseline(t *testing.T) {
 
 // TestPliosaurBaselineHeadAndVolume
 //
-//	tests: pliosaur_study
-//	behaviour: pliosaur baseline head and volume
+//	tests: PliosaurStudy
+//	behaviour: the pliosaur study builds, and its head box and trunk volume are logged
 //	ft:id=manufacture.pliosaur_study.pliosaur_baseline_head_and_volume
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPliosaurBaselineHeadAndVolume(t *testing.T) {
 	parts, e := PliosaurStudy(0, maths.NewSubspace(maths.Vec{}, maths.Identity, 1))
 	if e != nil {

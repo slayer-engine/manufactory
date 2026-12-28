@@ -46,13 +46,13 @@ func roofReach(t *testing.T, roof roof) (low, high maths.Vec) {
 // TestEveryFormOfRoofIsDrawn
 //
 //	tests: roof
-//	behaviour: every form of roof is drawn
+//	behaviour: each roof form gives at least one part without error
 //	ft:id=manufacture.roof.every_form_of_roof_is_drawn
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryFormOfRoofIsDrawn(t *testing.T) {
 	for _, form := range roofForms() {
 		parts, err := testRoof(form).parts()
@@ -64,14 +64,14 @@ func TestEveryFormOfRoofIsDrawn(t *testing.T) {
 
 // TestAGableRisesToItsRidgeAndNoFurther
 //
-//	tests: roof
-//	behaviour: a gable rises to its ridge and no further
+//	tests: roof.parts
+//	behaviour: an eaved gable tops out between its rise and its rise plus two slabs
 //	ft:id=manufacture.roof.a_gable_rises_to_its_ridge_and_no_further
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGableRisesToItsRidgeAndNoFurther(t *testing.T) {
 	roof := testRoof(gableAcross)
 	roof.Eave = 0.3
@@ -83,14 +83,14 @@ func TestAGableRisesToItsRidgeAndNoFurther(t *testing.T) {
 
 // TestAGableAcrossRunsItsRidgeFrontToBack
 //
-//	tests: roof
-//	behaviour: a gable across runs its ridge front to back
+//	tests: roof.parts
+//	behaviour: a gable across with no eave covers its 5 by 8 footprint with hardly any overhang
 //	ft:id=manufacture.roof.a_gable_across_runs_its_ridge_front_to_back
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGableAcrossRunsItsRidgeFrontToBack(t *testing.T) {
 	low, high := roofReach(t, testRoof(gableAcross))
 	if low.X > 0 || high.X < 5 || low.Z > 0 || high.Z < 8 {
@@ -108,14 +108,14 @@ const slabAllowance = 0.1
 
 // TestAGableAlongStandsOnTheSameFootprintTurned
 //
-//	tests: roof
-//	behaviour: a gable along stands on the same footprint turned
+//	tests: roof.parts
+//	behaviour: a gable along stays on the 5 by 8 footprint and tops out near 2
 //	ft:id=manufacture.roof.a_gable_along_stands_on_the_same_footprint_turned
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGableAlongStandsOnTheSameFootprintTurned(t *testing.T) {
 	across, _ := roofReach(t, testRoof(gableAcross))
 	along, high := roofReach(t, testRoof(gableAlong))
@@ -130,14 +130,14 @@ func TestAGableAlongStandsOnTheSameFootprintTurned(t *testing.T) {
 
 // TestAMonoPitchRoofRisesByItsRise
 //
-//	tests: roof
-//	behaviour: a mono pitch roof rises by its rise
+//	tests: roof.parts
+//	behaviour: both mono pitch roofs, up and down, top out at the rise of 2
 //	ft:id=manufacture.roof.a_mono_pitch_roof_rises_by_its_rise
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAMonoPitchRoofRisesByItsRise(t *testing.T) {
 	for _, form := range []roofForm{monoUp, monoDown} {
 		_, high := roofReach(t, testRoof(form))
@@ -150,13 +150,13 @@ func TestAMonoPitchRoofRisesByItsRise(t *testing.T) {
 // TestAMonoUpIsHighAtTheFrontAndAMonoDownAtTheBack
 //
 //	tests: roof
-//	behaviour: a mono up is high at the front and a mono down at the back
+//	behaviour: at the front edge a mono up roof is 2 high and a mono down roof is 0
 //	ft:id=manufacture.roof.a_mono_up_is_high_at_the_front_and_a_mono_down_at_the_back
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAMonoUpIsHighAtTheFrontAndAMonoDownAtTheBack(t *testing.T) {
 	for form, front := range map[roofForm]float64{monoUp: 2, monoDown: 0} {
 		parts, _ := testRoof(form).parts()
@@ -178,13 +178,13 @@ func TestAMonoUpIsHighAtTheFrontAndAMonoDownAtTheBack(t *testing.T) {
 // TestAHipsTopOutlineIsSmallerThanItsBottom
 //
 //	tests: roof
-//	behaviour: a hips top outline is smaller than its bottom
+//	behaviour: a hip roof reaches less far along x at its top, 4, than at its bottom
 //	ft:id=manufacture.roof.a_hips_top_outline_is_smaller_than_its_bottom
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAHipsTopOutlineIsSmallerThanItsBottom(t *testing.T) {
 	parts, err := testRoof(hip).parts()
 	if err != nil {
@@ -210,13 +210,13 @@ func TestAHipsTopOutlineIsSmallerThanItsBottom(t *testing.T) {
 // TestAFlatRoofHasAParapetAndNoEaves
 //
 //	tests: roof
-//	behaviour: a flat roof has a parapet and no eaves
+//	behaviour: a flat roof with a parapet is five parts, 0.5 high, spanning x 0 to 5 exactly
 //	ft:id=manufacture.roof.a_flat_roof_has_a_parapet_and_no_eaves
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAFlatRoofHasAParapetAndNoEaves(t *testing.T) {
 	parts, err := testRoof(roofFlat).parts()
 	if err != nil || len(parts) != 5 {
@@ -232,13 +232,13 @@ func TestAFlatRoofHasAParapetAndNoEaves(t *testing.T) {
 // TestAFlatRoofWithEavesIsRefused
 //
 //	tests: roof
-//	behaviour: a flat roof with eaves is refused
+//	behaviour: a flat roof given an eave is an error
 //	ft:id=manufacture.roof.a_flat_roof_with_eaves_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAFlatRoofWithEavesIsRefused(t *testing.T) {
 	roof := testRoof(roofFlat)
 	roof.Eave = 0.2
@@ -250,13 +250,13 @@ func TestAFlatRoofWithEavesIsRefused(t *testing.T) {
 // TestARoofThatCannotStandIsRefused
 //
 //	tests: roof
-//	behaviour: a roof that cannot stand is refused
+//	behaviour: a roof of unknown form, no rise, bad inset, no material or no width is an error
 //	ft:id=manufacture.roof.a_roof_that_cannot_stand_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestARoofThatCannotStandIsRefused(t *testing.T) {
 	flawed := map[string]func(*roof){
 		"unknown form":      func(roof *roof) { roof.Form = "dome" },

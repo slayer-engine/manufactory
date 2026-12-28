@@ -9,15 +9,16 @@ import (
 
 // TestBirdProfilesExternalConstructorsMatchBaseline
 //
-//	tests: bird_profiles
-//	behaviour: bird profiles external constructors match baseline
+//	tests: BirdProfiles.NewBird, ReadBirdProfiles
+//	behaviour: read birds match their recorded shapes, and unknown species, stances or a nil book fail
 //	ft:id=manufacture.bird_profiles.bird_profiles_external_constructors_match_baseline
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBirdProfilesExternalConstructorsMatchBaseline(t *testing.T) {
+	t.Parallel()
 	book, err := ReadBirdProfiles("birds.yaml", birdRaw)
 	if err != nil {
 		t.Fatal(err)
@@ -60,14 +61,14 @@ func TestBirdProfilesExternalConstructorsMatchBaseline(t *testing.T) {
 
 // TestBirdProfilesRejectUnsafeBooks
 //
-//	tests: bird_profiles
-//	behaviour: bird profiles reject unsafe books
+//	tests: ReadBirdProfiles
+//	behaviour: bird books with bad figures or colours, unknown keys, extra documents or over 1 MiB fail
 //	ft:id=manufacture.bird_profiles.bird_profiles_reject_unsafe_books
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBirdProfilesRejectUnsafeBooks(t *testing.T) {
 	base := string(birdRaw)
 	replacements := []struct{ name, from, to string }{
@@ -111,14 +112,14 @@ func TestBirdProfilesRejectUnsafeBooks(t *testing.T) {
 
 // TestBirdProfilesAcceptMappingAliases
 //
-//	tests: bird_profiles
-//	behaviour: bird profiles accept mapping aliases
+//	tests: ReadBirdProfiles, BirdProfiles.NewLittleEgret
+//	behaviour: a bird may share another's figures and plumage through YAML aliases
 //	ft:id=manufacture.bird_profiles.bird_profiles_accept_mapping_aliases
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBirdProfilesAcceptMappingAliases(t *testing.T) {
 	text := strings.Replace(string(birdRaw), "    figures:\n", "    figures: &first-figures\n", 1)
 	text = strings.Replace(text, "    plumage:\n", "    plumage: &first-plumage\n", 1)
@@ -144,14 +145,14 @@ func TestBirdProfilesAcceptMappingAliases(t *testing.T) {
 
 // TestBirdProfilesRetainTheirOwnData
 //
-//	tests: bird_profiles
-//	behaviour: bird profiles retain their own data
+//	tests: ReadBirdProfiles, BirdProfiles.NewBlackFacedSpoonbill, maker.made
+//	behaviour: a read bird book keeps its shape when its bytes are overwritten, apart from an edited one
 //	ft:id=manufacture.bird_profiles.bird_profiles_retain_their_own_data
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBirdProfilesRetainTheirOwnData(t *testing.T) {
 	original := append([]byte(nil), birdRaw...)
 	a, err := ReadBirdProfiles("a.yaml", original)

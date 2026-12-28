@@ -12,14 +12,14 @@ import (
 // Even positive gaps can round to coincident subdivided rings. Refuse them
 // while checking the book, before a renderer tries to create a degenerate face.
 //
-//	tests: profile_safety
-//	behaviour: snake profile refuses subresolution stations
+//	tests: Profile.Validate, Extent, Build, Read
+//	behaviour: stations too close together are refused by Validate, Extent, Build and Read
 //	ft:id=manufacture.profile_safety.snake_profile_refuses_subresolution_stations
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSnakeProfileRefusesSubresolutionStations(t *testing.T) {
 	p := testProfile(t, "eunectes-murinus")
 	p.Stations[1].At = math.Nextafter(p.Stations[0].At, 1)
@@ -46,14 +46,14 @@ func TestSnakeProfileRefusesSubresolutionStations(t *testing.T) {
 // The renderer has to be able to place each eye within the head and behind
 // the snout. These bounds apply to the representation, not to snake biology.
 //
-//	tests: profile_safety
-//	behaviour: snake profile refuses eyes too large for the head
+//	tests: Profile.Validate
+//	behaviour: an eye too big, past the snout or into the nose taper is refused
 //	ft:id=manufacture.profile_safety.snake_profile_refuses_eyes_too_large_for_the_head
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSnakeProfileRefusesEyesTooLargeForTheHead(t *testing.T) {
 	p := testProfile(t, "eunectes-murinus")
 	p.Head.EyeSize = .03
@@ -74,14 +74,14 @@ func TestSnakeProfileRefusesEyesTooLargeForTheHead(t *testing.T) {
 
 // TestSnakeMeshHandlesSmallestPermittedStationSpacing
 //
-//	tests: profile_safety
-//	behaviour: snake mesh handles smallest permitted station spacing
+//	tests: Profile.Validate, Build
+//	behaviour: the closest allowed stations still build at the extremes of length and radius
 //	ft:id=manufacture.profile_safety.snake_mesh_handles_smallest_permitted_station_spacing
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSnakeMeshHandlesSmallestPermittedStationSpacing(t *testing.T) {
 	for _, length := range []float64{.001, 50} {
 		for _, radius := range []float64{.0001, .25} {

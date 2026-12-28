@@ -1,0 +1,18 @@
+says: polyester knitted fine and open, light and quick to dry, for running in
+source: all picked; the weight is a common one for a running top, recalled
+weight: 0.130
+thickness: 0.0005
+give: [0.20, 0.30]
+pull: [110, 70]
+shear: 40
+bend: [3.0e-6, 2.5e-6]
+face:
+  weave: knit
+  colour: [0.055, 0.24, 0.23]
+  back: [0.030, 0.13, 0.13]
+  pitch: 0.0013
+  depth: 0.35
+  slub: 0.02
+  worn: 0
+  sheen: 0
+  satin: 0.6

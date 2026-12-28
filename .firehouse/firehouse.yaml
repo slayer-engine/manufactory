@@ -1,0 +1,12 @@
+# manufactory's branding. firehouse build makes it, and firehouse guide says how.
+house: slayer-engine
+name: manufactory
+tagline:
+  - makes the things in a scene,
+  - from trees to towns.
+tags: [go, trees, animals, engines, towns]
+# scene.png is banner/banner.yaml, drawn by slayer. some of what stands in it comes with
+# the next release of manufactory.
+scene: doc/media/scene.png
+lettering: doc/media/banner.svg
+banner: doc/media/banner.png

@@ -24,6 +24,7 @@ func (row truck) detailed(from seed, style string, mounted bool) (good, error) {
 		paint[name] = finish
 	}
 	paint[truckBright] = plain("hub and latch metal", .51, .53, .56)
+	paint[truckBright].Gloss, paint[truckBright].Satin = .62, .32
 	build := &instrumentAssembly{fine: cut{around: 24}, object: good{dressed: paint}}
 	at.wheelsWith(build, truckTyreWithBore)
 	at.chassis(build)
@@ -54,8 +55,28 @@ func (row truck) detailed(from seed, style string, mounted bool) (good, error) {
 // truckTyreWithBore builds a placed tyre with its central opening.
 func truckTyreWithBore(b *instrumentAssembly, outer, z, radius, tread, side float64) {
 	at := maths.NewSubspace(maths.V(outer-side*tread/2, radius, z),
-		maths.Rotation(maths.YAxis, math.Pi/2), 1)
-	b.add(mechanismSolid{Kind: "ring", Radius: radius, Bore: radius * .668, Length: tread}, at, truckRubber)
+		maths.Rotation(maths.ZAxis, math.Pi/2), 1)
+	b.add(roundProfile{turnedProfile{points: truckTread(radius, tread)}}, at, truckRubber)
+}
+
+// truckTread turns a recessed sidewall, two shoulders and three water
+// channels in one skin. Picked proportions retain the tyre envelope.
+func truckTread(radius, tread float64) [][2]float64 {
+	half := tread / 2
+	section := [][2]float64{{.668, -1}, {.77, -1}, {.79, -.984}, {.89, -.984},
+		{.93, -1}, {.98, -.94}, {1, -.83}}
+	for _, centre := range []float64{-.44, 0, .44} {
+		section = append(section, [2]float64{1, centre - .053}, [2]float64{.974, centre - .032},
+			[2]float64{.974, centre + .032}, [2]float64{1, centre + .053})
+	}
+	for i := 6; i >= 0; i-- {
+		section = append(section, [2]float64{section[i][0], -section[i][1]})
+	}
+	for i := range section {
+		section[i][0] *= radius
+		section[i][1] *= half
+	}
+	return section
 }
 
 // cabHardware adds visible cab fittings and trim to the constructed loft.
@@ -71,6 +92,18 @@ func (at rig) cabHardware(b *instrumentAssembly, style string, cab truckCabLoft)
 	for _, side := range []float64{-1, 1} {
 		x := side * (at.side - .024)
 		inner := side * (.465 * width)
+		// The dark channel sits just proud of the side glass. Leave room
+		// under the channel for a narrow drip rail and a quarter light.
+		middle := at.face - .3*cabLength
+		glassWidth := .45 * cabLength
+		edge := side * (at.side - .006)
+		for _, y := range []float64{glassBottom, glassBottom + .30*tall} {
+			truckBox(b, edge, y-.012, middle, .011, .024, glassWidth+.024, truckChassis)
+		}
+		for _, fraction := range []float64{-.5, .27, .5} {
+			truckBox(b, edge, glassBottom, middle+fraction*glassWidth, .011, .30*tall, .023, truckChassis)
+		}
+		truckBox(b, x, glassBottom+.32*tall, middle, .04, .023, glassWidth+.08, truckPaint)
 		// Door seal, hinge leaves, handle, handrail and the cab steps.
 		for _, z := range []float64{at.face - .14, at.behind + .18} {
 			truckBox(b, x, at.floor+.13, z, .013, tall*.48, frameWidth, truckChassis)
@@ -95,6 +128,15 @@ func (at rig) cabHardware(b *instrumentAssembly, style string, cab truckCabLoft)
 	if len(cab) != 0 {
 		drawTruckWindshield(b, cab[len(cab)-1], width, glassBottom, tall, style != "daf-xf")
 	} else {
+		// Each pane gets its own pivot, arm and blade.
+		for _, side := range []float64{-1, 1} {
+			// Keep the blade radius inside the bumper on flat-front cabs.
+			z := min(at.face+.044, at.half-.013)
+			pivot := maths.V(side*.34*width, glassBottom+.022, z)
+			joint := maths.V(side*.21*width, glassBottom+.087*tall, z)
+			b.rod(pivot, joint, .009, truckBright)
+			b.rod(joint.Add(maths.V(-.125*width, 0, 0)), joint.Add(maths.V(.125*width, 0, 0)), .013, truckChassis)
+		}
 		for _, divider := range []float64{-1, 0, 1} {
 			truckBox(b, divider*width*.451, glassBottom, at.face+.033, .023, tall*.384, .011, truckChassis)
 		}
@@ -339,7 +381,7 @@ func (at rig) runningHardware(b *instrumentAssembly) {
 				point := maths.V(side*(rimFace-.001), at.radius+s*at.radius*.53,
 					z+c*at.radius*.53)
 				b.rodAlong(point, maths.V(side*.004, 0, 0),
-					at.radius*.033, truckBright)
+					at.radius*.033, truckChassis)
 			}
 			// Hangers, axle straps, a damper body and its sliding rod.
 			x := side * min(.48, at.track/2-at.tread*.75)
@@ -389,11 +431,16 @@ func (at rig) cargoHardware(b *instrumentAssembly) {
 			}
 		} else {
 			sides := inScene(at.row.carries.sides)
+			// The stakes used to sit inside the wall. Recess the sheet
+			// and put the top rail and bolts on its outboard face.
+			anchor = side * (at.side - .036)
+			truckBox(b, anchor, at.frame+.12+sides*.94, (start+tail)/2,
+				.049, sides*.06, start-tail, truckPaint)
 			for i := range 8 {
 				z := tail + (start-tail)*(float64(i)+.5)/8
 				truckBox(b, anchor, at.frame+.123, z, .046, sides*.91, .12, truckBright)
 				for _, p := range [][2]float64{{.20, -.038}, {.20, .038}, {.76, -.038}, {.76, .038}} {
-					truckBox(b, anchor+side*.024, at.frame+.123+sides*p[0], z+p[1], .013, .028, .032, truckChassis)
+					truckBox(b, anchor+side*.025, at.frame+.123+sides*p[0], z+p[1], .013, .028, .032, truckChassis)
 				}
 			}
 		}

@@ -15,14 +15,14 @@ import (
 
 // TestReptileProfilesSelectDistinctStudies
 //
-//	tests: reptile_profiles
-//	behaviour: reptile profiles select distinct studies
+//	tests: ReptileProfiles.NewReptile, ReptileProfiles.NewPliosaur, ReptileProfiles.NewPurussaurus, ReptileProfiles.NewHatzegopteryx
+//	behaviour: each reptile takes only its own study names, none deforming, and a nil book is refused
 //	ft:id=manufacture.reptile_profiles.reptile_profiles_select_distinct_studies
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestReptileProfilesSelectDistinctStudies(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	book, err := ReadReptileProfiles(file, raw)
@@ -63,14 +63,14 @@ func TestReptileProfilesSelectDistinctStudies(t *testing.T) {
 
 // TestReptileProfileControlsAreFrozenAndChangeGeometry
 //
-//	tests: reptile_profiles
-//	behaviour: reptile profile controls are frozen and change geometry
+//	tests: ReadReptileProfiles, ReptileProfiles.NewPurussaurus, Make
+//	behaviour: a changed yaw poses the purussaurus differently, and later byte changes do not
 //	ft:id=manufacture.reptile_profiles.reptile_profile_controls_are_frozen_and_change_geometry
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestReptileProfileControlsAreFrozenAndChangeGeometry(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	changed := bytes.Replace(raw, []byte("yaw: 0.15"), []byte("yaw: 0.4"), 1)
@@ -114,14 +114,14 @@ func TestReptileProfileControlsAreFrozenAndChangeGeometry(t *testing.T) {
 
 // TestReptileProfilePlacesNativeParts
 //
-//	tests: reptile_profiles
-//	behaviour: reptile profile places native parts
+//	tests: ReptileProfiles.NewPliosaur, Make, good.Things
+//	behaviour: a placed pliosaur keeps its shapes and materials, each part moved by the parent
 //	ft:id=manufacture.reptile_profiles.reptile_profile_places_native_parts
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestReptileProfilePlacesNativeParts(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	book, err := ReadReptileProfiles(file, raw)
@@ -156,14 +156,14 @@ func TestReptileProfilePlacesNativeParts(t *testing.T) {
 
 // TestCrocodylianAnatomyAndScaleComeFromProfile
 //
-//	tests: reptile_profiles
-//	behaviour: crocodylian anatomy and scale come from profile
+//	tests: ReadReptileProfiles, ReptileProfiles.NewPurussaurus, Make
+//	behaviour: changing the purussaurus profile's anatomy and scale changes its bounds and skin
 //	ft:id=manufacture.reptile_profiles.crocodylian_anatomy_and_scale_come_from_profile
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCrocodylianAnatomyAndScaleComeFromProfile(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	changed := bytes.Replace(raw, []byte("0.215, 0.24, 0.18, 0.34"), []byte("0.215, 0.28, 0.18, 0.34"), 1)
@@ -203,14 +203,14 @@ func TestCrocodylianAnatomyAndScaleComeFromProfile(t *testing.T) {
 
 // TestPliosaurAnatomyComesFromProfile
 //
-//	tests: reptile_profiles
-//	behaviour: pliosaur anatomy comes from profile
+//	tests: ReadReptileProfiles, ReptileProfiles.NewPliosaur, Make
+//	behaviour: changing a pliosaur study's profile figures changes its body mesh
 //	ft:id=manufacture.reptile_profiles.pliosaur_anatomy_comes_from_profile
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPliosaurAnatomyComesFromProfile(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	for _, tc := range []struct{ study, old, replacement string }{
@@ -258,14 +258,14 @@ func TestPliosaurAnatomyComesFromProfile(t *testing.T) {
 
 // TestPliosaurFinAndEyeComeFromProfile
 //
-//	tests: reptile_profiles
-//	behaviour: pliosaur fin and eye come from profile
+//	tests: ReadReptileProfiles, ReptileProfiles.NewPliosaur, Make
+//	behaviour: changing the fin section and eye place in the profile changes the pliosaur's fin and eye
 //	ft:id=manufacture.reptile_profiles.pliosaur_fin_and_eye_come_from_profile
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPliosaurFinAndEyeComeFromProfile(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	changed := bytes.Replace(raw, []byte("[0.95, 0.59, 0.12, -0.06]"), []byte("[0.95, 0.70, 0.12, -0.06]"), 1)
@@ -303,14 +303,14 @@ func TestPliosaurFinAndEyeComeFromProfile(t *testing.T) {
 
 // TestCrocodylianLimbsComeFromProfile
 //
-//	tests: reptile_profiles
-//	behaviour: crocodylian limbs come from profile
+//	tests: ReadReptileProfiles, ReptileProfiles.NewPurussaurus, Make
+//	behaviour: changing a limb figure in the profile changes the purussaurus skin
 //	ft:id=manufacture.reptile_profiles.crocodylian_limbs_come_from_profile
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCrocodylianLimbsComeFromProfile(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	changed := bytes.Replace(raw, []byte("[-0.04, -0.16, 0.40]"), []byte("[-0.04, -0.16, 0.45]"), 1)
@@ -343,14 +343,14 @@ func TestCrocodylianLimbsComeFromProfile(t *testing.T) {
 
 // TestPterosaurStudiesReadTheirOwnBodyAnatomy
 //
-//	tests: reptile_profiles
-//	behaviour: pterosaur studies read their own body anatomy
+//	tests: ReadReptileProfiles, ReptileProfiles.NewHatzegopteryx, Make
+//	behaviour: changing each pterosaur study's own body figures changes that study's first mesh
 //	ft:id=manufacture.reptile_profiles.pterosaur_studies_read_their_own_body_anatomy
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPterosaurStudiesReadTheirOwnBodyAnatomy(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	for _, tc := range []struct{ study, old, replacement string }{
@@ -391,14 +391,14 @@ func TestPterosaurStudiesReadTheirOwnBodyAnatomy(t *testing.T) {
 
 // TestPterosaurWingRigComesFromProfile
 //
-//	tests: reptile_profiles
-//	behaviour: pterosaur wing rig comes from profile
+//	tests: ReadReptileProfiles, ReptileProfiles.NewHatzegopteryx, Make
+//	behaviour: changing a wing length in the profile changes the composite pterosaur's fourth mesh
 //	ft:id=manufacture.reptile_profiles.pterosaur_wing_rig_comes_from_profile
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPterosaurWingRigComesFromProfile(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	changed := bytes.Replace(raw, []byte("wing-lengths: [1.35, 1.45, 2.85]"), []byte("wing-lengths: [1.40, 1.45, 2.85]"), 1)
@@ -431,14 +431,14 @@ func TestPterosaurWingRigComesFromProfile(t *testing.T) {
 
 // TestPterosaurCageRigComesFromProfile
 //
-//	tests: reptile_profiles
-//	behaviour: pterosaur cage rig comes from profile
+//	tests: EmbeddedReptileBook, ReadReptileProfiles
+//	behaviour: changing a cage leg point in the profile changes the leg rig
 //	ft:id=manufacture.reptile_profiles.pterosaur_cage_rig_comes_from_profile
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPterosaurCageRigComesFromProfile(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	changed := bytes.Replace(raw, []byte("[-1.00, 1.55, 0.60]"), []byte("[-0.90, 1.55, 0.60]"), 1)
@@ -462,14 +462,14 @@ func TestPterosaurCageRigComesFromProfile(t *testing.T) {
 
 // TestContinuousPliosaurHeadAndFinsComeFromProfile
 //
-//	tests: reptile_profiles
-//	behaviour: continuous pliosaur head and fins come from profile
+//	tests: ReadReptileProfiles, ReptileProfiles.NewPliosaur, Make
+//	behaviour: changing a head or fin figure in the profile changes the continuous pliosaur's skin
 //	ft:id=manufacture.reptile_profiles.continuous_pliosaur_head_and_fins_come_from_profile
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestContinuousPliosaurHeadAndFinsComeFromProfile(t *testing.T) {
 	file, raw := EmbeddedReptileBook()
 	changes := [][2]string{

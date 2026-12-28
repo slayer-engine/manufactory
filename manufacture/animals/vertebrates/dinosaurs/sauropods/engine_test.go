@@ -40,14 +40,14 @@ func contains(box maths.Box, p maths.Vec) bool {
 // crossing a hidden torso. Every mesh edge belongs to two faces and the
 // entire animal is a single connected, positively oriented component.
 //
-//	tests: engine
-//	behaviour: sauropod body has four planted attached limbs
+//	tests: Build
+//	behaviour: a sauropod is one closed connected body with paired eyes and four feet on the ground
 //	ft:id=manufacture.engine.sauropod_body_has_four_planted_attached_limbs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodBodyHasFourPlantedAttachedLimbs(t *testing.T) {
 	p := testProfile()
 	made, err := Build(p)
@@ -120,14 +120,14 @@ func TestSauropodBodyHasFourPlantedAttachedLimbs(t *testing.T) {
 
 // TestSauropodExtentAndEyesArePhysical
 //
-//	tests: engine
-//	behaviour: sauropod extent and eyes are physical
+//	tests: Extent, Build
+//	behaviour: the sauropod's extent equals its built bounds and holds every part, with eyes part sunk
 //	ft:id=manufacture.engine.sauropod_extent_and_eyes_are_physical
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodExtentAndEyesArePhysical(t *testing.T) {
 	p := testProfile()
 	box, err := Extent(p)
@@ -168,14 +168,14 @@ func TestSauropodExtentAndEyesArePhysical(t *testing.T) {
 
 // TestSauropodRejectsMutatedProfilesAndKeepsPaintOwned
 //
-//	tests: engine
-//	behaviour: sauropod rejects mutated profiles and keeps paint owned
+//	tests: Build, Extent
+//	behaviour: a built sauropod keeps its paint as the profile changes, and a NaN station is refused
 //	ft:id=manufacture.engine.sauropod_rejects_mutated_profiles_and_keeps_paint_owned
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodRejectsMutatedProfilesAndKeepsPaintOwned(t *testing.T) {
 	p := testProfile()
 	made, err := Build(p)
@@ -204,14 +204,14 @@ func TestSauropodRejectsMutatedProfilesAndKeepsPaintOwned(t *testing.T) {
 
 // TestSauropodAuthoredSpeciesBuild
 //
-//	tests: engine
-//	behaviour: sauropod authored species build
+//	tests: Build, Read, Embedded, Book.Profile
+//	behaviour: each authored sauropod has a closed body inside its bounds, sunk eyes and grounded feet
 //	ft:id=manufacture.engine.sauropod_authored_species_build
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodAuthoredSpeciesBuild(t *testing.T) {
 	file, raw := Embedded()
 	book, err := Read(file, raw)
@@ -273,14 +273,14 @@ func TestSauropodAuthoredSpeciesBuild(t *testing.T) {
 // Each planted foot broadens below a narrower ankle; this catches a straight
 // column while leaving the ground sole and shared-index skin unchanged.
 //
-//	tests: engine
-//	behaviour: sauropod feet broaden below ankles
+//	tests: Book.Species, Book.Profile, Build
+//	behaviour: every authored sauropod's foot ring is over 1.2 times as long as the ring above it
 //	ft:id=manufacture.engine.sauropod_feet_broaden_below_ankles
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodFeetBroadenBelowAnkles(t *testing.T) {
 	book := checkedBook(t)
 	for _, name := range book.Species() {
@@ -329,14 +329,14 @@ func TestSauropodFeetBroadenBelowAnkles(t *testing.T) {
 
 // The head marking cannot extend backward from the eye into the neck.
 //
-//	tests: engine
-//	behaviour: sauropod mouth does not reach the neck
+//	tests: sections, coat.face
+//	behaviour: a point low on the neck behind the eye gets no jaw line
 //	ft:id=manufacture.engine.sauropod_mouth_does_not_reach_the_neck
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodMouthDoesNotReachTheNeck(t *testing.T) {
 	p := testProfile()
 	c := coat{profile: p}
@@ -352,14 +352,14 @@ func TestSauropodMouthDoesNotReachTheNeck(t *testing.T) {
 
 // TestSauropodFacePaintHasPairedFeatures
 //
-//	tests: engine
-//	behaviour: sauropod face paint has paired features
+//	tests: centreY, coat.At
+//	behaviour: a sauropod's mouth and nostril are painted dark on both sides of the head
 //	ft:id=manufacture.engine.sauropod_face_paint_has_paired_features
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodFacePaintHasPairedFeatures(t *testing.T) {
 	p := testProfile()
 	c := coat{profile: p}
@@ -393,14 +393,14 @@ func TestSauropodFacePaintHasPairedFeatures(t *testing.T) {
 
 // TestSauropodRefusesCrossingNeckSilhouette
 //
-//	tests: engine
-//	behaviour: sauropod refuses crossing neck silhouette
+//	tests: Profile.Validate, Read, Extent, Build
+//	behaviour: a neck outline that crosses itself is refused by Validate, Read, Extent and Build
 //	ft:id=manufacture.engine.sauropod_refuses_crossing_neck_silhouette
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodRefusesCrossingNeckSilhouette(t *testing.T) {
 	p := testProfile()
 	ys := []float64{2.4416417077897252, 3.6463818167513384, 2, 2.3, 2.4, 2.5, 3.2, 1.7531181668724185, 7.6434088698678355, 13.865063817543204}
@@ -430,14 +430,14 @@ func TestSauropodRefusesCrossingNeckSilhouette(t *testing.T) {
 
 // TestSauropodCenterlineIsSmoothAndBounded
 //
-//	tests: engine
-//	behaviour: sauropod centerline is smooth and bounded
+//	tests: centreY
+//	behaviour: the centre line stays between neighbouring stations' heights and meets each without a kink
 //	ft:id=manufacture.engine.sauropod_centerline_is_smooth_and_bounded
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodCenterlineIsSmoothAndBounded(t *testing.T) {
 	p := testProfile()
 	stations := p.Stations

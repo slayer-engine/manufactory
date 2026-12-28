@@ -10,14 +10,14 @@ import (
 
 // TestFernProfilesConstructCheckedNamedFern
 //
-//	tests: fern_profiles
-//	behaviour: fern profiles construct checked named fern
+//	tests: ReadFernProfiles, FernProfiles.NewGenericFern, FernProfiles.NewFern
+//	behaviour: the book makes a fern, and an absent name or a nil book is refused
 //	ft:id=manufacture.fern_profiles.fern_profiles_construct_checked_named_fern
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFernProfilesConstructCheckedNamedFern(t *testing.T) {
 	book, err := ReadFernProfiles("ferns.yaml", fernProfilesRaw)
 	if err != nil {
@@ -43,14 +43,14 @@ func TestFernProfilesConstructCheckedNamedFern(t *testing.T) {
 
 // TestFernProfilesRejectInvalidBooksAndDimensions
 //
-//	tests: fern_profiles
-//	behaviour: fern profiles reject invalid books and dimensions
+//	tests: ReadFernProfiles
+//	behaviour: a fern book empty, unsourced, out of range or over 1 MB is refused
 //	ft:id=manufacture.fern_profiles.fern_profiles_reject_invalid_books_and_dimensions
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFernProfilesRejectInvalidBooksAndDimensions(t *testing.T) {
 	base := string(fernProfilesRaw)
 	for name, raw := range map[string]string{
@@ -78,14 +78,14 @@ func TestFernProfilesRejectInvalidBooksAndDimensions(t *testing.T) {
 
 // TestFernProfileBytesBelongToTheBook
 //
-//	tests: fern_profiles
-//	behaviour: fern profile bytes belong to the book
+//	tests: ReadFernProfiles, FernProfiles.NewGenericFern
+//	behaviour: overwriting the bytes a book was read from leaves it able to make a fern
 //	ft:id=manufacture.fern_profiles.fern_profile_bytes_belong_to_the_book
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFernProfileBytesBelongToTheBook(t *testing.T) {
 	raw := append([]byte(nil), fernProfilesRaw...)
 	book, err := ReadFernProfiles("ferns.yaml", raw)
@@ -102,14 +102,14 @@ func TestFernProfileBytesBelongToTheBook(t *testing.T) {
 
 // TestFernProfileRequiresEveryColourComponent
 //
-//	tests: fern_profiles
-//	behaviour: fern profile requires every colour component
+//	tests: ReadFernProfiles, FernProfiles.NewGenericFern
+//	behaviour: a missing or null colour or channel is refused, and an all-zero colour is accepted
 //	ft:id=manufacture.fern_profiles.fern_profile_requires_every_colour_component
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFernProfileRequiresEveryColourComponent(t *testing.T) {
 	base := string(fernProfilesRaw)
 	colour := "    colour: {r: 0.2, g: 0.5, b: 0.12}"
@@ -144,14 +144,14 @@ func TestFernProfileRequiresEveryColourComponent(t *testing.T) {
 
 // TestFernProfilesRejectTrailingDocumentsAndMergeKeys
 //
-//	tests: fern_profiles
-//	behaviour: fern profiles reject trailing documents and merge keys
+//	tests: ReadFernProfiles
+//	behaviour: a second document, sound or not, or a merge key in a colour is refused
 //	ft:id=manufacture.fern_profiles.fern_profiles_reject_trailing_documents_and_merge_keys
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFernProfilesRejectTrailingDocumentsAndMergeKeys(t *testing.T) {
 	base := string(fernProfilesRaw)
 	for name, raw := range map[string]string{
@@ -172,14 +172,14 @@ func TestFernProfilesRejectTrailingDocumentsAndMergeKeys(t *testing.T) {
 
 // TestFernProfilesRejectUnmeshableDimensions
 //
-//	tests: fern_profiles
-//	behaviour: fern profiles reject unmeshable dimensions
+//	tests: ReadFernProfiles
+//	behaviour: a stalk radius or frond length of 1e-300 is refused
 //	ft:id=manufacture.fern_profiles.fern_profiles_reject_unmeshable_dimensions
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFernProfilesRejectUnmeshableDimensions(t *testing.T) {
 	base := string(fernProfilesRaw)
 	for _, tc := range []struct{ name, from, to string }{
@@ -199,14 +199,14 @@ func TestFernProfilesRejectUnmeshableDimensions(t *testing.T) {
 
 // TestFernAnatomyComesFromTheCheckedProfile
 //
-//	tests: fern_profiles
-//	behaviour: fern anatomy comes from the checked profile
+//	tests: ReadFernProfiles, FernProfiles.NewGenericFern, fern.made
+//	behaviour: changing any of eight anatomy values in the profile changes the fern's parts
 //	ft:id=manufacture.fern_profiles.fern_anatomy_comes_from_the_checked_profile
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFernAnatomyComesFromTheCheckedProfile(t *testing.T) {
 	base := string(fernProfilesRaw)
 	originalBook, err := ReadFernProfiles("original.yaml", []byte(base))
@@ -256,14 +256,14 @@ func TestFernAnatomyComesFromTheCheckedProfile(t *testing.T) {
 
 // TestFernAnatomyRefusesMissingAndOutOfRangeValues
 //
-//	tests: fern_profiles
-//	behaviour: fern anatomy refuses missing and out of range values
+//	tests: ReadFernProfiles
+//	behaviour: an anatomy value that is missing, null, infinite or out of range is refused
 //	ft:id=manufacture.fern_profiles.fern_anatomy_refuses_missing_and_out_of_range_values
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFernAnatomyRefusesMissingAndOutOfRangeValues(t *testing.T) {
 	base := string(fernProfilesRaw)
 	for _, tc := range []struct{ from, to string }{

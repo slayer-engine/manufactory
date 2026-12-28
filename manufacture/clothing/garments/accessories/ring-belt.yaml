@@ -1,0 +1,27 @@
+says: a leather belt with a plain ring for a buckle, worn over a waistband
+cloth: leather-1600
+girt: true
+let:
+  # round the waistband it is worn over, and not a hair more
+  half: (waist + 0.050) / 2
+  up: 0.021
+  high: 0.017
+pieces:
+  belt:
+    lay: {on: trunk, at: up}
+    points:
+      low-start: [-half, -high]
+      low-end: [half, -high]
+      high-end: [half, high]
+      high-start: [-half, high]
+    from: low-start
+    edges:
+      - {edge: low, to: low-end}
+      - {edge: end, to: high-end}
+      - {edge: high, to: high-start}
+      - {edge: start, to: low-start}
+seams:
+  - [belt.end, belt.start]
+trim:
+  - {topstitch: [belt.low, belt.high], rows: 1, in: 0.0035, colour: [0.16, 0.085, 0.040]}
+  - {buckle: ring, on: belt, at: [[0, 0]], size: [0.046, 0.046]}

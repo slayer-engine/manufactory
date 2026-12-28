@@ -1,0 +1,9 @@
+says: a knitted hat in thick ribs, turned up at the edge, with a bobble
+room: 13
+tall: 16
+front: 46
+back: -8
+ribs: 34
+cuff: 52
+crown: {colour: [0.30, 0.055, 0.035], weave: knit, pitch: 0.0042}
+bobble: {wide: 66, colour: [0.58, 0.54, 0.46], weave: smooth, pitch: 0.002}

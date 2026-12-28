@@ -10,14 +10,14 @@ import (
 
 // TestAPlantedTowersTreesAreKindsTheCatalogueHasAndGrowOnTheTower
 //
-//	tests: towerskins
-//	behaviour: a planted towers trees are kinds the catalogue has and grow on the tower
+//	tests: Tower, makeOf
+//	behaviour: a planted tower's trees are all known plants and add mesh groups to it
 //	ft:id=manufacture.towerskins.a_planted_towers_trees_are_kinds_the_catalogue_has_and_grow_on_the_tower
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAPlantedTowersTreesAreKindsTheCatalogueHasAndGrowOnTheTower(
 	t *testing.T) {
 	yes := true
@@ -69,14 +69,14 @@ func TestAPlantedTowersTreesAreKindsTheCatalogueHasAndGrowOnTheTower(
 // TestATowerThatIsNotPlantedHoldsNoTrees is the anti-test of the planted
 // tower: the same tower, drawn and rendered, holds none.
 //
-//	tests: towerskins
-//	behaviour: a tower that is not planted holds no trees
+//	tests: cities.NewTower, cities.Tower.Trees
+//	behaviour: a tower pinned unplanted has no trees once rendered
 //	ft:id=manufacture.towerskins.a_tower_that_is_not_planted_holds_no_trees
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestATowerThatIsNotPlantedHoldsNoTrees(t *testing.T) {
 	no := false
 	tower, err := cities.NewTower(3, cities.Irregularity{},

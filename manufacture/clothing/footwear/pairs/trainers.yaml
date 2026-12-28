@@ -1,0 +1,13 @@
+says: running shoes, a knitted upper on a thick pale foam sole
+top: 62
+rise: 11
+wall: 4
+room: 11
+toe: 40
+upper: {colour: [0.055, 0.075, 0.105], satin: 0.9, weave: knit, pitch: 0.0021}
+cap: {at: 0.84, wing: 16, colour: [0.030, 0.038, 0.052], gloss: 0.12, satin: 0.55}
+counter: {to: 0.27, colour: [0.030, 0.038, 0.052], gloss: 0.12, satin: 0.55}
+stay: {colour: [0.030, 0.038, 0.052], gloss: 0.12, satin: 0.55}
+sole: {colour: [0.62, 0.60, 0.55], gloss: 0.10, satin: 0.7, high: 21, edge: 4, lip: 6, arch: 4, lugs: 0,
+       under: {colour: [0.42, 0.070, 0.030], gloss: 0.15, satin: 0.6}, thin: 3}
+laces: {rows: 5, to: 0.86, thick: 3.2, colour: [0.60, 0.59, 0.55], satin: 0.9, eyes: {colour: [0.020, 0.024, 0.030], satin: 0.6}}

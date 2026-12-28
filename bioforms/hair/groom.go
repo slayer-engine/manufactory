@@ -5,7 +5,9 @@ package hair
 import (
 	"fmt"
 	"math"
+	"runtime"
 	"slices"
+	"sync"
 
 	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
@@ -52,7 +54,9 @@ type Strand struct {
 	GuideEnd float64
 	Pins     GuidePins
 	Course   SurfaceCourse
-	Taper    ShaftTaper
+	// Tint picks among the layer's Tones.
+	Tint  Tint
+	Taper ShaftTaper
 	// SkinFollow blends the shaft centre toward its authored lift above each nearby face.
 	SkinFollow float64
 }
@@ -64,12 +68,19 @@ type Layer struct {
 	Density         float64
 	Segments, Sides int
 	Material        *thing.Material
-	Profile         func(Site) Strand
-	Units           FollicleUnits
+	// Tones, when there are any, are what the strands are made of in place of
+	// Material. Each is drawn as a thing of its own.
+	Tones   []*thing.Material
+	Profile func(Site) Strand
+	Units   FollicleUnits
 	// FaceFilter may reject a complete candidate triangle using its chart corners.
 	FaceFilter func([3]maths.Vec) bool
 	// SkinGap optionally keeps curved shaft samples this far above the posed skin.
 	SkinGap float64
+	// Sleek is how far, from nought to one, a strand's shading leans from its
+	// own round side to the skin's way out. A tight glossy coat shines as one
+	// surface; at nought every strand shines as a rod of its own.
+	Sleek float64
 }
 
 // Groom retains the follicles and topology of a supplied rest skin.
@@ -77,13 +88,18 @@ type Groom struct {
 	pointCount int
 	faces      [][3]int
 	layers     []growth
+	// skin is the surface the hair was grown on, which every pose of it is moved
+	// from: so a pose has the same tree whichever was asked for before.
+	skin func() (*mesh.Mesh, error)
 }
 
 type growth struct {
 	segments, sides int
 	skinGap         float64
+	sleek           float64
 	needsSkin       bool
 	material        thing.Material
+	tones           []thing.Material
 	roots           []follicle
 }
 
@@ -116,13 +132,18 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 	if surface.Chart != nil {
 		chartNormals = geometry.UnitNormals(surface.Chart, faces)
 	}
-	made := &Groom{pointCount: len(surface.Points), faces: faces}
+	grownOn := slices.Clone(surface.Points)
+	made := &Groom{pointCount: len(surface.Points), faces: faces,
+		skin: sync.OnceValues(func() (*mesh.Mesh, error) { return mesh.New(grownOn, faces, nil, false) })}
 	candidates, vertices := 0, 0
 	for number, layer := range layers {
 		if err := checkLayer(layer); err != nil {
 			return nil, fmt.Errorf("hair layer %d: %w", number, err)
 		}
-		group := growth{segments: layer.Segments, sides: layer.Sides, skinGap: layer.SkinGap, needsSkin: layer.SkinGap > 0, material: *layer.Material}
+		group := growth{segments: layer.Segments, sides: layer.Sides, skinGap: layer.SkinGap, sleek: layer.Sleek, tones: layer.materials()}
+		if len(group.tones) == 0 {
+			group.material = *layer.Material
+		}
 		members := max(1, layer.Units.Size)
 		for index, face := range faces {
 			if layer.FaceFilter != nil && !layer.FaceFilter(surface.chartCorners(face)) {
@@ -153,6 +174,9 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 				if err := checkStrand(strand, faces); err != nil {
 					return nil, fmt.Errorf("hair face %d: %w", index, err)
 				}
+				if err := layer.checkTint(strand.Tint); err != nil {
+					return nil, fmt.Errorf("hair face %d: %w", index, err)
+				}
 				if !strand.Course.valid(faces, layer.Segments) {
 					return nil, fmt.Errorf("hair face %d: course needs one attachment per shaft segment", index)
 				}
@@ -161,7 +185,7 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 					return nil, fmt.Errorf("hair: more than %d fibre vertices", maxVertices)
 				}
 				group.roots = append(group.roots, follicle{site.Chart, site.Face, site.Weights, strand, basis.coordinates(strand.Flow)})
-				group.needsSkin = group.needsSkin || strand.SkinFollow > 0
+				group.needsSkin = group.needsSkin || strand.asksSkin(layer.SkinGap)
 			}
 		}
 		if len(group.roots) != 0 {
@@ -171,13 +195,14 @@ func New(surface Surface, layers []Layer) (*Groom, error) {
 	return made, nil
 }
 
-// At builds native shaft meshes from skin points in the original vertex
-// order. It reads each root at the original barycentric weights and carries
-// the rest heading along the posed edges of the same triangle. The shaft
-// follows this local frame. Pins also read their own posed faces when
-// present. Distances are in metres, and texture coordinates retain the
-// root's chart point at every shaft vertex.
-func (made *Groom) At(points []maths.Vec) ([]thing.Thing, error) {
+// Past is At with something in the hair's way, or nothing where that is nil.
+func (made *Groom) Past(points []maths.Vec, past Obstacle) ([]thing.Thing, error) {
+	return made.posed(points, past, 0)
+}
+
+// posed is the groom on the skin's points as posed, past what is in the hair's
+// way, if anything is, and no hair thinner than least.
+func (made *Groom) posed(points []maths.Vec, past Obstacle, least float64) ([]thing.Thing, error) {
 	if len(points) != made.pointCount {
 		return nil, fmt.Errorf("hair: got %d posed points, need %d", len(points), made.pointCount)
 	}
@@ -190,18 +215,42 @@ func (made *Groom) At(points []maths.Vec) ([]thing.Thing, error) {
 	for _, group := range made.layers {
 		if group.needsSkin && skin == nil {
 			var err error
-			skin, err = mesh.New(points, made.faces, nil, false)
-			if err != nil {
+			if skin, err = made.clearanceSkin(points); err != nil {
 				return nil, fmt.Errorf("hair: posed clearance skin: %w", err)
 			}
 		}
-		part, err := group.at(points, normals, made.faces, skin)
+		grown, err := group.at(points, normals, made.faces, skin, past, least)
 		if err != nil {
 			return nil, err
 		}
-		parts = append(parts, part)
+		parts = append(parts, grown...)
 	}
 	return parts, nil
+}
+
+// clearanceSkin is the posed skin that strands are fitted to, ready to be asked
+// for its nearest places. Its tree is the first skin's with the boxes measured
+// again, which is done here, on every processor: left to the first strand that asks,
+// it is done on one, and all the others wait for it. A skin that cannot be moved
+// from the first, because a seam of it parts in the pose, grows a tree of its own.
+func (made *Groom) clearanceSkin(points []maths.Vec) (*mesh.Mesh, error) {
+	skin, err := made.movedSkin(points)
+	if err != nil {
+		if skin, err = mesh.New(points, made.faces, nil, false); err != nil {
+			return nil, err
+		}
+	}
+	mesh.GrowAll([]*mesh.Mesh{skin}, runtime.GOMAXPROCS(0))
+	return skin, nil
+}
+
+// movedSkin is the skin the hair was grown on with its corners at points.
+func (made *Groom) movedSkin(points []maths.Vec) (*mesh.Mesh, error) {
+	first, err := made.skin()
+	if err != nil {
+		return nil, err
+	}
+	return first.Moved(points, nil)
 }
 
 // checkSurface checks that the scalp mesh has valid vertices and triangle indices.
@@ -230,8 +279,11 @@ func checkSurface(points []maths.Vec, faces [][3]int) error {
 
 // checkLayer checks the strand profile, material and sampling limits of a groom layer.
 func checkLayer(layer Layer) error {
-	if layer.Profile == nil || layer.Material == nil {
+	if layer.Profile == nil || layer.Material == nil && len(layer.Tones) == 0 {
 		return fmt.Errorf("profile and material are required")
+	}
+	if err := layer.checkTones(); err != nil {
+		return err
 	}
 	if !finite(layer.Density) || layer.Density < 0 {
 		return fmt.Errorf("invalid density")
@@ -241,6 +293,9 @@ func checkLayer(layer Layer) error {
 	}
 	if !finite(layer.SkinGap) || layer.SkinGap < 0 {
 		return fmt.Errorf("invalid clearance")
+	}
+	if !(layer.Sleek >= 0 && layer.Sleek <= 1) {
+		return fmt.Errorf("sleek is from 0 to 1")
 	}
 	if layer.Segments < 2 || layer.Segments > 64 || layer.Sides < 3 || layer.Sides > 12 {
 		return fmt.Errorf("need 2 to 64 segments and 3 to 12 sides")

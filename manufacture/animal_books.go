@@ -2,9 +2,11 @@ package manufacture
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/dinosaurs/sauropods"
 	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/mammals/bovids"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/mammals/canids"
 	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/reptiles/snakes"
 )
 
@@ -33,7 +35,11 @@ type AnimalBook struct {
 	snake    *SnakeProfiles
 	sauropod *SauropodProfiles
 	bovid    *BovidProfiles
+	canid    *CanidProfiles
 }
+
+// farRepresentation is an animal made light, to be seen from across a room.
+const farRepresentation = "far"
 
 // ReadAnimalBook checks and snapshots a family-specific authored book.
 func ReadAnimalBook(family, file string, raw []byte) (*AnimalBook, error) {
@@ -60,6 +66,8 @@ func ReadAnimalBook(family, file string, raw []byte) (*AnimalBook, error) {
 		book.sauropod, err = ReadSauropodProfiles(file, raw)
 	case "bovid":
 		book.bovid, err = ReadBovidProfiles(file, raw)
+	case "canid":
+		book.canid, err = ReadCanidProfiles(file, raw)
 	default:
 		return nil, fmt.Errorf("manufacture: unknown animal family %q", family)
 	}
@@ -77,7 +85,8 @@ func (book *AnimalBook) New(options AnimalOptions) (Kind, error) {
 	if book.family != "squid" && options.Phase != nil {
 		return Kind{}, fmt.Errorf("phase is only supported for squid")
 	}
-	if book.family != "pinniped" && book.family != "whale" && options.Representation != nil {
+	if options.Representation != nil &&
+		!slices.Contains([]string{"pinniped", "whale", "canid", "bird"}, book.family) {
 		return Kind{}, fmt.Errorf("representation is unsupported for %s", book.family)
 	}
 	if book.family != "pinniped" && book.family != "reptile" && options.Study != nil {
@@ -107,7 +116,13 @@ func (book *AnimalBook) New(options AnimalOptions) (Kind, error) {
 		if pose == "" {
 			pose = "standing"
 		}
-		return book.bird.NewBird(options.Species, pose)
+		if options.Representation == nil {
+			return book.bird.NewBird(options.Species, pose)
+		}
+		if *options.Representation != farRepresentation {
+			return Kind{}, fmt.Errorf("a bird is made near, or far to be light")
+		}
+		return book.bird.NewFarBird(options.Species, pose)
 	case "pinniped":
 		if options.Seconds != nil || options.Count != nil {
 			return Kind{}, fmt.Errorf("pinniped does not take count or time")
@@ -174,6 +189,17 @@ func (book *AnimalBook) New(options AnimalOptions) (Kind, error) {
 			return Kind{}, fmt.Errorf("bovid does not take count or time")
 		}
 		return book.bovid.NewBovid(options.Species, pose)
+	case "canid":
+		if options.Count != nil || options.Seconds != nil {
+			return Kind{}, fmt.Errorf("canid does not take count or time")
+		}
+		if options.Representation == nil {
+			return book.canid.NewCanid(options.Species, pose)
+		}
+		if *options.Representation != farRepresentation {
+			return Kind{}, fmt.Errorf("a canid is made near, or far to be light")
+		}
+		return book.canid.NewFarCanid(options.Species, pose)
 	case "theropod":
 		if options.Pose != nil || options.Count != nil {
 			return Kind{}, fmt.Errorf("theropod takes time, not pose or count")
@@ -215,6 +241,9 @@ func EmbeddedAnimalBook(family string) (name string, raw []byte, err error) {
 		return name, bytes, nil
 	case "bovid":
 		name, bytes := bovids.Embedded()
+		return name, bytes, nil
+	case "canid":
+		name, bytes := canids.Embedded()
 		return name, bytes, nil
 	default:
 		return "", nil, fmt.Errorf("manufacture: unknown animal family %q", family)

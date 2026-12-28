@@ -9,14 +9,14 @@ import "testing"
 // The Alfa and coral exercise the same loft and crease shading as the
 // animal studies; these record the pre-extraction geometry on Darwin/ARM64.
 //
-//	tests: shared_loft_witness_draw
-//	behaviour: shared loft keeps pre extraction geometry
+//	tests: MakeWithComplexity, referenceDigest
+//	behaviour: alfa and coral match the digests taken before the shared loft was split out
 //	ft:id=manufacture.shared_loft_witness_draw.shared_loft_keeps_pre_extraction_geometry
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSharedLoftKeepsPreExtractionGeometry(t *testing.T) {
 	alfa, err := KindNamed(alfaKind)
 	if err != nil {

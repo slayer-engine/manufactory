@@ -14,13 +14,13 @@ import (
 // TestPreparedPlacementKeepsGeometryAndMaterials
 //
 //	tests: prepared
-//	behaviour: prepared placement keeps geometry and materials
+//	behaviour: a prepared object places with the same geometry and materials every time, its array kept private
 //	ft:id=manufacture.prepared.prepared_placement_keeps_geometry_and_materials
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestPreparedPlacementKeepsGeometryAndMaterials(t *testing.T) {
 	kind, err := KindNamed("spitzer")
 	if err != nil {
@@ -74,7 +74,7 @@ func TestPreparedPlacementKeepsGeometryAndMaterials(t *testing.T) {
 
 // TestPreparedPlacementPreservesNativeAttachments
 //
-//	tests: good.Prepare, Prepared.Things
+//	tests: good.Prepare, prepared.Things, good.Things
 //	behaviour: prepared placement preserves shared geometry, material identity, and offset mounts
 //	added: 2026-12-20
 //
@@ -84,6 +84,7 @@ func TestPreparedPlacementKeepsGeometryAndMaterials(t *testing.T) {
 //	ft:constraints=deterministic;short-gated
 //	ft:objective=none
 func TestPreparedPlacementPreservesNativeAttachments(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		tri, err := shape.NewMesh([]maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}, [][3]int{{0, 1, 2}}, nil, false)
 		if err != nil {
@@ -162,7 +163,7 @@ func TestPreparedPlacementPreservesNativeAttachments(t *testing.T) {
 
 // TestPreparedPlacementRefusesDifferentTransform
 //
-//	tests: good.Prepare, Prepared.Things
+//	tests: good.Prepare, prepared.Things
 //	behaviour: placing a prepared fixture at two distinct transforms yields distinct origins
 //	anti-test of: TestPreparedPlacementPreservesNativeAttachments
 //	added: 2026-12-20

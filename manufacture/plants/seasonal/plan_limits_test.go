@@ -10,14 +10,14 @@ import (
 
 // TestPlantPlanBudgetsExposedRootsAndBranchesTogether
 //
-//	tests: plan_limits
-//	behaviour: plant plan budgets exposed roots and branches together
+//	tests: Profile.Plan
+//	behaviour: 255 branches with 256 root segments plan, and 341 with them are refused over budget
 //	ft:id=manufacture.plan_limits.plant_plan_budgets_exposed_roots_and_branches_together
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestPlantPlanBudgetsExposedRootsAndBranchesTogether(t *testing.T) {
 	profile := plantProfiles["bruguiera-gymnorhiza"]
 	roots := *profile.Roots
@@ -41,14 +41,14 @@ func TestPlantPlanBudgetsExposedRootsAndBranchesTogether(t *testing.T) {
 
 // TestPlantPlanRefusesDerivedNonfiniteGeometry
 //
-//	tests: plan_limits
-//	behaviour: plant plan refuses derived nonfinite geometry
+//	tests: Profile.Plan
+//	behaviour: a profile whose root radius or child length overflows is refused
 //	ft:id=manufacture.plan_limits.plant_plan_refuses_derived_nonfinite_geometry
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestPlantPlanRefusesDerivedNonfiniteGeometry(t *testing.T) {
 	base := plantProfiles["valley-oak"]
 	for _, tc := range []struct {
@@ -77,14 +77,14 @@ func TestPlantPlanRefusesDerivedNonfiniteGeometry(t *testing.T) {
 
 // TestPlantPlanRefusesNonfiniteExposedRoot
 //
-//	tests: plan_limits
-//	behaviour: plant plan refuses nonfinite exposed root
+//	tests: Profile.Plan
+//	behaviour: a root spread so large that the root overflows is refused
 //	ft:id=manufacture.plan_limits.plant_plan_refuses_nonfinite_exposed_root
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestPlantPlanRefusesNonfiniteExposedRoot(t *testing.T) {
 	profile := plantProfiles["bruguiera-gymnorhiza"]
 	roots := *profile.Roots

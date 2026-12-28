@@ -1,0 +1,17 @@
+# The same shoe, and the two of a pair do not match, on purpose.
+says: racing shoes that do not match, cream knit on both, the left's sole coral pink and the right's acid yellow-green, with black laces
+top: 54
+rise: 13
+wall: 2.6
+room: 11
+toe: 37
+upper: {colour: [0.72, 0.66, 0.53], satin: 0.9, weave: knit, pitch: 0.0017}
+open: {wide: 2.6, apart: 5.4, from: 0.56, to: 0.88, across: 118}
+cap: {at: 0.915, wing: 16, colour: [0.014, 0.014, 0.015], gloss: 0.22, satin: 0.55}
+stay: {colour: [0.88, 0.17, 0.16], right: [0.56, 0.80, 0.020], gloss: 0.10, satin: 0.7}
+tongue: {colour: [0.72, 0.66, 0.53], satin: 0.9, pad: 2, high: 15}
+insole: {colour: [0.88, 0.17, 0.16], right: [0.56, 0.80, 0.020], satin: 0.9}
+loop: {colour: [0.014, 0.014, 0.015], gloss: 0.10, satin: 0.7, thick: 2.2, wide: 8, high: 9}
+sole: {colour: [0.90, 0.18, 0.17], right: [0.58, 0.82, 0.020], gloss: 0.12, satin: 0.66, high: 40, edge: 6, lip: 7, waist: 5, arch: 7, lugs: 0, ridges: 15, flare: 26, spring: 11,
+       under: {colour: [0.016, 0.016, 0.017], gloss: 0.15, satin: 0.7}, thin: 3}
+laces: {rows: 5, to: 0.90, thick: 1.7, colour: [0.012, 0.012, 0.013], satin: 0.9, eyes: {colour: [0.45, 0.41, 0.33], satin: 0.7}}

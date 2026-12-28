@@ -13,14 +13,14 @@ import (
 
 // TestSealRigPreservesOneClosedSkinAcrossPoseSweep
 //
-//	tests: harbor_seal_rig
-//	behaviour: seal rig preserves one closed skin across pose sweep
+//	tests: NewSealRig, SealRig.Skin
+//	behaviour: over 37 poses the seal skin stays closed, same faces, volume within 4.5%
 //	ft:id=manufacture.harbor_seal_rig.seal_rig_preserves_one_closed_skin_across_pose_sweep
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-17
 func TestSealRigPreservesOneClosedSkinAcrossPoseSweep(t *testing.T) {
 	rig := NewSealRig()
 	rest, err := rig.Skin(SealRigPose{})
@@ -57,14 +57,14 @@ func TestSealRigPreservesOneClosedSkinAcrossPoseSweep(t *testing.T) {
 
 // TestSealRigKeepsSpineLengthAtNinetyDegrees
 //
-//	tests: harbor_seal_rig
-//	behaviour: seal rig keeps spine length at ninety degrees
+//	tests: NewSealRig, SealRig.frame
+//	behaviour: turned 90 degrees, the seal's spine keeps its length and the tail ends square to it
 //	ft:id=manufacture.harbor_seal_rig.seal_rig_keeps_spine_length_at_ninety_degrees
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-17
 func TestSealRigKeepsSpineLengthAtNinetyDegrees(t *testing.T) {
 	rig := NewSealRig()
 	const samples = 192
@@ -122,14 +122,14 @@ func sealSkinConnected(skin *mesh.Mesh) bool {
 
 // TestSealRigMovesFlexStartWithoutChangingTheRestSkin
 //
-//	tests: harbor_seal_rig
-//	behaviour: seal rig moves flex start without changing the rest skin
+//	tests: NewSealRig, SealRig.Skin, newSealRig, SealRig.frame
+//	behaviour: moving where the seal starts to flex changes the bent body but not the resting skin
 //	ft:id=manufacture.harbor_seal_rig.seal_rig_moves_flex_start_without_changing_the_rest_skin
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-17
 func TestSealRigMovesFlexStartWithoutChangingTheRestSkin(t *testing.T) {
 	neutral := NewSealRig()
 	base, err := neutral.Skin(SealRigPose{})

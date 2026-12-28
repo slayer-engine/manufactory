@@ -282,6 +282,9 @@ func (book retailBook) look(name string) *thing.Material {
 	look := &thing.Material{Name: "frontage " + name, Gloss: data.Gloss,
 		Through: data.Through, Index: data.Index,
 		Colour: maths.RGB(data.Colour[0], data.Colour[1], data.Colour[2])}
+	if data.Through == 0 && data.Gloss > 0 {
+		look.Satin = .46
+	}
 	if len(data.Glow) == retailColourNumbers {
 		look.Glow = maths.RGB(data.Glow[0], data.Glow[1], data.Glow[2])
 	}

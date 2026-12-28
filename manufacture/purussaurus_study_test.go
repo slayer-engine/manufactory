@@ -11,14 +11,14 @@ import (
 
 // TestPurussaurusStudy
 //
-//	tests: purussaurus_study
-//	behaviour: purussaurus study
+//	tests: PurussaurusStudy
+//	behaviour: the purussaurus skin is one closed connected mesh that moves when posed and loops back
 //	ft:id=manufacture.purussaurus_study.purussaurus_study
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPurussaurusStudy(t *testing.T) {
 	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
@@ -91,14 +91,14 @@ func TestPurussaurusStudy(t *testing.T) {
 
 // TestPurussaurusStudyShapeAndStrain
 //
-//	tests: purussaurus_study
-//	behaviour: purussaurus study shape and strain
+//	tests: PurussaurusStudy
+//	behaviour: the purussaurus builds at rest and posed, and its head size and edge stretch are logged
 //	ft:id=manufacture.purussaurus_study.purussaurus_study_shape_and_strain
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPurussaurusStudyShapeAndStrain(t *testing.T) {
 	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
@@ -135,14 +135,14 @@ func TestPurussaurusStudyShapeAndStrain(t *testing.T) {
 
 // TestPurussaurusStudyEdgeDistribution
 //
-//	tests: purussaurus_study
-//	behaviour: purussaurus study edge distribution
+//	tests: PurussaurusStudy
+//	behaviour: the purussaurus builds at rest and posed, and the spread of edge length change is logged
 //	ft:id=manufacture.purussaurus_study.purussaurus_study_edge_distribution
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPurussaurusStudyEdgeDistribution(t *testing.T) {
 	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
@@ -168,14 +168,14 @@ func TestPurussaurusStudyEdgeDistribution(t *testing.T) {
 
 // TestPurussaurusStudyNoTopologyHandle
 //
-//	tests: purussaurus_study
-//	behaviour: purussaurus study no topology handle
+//	tests: PurussaurusStudy
+//	behaviour: the purussaurus skin has Euler characteristic 2, so no handle or stray vertex
 //	ft:id=manufacture.purussaurus_study.purussaurus_study_no_topology_handle
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPurussaurusStudyNoTopologyHandle(t *testing.T) {
 	p, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
@@ -191,14 +191,14 @@ func TestPurussaurusStudyNoTopologyHandle(t *testing.T) {
 
 // TestPurussaurusStudyToothAttachments
 //
-//	tests: purussaurus_study
-//	behaviour: purussaurus study tooth attachments
+//	tests: PurussaurusStudy
+//	behaviour: ten teeth root within 0.2 m of the purussaurus skin and do not move when it is posed
 //	ft:id=manufacture.purussaurus_study.purussaurus_study_tooth_attachments
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPurussaurusStudyToothAttachments(t *testing.T) {
 	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {
@@ -231,14 +231,14 @@ func TestPurussaurusStudyToothAttachments(t *testing.T) {
 
 // TestPurussaurusStudyBoundsAndGround
 //
-//	tests: purussaurus_study
-//	behaviour: purussaurus study bounds and ground
+//	tests: PurussaurusStudy
+//	behaviour: the purussaurus builds with and without ground, and its bounds and clearance are logged
 //	ft:id=manufacture.purussaurus_study.purussaurus_study_bounds_and_ground
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPurussaurusStudyBoundsAndGround(t *testing.T) {
 	a, e := PurussaurusStudy(0, 0, 0)
 	if e != nil {

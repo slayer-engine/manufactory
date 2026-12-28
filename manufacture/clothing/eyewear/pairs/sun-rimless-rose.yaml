@@ -1,0 +1,15 @@
+says: rimless aviators on a gold wire bar and gold arms, each lens held by two small screws, rose at the top going to plum
+lens: {wide: 58, high: 49, bridge: 15, base: 118, index: 1.53}
+outline: [[0, 0.98], [0.55, 0.97], [0.90, 0.74], [1.0, 0.25], [0.90, -0.32], [0.58, -0.80], [0.12, -1.0], [-0.36, -0.86], [-0.74, -0.38], [-0.96, 0.20], [-0.96, 0.66], [-0.62, 0.92]]
+rim: {deep: 1.5, wire: true, none: true}
+bridge: {high: 9, thick: 1.5, arch: 2.2, bar: 18}
+round: 0.4
+hinge: 13
+wrap: 360
+tilt: 9
+temple: {long: 142, high: 1.8, end: 1.4, thick: 1.4, tips: 46}
+made:
+  front: {metal: gold}
+  tips: {colour: [0.12, 0.020, 0.055]}
+  hinge: {metal: gold}
+tint: {through: [0.30, 0.065, 0.17], fade: 0.42, coat: [0.040, 0.028, 0.036]}

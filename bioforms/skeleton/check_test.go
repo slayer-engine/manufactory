@@ -29,14 +29,14 @@ func testCheckSkeleton(t *testing.T) *Skeleton {
 
 // TestCheckPassesAPoseOfJointsTheSkeletonHas
 //
-//	tests: check
-//	behaviour: check passes a pose of joints the skeleton has
+//	tests: NewTurn, Pose.With, Pose.Compose, Skeleton.Check
+//	behaviour: a pose of none, one or both of the skeleton's own joints passes Check
 //	ft:id=bioforms.skeleton.check.check_passes_a_pose_of_joints_the_skeleton_has
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestCheckPassesAPoseOfJointsTheSkeletonHas(t *testing.T) {
 	bones := testCheckSkeleton(t)
 	turn := NewTurn(maths.V(0, 0, 1), .3)
@@ -52,14 +52,14 @@ func TestCheckPassesAPoseOfJointsTheSkeletonHas(t *testing.T) {
 
 // TestCheckNamesEveryJointWithNoBone
 //
-//	tests: check
-//	behaviour: check names every joint with no bone
+//	tests: NewTurn, Pose.Compose, Pose.With, Skeleton.Check
+//	behaviour: Check refuses joints with no bone, naming antler and wing but not the real limb
 //	ft:id=bioforms.skeleton.check.check_names_every_joint_with_no_bone
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestCheckNamesEveryJointWithNoBone(t *testing.T) {
 	bones := testCheckSkeleton(t)
 	turn := NewTurn(maths.V(0, 0, 1), .3)

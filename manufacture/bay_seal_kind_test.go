@@ -13,14 +13,14 @@ import (
 
 // TestBaySealKindOriginalSkinAndPlacement
 //
-//	tests: bay_seal_kind
-//	behaviour: bay seal kind original skin and placement
+//	tests: MakeWithComplexity, good.Things, gather, good.placed
+//	behaviour: the bay seal keeps its posed skin, coat and 33 parts, placed where asked and gathered
 //	ft:id=manufacture.bay_seal_kind.bay_seal_kind_original_skin_and_placement
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBaySealKindOriginalSkinAndPlacement(t *testing.T) {
 	kind, err := referencePinnipedKind("bay-seal")
 	if err != nil {
@@ -76,14 +76,14 @@ func TestBaySealKindOriginalSkinAndPlacement(t *testing.T) {
 
 // TestBaySealExtentContainsAllStaticPieces
 //
-//	tests: bay_seal_kind
-//	behaviour: bay seal extent contains all static pieces
+//	tests: MakeWithComplexity, good.Things, good.Bounds
+//	behaviour: every part of the bay seal lies inside its bounds
 //	ft:id=manufacture.bay_seal_kind.bay_seal_extent_contains_all_static_pieces
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBaySealExtentContainsAllStaticPieces(t *testing.T) {
 	kind, err := referencePinnipedKind("bay-seal")
 	if err != nil {

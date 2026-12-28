@@ -13,14 +13,14 @@ import (
 // manufactory's rule that the same asking makes the same thing: the same
 // number of things, each with the same bounds.
 //
-//	tests: kind
-//	behaviour: lofted builds the same things twice
+//	tests: Lofted.Build
+//	behaviour: each pterosaur variant built twice has as many things with the same bounds
 //	ft:id=manufacture.kind.lofted_builds_the_same_things_twice
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestLoftedBuildsTheSameThingsTwice(t *testing.T) {
 	for _, kind := range []Lofted{{}, {Standing: true}, {Plain: true}, {Silver: true}} {
 		first, err := kind.Build(0)
@@ -45,14 +45,14 @@ func TestLoftedBuildsTheSameThingsTwice(t *testing.T) {
 // TestLoftedRefusesAPhaseThatIsNotANumber is the anti-test: a wingbeat
 // phase that is not finite is refused, not drawn.
 //
-//	tests: kind
-//	behaviour: lofted refuses a phase that is not a number
+//	tests: Lofted.Build
+//	behaviour: a pterosaur phase of NaN or infinity gives an error and no things
 //	ft:id=manufacture.kind.lofted_refuses_a_phase_that_is_not_a_number
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestLoftedRefusesAPhaseThatIsNotANumber(t *testing.T) {
 	for _, phase := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 		things, err := (Lofted{}).Build(phase)
@@ -97,14 +97,14 @@ func liftedPieces(pieces []pterosaurPiece, rise float64) []pterosaurPiece {
 // TestStandingPterosaurRestsOnTheGround checks that the lowest part of
 // the standing animal is on the ground plane, within groundTolerance.
 //
-//	tests: kind
-//	behaviour: standing pterosaur rests on the ground
+//	tests: pterosaurPose.pieces, pterosaurStanding, newPterosaurLooks, groundPiece
+//	behaviour: the standing pterosaur's lowest point is on the ground, within tolerance
 //	ft:id=manufacture.kind.standing_pterosaur_rests_on_the_ground
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestStandingPterosaurRestsOnTheGround(t *testing.T) {
 	pieces := pterosaurStanding(0).pieces(newPterosaurLooks())
 	pieces = append(pieces, groundPiece())
@@ -116,14 +116,14 @@ func TestStandingPterosaurRestsOnTheGround(t *testing.T) {
 // TestLiftedPterosaurFailsTheGroundCheck is the anti-test: the same pose
 // raised by ten times the tolerance is refused by the same measure.
 //
-//	tests: kind
-//	behaviour: lifted pterosaur fails the ground check
+//	tests: pterosaurPose.pieces, pterosaurStanding, newPterosaurLooks
+//	behaviour: a pterosaur raised ten tolerances no longer counts as on the ground
 //	ft:id=manufacture.kind.lifted_pterosaur_fails_the_ground_check
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestLiftedPterosaurFailsTheGroundCheck(t *testing.T) {
 	pieces := pterosaurStanding(0).pieces(newPterosaurLooks())
 	lifted := liftedPieces(pieces, 10*groundTolerance)

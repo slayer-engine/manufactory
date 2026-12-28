@@ -249,7 +249,7 @@ func TestAFlatPrintIsInkWhereItsMarksCoverThePlace(t *testing.T) {
 	// A square of half side two millimetres about the origin.
 	print := printedFlat{ground: gaugePrintTestGround,
 		inks: []printedInk{{
-			marks:  []artwork.Mark{gaugePrintTestSquare(0, 0, 2)},
+			marks:  layMarks(gaugePrintTestSquare(0, 0, 2)),
 			colour: gaugePrintTestInk}}}
 	inside := 2 - gaugePrintTestInside
 	// (1.9, -1.9) is inside the square, and z is not read.
@@ -276,7 +276,7 @@ func TestAFlatPrintIsInkWhereItsMarksCoverThePlace(t *testing.T) {
 func TestAFlatPrintIsGroundJustBeyondItsMarks(t *testing.T) {
 	print := printedFlat{ground: gaugePrintTestGround,
 		inks: []printedInk{{
-			marks:  []artwork.Mark{gaugePrintTestSquare(0, 0, 2)},
+			marks:  layMarks(gaugePrintTestSquare(0, 0, 2)),
 			colour: gaugePrintTestInk}}}
 	outside := 2 + gaugePrintTestInside
 	// (2.1, 0), (0, -2.1) and (-2.1, 2.1) are each outside the square.
@@ -307,7 +307,7 @@ func TestAFlatPrintPlacesAPointByItsOriginLessWhereTheArtworkLies(
 	// two about the artwork's origin is then at the point (-6, -2).
 	print := printedFlat{ground: gaugePrintTestGround,
 		inks: []printedInk{{
-			marks:  []artwork.Mark{gaugePrintTestSquare(0, 0, 2)},
+			marks:  layMarks(gaugePrintTestSquare(0, 0, 2)),
 			colour: gaugePrintTestInk,
 			lies:   artwork.Point{X: 4, Y: 1}}},
 		origin: artwork.Point{X: 10, Y: 3}}
@@ -336,7 +336,7 @@ func TestAFlatPrintIsGroundAtThePlacesTheOriginAloneWouldPick(
 	t *testing.T) {
 	print := printedFlat{ground: gaugePrintTestGround,
 		inks: []printedInk{{
-			marks:  []artwork.Mark{gaugePrintTestSquare(0, 0, 2)},
+			marks:  layMarks(gaugePrintTestSquare(0, 0, 2)),
 			colour: gaugePrintTestInk,
 			lies:   artwork.Point{X: 4, Y: 1}}},
 		origin: artwork.Point{X: 10, Y: 3}}
@@ -368,9 +368,9 @@ func TestAFlatPrintTakesTheFirstInkThatCoversThePlace(t *testing.T) {
 	// A covers within two millimetres, B within four.
 	print := printedFlat{ground: gaugePrintTestGround,
 		inks: []printedInk{
-			{marks: []artwork.Mark{gaugePrintTestSquare(0, 0, 2)},
+			{marks: layMarks(gaugePrintTestSquare(0, 0, 2)),
 				colour: gaugePrintTestInk},
-			{marks: []artwork.Mark{gaugePrintTestSquare(0, 0, 4)},
+			{marks: layMarks(gaugePrintTestSquare(0, 0, 4)),
 				colour: gaugePrintTestOtherInk}}}
 	gaugePrintTestShows(t, "covered by both",
 		print.At(gaugePrintTestMM(1, 0, 0)), gaugePrintTestInk)
@@ -393,9 +393,9 @@ func TestAFlatPrintTakesTheFirstInkThatCoversThePlace(t *testing.T) {
 func TestAFlatPrintTakesTheOtherInkWhenTheOrderIsReversed(t *testing.T) {
 	print := printedFlat{ground: gaugePrintTestGround,
 		inks: []printedInk{
-			{marks: []artwork.Mark{gaugePrintTestSquare(0, 0, 4)},
+			{marks: layMarks(gaugePrintTestSquare(0, 0, 4)),
 				colour: gaugePrintTestOtherInk},
-			{marks: []artwork.Mark{gaugePrintTestSquare(0, 0, 2)},
+			{marks: layMarks(gaugePrintTestSquare(0, 0, 2)),
 				colour: gaugePrintTestInk}}}
 	gaugePrintTestShows(t, "covered by both",
 		print.At(gaugePrintTestMM(1, 0, 0)), gaugePrintTestOtherInk)
@@ -2761,9 +2761,9 @@ func gaugePrintTestShone(t *testing.T, lamp gaugeLamp,
 func gaugePrintTestTwoInks() printedFlat {
 	return printedFlat{ground: gaugePrintTestGround,
 		inks: []printedInk{
-			{marks: []artwork.Mark{gaugePrintTestSquare(0, 0, 2)},
+			{marks: layMarks(gaugePrintTestSquare(0, 0, 2)),
 				colour: gaugePrintTestInk},
-			{marks: []artwork.Mark{gaugePrintTestSquare(10, 0, 2)},
+			{marks: layMarks(gaugePrintTestSquare(10, 0, 2)),
 				colour: gaugePrintTestOtherInk}}}
 }
 

@@ -7,7 +7,7 @@ sources:
   - "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195714/allison-yt-56-a-3-turboprop/"
   - "https://www.rolls-royce.com/~/media/Files/R/Rolls-Royce/documents/customers/defence-aerospace/series-3-5-status-update-august-2015.pdf"
 geometry-notes: "C-130H installation, a single shaft driving the compressor, turbine and reduction gear. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fuel-feed: {at: [-0.0242328, 0, 0], on: accessory-drive/fuel-feed-union}
   propeller-control-oil: {at: [0, 0, 0.0203555], on: propeller-control/oil-feed-flange}
@@ -124,6 +124,7 @@ parts:
     parts:
       - {id: combustor-can, at: [0, 0.2479, 0.23725], repeat: {count: 6, turn-deg: 60}, solid: {kind: ring, finish: hot, radius: 0.04662, bore: 0.03626, length: 0.4307}}
       - {id: fuel-nozzle, at: [0, 0.2664, 0.06205], repeat: {count: 6, turn-deg: 60}, solid: {kind: cylinder, finish: brass, radius: 0.01406, length: 0.12045}}
+      - {id: dome, at: [0, 0, 0.0348], solid: {kind: ring, finish: hot, radius: 0.2945, bore: 0.2013, length: 0.0258}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -1.1275893], solid: {kind: ring, finish: steel, radius: 0.356236, bore: 0.33486184, length: 0.1022, sweep-deg: 265}}
@@ -265,7 +266,7 @@ parts:
       - {id: gearcase-pad, at: [0.3151869, -0.1938622, -0.60225], cover: true, solid: {kind: box, finish: casting, size: [0.2132484, 0.2132484, 0.3683381]}}
       - {id: fuel-pump, use: external-gear-pump, at: [0.4663994, -0.1357035, -0.689488], scale: 1.9386217, bind-drives: {input: gas-generator}}
       - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.4663994, -0.1357035, -0.5324596], scale: 1.9386217, bind-drives: {input: gas-generator}}
-      - {id: lube-filter, use: sealed-filter, at: [0.5730236, -0.2326346, -0.3502292], scale: 1.9386217}
+      - {id: lube-filter, use: sealed-filter, at: [0.5730236, -0.2326346, -0.42581], scale: 1.9386217}
       - {id: fuel-feed-union, at: [0.365591, -0.1357035, -0.689488], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0252021, bore: 0.0174476, length: 0.0484655}}
   - id: propeller-control
     explode: [0.2326346, -0.2132484, 0]

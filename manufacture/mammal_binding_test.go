@@ -11,14 +11,14 @@ import (
 
 // TestMammalAxialHoldPreservesOrderAndEmptyResults
 //
-//	tests: mammal_binding
-//	behaviour: mammal axial hold preserves order and empty results
+//	tests: mammals.AxialHold
+//	behaviour: an axial hold weights bones in span order, and in a gap returns the empty slice it was given, or nil
 //	ft:id=manufacture.mammal_binding.mammal_axial_hold_preserves_order_and_empty_results
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestMammalAxialHoldPreservesOrderAndEmptyResults(t *testing.T) {
 	spans := []mammals.Span{{Bone: 4, Middle: 3, Run: 2}, {Bone: 7, Middle: 1, Run: 2}}
 	for _, tc := range []struct {

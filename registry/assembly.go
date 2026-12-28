@@ -73,7 +73,9 @@ func assemblyEntries() (map[string]entryMaker, error) {
 	makers := make(map[string]entryMaker, len(files))
 	for name, file := range files {
 		makers[name] = func(row nameRow) *Entry {
-			return assemblyEntry(row, file)
+			entry := assemblyEntry(row, file)
+			entry.file = file
+			return entry
 		}
 	}
 	return makers, nil

@@ -11,14 +11,14 @@ import (
 
 // TestTerminalFoliageDoesNotStartAnExtraCellAtItsExactEnd
 //
-//	tests: assembly_terminal_cell_contracts
-//	behaviour: terminal foliage does not start an extra cell at its exact end
+//	tests: newTube, plain, good.Things
+//	behaviour: a 0.4 axis takes one foliage cell and 0.8 two, none starting at its end
 //	ft:id=manufacture.assembly_terminal_cell_contracts.terminal_foliage_does_not_start_an_extra_cell_at_its_exact_end
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestTerminalFoliageDoesNotStartAnExtraCellAtItsExactEnd(t *testing.T) {
 	for _, length := range []float64{.4, .8} {
 		trunk, err := newTube(measure.Metres(1), measure.Metres(.1), measure.Metres(.08))

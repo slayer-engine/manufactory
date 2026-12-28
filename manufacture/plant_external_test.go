@@ -14,14 +14,14 @@ import (
 
 // TestExternalPlantProfilesConstructSpeciesWithoutRegistry
 //
-//	tests: plant_external
-//	behaviour: external plant profiles construct species without registry
+//	tests: ReadPlantProfiles, PlantProfiles.NewPlant, MakeWithComplexity
+//	behaviour: a renamed profile outside the registry builds the same plant as valley oak and keeps its data
 //	ft:id=manufacture.plant_external.external_plant_profiles_construct_species_without_registry
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestExternalPlantProfilesConstructSpeciesWithoutRegistry(t *testing.T) {
 	source := bytes.Replace(plantProfilesRaw, []byte("kind: valley-oak"), []byte("kind: meadow-oak"), 1)
 	book, err := ReadPlantProfiles("plants.yaml", source)
@@ -58,14 +58,14 @@ func TestExternalPlantProfilesConstructSpeciesWithoutRegistry(t *testing.T) {
 
 // TestPlantProfileYAMLAliasExpansionIsBounded
 //
-//	tests: plant_external
-//	behaviour: plant profile yaml alias expansion is bounded
+//	tests: profilecheck.NumbersPresent
+//	behaviour: a profile whose YAML aliases multiply tenfold per level is refused over the node budget
 //	ft:id=manufacture.plant_external.plant_profile_yaml_alias_expansion_is_bounded
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPlantProfileYAMLAliasExpansionIsBounded(t *testing.T) {
 	var source strings.Builder
 	source.WriteString("profiles: []\na: &a [0,0,0,0,0,0,0,0,0,0]\n")
@@ -96,14 +96,14 @@ func mustPlantKind(t *testing.T, name string) Kind {
 
 // TestExternalPlantProfilesRefuseInvalidBooksAndSpecies
 //
-//	tests: plant_external
-//	behaviour: external plant profiles refuse invalid books and species
+//	tests: ReadPlantProfiles, PlantProfiles.NewPlant
+//	behaviour: empty, malformed, oversized or duplicate plant books and unknown species are refused
 //	ft:id=manufacture.plant_external.external_plant_profiles_refuse_invalid_books_and_species
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestExternalPlantProfilesRefuseInvalidBooksAndSpecies(t *testing.T) {
 	cases := [][]byte{nil, []byte("profiles: []"), []byte("profiles: [{kind: nope}]"), []byte("profiles: ["), bytes.Repeat([]byte("x"), (1<<20)+1)}
 	for _, raw := range cases {
@@ -132,14 +132,14 @@ func TestExternalPlantProfilesRefuseInvalidBooksAndSpecies(t *testing.T) {
 
 // TestNamedPlantConstructorsUseTheirOwnProfiles
 //
-//	tests: plant_external
-//	behaviour: named plant constructors use their own profiles
+//	tests: ReadPlantProfiles, PlantProfiles.NewValleyOak
+//	behaviour: each named plant constructor returns the row of its own name, and a nil book is refused
 //	ft:id=manufacture.plant_external.named_plant_constructors_use_their_own_profiles
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestNamedPlantConstructorsUseTheirOwnProfiles(t *testing.T) {
 	book, err := ReadPlantProfiles("plants.yaml", plantProfilesRaw)
 	if err != nil {
@@ -173,14 +173,14 @@ func TestNamedPlantConstructorsUseTheirOwnProfiles(t *testing.T) {
 
 // TestPlantProfilesKeepProvenanceForReadAndDerivedData
 //
-//	tests: plant_external
-//	behaviour: plant profiles keep provenance for read and derived data
+//	tests: ReadPlantProfiles
+//	behaviour: read or derived plant data needs a source, and an unknown status is refused
 //	ft:id=manufacture.plant_external.plant_profiles_keep_provenance_for_read_and_derived_data
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestPlantProfilesKeepProvenanceForReadAndDerivedData(t *testing.T) {
 	for _, status := range []string{"read", "derived"} {
 		raw := bytes.Replace(plantProfilesRaw, []byte("status: picked"), []byte("status: "+status), 1)
@@ -200,15 +200,16 @@ func TestPlantProfilesKeepProvenanceForReadAndDerivedData(t *testing.T) {
 
 // TestPlantProfilesDistinguishNullMissingAndZero
 //
-//	tests: plant_external
-//	behaviour: plant profiles distinguish null missing and zero
+//	tests: ReadPlantProfiles
+//	behaviour: null or missing required values, merge keys and extra documents are refused, but zero is allowed
 //	ft:id=manufacture.plant_external.plant_profiles_distinguish_null_missing_and_zero
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPlantProfilesDistinguishNullMissingAndZero(t *testing.T) {
+	t.Parallel()
 	for _, edit := range [][2]string{
 		{"  fork: 48\n", "  fork: null\n"},
 		{"  twist: 150\n", ""},

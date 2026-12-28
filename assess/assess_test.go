@@ -8,11 +8,11 @@ import (
 	"testing"
 
 	massess "github.com/slayer-engine/manufactory/assess"
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	sassess "github.com/slayer-engine/scrith/assess"
 	"github.com/slayer-engine/scrith/maths"
 	"github.com/slayer-engine/scrith/mesh"
 	"github.com/slayer-engine/scrith/printcheck"
+	"github.com/slayer-engine/scrith/scene/assembly"
 	"github.com/slayer-engine/scrith/scene/shape/warp"
 )
 
@@ -224,7 +224,7 @@ func TestFamilySuitesAssessAndTrackRecursiveImprovement(t *testing.T) {
 	// Pass 1: oversized spoke protrudes beyond tire envelope -> violation.
 	tire := openSocketTube(t, 0.30, 0.20, 0.22)
 	proudSpoke := openSocketTube(t, 0.35, 0.10, 0.22)
-	pass1Asm, err := warp.NewAssembly(warp.AssemblySpec{
+	pass1Asm, err := warp.NewSolidGroup(warp.SolidGroupSpec{
 		Name: "r32-wheel",
 		Parts: []warp.PartSpec{
 			{Name: "tire", Mate: mate, Solid: tire},
@@ -271,7 +271,7 @@ func TestFamilySuitesAssessAndTrackRecursiveImprovement(t *testing.T) {
 	}
 
 	recessedSpoke := openSocketTube(t, 0.24, 0.10, 0.20)
-	pass2Asm, _ := warp.NewAssembly(warp.AssemblySpec{
+	pass2Asm, _ := warp.NewSolidGroup(warp.SolidGroupSpec{
 		Name: "r32-wheel",
 		Parts: []warp.PartSpec{
 			{Name: "tire", Mate: mate, Solid: tire},

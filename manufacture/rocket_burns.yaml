@@ -1,0 +1,61 @@
+# Which things can burn, on what, and where their nozzles are. Nothing
+# here is lit unless asked for, by Firing: a thing that stands at rest
+# stays cold.
+#
+# The places come from the made thing. lowest: a stack's feet. A foot
+# that is itself a bell or a nozzle is the exit. A bare foot, where the
+# engines are not built, wears a cluster laid in shares of the foot's
+# own radius: at is how far out the engines stand, exit each one's
+# radius, turn the angle in degrees of the first. The shares are picked
+# by eye from the real clusters, recalled. main is the stack on the axis
+# and beside whatever stands round it.
+burns:
+- kind: saturn-v
+  main:
+    propellant: kerosene
+    rings:
+    - {count: 1, at: 0, exit: 0.30}
+    - {count: 4, at: 0.74, exit: 0.30, turn: 45}
+- kind: saturn-v-apollo
+  main:
+    propellant: kerosene
+    rings:
+    - {count: 1, at: 0, exit: 0.30}
+    - {count: 4, at: 0.74, exit: 0.30, turn: 45}
+- kind: saturn-ib
+  main:
+    propellant: kerosene
+    rings:
+    - {count: 4, at: 0.31, exit: 0.17}
+    - {count: 4, at: 0.74, exit: 0.17, turn: 45}
+- kind: sls-block-1
+  main:
+    propellant: hydrogen
+    rings:
+    - {count: 4, at: 0.55, exit: 0.28, turn: 45}
+  beside:
+    propellant: solid
+    rings:
+    - {count: 1, at: 0, exit: 0.95}
+- kind: apollo-csm
+  main:
+    propellant: hypergolic
+# A rocket aircraft names the parts of its own recipe that are exits.
+- kind: x-1
+  parts:
+    propellant: alcohol
+    names: [propulsion/rocket-face-upper, propulsion/rocket-face-lower]
+- kind: x-15
+  parts:
+    propellant: ammonia
+    names: [propulsion/rocket-bell]
+# An engine on a stand names the pieces of its assembly that are exits,
+# by the end of their names.
+- kind: xlr11-display
+  lips:
+    propellant: alcohol
+    suffix: /nozzle
+- kind: xlr99-display
+  lips:
+    propellant: ammonia
+    suffix: /nozzle

@@ -13,14 +13,14 @@ import (
 // one number in, a whole thing out: every kind, from forty seeds,
 // makes a thing slayer's mesh takes, already in its own looks.
 //
-//	tests: kinds_draw
-//	behaviour: every kind makes a sound thing from any seed
+//	tests: makeOf, good.things
+//	behaviour: each solid kind makes things with a material from each of 40 seeds
 //	ft:id=manufacture.kinds_draw.every_kind_makes_a_sound_thing_from_any_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestEveryKindMakesASoundThingFromAnySeed(t *testing.T) {
 	for _, name := range solids {
 		for number := range uint64(40) {

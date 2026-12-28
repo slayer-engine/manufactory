@@ -13,6 +13,17 @@
 # whose finish is painted names its paint, one of the swatches: chalk
 # for a launcher's white, slate for its dark, rust for the orange of
 # foam. Those are the nearest named colours and not the craft's own.
+# A section may wear fittings, each a line: what it is (engines, fins,
+# fairings, skirt, stringers, band, panels, raceway, windows, thrusters,
+# dishes, cluster, tower), where on the section it stands (at, a height
+# above the section's foot; from-deg, a turn about the axis; out, a
+# distance from it) and how big it is (tall, wide, count, sweep-deg).
+# open leaves a section's foot without skin for engines to hang in, bare
+# leaves it without any, and bow swells it halfway up. Fittings are placed
+# by eye: none of their sizes is from a measurement. We leave the real
+# craft on purpose in that nothing is lettered, ribs are fewer and bolder
+# than life, and Soyuz's grey-green blankets are the slate swatch, there
+# being no swatch of their colour.
 stacks:
 - name: apollo-csm
   says: >-
@@ -22,6 +33,9 @@ stacks:
     module's apex.
   sections:
   - part: engine bell
+    bare: true
+    fittings:
+    - {fit: engines, engine: sps, count: 1}
     bottom: 2.501
     top: 0.6
     length: 2.36
@@ -37,6 +51,13 @@ stacks:
       is 3.882 m long and the rest of it is inside. Its top, 0.6 m, is
       picked.
   - part: service module
+    fittings:
+    - {fit: thrusters, count: 4, from-deg: 45, at: 3.0}
+    - {fit: panels, count: 2, from-deg: 345, sweep-deg: 55, at: 0.35, tall: 2.2, paint: chalk}
+    - {fit: panels, count: 2, from-deg: 80, sweep-deg: 30, at: 1.2, tall: 2.9, paint: chalk}
+    - {fit: raceway, count: 4, from-deg: 22, at: 0.1, tall: 4.3, wide: 0.06, paint: slate}
+    - {fit: band, at: 4.38, tall: 0.14, wide: 0.03, material: titanium, finish: brushed}
+    - {fit: dishes, from-deg: 135, at: 0.35, out: 2.55, wide: 0.55, material: aluminium, finish: brushed}
     bottom: 3.91
     top: 3.91
     length: 4.52
@@ -49,6 +70,12 @@ stacks:
       alone, a secondary figure, taken because the primary lengths
       include the engine). Read 2026-11-10.
   - part: command module
+    fittings:
+    - {fit: windows, count: 2, from-deg: 66, at: 1.3, tall: 0.34, sweep-deg: 12, material: titanium, finish: polished, second: slate}
+    - {fit: windows, count: 1, from-deg: 86, at: 0.55, tall: 0.6, sweep-deg: 14, material: titanium, finish: polished, second: slate}
+    - {fit: windows, count: 2, from-deg: 30, at: 0.7, tall: 0.28, sweep-deg: 7, material: titanium, finish: polished, second: slate}
+    - {fit: band, at: 0, tall: 0.12, wide: 0.03, material: titanium, finish: weathered}
+    - {fit: band, at: 3.1, tall: 0.13, wide: 0.05, material: titanium, finish: brushed}
     bottom: 3.91
     top: 0.9
     length: 3.23
@@ -66,48 +93,72 @@ stacks:
     secondary page, and the Russian page disagrees with it: unverified.
   sections:
   - part: service module
+    open: 0.35
+    fittings:
+    - {fit: engines, engine: s5-80, count: 1}
+    - {fit: skirt, at: 0.08, tall: 0.45, wide: 2.72, paint: slate}
+    - {fit: panels, count: 2, from-deg: 40, sweep-deg: 100, at: 0.6, tall: 0.85, paint: chalk}
+    - {fit: band, at: 1.6, tall: 0.1, wide: 0.04, material: titanium, finish: brushed}
+    - {fit: thrusters, count: 4, from-deg: 0, at: 1.9}
     bottom: 2.72
     top: 2.17
     length: 2.26
     material: aluminium
-    finish: frosted
+    finish: painted
+    paint: slate
     read: >-
       2.26 m long and 2.72 m across at its widest (Wikipedia, Soyuz
       (spacecraft), the Soyuz MS column, read 2026-11-10). Its top is
       taken as the descent module's width.
   - part: descent module
+    bow: 0.1
+    fittings:
+    - {fit: band, at: 0, tall: 0.09, wide: 0.03, material: titanium, finish: brushed}
+    - {fit: windows, count: 2, from-deg: 30, at: 0.75, tall: 0.24, sweep-deg: 13, material: titanium, finish: polished, second: chalk}
     bottom: 2.17
     top: 1.0
     length: 2.24
     material: titanium
-    finish: weathered
+    finish: painted
+    paint: slate
     read: >-
       2.24 m long and 2.17 m across (Wikipedia, the same column). Its
       top, 1.0 m, where it joins the orbital module, is picked.
   - part: orbital module, lower
+    bow: 0.14
     bottom: 1.0
     top: 2.26
     length: 0.75
     material: aluminium
-    finish: frosted
+    finish: painted
+    paint: slate
     read: >-
       The orbital module is 2.98 m long and 2.26 m across (Wikipedia,
       the same column). It is rounded; here it is three lengths, and
       how its 2.98 m is shared among them, 0.75, 1.48 and 0.75, is
       picked, as are its 1.0 m ends.
   - part: orbital module, middle
+    bow: 0.07
+    fittings:
+    - {fit: windows, count: 2, from-deg: 70, at: 0.6, tall: 0.3, sweep-deg: 15, material: titanium, finish: polished, second: chalk}
+    - {fit: band, at: 0.1, tall: 0.05, wide: 0.02, material: titanium, finish: brushed}
     bottom: 2.26
     top: 2.26
     length: 1.48
     material: aluminium
-    finish: frosted
+    finish: painted
+    paint: slate
     read: as the orbital module's lower length
   - part: orbital module, upper
+    bow: 0.14
+    fittings:
+    - {fit: band, at: 0.68, tall: 0.07, wide: 0.06, material: titanium, finish: brushed}
     bottom: 2.26
     top: 1.0
     length: 0.75
     material: aluminium
-    finish: frosted
+    finish: painted
+    paint: slate
     read: as the orbital module's lower length
 - name: mercury-capsule
   says: >-
@@ -116,29 +167,43 @@ stacks:
     secondary page; a second gives 3.5 m and 1.9 m.
   sections:
   - part: cabin
+    fittings:
+    - {fit: band, at: 0, tall: 0.17, wide: 0.05, material: titanium, finish: brushed}
+    - {fit: stringers, count: 72, at: 0.2, tall: 1.85, wide: 0.5, paint: slate}
+    - {fit: windows, count: 1, from-deg: 80, at: 1.2, tall: 0.4, sweep-deg: 22, material: titanium, finish: polished, second: chalk}
+    - {fit: windows, count: 1, from-deg: 76, at: 0.45, tall: 0.55, sweep-deg: 30, paint: slate, second: chalk}
     bottom: 1.8
     top: 0.82
     length: 2.1
     material: titanium
-    finish: weathered
+    finish: painted
+    paint: slate
     read: >-
       1.8 m across and, with the two lengths above it, 3.3 m long
       (Wikipedia, Mercury capsule, "10.8 ft (3.3 m) long, 6.0 ft (1.8
       m) wide", read 2026-11-10). How the 3.3 m is shared among the
       three lengths, and their 0.82 m and 0.5 m widths, are picked.
   - part: recovery section
+    fittings:
+    - {fit: stringers, count: 32, at: 0.08, tall: 0.6, wide: 0.55, paint: slate}
+    - {fit: band, at: 0, tall: 0.07, wide: 0.04, material: titanium, finish: brushed}
     bottom: 0.82
     top: 0.82
     length: 0.75
     material: titanium
-    finish: weathered
+    finish: painted
+    paint: slate
     read: as the cabin
   - part: antenna canister
+    fittings:
+    - {fit: band, at: 0, tall: 0.07, wide: 0.04, material: titanium, finish: brushed}
+    - {fit: panels, count: 1, sweep-deg: 360, at: 0.3, tall: 0.14, paint: chalk}
     bottom: 0.82
     top: 0.5
     length: 0.45
     material: titanium
-    finish: weathered
+    finish: painted
+    paint: slate
     read: as the cabin
 - name: gemini
   says: >-
@@ -147,6 +212,11 @@ stacks:
     manual says 19 feet, 5.79 m; the figures here are a secondary page's.
   sections:
   - part: adapter
+    fittings:
+    - {fit: stringers, count: 48, at: 0.12, tall: 1.5, wide: 0.25, paint: chalk}
+    - {fit: band, at: 0, tall: 0.12, wide: 0.02, material: titanium, finish: brushed}
+    - {fit: panels, count: 1, sweep-deg: 360, at: 1.65, tall: 0.62, paint: chalk}
+    - {fit: thrusters, count: 4, from-deg: 0, at: 0.9}
     bottom: 3.048
     top: 2.286
     length: 2.286
@@ -159,32 +229,57 @@ stacks:
       inches (NASA Gemini Familiarization Manual, "heat shield 90 in
       dia").
   - part: reentry module
+    fittings:
+    - {fit: stringers, count: 64, at: 0.14, tall: 2.04, wide: 0.55, paint: slate}
+    - {fit: band, at: 0, tall: 0.12, wide: 0.05, material: titanium, finish: brushed}
+    - {fit: windows, count: 2, from-deg: 67, at: 1.25, tall: 0.34, sweep-deg: 17, material: titanium, finish: polished, second: chalk}
+    - {fit: windows, count: 2, from-deg: 60, at: 0.45, tall: 0.6, sweep-deg: 24, paint: slate, second: chalk}
     bottom: 2.286
     top: 0.99
     length: 2.2
     material: titanium
-    finish: weathered
+    finish: painted
+    paint: slate
     read: >-
       The reentry module is 3.45 m high (Gunter's Space Page, "reentry
       module 345.0 cm high"). How that is shared between this cone and
       the nose above it, 2.2 and 1.25, and the nose's 0.99 m width, are
       picked.
   - part: nose
+    fittings:
+    - {fit: stringers, count: 48, at: 0.1, tall: 0.72, wide: 0.55, paint: slate}
+    - {fit: band, at: 0.84, tall: 0.07, wide: 0.02, material: titanium, finish: brushed}
+    - {fit: windows, count: 4, from-deg: 30, at: 0.98, tall: 0.12, sweep-deg: 12, material: titanium, finish: polished, second: slate}
     bottom: 0.99
     top: 0.99
     length: 1.25
     material: titanium
-    finish: weathered
+    finish: painted
+    paint: slate
     read: as the reentry module
 - name: saturn-v
   says: >-
-    The Saturn V launch vehicle, standing on its first stage: the S-IC,
-    the S-II, the S-IVB on its flared skirt, and the instrument unit,
-    85.6 m in all. The Apollo spacecraft and its escape tower are not on
-    it; with them it stood 363 feet, 110.6 m. No fins, no engines, and
-    not its white and black paint.
+    The Saturn V launch vehicle, standing on its five F-1 engines: the
+    S-IC with its fins and engine fairings, the S-II, the S-IVB on its
+    flared skirt, and the instrument unit, 85.6 m in all, in its black
+    and white. The Apollo spacecraft and its escape tower are not on
+    it; with them it stood 363 feet, 110.6 m. No lettering or flags,
+    and its paint pattern is drawn from memory, not measured.
   sections:
   - part: first stage, S-IC
+    open: 3.4
+    fittings:
+    - {fit: engines, engine: f-1, count: 4, out: 4.62, from-deg: 45}
+    - {fit: engines, engine: f-1, count: 1}
+    - {fit: fairings, count: 4, from-deg: 45, out: 4.8, at: 3.0, tall: 6.2, wide: 4.1}
+    - {fit: fins, count: 4, from-deg: 45, out: 4.9, at: 3.1, tall: 4.8, wide: 4.6, tip: 2.2}
+    - {fit: stringers, count: 24, at: 3.4, tall: 5.4, wide: 0.25, paint: slate}
+    - {fit: panels, count: 2, from-deg: 0, sweep-deg: 90, at: 9.2, tall: 12.4, paint: slate}
+    - {fit: stringers, count: 108, at: 21.6, tall: 6.6, wide: 0.4}
+    - {fit: panels, count: 2, from-deg: 90, sweep-deg: 90, at: 21.6, tall: 6.6, paint: slate}
+    - {fit: stringers, count: 120, at: 37.4, tall: 4.4, wide: 0.4}
+    - {fit: raceway, count: 2, from-deg: 101.5, at: 9, tall: 29.5, wide: 0.34}
+    - {fit: band, at: 41.75, tall: 0.31, wide: 0.13, paint: slate}
     bottom: 10.0584
     top: 10.0584
     length: 42.0624
@@ -197,6 +292,13 @@ stacks:
       search of nasa.gov relayed it, 2026-11-12; the kit itself was too
       large to open).
   - part: second stage, S-II
+    fittings:
+    - {fit: stringers, count: 120, at: 0.2, tall: 5.2, wide: 0.4}
+    - {fit: panels, count: 4, from-deg: 22, sweep-deg: 45, at: 0.2, tall: 5.2, paint: slate}
+    - {fit: band, at: 5.45, tall: 0.2, wide: 0.12, paint: slate}
+    - {fit: raceway, count: 3, from-deg: 30, at: 6.2, tall: 15.5, wide: 0.3}
+    - {fit: stringers, count: 120, at: 22.0, tall: 2.6, wide: 0.4}
+    - {fit: band, at: 24.6, tall: 0.24, wide: 0.13, paint: slate}
     bottom: 10.0584
     top: 10.0584
     length: 24.8412
@@ -207,6 +309,9 @@ stacks:
       "33 feet in diameter and 81 1/2 feet long" (a NASA source in the
       same search, 2026-11-12).
   - part: third stage skirt
+    fittings:
+    - {fit: stringers, count: 96, at: 0.15, tall: 5.5, wide: 0.35}
+    - {fit: panels, count: 4, from-deg: 0, sweep-deg: 24, at: 0.15, tall: 5.5, paint: slate}
     bottom: 10.0584
     top: 6.604
     length: 5.8
@@ -219,6 +324,11 @@ stacks:
       that flares to the second stage's 33 feet. How its 17.80 m is
       shared between the skirt, 5.8 m, and the stage above it is picked.
   - part: third stage, S-IVB
+    fittings:
+    - {fit: raceway, count: 2, from-deg: 0, at: 0.2, tall: 2.3, wide: 0.9}
+    - {fit: raceway, count: 1, from-deg: 120, at: 0.4, tall: 11.0, wide: 0.28}
+    - {fit: stringers, count: 96, at: 10.1, tall: 1.8, wide: 0.35}
+    - {fit: panels, count: 3, from-deg: 60, sweep-deg: 16, at: 10.1, tall: 1.8, paint: slate}
     bottom: 6.604
     top: 6.604
     length: 12.00032
@@ -227,6 +337,9 @@ stacks:
     paint: chalk
     read: as the third stage skirt
   - part: instrument unit
+    fittings:
+    - {fit: band, at: 0, tall: 0.09, wide: 0.06, paint: chalk}
+    - {fit: windows, count: 4, from-deg: 30, at: 0.3, tall: 0.34, sweep-deg: 5, material: titanium, finish: polished, second: chalk}
     bottom: 6.61416
     top: 6.61416
     length: 0.9144
@@ -239,14 +352,25 @@ stacks:
       3 feet and 22 feet).
 - name: saturn-ib
   says: >-
-    The Saturn IB launch vehicle, standing on its first stage: the S-IB,
-    the S-IVB and the instrument unit, 43.2 m in all, with no spacecraft
-    on it. The S-IVB is eight centimetres wider than the S-IB, so it
-    stands straight on it with no flared skirt, as it does not on a
-    Saturn V. No fins, no engines, and not the black and white of its
-    first stage's tanks.
+    The Saturn IB launch vehicle, standing on its eight H-1 engines: the
+    S-IB's ring of eight tanks round a ninth, black and white by turns,
+    with its eight fins, the S-IVB and the instrument unit, 43.2 m in
+    all, with no spacecraft on it. The S-IVB is eight centimetres wider
+    than the S-IB, so it stands straight on it with no flared skirt, as
+    it does not on a Saturn V.
   sections:
   - part: first stage, S-IB
+    open: 20.5
+    fittings:
+    - {fit: engines, engine: h-1, count: 4, out: 2.45, from-deg: 45}
+    - {fit: engines, engine: h-1, count: 4, out: 0.95, from-deg: 0}
+    - {fit: skirt, at: 1.5, tall: 1.9, wide: 6.53}
+    - {fit: stringers, count: 72, at: 1.6, tall: 1.8, wide: 0.3}
+    - {fit: fins, count: 8, from-deg: 22.5, out: 3.2, at: 0.9, tall: 3.4, wide: 2.3, tip: 0.9}
+    - {fit: cluster, count: 8, at: 3.2, tall: 17.6, out: 2.37, wide: 1.78, paint: chalk, second: slate}
+    - {fit: band, at: 20.45, tall: 0.3, wide: 0.05}
+    - {fit: stringers, count: 96, at: 20.75, tall: 3.5, wide: 0.4}
+    - {fit: panels, count: 4, from-deg: 22, sweep-deg: 45, at: 20.75, tall: 3.5, paint: slate}
     bottom: 6.53
     top: 6.53
     length: 24.44
@@ -258,6 +382,13 @@ stacks:
       (Wikipedia, Saturn IB, the S-IB's general characteristics, read
       2026-11-12).
   - part: second stage, S-IVB
+    fittings:
+    - {fit: stringers, count: 96, at: 0.15, tall: 2.0, wide: 0.35}
+    - {fit: raceway, count: 2, from-deg: 0, at: 2.3, tall: 2.2, wide: 0.8}
+    - {fit: raceway, count: 1, from-deg: 120, at: 2.3, tall: 13, wide: 0.24}
+    - {fit: band, at: 2.15, tall: 0.18, wide: 0.05, paint: slate}
+    - {fit: stringers, count: 96, at: 15.9, tall: 1.8, wide: 0.35}
+    - {fit: panels, count: 3, from-deg: 60, sweep-deg: 20, at: 15.9, tall: 1.8, paint: slate}
     bottom: 6.61
     top: 6.61
     length: 17.81
@@ -270,6 +401,8 @@ stacks:
       2026-11-12; its infobox gives the stage 6.53 m across, which is
       the first stage's width).
   - part: instrument unit
+    fittings:
+    - {fit: windows, count: 4, from-deg: 30, at: 0.3, tall: 0.34, sweep-deg: 5, material: titanium, finish: polished, second: chalk}
     bottom: 6.61
     top: 6.61
     length: 0.91
@@ -285,13 +418,26 @@ stacks:
   says: >-
     The Apollo-Saturn V as it stood on the pad: the Saturn V's three
     stages and instrument unit, the adapter that held the lunar module,
-    the service module, the command module, and the escape tower. 110.64
-    m, NASA's 363 feet. The adapter's length is unverified and the
-    tower's is what is left of the 363 feet, so the total is NASA's and
-    the share of it above the instrument unit is not. No fins, no
-    engines, and not its black markings.
+    the service module, the command module under its white cover, and
+    the escape tower. 110.64 m, NASA's 363 feet. The adapter's length
+    is unverified and the tower's is what is left of the 363 feet, so
+    the total is NASA's and the share of it above the instrument unit is
+    not. No lettering or flags.
   sections:
   - part: first stage, S-IC
+    open: 3.4
+    fittings:
+    - {fit: engines, engine: f-1, count: 4, out: 4.62, from-deg: 45}
+    - {fit: engines, engine: f-1, count: 1}
+    - {fit: fairings, count: 4, from-deg: 45, out: 4.8, at: 3.0, tall: 6.2, wide: 4.1}
+    - {fit: fins, count: 4, from-deg: 45, out: 4.9, at: 3.1, tall: 4.8, wide: 4.6, tip: 2.2}
+    - {fit: stringers, count: 24, at: 3.4, tall: 5.4, wide: 0.25, paint: slate}
+    - {fit: panels, count: 2, from-deg: 0, sweep-deg: 90, at: 9.2, tall: 12.4, paint: slate}
+    - {fit: stringers, count: 108, at: 21.6, tall: 6.6, wide: 0.4}
+    - {fit: panels, count: 2, from-deg: 90, sweep-deg: 90, at: 21.6, tall: 6.6, paint: slate}
+    - {fit: stringers, count: 120, at: 37.4, tall: 4.4, wide: 0.4}
+    - {fit: raceway, count: 2, from-deg: 101.5, at: 9, tall: 29.5, wide: 0.34}
+    - {fit: band, at: 41.75, tall: 0.31, wide: 0.13, paint: slate}
     bottom: 10.0584
     top: 10.0584
     length: 42.0624
@@ -300,6 +446,13 @@ stacks:
     paint: chalk
     read: as saturn-v's first stage
   - part: second stage, S-II
+    fittings:
+    - {fit: stringers, count: 120, at: 0.2, tall: 5.2, wide: 0.4}
+    - {fit: panels, count: 4, from-deg: 22, sweep-deg: 45, at: 0.2, tall: 5.2, paint: slate}
+    - {fit: band, at: 5.45, tall: 0.2, wide: 0.12, paint: slate}
+    - {fit: raceway, count: 3, from-deg: 30, at: 6.2, tall: 15.5, wide: 0.3}
+    - {fit: stringers, count: 120, at: 22.0, tall: 2.6, wide: 0.4}
+    - {fit: band, at: 24.6, tall: 0.24, wide: 0.13, paint: slate}
     bottom: 10.0584
     top: 10.0584
     length: 24.8412
@@ -308,6 +461,9 @@ stacks:
     paint: chalk
     read: as saturn-v's second stage
   - part: third stage skirt
+    fittings:
+    - {fit: stringers, count: 96, at: 0.15, tall: 5.5, wide: 0.35}
+    - {fit: panels, count: 4, from-deg: 0, sweep-deg: 24, at: 0.15, tall: 5.5, paint: slate}
     bottom: 10.0584
     top: 6.604
     length: 5.8
@@ -316,6 +472,11 @@ stacks:
     paint: chalk
     read: as saturn-v's third stage skirt
   - part: third stage, S-IVB
+    fittings:
+    - {fit: raceway, count: 2, from-deg: 0, at: 0.2, tall: 2.3, wide: 0.9}
+    - {fit: raceway, count: 1, from-deg: 120, at: 0.4, tall: 11.0, wide: 0.28}
+    - {fit: stringers, count: 96, at: 10.1, tall: 1.8, wide: 0.35}
+    - {fit: panels, count: 3, from-deg: 60, sweep-deg: 16, at: 10.1, tall: 1.8, paint: slate}
     bottom: 6.604
     top: 6.604
     length: 12.00032
@@ -324,6 +485,9 @@ stacks:
     paint: chalk
     read: as saturn-v's third stage skirt
   - part: instrument unit
+    fittings:
+    - {fit: band, at: 0, tall: 0.09, wide: 0.06, paint: chalk}
+    - {fit: windows, count: 4, from-deg: 30, at: 0.3, tall: 0.34, sweep-deg: 5, material: titanium, finish: polished, second: chalk}
     bottom: 6.61416
     top: 6.61416
     length: 0.9144
@@ -332,6 +496,9 @@ stacks:
     paint: slate
     read: as saturn-v's instrument unit
   - part: lunar module adapter
+    fittings:
+    - {fit: raceway, count: 4, from-deg: 0, at: 1.9, tall: 6.5, wide: 0.09, paint: slate}
+    - {fit: band, at: 1.8, tall: 0.12, wide: 0.04, paint: slate}
     bottom: 6.61416
     top: 3.91
     length: 8.5344
@@ -344,6 +511,12 @@ stacks:
       asked of a search of nasa.gov on 2026-11-12, and the search found
       nothing for or against it.
   - part: service module
+    fittings:
+    - {fit: thrusters, count: 4, from-deg: 45, at: 3.0}
+    - {fit: panels, count: 2, from-deg: 345, sweep-deg: 55, at: 0.35, tall: 2.2, paint: chalk}
+    - {fit: panels, count: 2, from-deg: 80, sweep-deg: 30, at: 1.2, tall: 2.9, paint: chalk}
+    - {fit: raceway, count: 4, from-deg: 22, at: 0.1, tall: 4.3, wide: 0.06, paint: slate}
+    - {fit: band, at: 4.38, tall: 0.14, wide: 0.03, material: titanium, finish: brushed}
     bottom: 3.91
     top: 3.91
     length: 4.52
@@ -351,13 +524,23 @@ stacks:
     finish: frosted
     read: as apollo-csm's service module; its engine bell is inside the adapter
   - part: command module
+    fittings:
+    - {fit: windows, count: 2, from-deg: 66, at: 1.3, tall: 0.34, sweep-deg: 12, material: titanium, finish: polished, second: slate}
+    - {fit: windows, count: 1, from-deg: 86, at: 0.55, tall: 0.6, sweep-deg: 14, material: titanium, finish: polished, second: slate}
+    - {fit: windows, count: 2, from-deg: 30, at: 0.7, tall: 0.28, sweep-deg: 7, material: titanium, finish: polished, second: slate}
+    - {fit: band, at: 0, tall: 0.12, wide: 0.03, material: titanium, finish: weathered}
+    - {fit: band, at: 3.1, tall: 0.13, wide: 0.05, material: titanium, finish: brushed}
     bottom: 3.91
     top: 0.9
     length: 3.23
     material: aluminium
-    finish: brushed
+    finish: painted
+    paint: chalk
     read: as apollo-csm's command module
   - part: escape tower
+    bare: true
+    fittings:
+    - {fit: tower, at: -0.5, tall: 3.35, wide: 1.2, tip: 9.23968}
     bottom: 0.66
     top: 0.66
     length: 8.73968
@@ -372,13 +555,25 @@ stacks:
       an open tower; here it is one slim length, 0.66 m across, picked.
 - name: sls-block-1
   says: >-
-    The Space Launch System, Block 1, standing on its core stage with a
-    solid rocket booster on each side: the core stage, the adapter above
-    it, and the upper stage, 86.7 m to the upper stage's top. Orion, its
-    adapter and its escape system are not on it; with them it stands
-    322 feet, 98.3 m. No engines, and not the core's orange foam.
+    The Space Launch System, Block 1, standing on its four RS-25s with
+    a solid rocket booster on each side: the core stage in its orange
+    foam, the adapter above it, and the upper stage, 86.7 m to the upper
+    stage's top. Orion, its adapter and its escape system are not on it;
+    with them it stands 322 feet, 98.3 m.
   sections:
   - part: core stage
+    open: 3.0
+    fittings:
+    - {fit: engines, engine: rs-25, count: 4, out: 2.55, from-deg: 45}
+    - {fit: band, at: 3.0, tall: 0.6, wide: 0.1, paint: slate}
+    - {fit: stringers, count: 48, at: 3.7, tall: 4.6, wide: 0.18, paint: rust}
+    - {fit: stringers, count: 108, at: 40.5, tall: 6.8, wide: 0.45, paint: rust}
+    - {fit: band, at: 40.3, tall: 0.22, wide: 0.12, paint: rust}
+    - {fit: band, at: 47.3, tall: 0.22, wide: 0.12, paint: rust}
+    - {fit: stringers, count: 96, at: 60.2, tall: 4.3, wide: 0.35, paint: rust}
+    - {fit: raceway, count: 1, from-deg: 74, at: 4.5, tall: 36, wide: 0.46, paint: rust}
+    - {fit: raceway, count: 1, from-deg: 106, at: 4.5, tall: 36, wide: 0.46, paint: rust}
+    - {fit: raceway, count: 1, from-deg: 270, at: 4.0, tall: 59, wide: 0.2, paint: chalk}
     bottom: 8.4
     top: 8.4
     length: 64.6
@@ -391,6 +586,9 @@ stacks:
       SLS core stage fact sheet, as a search of nasa.gov relayed it,
       2026-11-12).
   - part: launch vehicle stage adapter
+    fittings:
+    - {fit: band, at: 0, tall: 0.2, wide: 0.1, paint: rust}
+    - {fit: band, at: 8.15, tall: 0.25, wide: 0.08, paint: slate}
     bottom: 8.4
     top: 5.1
     length: 8.4
@@ -401,6 +599,10 @@ stacks:
       It narrows from the core stage's width to the upper stage's. Its
       height was not found; 8.4 m is picked.
   - part: interim cryogenic propulsion stage
+    fittings:
+    - {fit: band, at: 3.4, tall: 0.16, wide: 0.04, paint: slate}
+    - {fit: raceway, count: 2, from-deg: 45, at: 0.5, tall: 12.4, wide: 0.16}
+    - {fit: band, at: 13.35, tall: 0.35, wide: 0.06, paint: slate}
     bottom: 5.1
     top: 5.1
     length: 13.7
@@ -417,6 +619,16 @@ stacks:
     raised: 0
     sections:
     - part: booster case
+      open: 1.9
+      fittings:
+      - {fit: engines, engine: srb, count: 1}
+      - {fit: skirt, at: 0.7, tall: 2.9, wide: 4.9}
+      - {fit: band, at: 3.5, tall: 0.35, wide: 0.08, paint: slate}
+      - {fit: band, at: 13.5, tall: 0.3, wide: 0.05, paint: slate}
+      - {fit: band, at: 24.5, tall: 0.3, wide: 0.05, paint: slate}
+      - {fit: band, at: 35.5, tall: 0.3, wide: 0.05, paint: slate}
+      - {fit: raceway, count: 1, from-deg: 90, at: 3.8, tall: 42, wide: 0.22}
+      - {fit: band, at: 46.2, tall: 1.3, wide: 0.02, paint: slate}
       bottom: 3.6576
       top: 3.6576
       length: 48.0
@@ -430,6 +642,9 @@ stacks:
         m, and the nose is picked, as is where its foot stands against
         the core's.
     - part: booster nose
+      bow: 0.22
+      fittings:
+      - {fit: band, at: 0, tall: 0.25, wide: 0.05, paint: slate}
       bottom: 3.6576
       top: 0.6
       length: 5.9496
@@ -437,3 +652,16 @@ stacks:
       finish: painted
       paint: chalk
       read: as the booster case; its 0.6 m tip is picked
+# Engines, each one type, that any stack's fittings may hang: the exit and
+# throat diameters, the length of the bell from exit to throat, the whole
+# length, the share of the bell that is bare below its jacket of cooling
+# tubes, and what else it carries. These sizes are remembered, not read
+# against a page: unverified, all of them, but the service propulsion
+# engine's, which are apollo-csm's.
+engines:
+- {name: f-1, exit: 3.76, throat: 0.92, bell: 3.9, length: 5.6, jacket: 0.42, flutes: 64, manifold: true, pumps: true, material: titanium, finish: weathered, read: "remembered: exit 12.2 ft, engine 18.5 ft; unverified"}
+- {name: h-1, exit: 1.2, throat: 0.42, bell: 1.9, length: 3.3, jacket: 0.1, flutes: 40, pumps: true, material: titanium, finish: weathered, read: "remembered; unverified"}
+- {name: rs-25, exit: 2.3, throat: 0.3, bell: 3.1, length: 4.3, jacket: 0.07, flutes: 60, pumps: true, material: titanium, finish: weathered, read: "remembered: exit 2.3 m, engine 4.3 m; unverified"}
+- {name: srb, exit: 3.75, throat: 1.4, bell: 2.9, length: 3.2, jacket: 1, material: titanium, finish: weathered, read: "remembered; unverified"}
+- {name: sps, exit: 2.501, throat: 0.6, bell: 2.36, length: 2.46, jacket: 1, material: titanium, finish: weathered, read: "exit as apollo-csm's engine bell; throat picked"}
+- {name: s5-80, exit: 0.62, throat: 0.16, bell: 0.45, length: 0.6, jacket: 1, material: titanium, finish: weathered, read: "picked"}

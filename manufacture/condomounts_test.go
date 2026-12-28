@@ -57,14 +57,14 @@ func keepers(t *testing.T) []keeper {
 
 // TestEveryMountIsTheCataloguesObservatory
 //
-//	tests: condomounts
-//	behaviour: every mount is the catalogues observatory
+//	tests: kindNamed
+//	behaviour: every mount a condominium keeps names a kind the catalogue has
 //	ft:id=manufacture.condomounts.every_mount_is_the_catalogues_observatory
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryMountIsTheCataloguesObservatory(t *testing.T) {
 	for _, one := range keepers(t) {
 		for _, mount := range one.design.Mounts {
@@ -77,14 +77,14 @@ func TestEveryMountIsTheCataloguesObservatory(t *testing.T) {
 
 // TestACondominiumWithItsTelescopesIsAlwaysAMesh
 //
-//	tests: condomounts
-//	behaviour: a condominium with its telescopes is always a mesh
+//	tests: condominiumRow.madeAt, good.things, good.PartCount
+//	behaviour: each condominium with mounts turns into things, and at least one gains telescope parts
 //	ft:id=manufacture.condomounts.a_condominium_with_its_telescopes_is_always_a_mesh
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACondominiumWithItsTelescopesIsAlwaysAMesh(t *testing.T) {
 	drawn := 0
 	for _, one := range keepers(t) {
@@ -106,14 +106,14 @@ func TestACondominiumWithItsTelescopesIsAlwaysAMesh(t *testing.T) {
 
 // TestSomeTelescopesAreDrawnAndSomeAreLeftOutWhereTheyWillNotMesh
 //
-//	tests: condomounts
-//	behaviour: some telescopes are drawn and some are left out where they will not mesh
+//	tests: withMounts, good.PartCount
+//	behaviour: of 60 places for a telescope, some add parts and some are left out, with no error
 //	ft:id=manufacture.condomounts.some_telescopes_are_drawn_and_some_are_left_out_where_they_will_not_mesh
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestSomeTelescopesAreDrawnAndSomeAreLeftOutWhereTheyWillNotMesh(t *testing.T) {
 	base := keepers(t)[0]
 	drawn, left := 0, 0
@@ -141,14 +141,14 @@ func TestSomeTelescopesAreDrawnAndSomeAreLeftOutWhereTheyWillNotMesh(t *testing.
 
 // TestAMountOfAKindThereIsNoneOfIsRefused
 //
-//	tests: condomounts
-//	behaviour: a mount of a kind there is none of is refused
+//	tests: withMounts
+//	behaviour: a mount of no-such-kind is an error
 //	ft:id=manufacture.condomounts.a_mount_of_a_kind_there_is_none_of_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAMountOfAKindThereIsNoneOfIsRefused(t *testing.T) {
 	one := keepers(t)[0]
 	nothing := []cities.Mount{{Kind: "no-such-kind", Place: maths.Local()}}
@@ -159,14 +159,14 @@ func TestAMountOfAKindThereIsNoneOfIsRefused(t *testing.T) {
 
 // TestAGoodWithNoMountsIsReturnedAsItWas
 //
-//	tests: condomounts
-//	behaviour: a good with no mounts is returned as it was
+//	tests: withMounts, good.PartCount
+//	behaviour: a good given no mounts keeps its part count
 //	ft:id=manufacture.condomounts.a_good_with_no_mounts_is_returned_as_it_was
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGoodWithNoMountsIsReturnedAsItWas(t *testing.T) {
 	one := keepers(t)[0]
 	same, err := withMounts(one.base, nil, one.from, "demo")

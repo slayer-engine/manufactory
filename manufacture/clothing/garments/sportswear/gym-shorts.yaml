@@ -1,0 +1,20 @@
+like: cycling-shorts
+says: loose running shorts to the middle of the thigh, on elastic
+cloth: ripstop-95
+let:
+  close: 1
+  half: (hip + 0.160) / 4
+  waisted: (waist + 0.100) / 4
+  rise: body-rise + 0.065
+  spread: hip * 0.150
+  hem: -rise - 0.080
+  # the ease is on the outside of the leg: between the legs it only bunches
+  hem-half: (thigh + 0.110) / 4
+  hem-aside: knee-aside + 0.024
+  band: 0.034
+held: {band-front.top: 0.80, band-back.top: 0.80, band-front.bottom: 0.80, band-back.bottom: 0.80}
+trim:
+  - {hem: [leg-front.hem, leg-back.hem], wide: 0.012}
+  - {hem: [band-front.top, band-back.top], wide: 0.006}
+  - {topstitch: [leg-front.hem, leg-back.hem], rows: 1, in: 0.010, colour: [0.045, 0.050, 0.065]}
+  - {topstitch: [band-front.bottom, band-back.bottom], rows: 1, in: 0.002}

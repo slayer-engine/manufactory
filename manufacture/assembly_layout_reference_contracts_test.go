@@ -15,14 +15,14 @@ import (
 
 // This holds authored placement and phase choices, not a combustion model.
 //
-//	tests: assembly_layout_reference_contracts
-//	behaviour: authored fire layouts keep their recorded sources
+//	tests: Burn, burner.Place
+//	behaviour: three-fire clusters and lines match their recorded places, seeds and heights
 //	ft:id=manufacture.assembly_layout_reference_contracts.authored_fire_layouts_keep_their_recorded_sources
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestAuthoredFireLayoutsKeepTheirRecordedSources(t *testing.T) {
 	fields := map[string]*flame.Field{}
 	for _, pattern := range []string{"cluster", "line"} {

@@ -1,0 +1,15 @@
+says: a cat's eye cut in facets from clear plastic, every edge a flat that catches the light
+lens: {wide: 49, high: 37, bridge: 17.5, base: 130, index: 1.53}
+outline: [[-0.55, 0.90], [0.35, 1.0], [1.0, 0.80], [0.96, 0.10], [0.60, -0.72], [0.05, -1.0], [-0.62, -0.86], [-0.96, -0.25], [-1.0, 0.35]]
+straight: true
+rim: {top: 5.2, outer: 4.6, bottom: 3.8, nose: 3.8, deep: 4.6}
+tip: {at: 40, more: 4.5, over: 24}
+bridge: {high: 6, thick: 5.6, arch: 1.2}
+bevel: 1.7
+hinge: 11.5
+wrap: 420
+tilt: 8
+temple: {long: 142, high: 8.0, end: 5.0, thick: 4.0, sharp: 0.42}
+made:
+  # a very little warm, as clear plastic is
+  front: {colour: [0.95, 0.94, 0.91], clear: true}

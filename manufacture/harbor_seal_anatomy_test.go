@@ -10,14 +10,14 @@ import (
 
 // TestHarborSealStudiesMakeTheWholeAnimal
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: harbor seal studies make the whole animal
+//	tests: MakeWithComplexity, good.Things, KindNamed
+//	behaviour: wet and dry seals are two kinds of six or more parts, a closed skin then hair
 //	ft:id=manufacture.harbor_seal_anatomy.harbor_seal_studies_make_the_whole_animal
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestHarborSealStudiesMakeTheWholeAnimal(t *testing.T) {
 	for _, name := range []string{"harbor-seal", "harbor-seal-dry"} {
 		kind, err := referencePinnipedKind(name)
@@ -57,14 +57,14 @@ func TestHarborSealStudiesMakeTheWholeAnimal(t *testing.T) {
 // from, not only the one above: a nostril shut as far as a look can shut it
 // is a ring the mesh takes, at every seed.
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: a shut harbor seal is made at every seed
+//	tests: MakeWithComplexity, Sow
+//	behaviour: both harbor seal kinds are made without error at seeds 0, 1, 2 and 407
 //	ft:id=manufacture.harbor_seal_anatomy.a_shut_harbor_seal_is_made_at_every_seed
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestAShutHarborSealIsMadeAtEverySeed(t *testing.T) {
 	for _, name := range []string{"harbor-seal", "harbor-seal-dry"} {
 		kind, err := referencePinnipedKind(name)

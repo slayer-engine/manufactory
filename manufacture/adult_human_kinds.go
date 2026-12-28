@@ -6,6 +6,7 @@ import (
 
 	"github.com/slayer-engine/manufactory/bioforms/ocular"
 	"github.com/slayer-engine/manufactory/bioforms/skeleton"
+	"github.com/slayer-engine/manufactory/bioforms/visage"
 	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/slayer-engine/scrith/maths"
 )
@@ -81,8 +82,9 @@ func (row adultHumanStudy) poseRig(from seed) (poseRig, error) {
 	}
 	return poseRig{
 		bones: rig.Bones,
-		pose: func(key skeleton.Pose) (good, skeleton.BoneFrames, error) {
-			made, frames, err := rig.Pose(key)
+		comb:  rig.Comb,
+		pose: func(key skeleton.Pose, held *visage.Held) (good, skeleton.BoneFrames, error) {
+			made, frames, err := rig.Holding(key, held)
 			posed, err := humanMade(made, err)
 			return posed, frames, err
 		},
@@ -187,14 +189,15 @@ func (row chestMaterialStudy) made(from seed) (good, error) {
 // irises, and the chest studies of form and of pigment.
 func adultHumanRows() map[string]maker {
 	rows := map[string]maker{
-		"adult-human-neutral":      adultHumanStudy{},
-		"adult-human-reach-clip":   adultHumanReachClip{},
-		"adult-human-reaching":     studyRow(primates.Study{Reaching: true}),
-		"adult-human-male-study":   studyRow(primates.Study{Male: true}),
-		"adult-human-wider-stance": studyRow(primates.Study{BareScalp: true, WiderStance: true}),
-		"adult-human-iris-brown":   adultIrisStudy{colour: ocular.Brown},
-		"adult-human-iris-hazel":   adultIrisStudy{colour: ocular.Hazel},
-		"adult-human-iris-blue":    adultIrisStudy{colour: ocular.Blue},
+		"adult-human-neutral":       adultHumanStudy{},
+		"adult-human-reach-clip":    adultHumanReachClip{},
+		"adult-human-reaching":      studyRow(primates.Study{Reaching: true}),
+		"adult-human-male-study":    studyRow(primates.Study{Male: true}),
+		"adult-human-male-grizzled": studyRow(grizzled),
+		"adult-human-wider-stance":  studyRow(primates.Study{BareScalp: true, WiderStance: true}),
+		"adult-human-iris-brown":    adultIrisStudy{colour: ocular.Brown},
+		"adult-human-iris-hazel":    adultIrisStudy{colour: ocular.Hazel},
+		"adult-human-iris-blue":     adultIrisStudy{colour: ocular.Blue},
 	}
 	for name, one := range adultHumanSkinRows() {
 		rows[name] = one
@@ -210,6 +213,9 @@ func adultHumanRows() map[string]maker {
 	}
 	return rows
 }
+
+// grizzled is an old sailor, bearded and grey, with nothing on.
+var grizzled = primates.Study{Male: true, FacialHair: true, SkinMarks: true, Grizzled: true, SurfaceSkin: true}
 
 // studyRow is the row of a study.
 func studyRow(one primates.Study) adultHumanStudy { return adultHumanStudy{one} }

@@ -11,14 +11,14 @@ import (
 
 // TestWalrusCreaseIsDeepestOnItsLine
 //
-//	tests: walrus_creases
-//	behaviour: walrus crease is deepest on its line
+//	tests: walrusCreaseLine.cut
+//	behaviour: a walrus crease cuts its full depth on its line, less a width off, and nothing far off
 //	ft:id=manufacture.walrus_creases.walrus_crease_is_deepest_on_its_line
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusCreaseIsDeepestOnItsLine(t *testing.T) {
 	line := walrusCreaseLine{at: 1, lean: .1, from: .2, to: 1.8, depth: .1,
 		width: .03}
@@ -38,14 +38,14 @@ func TestWalrusCreaseIsDeepestOnItsLine(t *testing.T) {
 
 // TestWalrusCreaseStopsAtItsEnds
 //
-//	tests: walrus_creases
-//	behaviour: walrus crease stops at its ends
+//	tests: walrusCreaseLine.cut
+//	behaviour: a walrus crease cuts nothing past the fade at either end of its arc
 //	ft:id=manufacture.walrus_creases.walrus_crease_stops_at_its_ends
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusCreaseStopsAtItsEnds(t *testing.T) {
 	line := walrusCreaseLine{at: 1, from: .8, to: 1.6, depth: .1, width: .03}
 	for _, round := range []float64{.8 - walrusCreaseFade,
@@ -59,14 +59,14 @@ func TestWalrusCreaseStopsAtItsEnds(t *testing.T) {
 
 // TestWalrusCreaseSidesMeetOnTheBack
 //
-//	tests: walrus_creases
-//	behaviour: walrus crease sides meet on the back
+//	tests: walrusCreaseLine.cut
+//	behaviour: at the middle of the back every crease cuts as deep from the left as from the right
 //	ft:id=manufacture.walrus_creases.walrus_crease_sides_meet_on_the_back
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusCreaseSidesMeetOnTheBack(t *testing.T) {
 	for i, line := range walrusCreaseLines {
 		for _, x := range []float64{line.at - .02, line.at, line.at + .02} {
@@ -81,14 +81,14 @@ func TestWalrusCreaseSidesMeetOnTheBack(t *testing.T) {
 
 // TestWalrusNoCreaseIsARing
 //
-//	tests: walrus_creases
-//	behaviour: walrus no crease is a ring
+//	tests: walrusCreaseLine
+//	behaviour: every walrus crease stops short of the belly's middle, so none closes into a ring
 //	ft:id=manufacture.walrus_creases.walrus_no_crease_is_a_ring
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusNoCreaseIsARing(t *testing.T) {
 	// A crease that ran from the back's middle to the belly's on both
 	// sides would close: none comes within a fade of doing so.
@@ -104,14 +104,14 @@ func TestWalrusNoCreaseIsARing(t *testing.T) {
 
 // TestWalrusCreasesKeepToTheNeckAndShoulders
 //
-//	tests: walrus_creases
-//	behaviour: walrus creases keep to the neck and shoulders
+//	tests: walrusCreasesOf, walrusOutline.at
+//	behaviour: creases cut over 0.05 deep into the neck's flank and nothing ahead of or behind it
 //	ft:id=manufacture.walrus_creases.walrus_creases_keep_to_the_neck_and_shoulders
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusCreasesKeepToTheNeckAndShoulders(t *testing.T) {
 	creases := walrusCreasesOf(testWalrusOutline(t))
 	outline := testWalrusOutline(t)

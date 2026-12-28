@@ -5,8 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 	yaml "gopkg.in/yaml.v3"
 )
 

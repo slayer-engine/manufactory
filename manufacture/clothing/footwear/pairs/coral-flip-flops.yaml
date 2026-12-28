@@ -1,0 +1,11 @@
+says: coral-red flip-flops, a thick flat foam sole and a black strap set with small black cones
+top: 45
+rise: 0
+wall: 3.4
+room: 8
+toe: 26
+upper: {colour: [0.012, 0.012, 0.013], gloss: 0.3, satin: 0.5}
+thong: {colour: [0.012, 0.012, 0.013], gloss: 0.35, satin: 0.45, from: 0.82, to: 0.46, wide: 15, thick: 2.6,
+        studs: {colour: [0.014, 0.014, 0.015], gloss: 0.85, satin: 0.15, index: 1.7, apart: 8.6, wide: 6.4, high: 6}}
+sole: {colour: [0.86, 0.070, 0.040], gloss: 0.10, satin: 0.72, high: 21, edge: 3, lip: 0, waist: 4, arch: 0, lugs: 0}
+laces: {rows: 0}

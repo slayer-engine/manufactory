@@ -26,14 +26,14 @@ func mustWhorls(t *testing.T, count, lowest int, set habit) whorls {
 // is worked out and not written: the turn that never lines two whorls
 // up, a full turn over the square of the golden ratio.
 //
-//	tests: arrangement
-//	behaviour: the spruce turns by the golden angle
+//	tests: measure.Radians
+//	behaviour: the spruce turns by the golden angle from one whorl to the next
 //	ft:id=manufacture.arrangement.the_spruce_turns_by_the_golden_angle
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestTheSpruceTurnsByTheGoldenAngle(t *testing.T) {
 	golden := (1 + math.Sqrt(5)) / 2
 	want := 2 * math.Pi / (golden * golden)
@@ -46,14 +46,14 @@ func TestTheSpruceTurnsByTheGoldenAngle(t *testing.T) {
 
 // TestWhorlsThatCannotBeAreRefused
 //
-//	tests: arrangement
-//	behaviour: whorls that cannot be are refused
+//	tests: branching.NewWhorls
+//	behaviour: no whorls, none in a whorl, or any bad habit value is refused, the bad value named
 //	ft:id=manufacture.arrangement.whorls_that_cannot_be_are_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestWhorlsThatCannotBeAreRefused(t *testing.T) {
 	if _, err := newWhorls(0, 7, spruceHabit()); !errors.Is(err,
 		errWhorls) {
@@ -123,14 +123,14 @@ func turnOf(point maths.Vec) float64 {
 // ring's radius from the middle and on the ground, a full turn shared
 // among them, each straying no more than its share of the gap.
 //
-//	tests: arrangement
-//	behaviour: a ring is even round its middle
+//	tests: sow
+//	behaviour: nine places stand on a ring at its radius, some strayed but none past 0.4 of the gap
 //	ft:id=manufacture.arrangement.a_ring_is_even_round_its_middle
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestARingIsEvenRoundItsMiddle(t *testing.T) {
 	const count, radius, stray = 9, 0.7, 0.4
 	round := mustRing(t, count, radius, 0, stray, 0)
@@ -167,14 +167,14 @@ func TestARingIsEvenRoundItsMiddle(t *testing.T) {
 // with no stray and nothing uneven a ring is exact: evenly round, each
 // part its own size.
 //
-//	tests: arrangement
-//	behaviour: a ring with no stray is exact
+//	tests: sow
+//	behaviour: with no stray six places are exactly a sixth of a turn apart at scale 1
 //	ft:id=manufacture.arrangement.a_ring_with_no_stray_is_exact
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestARingWithNoStrayIsExact(t *testing.T) {
 	const count = 6
 	round := mustRing(t, count, 2, 0, 0, 0)
@@ -198,14 +198,14 @@ func TestARingWithNoStrayIsExact(t *testing.T) {
 // lean less than zero, and is turned about its own length by the seed, so a
 // ring of stones does not all face one way.
 //
-//	tests: arrangement
-//	behaviour: a rings parts lean in or out
+//	tests: sow
+//	behaviour: a ring's five parts each lean by the angle asked and face at least four ways
 //	ft:id=manufacture.arrangement.a_rings_parts_lean_in_or_out
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestARingsPartsLeanInOrOut(t *testing.T) {
 	for _, lean := range []float64{0, 25, 90, -40} {
 		round := mustRing(t, 5, 1.5, lean, 0.2, 0)
@@ -247,14 +247,14 @@ func leanUnlike(space maths.Subspace, lean float64) string {
 
 // TestARingsPartsAreUnevenByTheSeed
 //
-//	tests: arrangement
-//	behaviour: a rings parts are uneven by the seed
+//	tests: sow
+//	behaviour: forty ring parts vary in size within 30%, repeat by seed and change with another
 //	ft:id=manufacture.arrangement.a_rings_parts_are_uneven_by_the_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestARingsPartsAreUnevenByTheSeed(t *testing.T) {
 	const uneven = 0.3
 	round := mustRing(t, 40, 1, 0, 0, uneven)
@@ -284,14 +284,14 @@ func TestARingsPartsAreUnevenByTheSeed(t *testing.T) {
 
 // TestARingThatCannotBeIsRefused
 //
-//	tests: arrangement
-//	behaviour: a ring that cannot be is refused
+//	tests: newRing
+//	behaviour: a ring with no parts or out-of-range values is refused, one part at radius 0 is not
 //	ft:id=manufacture.arrangement.a_ring_that_cannot_be_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestARingThatCannotBeIsRefused(t *testing.T) {
 	nan := math.NaN()
 	cases := map[string][6]float64{
@@ -323,14 +323,14 @@ func TestARingThatCannotBeIsRefused(t *testing.T) {
 // with no twist every part of a ring faces its middle the same way:
 // its x runs round the ring, level, and so a frond lies face up.
 //
-//	tests: arrangement
-//	behaviour: a ring untwisted faces its middle
+//	tests: newRing
+//	behaviour: an untwisted ring part has its x level and round the ring, right-handed, leaning out
 //	ft:id=manufacture.arrangement.a_ring_untwisted_faces_its_middle
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestARingUntwistedFacesItsMiddle(t *testing.T) {
 	round, err := newRing(6, measure.Metres(1), measure.Degrees(-35),
 		0.3, 0.2, 0)
@@ -357,14 +357,14 @@ func TestARingUntwistedFacesItsMiddle(t *testing.T) {
 // same ring must take the stray from the seed's first number for a
 // part, the spin from its second and the size from its third.
 //
-//	tests: arrangement
-//	behaviour: a ring takes each number from its own draw
+//	tests: sow, seed.swing, seed.draw
+//	behaviour: a ring part's stray, spin and size each match their own draw from the seed
 //	ft:id=manufacture.arrangement.a_ring_takes_each_number_from_its_own_draw
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestARingTakesEachNumberFromItsOwnDraw(t *testing.T) {
 	const count, stray, uneven = 7, 0.3, 0.2
 	round, from := mustRing(t, count, 1, 0, stray, uneven), sow(21)
@@ -400,14 +400,14 @@ func TestARingTakesEachNumberFromItsOwnDraw(t *testing.T) {
 // the edges of what is allowed are allowed: a habit may sit exactly on
 // each bound, and one whorl of one part is whorls.
 //
-//	tests: arrangement
-//	behaviour: the edges of a habit are allowed
+//	tests: branching.NewWhorls
+//	behaviour: habit values exactly on their limits are taken, and an infinite least girth is not
 //	ft:id=manufacture.arrangement.the_edges_of_a_habit_are_allowed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestTheEdgesOfAHabitAreAllowed(t *testing.T) {
 	edges := map[string]func(set *habit){
 		"a top of one":      func(set *habit) { set.Top = 1 },
@@ -438,14 +438,14 @@ func TestTheEdgesOfAHabitAreAllowed(t *testing.T) {
 
 // TestFiniteAndShareAtTheirEdges
 //
-//	tests: arrangement
-//	behaviour: finite and share at their edges
+//	tests: finite, share
+//	behaviour: infinity and NaN are neither finite nor a share, and a share runs from 0 to 1 only
 //	ft:id=manufacture.arrangement.finite_and_share_at_their_edges
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestFiniteAndShareAtTheirEdges(t *testing.T) {
 	for _, number := range []float64{math.Inf(1), math.Inf(-1),
 		math.NaN()} {
@@ -472,14 +472,14 @@ func TestFiniteAndShareAtTheirEdges(t *testing.T) {
 // nothing; whorls refuse it. this was found by asking, not by
 // reading: the first version returned the places and no error.
 //
-//	tests: arrangement
-//	behaviour: whorls on a stem of no size say why
+//	tests: sow
+//	behaviour: a stem with no, negative or unreal length or girth gives a stem error and no place
 //	ft:id=manufacture.arrangement.whorls_on_a_stem_of_no_size_say_why
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestWhorlsOnAStemOfNoSizeSayWhy(t *testing.T) {
 	up := mustWhorls(t, 4, 5, spruceHabit())
 	stems := map[string][2]float64{

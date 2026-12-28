@@ -1,0 +1,514 @@
+# Metres. Her engine: z runs aft, y up, x to starboard, from the middle of the
+# hull. A closed iron vessel holds two grates of ore, face to face, which big
+# hand wheels outside draw together or apart. A glass plate in its side shows
+# them. Their heat makes steam, which goes out through the sides of the vessel
+# to a turbine of seven wheels, each wider than the last as the steam spreads;
+# the turbine turns the sun of a planetary set 8.5 m across, and the planets
+# carry the shaft to the screw. The layout is hers; every size is picked.
+version: gadget-assembly/v1
+name: architeuthis-engine
+title: "The engine of Architeuthis"
+fiction: true
+geometry-notes: "Fiction, laid out inside a hull 9.8 m across: every size is picked."
+paints:
+  # the hatch frames, in a green no ring round them wears
+  enamel: {colour: "#1c4636", gloss: 0.25}
+  rag: {colour: "#b8372a", gloss: 0.02}
+  drop-cloth: {colour: "#b9ac8e", gloss: 0.02}
+  pail-blue: {colour: "#4a7894", gloss: 0.35}
+  suds: {colour: "#cfd6d2", gloss: 0.6}
+  flex: {colour: "#1c1a18", gloss: 0.2}
+  brush-wood: {colour: "#a8733c", gloss: 0.3}
+  bristle: {colour: "#8a7244", gloss: 0.02}
+drives:
+  turbine: {hz: 0.6}
+# how far in the grates are, nought to one: a minute in and a minute back
+signals:
+  grates: {table: {times-s: [0,60,120,180,240,300,360,420,480,540,600], values: [0,1,0,1,0,1,0,1,0,1,0]}}
+parts:
+  # the hull from inside, and its frames, to show her in when she is alone. In the
+  # ship they are left out: the component aboard has the ship's own round it
+  - {id: hull, aboard: false, at: [0,0,12.0], solid: {kind: ring, finish: ship-iron, radius: 4.95, bore: 4.90, length: 24.6}}
+  - {id: hull-frame, aboard: false, at: [0,0,0.4], repeat: {count: 20, step: [0,0,1.2]}, solid: {kind: ring, finish: ship-iron, radius: 4.92, bore: 4.72, length: 0.07}}
+  - {id: hull-frame-cap, aboard: false, at: [0,0,0.4], repeat: {count: 20, step: [0,0,1.2]}, solid: {kind: ring, finish: ship-iron, radius: 4.74, bore: 4.70, length: 0.20}}
+  - {id: bulkhead, aboard: false, at: [0,0,-0.3], solid: {kind: cylinder, finish: ship-iron, radius: 4.92, length: 0.10}}
+  - {id: bulkhead-aft, aboard: false, at: [0,0,24.3], solid: {kind: ring, finish: ship-iron, radius: 4.92, bore: 0.47, length: 0.10}}
+  # What holds her in the ship, whose inside is 5.5 m off the shaft here and
+  # draws in to 1.6 at the after end. She stands with her nought 1.8 m aft of
+  # amidships: move her, and these have to be measured again.
+  - id: seats
+    aboard: true
+    parts:
+      # iron under the floor, and a bracket under the catwalk at each frame
+      - {id: floor-bearer, at: [0,-3.775,0.0], repeat: {count: 9, step: [0,0,1.18]}, solid: {kind: box, finish: ship-iron, size: [7.60,0.26,0.12]}}
+      - {id: walk-bracket, at: [4.125,-1.31,0.4], repeat: {count: 7, step: [0,0,1.8]}, solid: {kind: box, finish: ship-iron, size: [2.29,0.10,0.08]}}
+      - {id: walk-bracket-aft, at: [4.30,-1.31,13.6], solid: {kind: box, finish: ship-iron, size: [1.70,0.10,0.08]}}
+      # two cradles under the casing, and a frame the ring gear is bolted in
+      - {id: cradle-fore, at: [0,0,14.68], rotate-deg: [0,0,205], solid: {kind: ring, finish: ship-iron, radius: 5.25, bore: 3.63, length: 0.14, sweep-deg: 130}}
+      - {id: cradle-aft, at: [0,0,16.64], rotate-deg: [0,0,205], solid: {kind: ring, finish: ship-iron, radius: 5.06, bore: 4.29, length: 0.14, sweep-deg: 130}}
+      - {id: ring-frame, at: [0,0,18.7], solid: {kind: ring, finish: ship-iron, radius: 4.84, bore: 4.24, length: 0.20}}
+      # two bearings for the shaft on its way aft, each on a pedestal in a frame
+      - id: bearing-fore
+        at: [0,0,28.4]
+        parts:
+          - {id: frame, solid: {kind: ring, finish: ship-iron, radius: 3.04, bore: 2.50, length: 0.08}}
+          - {id: pedestal, at: [0,-1.64,0], solid: {kind: box, finish: ship-iron, size: [0.80,2.10,0.34]}}
+          - {id: block, solid: {kind: ring, finish: old-brass, radius: 0.70, bore: 0.47, length: 0.44}}
+          - {id: lip, at: [0,0,-0.24], repeat: {count: 2, step: [0,0,0.48]}, solid: {kind: ring, finish: polished-brass, radius: 0.60, bore: 0.47, length: 0.05}}
+      - id: bearing-aft
+        at: [0,0,32.2]
+        parts:
+          - {id: frame, solid: {kind: ring, finish: ship-iron, radius: 2.22, bore: 1.80, length: 0.08}}
+          - {id: pedestal, at: [0,-1.29,0], solid: {kind: box, finish: ship-iron, size: [0.80,1.40,0.34]}}
+          - {id: block, solid: {kind: ring, finish: old-brass, radius: 0.70, bore: 0.47, length: 0.44}}
+          - {id: lip, at: [0,0,-0.24], repeat: {count: 2, step: [0,0,0.48]}, solid: {kind: ring, finish: polished-brass, radius: 0.60, bore: 0.47, length: 0.05}}
+      # the last bulkhead, with a gland that keeps the sea out of the shaft's hole
+      - {id: gland-wall, at: [0,0,35.05], solid: {kind: ring, finish: ship-iron, radius: 1.60, bore: 0.47, length: 0.08}}
+      - {id: gland, at: [0,0,34.90], solid: {kind: ring, finish: polished-brass, radius: 0.76, bore: 0.47, length: 0.24}}
+      - {id: gland-bolt, at: [0,0.68,34.77], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: old-brass, radius: 0.034, length: 0.06}}
+      # a hand rail along the outside of the catwalk, for people, with a tray
+      - {id: hand-out, at: [4.10,-0.08,7.275], solid: {kind: cylinder, finish: polished-brass, radius: 0.028, length: 15.05}}
+      - {id: hand-post, at: [4.10,-0.36,-0.20], rotate-deg: [90,0,0], repeat: {count: 16, step: [0,0,0.998]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.014, length: 0.50}}
+  - id: vessel
+    at: [0,0,4.6]
+    parts:
+      - {id: barrel-fore, at: [0,0,-2.15], solid: {kind: ring, finish: ship-iron, radius: 2.90, bore: 2.78, length: 1.70}}
+      - {id: barrel-aft, at: [0,0,2.15], solid: {kind: ring, finish: ship-iron, radius: 2.90, bore: 2.78, length: 1.70}}
+      - {id: barrel-window, rotate-deg: [0,0,38], solid: {kind: ring, finish: ship-iron, radius: 2.90, bore: 2.78, length: 2.62, sweep-deg: 284}}
+      - {id: glass, rotate-deg: [0,0,-39], solid: {kind: ring, finish: float-glass, radius: 2.87, bore: 2.81, length: 2.66, sweep-deg: 78}}
+      - {id: end-fore, at: [0,0,-3.0], rotate-deg: [0,180,0], solid: {kind: dome, finish: ship-iron, radius: 2.90, bore: 2.78, length: 0.85}}
+      - {id: end-aft, at: [0,0,3.0], solid: {kind: dome, finish: ship-iron, radius: 2.90, bore: 2.78, length: 0.85}}
+      - {id: hoop, at: [0,0,-3.0], repeat: {count: 2, step: [0,0,6.0]}, solid: {kind: ring, finish: old-brass, radius: 3.00, bore: 2.89, length: 0.22}}
+      - {id: hoop-bolt, at: [2.995,0,-3.0], rotate-deg: [0,90,0], repeat: {count: 72, turn-deg: 5}, solid: {kind: dome, finish: polished-brass, radius: 0.034, bore: 0.012, length: 0.030}}
+      - {id: hoop-bolt-aft, at: [2.995,0,3.0], rotate-deg: [0,90,0], repeat: {count: 72, turn-deg: 5}, solid: {kind: dome, finish: polished-brass, radius: 0.034, bore: 0.012, length: 0.030}}
+      - {id: seam-rivet-0, at: [2.895,0,-2.75], rotate-deg: [0,90,0], repeat: {count: 90, turn-deg: 4}, solid: {kind: dome, finish: ship-iron, radius: 0.026, bore: 0.010, length: 0.018}}
+      - {id: seam-rivet-1, at: [2.895,0,-1.55], rotate-deg: [0,90,0], repeat: {count: 90, turn-deg: 4}, solid: {kind: dome, finish: ship-iron, radius: 0.026, bore: 0.010, length: 0.018}}
+      - {id: seam-rivet-2, at: [2.895,0,1.55], rotate-deg: [0,90,0], repeat: {count: 90, turn-deg: 4}, solid: {kind: dome, finish: ship-iron, radius: 0.026, bore: 0.010, length: 0.018}}
+      - {id: seam-rivet-3, at: [2.895,0,2.75], rotate-deg: [0,90,0], repeat: {count: 90, turn-deg: 4}, solid: {kind: dome, finish: ship-iron, radius: 0.026, bore: 0.010, length: 0.018}}
+      - {id: window-arc, at: [0,0,-1.31], rotate-deg: [0,0,-42], repeat: {count: 2, step: [0,0,2.62]}, solid: {kind: ring, finish: polished-brass, radius: 2.985, bore: 2.74, length: 0.17, sweep-deg: 84}}
+      - {id: window-bar-low, rotate-deg: [0,0,-40], parts: [{id: bar, at: [2.875,0,0], solid: {kind: box, finish: polished-brass, size: [0.24,0.17,2.62]}}]}
+      - {id: window-bar-high, rotate-deg: [0,0,40], parts: [{id: bar, at: [2.875,0,0], solid: {kind: box, finish: polished-brass, size: [0.24,0.17,2.62]}}]}
+      - {id: window-mullion, at: [0,0,-0.44], rotate-deg: [0,0,-39], repeat: {count: 2, step: [0,0,0.88]}, solid: {kind: ring, finish: old-brass, radius: 2.93, bore: 2.83, length: 0.045, sweep-deg: 78}}
+      - {id: window-bolt, rotate-deg: [0,0,-40], parts: [{id: fore, at: [2.98,0,-1.31], rotate-deg: [0,90,0], repeat: {count: 17, turn-deg: 5}, solid: {kind: dome, finish: old-brass, radius: 0.030, bore: 0.010, length: 0.028}},{id: aft, at: [2.98,0,1.31], rotate-deg: [0,90,0], repeat: {count: 17, turn-deg: 5}, solid: {kind: dome, finish: old-brass, radius: 0.030, bore: 0.010, length: 0.028}}]}
+      # In the ship one comes to her from forward, and what is seen first is this
+      # end: eight straps over the seams of its plates, and two rings, riveted.
+      # Each piece of a strap lies along the dome, which is an ellipse.
+      - id: face
+        aboard: true
+        parts:
+          - id: seam
+            rotate-deg: [0,0,22.5]
+            repeat: {count: 8, turn-deg: 45}
+            parts:
+              - {id: strap-1, at: [1.56,0,-3.718], rotate-deg: [0,-10.5,0], solid: {kind: box, finish: ship-iron, size: [0.42,0.15,0.036]}}
+              - {id: strap-2, at: [1.95,0,-3.632], rotate-deg: [0,-14.9,0], solid: {kind: box, finish: ship-iron, size: [0.43,0.15,0.036]}}
+              - {id: strap-3, at: [2.35,0,-3.501], rotate-deg: [0,-22.1,0], solid: {kind: box, finish: ship-iron, size: [0.45,0.15,0.036]}}
+              - {id: strap-4, at: [2.65,0,-3.348], rotate-deg: [0,-33.4,0], solid: {kind: box, finish: ship-iron, size: [0.27,0.15,0.036]}}
+              - {id: rivets-1, at: [1.56,0,-3.718], rotate-deg: [0,-10.5,0], parts: [{id: low, at: [-0.15,-0.048,-0.017], rotate-deg: [0,180,0], repeat: {count: 4, step: [0.10,0,0]}, solid: &rivet {kind: dome, finish: old-brass, radius: 0.022, bore: 0.008, length: 0.018}},{id: high, at: [-0.15,0.048,-0.017], rotate-deg: [0,180,0], repeat: {count: 4, step: [0.10,0,0]}, solid: *rivet}]}
+              - {id: rivets-2, at: [1.95,0,-3.632], rotate-deg: [0,-14.9,0], parts: [{id: low, at: [-0.15,-0.048,-0.017], rotate-deg: [0,180,0], repeat: {count: 4, step: [0.10,0,0]}, solid: *rivet},{id: high, at: [-0.15,0.048,-0.017], rotate-deg: [0,180,0], repeat: {count: 4, step: [0.10,0,0]}, solid: *rivet}]}
+              - {id: rivets-3, at: [2.35,0,-3.501], rotate-deg: [0,-22.1,0], parts: [{id: low, at: [-0.15,-0.048,-0.017], rotate-deg: [0,180,0], repeat: {count: 4, step: [0.10,0,0]}, solid: *rivet},{id: high, at: [-0.15,0.048,-0.017], rotate-deg: [0,180,0], repeat: {count: 4, step: [0.10,0,0]}, solid: *rivet}]}
+              - {id: rivets-4, at: [2.65,0,-3.348], rotate-deg: [0,-33.4,0], parts: [{id: low, at: [-0.05,-0.048,-0.017], rotate-deg: [0,180,0], repeat: {count: 2, step: [0.10,0,0]}, solid: *rivet},{id: high, at: [-0.05,0.048,-0.017], rotate-deg: [0,180,0], repeat: {count: 2, step: [0.10,0,0]}, solid: *rivet}]}
+          - {id: ring, at: [0,0,-3.758], solid: {kind: ring, finish: old-brass, radius: 1.42, bore: 1.26, length: 0.050}}
+          - {id: ring-rivet, at: [1.34,0,-3.782], rotate-deg: [0,180,0], repeat: {count: 40, turn-deg: 9}, solid: *rivet}
+          - {id: rim, at: [0,0,-3.235], solid: {kind: ring, finish: old-brass, radius: 2.86, bore: 2.72, length: 0.090}}
+          - {id: rim-rivet, at: [2.79,0,-3.279], rotate-deg: [0,180,0], repeat: {count: 72, turn-deg: 5}, solid: *rivet}
+      - {id: saddle, at: [0,-3.05,-2.2], repeat: {count: 2, step: [0,0,4.4]}, solid: {kind: box, finish: ship-iron, size: [3.4,1.0,0.42]}}
+      # the fore grate and its ore, on a screwed rod to the wheel outside
+      # the blue lamps stand still between the faces, which close on them
+      # above and below the grates, out of the line of sight through the glass
+      - {id: glow-1, at: [0.00,-2.50,0], lamp: {tint: [0.012,0.20,1.0], watts: 52}, solid: {kind: bulb, finish: float-glass, radius: 0.028, length: 0.07}}
+      - {id: glow-2, at: [0.90,-2.35,0], lamp: {tint: [0.012,0.20,1.0], watts: 52}, solid: {kind: bulb, finish: float-glass, radius: 0.028, length: 0.07}}
+      - {id: glow-3, at: [0.00,2.50,0], lamp: {tint: [0.012,0.20,1.0], watts: 52}, solid: {kind: bulb, finish: float-glass, radius: 0.028, length: 0.07}}
+      - {id: glow-4, at: [0.90,2.35,0], lamp: {tint: [0.012,0.20,1.0], watts: 52}, solid: {kind: bulb, finish: float-glass, radius: 0.028, length: 0.07}}
+      # each grate slides 22 cm toward the other and back. A slide goes along
+      # its own y, so the node turns y onto the rod and its child turns back
+      - id: grate-fore
+        at: [0,0,-1.02]
+        rotate-deg: [90,0,0]
+        joint: {kind: slide, signal: grates, scale: {least: 0, most: 1, travel: 220}}
+        parts:
+        - id: faced
+          rotate-deg: [-90,0,0]
+          parts:
+          - {id: rim, solid: {kind: ring, finish: ship-iron, radius: 2.30, bore: 2.14, length: 0.16}}
+          - {id: bar, at: [-1.95,0,0], repeat: {count: 14, step: [0.30,0,0]}, solid: {kind: box, finish: ship-iron, size: [0.05,2.6,0.10]}}
+          - {id: cross, at: [0,-1.8,0], repeat: {count: 6, step: [0,0.72,0]}, solid: {kind: box, finish: ship-iron, size: [2.9,0.05,0.08]}}
+          - {id: ore-1, at: [-0.71,-1.48,0.30], rotate-deg: [67,171,29], solid: {kind: ore, finish: live-ore, size: [0.70,0.64,0.60], seed: 1}}
+          - {id: ore-2, at: [0.05,-1.48,0.30], rotate-deg: [134,302,58], solid: {kind: ore, finish: live-ore, size: [0.83,0.76,0.71], seed: 6}}
+          - {id: ore-3, at: [0.81,-1.48,0.30], rotate-deg: [201,73,87], solid: {kind: ore, finish: live-ore, size: [0.79,0.72,0.68], seed: 4}}
+          - {id: ore-4, at: [-0.96,-0.74,0.30], rotate-deg: [268,204,116], solid: {kind: ore, finish: live-ore, size: [0.74,0.68,0.64], seed: 2}}
+          - {id: ore-5, at: [-0.20,-0.74,0.30], rotate-deg: [335,335,145], solid: {kind: ore, finish: live-ore, size: [0.70,0.64,0.60], seed: 7}}
+          - {id: ore-6, at: [0.56,-0.74,0.30], rotate-deg: [42,106,174], solid: {kind: ore, finish: live-ore, size: [0.83,0.76,0.71], seed: 5}}
+          - {id: ore-7, at: [1.32,-0.74,0.30], rotate-deg: [109,237,203], solid: {kind: ore, finish: live-ore, size: [0.79,0.72,0.68], seed: 3}}
+          - {id: ore-8, at: [-1.47,0.00,0.30], rotate-deg: [176,8,232], solid: {kind: ore, finish: live-ore, size: [0.74,0.68,0.64], seed: 1}}
+          - {id: ore-9, at: [-0.71,0.00,0.30], rotate-deg: [243,139,261], solid: {kind: ore, finish: live-ore, size: [0.70,0.64,0.60], seed: 6}}
+          - {id: ore-10, at: [0.05,0.00,0.30], rotate-deg: [310,270,290], solid: {kind: ore, finish: live-ore, size: [0.83,0.76,0.71], seed: 4}}
+          - {id: ore-11, at: [0.81,0.00,0.30], rotate-deg: [17,41,319], solid: {kind: ore, finish: live-ore, size: [0.79,0.72,0.68], seed: 2}}
+          - {id: ore-12, at: [1.57,0.00,0.30], rotate-deg: [84,172,348], solid: {kind: ore, finish: live-ore, size: [0.74,0.68,0.64], seed: 7}}
+          - {id: ore-13, at: [-0.96,0.74,0.30], rotate-deg: [151,303,17], solid: {kind: ore, finish: live-ore, size: [0.70,0.64,0.60], seed: 5}}
+          - {id: ore-14, at: [-0.20,0.74,0.30], rotate-deg: [218,74,46], solid: {kind: ore, finish: live-ore, size: [0.83,0.76,0.71], seed: 3}}
+          - {id: ore-15, at: [0.56,0.74,0.30], rotate-deg: [285,205,75], solid: {kind: ore, finish: live-ore, size: [0.79,0.72,0.68], seed: 1}}
+          - {id: ore-16, at: [1.32,0.74,0.30], rotate-deg: [352,336,104], solid: {kind: ore, finish: live-ore, size: [0.74,0.68,0.64], seed: 6}}
+          - {id: ore-17, at: [-0.71,1.48,0.30], rotate-deg: [59,107,133], solid: {kind: ore, finish: live-ore, size: [0.70,0.64,0.60], seed: 4}}
+          - {id: ore-18, at: [0.05,1.48,0.30], rotate-deg: [126,238,162], solid: {kind: ore, finish: live-ore, size: [0.83,0.76,0.71], seed: 2}}
+          - {id: ore-19, at: [0.81,1.48,0.30], rotate-deg: [193,9,191], solid: {kind: ore, finish: live-ore, size: [0.79,0.72,0.68], seed: 7}}
+          - {id: rod, at: [0,0,-1.70], solid: {kind: cylinder, finish: titanium, radius: 0.085, length: 3.3}}
+      - {id: gland-fore, at: [0,0,-3.86], solid: {kind: cylinder, finish: old-brass, radius: 0.30, length: 0.30}}
+      # the wheels turn four times as their grates go in, and back
+      - id: wheel-fore
+        at: [0,0,-4.22]
+        joint: {kind: turn, signal: grates, scale: {least: 0, most: 1, travel: 1440}}
+        parts:
+          - {id: rim, solid: {kind: ring, finish: polished-brass, radius: 0.92, bore: 0.83, length: 0.09}}
+          - {id: hub, solid: {kind: cylinder, finish: old-brass, radius: 0.15, length: 0.20}}
+          - {id: spoke, at: [0,0.48,0], repeat: {count: 6, turn-deg: 60}, solid: {kind: box, finish: old-brass, size: [0.065,0.72,0.045]}}
+          - {id: grip, at: [0,0.875,-0.12], repeat: {count: 6, turn-deg: 60}, solid: {kind: cylinder, finish: oak, radius: 0.030, length: 0.17}}
+      # the aft grate and its ore, on a screwed rod to the wheel outside
+      - id: grate-aft
+        at: [0,0,1.02]
+        rotate-deg: [-90,0,0]
+        joint: {kind: slide, signal: grates, scale: {least: 0, most: 1, travel: 220}}
+        parts:
+        - id: faced
+          rotate-deg: [90,0,0]
+          parts:
+          - {id: rim, solid: {kind: ring, finish: ship-iron, radius: 2.30, bore: 2.14, length: 0.16}}
+          - {id: bar, at: [-1.95,0,0], repeat: {count: 14, step: [0.30,0,0]}, solid: {kind: box, finish: ship-iron, size: [0.05,2.6,0.10]}}
+          - {id: cross, at: [0,-1.8,0], repeat: {count: 6, step: [0,0.72,0]}, solid: {kind: box, finish: ship-iron, size: [2.9,0.05,0.08]}}
+          - {id: ore-1, at: [-0.81,-1.48,-0.30], rotate-deg: [67,211,29], solid: {kind: ore, finish: live-ore, size: [0.74,0.68,0.64], seed: 3}}
+          - {id: ore-2, at: [-0.05,-1.48,-0.30], rotate-deg: [134,342,58], solid: {kind: ore, finish: live-ore, size: [0.70,0.64,0.60], seed: 1}}
+          - {id: ore-3, at: [0.71,-1.48,-0.30], rotate-deg: [201,113,87], solid: {kind: ore, finish: live-ore, size: [0.83,0.76,0.71], seed: 6}}
+          - {id: ore-4, at: [-1.32,-0.74,-0.30], rotate-deg: [268,244,116], solid: {kind: ore, finish: live-ore, size: [0.79,0.72,0.68], seed: 4}}
+          - {id: ore-5, at: [-0.56,-0.74,-0.30], rotate-deg: [335,15,145], solid: {kind: ore, finish: live-ore, size: [0.74,0.68,0.64], seed: 2}}
+          - {id: ore-6, at: [0.20,-0.74,-0.30], rotate-deg: [42,146,174], solid: {kind: ore, finish: live-ore, size: [0.70,0.64,0.60], seed: 7}}
+          - {id: ore-7, at: [0.96,-0.74,-0.30], rotate-deg: [109,277,203], solid: {kind: ore, finish: live-ore, size: [0.83,0.76,0.71], seed: 5}}
+          - {id: ore-8, at: [-1.57,0.00,-0.30], rotate-deg: [176,48,232], solid: {kind: ore, finish: live-ore, size: [0.79,0.72,0.68], seed: 3}}
+          - {id: ore-9, at: [-0.81,0.00,-0.30], rotate-deg: [243,179,261], solid: {kind: ore, finish: live-ore, size: [0.74,0.68,0.64], seed: 1}}
+          - {id: ore-10, at: [-0.05,0.00,-0.30], rotate-deg: [310,310,290], solid: {kind: ore, finish: live-ore, size: [0.70,0.64,0.60], seed: 6}}
+          - {id: ore-11, at: [0.71,0.00,-0.30], rotate-deg: [17,81,319], solid: {kind: ore, finish: live-ore, size: [0.83,0.76,0.71], seed: 4}}
+          - {id: ore-12, at: [1.47,0.00,-0.30], rotate-deg: [84,212,348], solid: {kind: ore, finish: live-ore, size: [0.79,0.72,0.68], seed: 2}}
+          - {id: ore-13, at: [-1.32,0.74,-0.30], rotate-deg: [151,343,17], solid: {kind: ore, finish: live-ore, size: [0.74,0.68,0.64], seed: 7}}
+          - {id: ore-14, at: [-0.56,0.74,-0.30], rotate-deg: [218,114,46], solid: {kind: ore, finish: live-ore, size: [0.70,0.64,0.60], seed: 5}}
+          - {id: ore-15, at: [0.20,0.74,-0.30], rotate-deg: [285,245,75], solid: {kind: ore, finish: live-ore, size: [0.83,0.76,0.71], seed: 3}}
+          - {id: ore-16, at: [0.96,0.74,-0.30], rotate-deg: [352,16,104], solid: {kind: ore, finish: live-ore, size: [0.79,0.72,0.68], seed: 1}}
+          - {id: ore-17, at: [-0.81,1.48,-0.30], rotate-deg: [59,147,133], solid: {kind: ore, finish: live-ore, size: [0.74,0.68,0.64], seed: 6}}
+          - {id: ore-18, at: [-0.05,1.48,-0.30], rotate-deg: [126,278,162], solid: {kind: ore, finish: live-ore, size: [0.70,0.64,0.60], seed: 4}}
+          - {id: ore-19, at: [0.71,1.48,-0.30], rotate-deg: [193,49,191], solid: {kind: ore, finish: live-ore, size: [0.83,0.76,0.71], seed: 2}}
+          - {id: rod, at: [0,0,1.70], solid: {kind: cylinder, finish: titanium, radius: 0.085, length: 3.3}}
+      - {id: gland-aft, at: [0,0,3.86], solid: {kind: cylinder, finish: old-brass, radius: 0.30, length: 0.30}}
+      - id: wheel-aft
+        at: [0,0,4.22]
+        joint: {kind: turn, signal: grates, scale: {least: 0, most: 1, travel: 1440}}
+        parts:
+          - {id: rim, solid: {kind: ring, finish: polished-brass, radius: 0.92, bore: 0.83, length: 0.09}}
+          - {id: hub, solid: {kind: cylinder, finish: old-brass, radius: 0.15, length: 0.20}}
+          - {id: spoke, at: [0,0.48,0], repeat: {count: 6, turn-deg: 60}, solid: {kind: box, finish: old-brass, size: [0.065,0.72,0.045]}}
+          - {id: grip, at: [0,0.875,0.12], repeat: {count: 6, turn-deg: 60}, solid: {kind: cylinder, finish: oak, radius: 0.030, length: 0.17}}
+  # steam goes out of both sides, through copper, into the turbine
+  - {id: steam-port, solid: {kind: tube, finish: polished-copper, radius: 0.42, path: [[-2.35,1.35,6.75],[-3.05,1.75,6.80],[-3.45,2.10,7.40],[-3.05,2.00,8.60],[-1.75,1.35,9.60],[-1.15,0.90,10.15]]}}
+  - {id: steam-collar-port, at: [-2.72,1.52,6.76], rotate-deg: [0,90,0], solid: {kind: ring, finish: polished-brass, radius: 0.56, bore: 0.41, length: 0.10}}
+  - {id: steam-star, solid: {kind: tube, finish: polished-copper, radius: 0.42, path: [[2.35,1.35,6.75],[3.05,1.75,6.80],[3.45,2.10,7.40],[3.05,2.00,8.60],[1.75,1.35,9.60],[1.15,0.90,10.15]]}}
+  - {id: steam-collar-star, at: [2.72,1.52,6.76], rotate-deg: [0,90,0], solid: {kind: ring, finish: polished-brass, radius: 0.56, bore: 0.41, length: 0.10}}
+  - id: turbine
+    at: [0,0,10.4]
+    parts:
+      # the casing steps out with the wheels, so the steam cannot go round them.
+      # Three quarters of it is iron. The quarter by the walk is a glass hatch to
+      # each wheel, which slides up over the top on its track, as a roll-top desk
+      # does, for whoever cleans the blades: shut under steam. The fourth is open.
+      - {id: nose, rotate-deg: [0,180,0], solid: {kind: dome, finish: old-copper, radius: 1.75, bore: 1.68, length: 0.75}}
+      - {id: chest, at: [0,0,0.18], solid: {kind: ring, finish: old-copper, radius: 1.75, bore: 1.68, length: 0.37}}
+      - {id: wall-fore, at: [0,0,0.36], solid: {kind: ring, finish: ship-iron, radius: 2.320, bore: 1.25, length: 0.09}}
+      - {id: shell-0, at: [0,0,0.85], rotate-deg: [0,0,75], solid: {kind: ring, finish: ship-iron, radius: 2.180, bore: 2.100, length: 0.98, sweep-deg: 270}}
+      - {id: hatch-0, at: [0,0,0.85], rotate-deg: [0,0,-14], cover: true, parts: [{id: pane, solid: {kind: ring, finish: float-glass, radius: 2.235, bore: 2.205, length: 0.95, sweep-deg: 88}},{id: rail, rotate-deg: [0,0,1], repeat: {count: 4, turn-deg: 28.666667},parts: [{id: bar, at: [2.220,0,0], solid: {kind: box, finish: enamel, size: [0.07,0.09,0.84]}}]},{id: frame, at: [0,0,-0.42], repeat: {count: 3, step: [0,0,0.42]}, solid: {kind: ring, finish: enamel, radius: 2.255, bore: 2.185, length: 0.07, sweep-deg: 88}},{id: worn, rotate-deg: [0,0,1], parts: [{id: patch, at: [2.220,0,0], solid: {kind: box, finish: cut-steel, size: [0.078,0.098,0.36]}}]},{id: worn-arc, rotate-deg: [0,0,3], solid: {kind: ring, finish: cut-steel, radius: 2.258, bore: 2.182, length: 0.075, sweep-deg: 6}},{id: handle, rotate-deg: [0,0,5], parts: [{id: grip, at: [2.310,0,0], solid: {kind: cylinder, finish: oak, radius: 0.020, length: 0.30}},{id: post, at: [2.270,0,-0.12], rotate-deg: [0,90,0], repeat: {count: 2, step: [-0.24,0,0]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.013, length: 0.09}}]}]}
+      - {id: flange-0, at: [0,0,1.34], rotate-deg: [0,0,75], solid: {kind: ring, finish: cut-brass, radius: 2.650, bore: 2.100, length: 0.07, sweep-deg: 270}}
+      - {id: flange-bolts-0, at: [0,0,1.34], rotate-deg: [0,0,79.5], parts: [{id: bolt, at: [2.615,0,0], repeat: {count: 30, turn-deg: 9}, solid: {kind: cylinder, finish: old-brass, radius: 0.026, length: 0.13}}]}
+      - {id: step-0, at: [0,0,1.34], rotate-deg: [0,0,-15], cover: true, solid: {kind: ring, finish: float-glass, radius: 2.530, bore: 2.100, length: 0.02, sweep-deg: 90}}
+      - {id: hoop-0, at: [0,0,1.34], rotate-deg: [0,0,-15], solid: {kind: ring, finish: old-brass, radius: 2.600, bore: 2.520, length: 0.05, sweep-deg: 90}}
+      - {id: guide-brass-0, at: [0,0,0.49], rotate-deg: [0,0,-11], parts: [{id: vane, at: [0,1.340,0], rotate-deg: [0,-32,0], repeat: {count: 35, turn-deg: 7.826087}, solid: {kind: blade, finish: old-brass, size: [0.05,0.760,0.26], taper: 1}}]}
+      - {id: shell-1, at: [0,0,1.83], rotate-deg: [0,0,75], solid: {kind: ring, finish: ship-iron, radius: 2.510, bore: 2.430, length: 0.98, sweep-deg: 270}}
+      - {id: hatch-1, at: [0,0,1.83], rotate-deg: [0,0,-14], cover: true, parts: [{id: pane, solid: {kind: ring, finish: float-glass, radius: 2.565, bore: 2.535, length: 0.95, sweep-deg: 88}},{id: rail, rotate-deg: [0,0,1], repeat: {count: 4, turn-deg: 28.666667},parts: [{id: bar, at: [2.550,0,0], solid: {kind: box, finish: enamel, size: [0.07,0.09,0.84]}}]},{id: frame, at: [0,0,-0.42], repeat: {count: 3, step: [0,0,0.42]}, solid: {kind: ring, finish: enamel, radius: 2.585, bore: 2.515, length: 0.07, sweep-deg: 88}},{id: worn, rotate-deg: [0,0,1], parts: [{id: patch, at: [2.550,0,0], solid: {kind: box, finish: cut-steel, size: [0.078,0.098,0.36]}}]},{id: worn-arc, rotate-deg: [0,0,3], solid: {kind: ring, finish: cut-steel, radius: 2.588, bore: 2.512, length: 0.075, sweep-deg: 5}},{id: handle, rotate-deg: [0,0,5], parts: [{id: grip, at: [2.640,0,0], solid: {kind: cylinder, finish: oak, radius: 0.020, length: 0.30}},{id: post, at: [2.600,0,-0.12], rotate-deg: [0,90,0], repeat: {count: 2, step: [-0.24,0,0]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.013, length: 0.09}}]}]}
+      - {id: flange-1, at: [0,0,2.32], rotate-deg: [0,0,75], solid: {kind: ring, finish: cut-brass, radius: 2.980, bore: 2.430, length: 0.07, sweep-deg: 270}}
+      - {id: flange-bolts-1, at: [0,0,2.32], rotate-deg: [0,0,79.5], parts: [{id: bolt, at: [2.945,0,0], repeat: {count: 30, turn-deg: 9}, solid: {kind: cylinder, finish: old-brass, radius: 0.026, length: 0.13}}]}
+      - {id: step-1, at: [0,0,2.32], rotate-deg: [0,0,-15], cover: true, solid: {kind: ring, finish: float-glass, radius: 2.860, bore: 2.430, length: 0.02, sweep-deg: 90}}
+      - {id: hoop-1, at: [0,0,2.32], rotate-deg: [0,0,-15], solid: {kind: ring, finish: old-brass, radius: 2.930, bore: 2.850, length: 0.05, sweep-deg: 90}}
+      - {id: guide-brass-1, at: [0,0,1.47], rotate-deg: [0,0,-11], parts: [{id: vane, at: [0,1.476,0], rotate-deg: [0,-32,0], repeat: {count: 35, turn-deg: 7.826087}, solid: {kind: blade, finish: old-brass, size: [0.05,0.954,0.26], taper: 1}}]}
+      - {id: shell-2, at: [0,0,2.81], rotate-deg: [0,0,75], solid: {kind: ring, finish: ship-iron, radius: 2.840, bore: 2.760, length: 0.98, sweep-deg: 270}}
+      - {id: hatch-2, at: [0,0,2.81], rotate-deg: [0,0,-14], cover: true, parts: [{id: pane, solid: {kind: ring, finish: float-glass, radius: 2.895, bore: 2.865, length: 0.95, sweep-deg: 88}},{id: rail, rotate-deg: [0,0,1], repeat: {count: 4, turn-deg: 28.666667},parts: [{id: bar, at: [2.880,0,0], solid: {kind: box, finish: enamel, size: [0.07,0.09,0.84]}}]},{id: frame, at: [0,0,-0.42], repeat: {count: 3, step: [0,0,0.42]}, solid: {kind: ring, finish: enamel, radius: 2.915, bore: 2.845, length: 0.07, sweep-deg: 88}},{id: worn, rotate-deg: [0,0,1], parts: [{id: patch, at: [2.880,0,0], solid: {kind: box, finish: cut-steel, size: [0.078,0.098,0.36]}}]},{id: worn-arc, rotate-deg: [0,0,3], solid: {kind: ring, finish: cut-steel, radius: 2.918, bore: 2.842, length: 0.075, sweep-deg: 5}},{id: handle, rotate-deg: [0,0,5], parts: [{id: grip, at: [2.970,0,0], solid: {kind: cylinder, finish: oak, radius: 0.020, length: 0.30}},{id: post, at: [2.930,0,-0.12], rotate-deg: [0,90,0], repeat: {count: 2, step: [-0.24,0,0]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.013, length: 0.09}}]}]}
+      - {id: flange-2, at: [0,0,3.30], rotate-deg: [0,0,75], solid: {kind: ring, finish: cut-brass, radius: 3.310, bore: 2.760, length: 0.07, sweep-deg: 270}}
+      - {id: flange-bolts-2, at: [0,0,3.30], rotate-deg: [0,0,79.5], parts: [{id: bolt, at: [3.275,0,0], repeat: {count: 30, turn-deg: 9}, solid: {kind: cylinder, finish: old-brass, radius: 0.026, length: 0.13}}]}
+      - {id: step-2, at: [0,0,3.30], rotate-deg: [0,0,-15], cover: true, solid: {kind: ring, finish: float-glass, radius: 3.190, bore: 2.760, length: 0.02, sweep-deg: 90}}
+      - {id: hoop-2, at: [0,0,3.30], rotate-deg: [0,0,-15], solid: {kind: ring, finish: old-brass, radius: 3.260, bore: 3.180, length: 0.05, sweep-deg: 90}}
+      - {id: guide-brass-2, at: [0,0,2.45], rotate-deg: [0,0,-11], parts: [{id: vane, at: [0,1.589,0], rotate-deg: [0,-32,0], repeat: {count: 35, turn-deg: 7.826087}, solid: {kind: blade, finish: old-brass, size: [0.05,1.171,0.26], taper: 1}}]}
+      - {id: shell-3, at: [0,0,3.79], rotate-deg: [0,0,75], solid: {kind: ring, finish: ship-iron, radius: 3.170, bore: 3.090, length: 0.98, sweep-deg: 270}}
+      - {id: hatch-3, at: [0,0,3.79], rotate-deg: [0,0,30], cover: true, parts: [{id: pane, solid: {kind: ring, finish: float-glass, radius: 3.225, bore: 3.195, length: 0.95, sweep-deg: 88}},{id: rail, rotate-deg: [0,0,1], repeat: {count: 4, turn-deg: 28.666667},parts: [{id: bar, at: [3.210,0,0], solid: {kind: box, finish: enamel, size: [0.07,0.09,0.84]}}]},{id: frame, at: [0,0,-0.42], repeat: {count: 3, step: [0,0,0.42]}, solid: {kind: ring, finish: enamel, radius: 3.245, bore: 3.175, length: 0.07, sweep-deg: 88}},{id: worn, rotate-deg: [0,0,1], parts: [{id: patch, at: [3.210,0,0], solid: {kind: box, finish: cut-steel, size: [0.078,0.098,0.36]}}]},{id: worn-arc, rotate-deg: [0,0,3], solid: {kind: ring, finish: cut-steel, radius: 3.248, bore: 3.172, length: 0.075, sweep-deg: 4}},{id: handle, rotate-deg: [0,0,5], parts: [{id: grip, at: [3.300,0,0], solid: {kind: cylinder, finish: oak, radius: 0.020, length: 0.30}},{id: post, at: [3.260,0,-0.12], rotate-deg: [0,90,0], repeat: {count: 2, step: [-0.24,0,0]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.013, length: 0.09}}]}]}
+      # in the ship two small dogs go by the open hatch: wires across the foot of
+      # it, 0.0436 apart round the casing, under a rail as high as the fence's
+      - id: hatch-guard
+        aboard: true
+        at: [0,0,3.79]
+        parts:
+          - {id: wires, rotate-deg: [0,0,-14.6], parts: [{id: wire, at: [3.20,0,0], repeat: {count: 14, turn-deg: 0.78}, solid: {kind: cylinder, finish: old-brass, radius: 0.003, length: 0.96}}]}
+          - {id: rails, rotate-deg: [0,0,-3.70], parts: [{id: rail, at: [3.20,0,0], solid: {kind: cylinder, finish: polished-brass, radius: 0.014, length: 0.96}}]}
+          - {id: hoop, at: [0,0,-0.47], rotate-deg: [0,0,-15], repeat: {count: 3, step: [0,0,0.47]}, solid: {kind: ring, finish: old-brass, radius: 3.212, bore: 3.188, length: 0.020, sweep-deg: 11.5}}
+      - {id: flange-3, at: [0,0,4.28], rotate-deg: [0,0,75], solid: {kind: ring, finish: cut-brass, radius: 3.640, bore: 3.090, length: 0.07, sweep-deg: 270}}
+      - {id: flange-bolts-3, at: [0,0,4.28], rotate-deg: [0,0,79.5], parts: [{id: bolt, at: [3.605,0,0], repeat: {count: 30, turn-deg: 9}, solid: {kind: cylinder, finish: old-brass, radius: 0.026, length: 0.13}}]}
+      - {id: step-3, at: [0,0,4.28], rotate-deg: [0,0,-15], cover: true, solid: {kind: ring, finish: float-glass, radius: 3.520, bore: 3.090, length: 0.02, sweep-deg: 90}}
+      - {id: hoop-3, at: [0,0,4.28], rotate-deg: [0,0,-15], solid: {kind: ring, finish: old-brass, radius: 3.590, bore: 3.510, length: 0.05, sweep-deg: 90}}
+      - {id: guide-brass-3, at: [0,0,3.43], rotate-deg: [0,0,-11], parts: [{id: vane, at: [0,1.679,0], rotate-deg: [0,-32,0], repeat: {count: 35, turn-deg: 7.826087}, solid: {kind: blade, finish: old-brass, size: [0.05,1.411,0.26], taper: 1}}]}
+      - {id: shell-4, at: [0,0,4.77], rotate-deg: [0,0,75], solid: {kind: ring, finish: ship-iron, radius: 3.500, bore: 3.420, length: 0.98, sweep-deg: 270}}
+      - {id: hatch-4, at: [0,0,4.77], rotate-deg: [0,0,-14], cover: true, parts: [{id: pane, solid: {kind: ring, finish: float-glass, radius: 3.555, bore: 3.525, length: 0.95, sweep-deg: 88}},{id: rail, rotate-deg: [0,0,1], repeat: {count: 4, turn-deg: 28.666667},parts: [{id: bar, at: [3.540,0,0], solid: {kind: box, finish: enamel, size: [0.07,0.09,0.84]}}]},{id: frame, at: [0,0,-0.42], repeat: {count: 3, step: [0,0,0.42]}, solid: {kind: ring, finish: enamel, radius: 3.575, bore: 3.505, length: 0.07, sweep-deg: 88}},{id: worn, rotate-deg: [0,0,1], parts: [{id: patch, at: [3.540,0,0], solid: {kind: box, finish: cut-steel, size: [0.078,0.098,0.36]}}]},{id: worn-arc, rotate-deg: [0,0,3], solid: {kind: ring, finish: cut-steel, radius: 3.578, bore: 3.502, length: 0.075, sweep-deg: 4}},{id: handle, rotate-deg: [0,0,5], parts: [{id: grip, at: [3.630,0,0], solid: {kind: cylinder, finish: oak, radius: 0.020, length: 0.30}},{id: post, at: [3.590,0,-0.12], rotate-deg: [0,90,0], repeat: {count: 2, step: [-0.24,0,0]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.013, length: 0.09}}]}]}
+      - {id: flange-4, at: [0,0,5.26], rotate-deg: [0,0,75], solid: {kind: ring, finish: cut-brass, radius: 3.970, bore: 3.420, length: 0.07, sweep-deg: 270}}
+      - {id: flange-bolts-4, at: [0,0,5.26], rotate-deg: [0,0,79.5], parts: [{id: bolt, at: [3.935,0,0], repeat: {count: 30, turn-deg: 9}, solid: {kind: cylinder, finish: old-brass, radius: 0.026, length: 0.13}}]}
+      - {id: step-4, at: [0,0,5.26], rotate-deg: [0,0,-15], cover: true, solid: {kind: ring, finish: float-glass, radius: 3.850, bore: 3.420, length: 0.02, sweep-deg: 90}}
+      - {id: hoop-4, at: [0,0,5.26], rotate-deg: [0,0,-15], solid: {kind: ring, finish: old-brass, radius: 3.920, bore: 3.840, length: 0.05, sweep-deg: 90}}
+      - {id: guide-brass-4, at: [0,0,4.41], rotate-deg: [0,0,-11], parts: [{id: vane, at: [0,1.746,0], rotate-deg: [0,-32,0], repeat: {count: 35, turn-deg: 7.826087}, solid: {kind: blade, finish: old-brass, size: [0.05,1.674,0.26], taper: 1}}]}
+      - {id: shell-5, at: [0,0,5.75], rotate-deg: [0,0,75], solid: {kind: ring, finish: ship-iron, radius: 3.830, bore: 3.750, length: 0.98, sweep-deg: 270}}
+      - {id: hatch-5, at: [0,0,5.75], rotate-deg: [0,0,-14], cover: true, parts: [{id: pane, solid: {kind: ring, finish: float-glass, radius: 3.885, bore: 3.855, length: 0.95, sweep-deg: 88}},{id: rail, rotate-deg: [0,0,1], repeat: {count: 4, turn-deg: 28.666667},parts: [{id: bar, at: [3.870,0,0], solid: {kind: box, finish: enamel, size: [0.07,0.09,0.84]}}]},{id: frame, at: [0,0,-0.42], repeat: {count: 3, step: [0,0,0.42]}, solid: {kind: ring, finish: enamel, radius: 3.905, bore: 3.835, length: 0.07, sweep-deg: 88}},{id: worn, rotate-deg: [0,0,1], parts: [{id: patch, at: [3.870,0,0], solid: {kind: box, finish: cut-steel, size: [0.078,0.098,0.36]}}]},{id: worn-arc, rotate-deg: [0,0,3], solid: {kind: ring, finish: cut-steel, radius: 3.908, bore: 3.832, length: 0.075, sweep-deg: 4}},{id: handle, rotate-deg: [0,0,5], parts: [{id: grip, at: [3.960,0,0], solid: {kind: cylinder, finish: oak, radius: 0.020, length: 0.30}},{id: post, at: [3.920,0,-0.12], rotate-deg: [0,90,0], repeat: {count: 2, step: [-0.24,0,0]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.013, length: 0.09}}]}]}
+      - {id: flange-5, at: [0,0,6.24], rotate-deg: [0,0,75], solid: {kind: ring, finish: cut-brass, radius: 4.300, bore: 3.750, length: 0.07, sweep-deg: 270}}
+      - {id: flange-bolts-5, at: [0,0,6.24], rotate-deg: [0,0,79.5], parts: [{id: bolt, at: [4.265,0,0], repeat: {count: 30, turn-deg: 9}, solid: {kind: cylinder, finish: old-brass, radius: 0.026, length: 0.13}}]}
+      - {id: step-5, at: [0,0,6.24], rotate-deg: [0,0,-15], cover: true, solid: {kind: ring, finish: float-glass, radius: 4.180, bore: 3.750, length: 0.02, sweep-deg: 90}}
+      - {id: hoop-5, at: [0,0,6.24], rotate-deg: [0,0,-15], solid: {kind: ring, finish: old-brass, radius: 4.250, bore: 4.170, length: 0.05, sweep-deg: 90}}
+      - {id: guide-brass-5, at: [0,0,5.39], rotate-deg: [0,0,-11], parts: [{id: vane, at: [0,1.790,0], rotate-deg: [0,-32,0], repeat: {count: 35, turn-deg: 7.826087}, solid: {kind: blade, finish: old-brass, size: [0.05,1.960,0.26], taper: 1}}]}
+      - {id: shell-6, at: [0,0,6.73], rotate-deg: [0,0,75], solid: {kind: ring, finish: ship-iron, radius: 4.160, bore: 4.080, length: 0.98, sweep-deg: 270}}
+      - {id: hatch-6, at: [0,0,6.73], rotate-deg: [0,0,-14], cover: true, parts: [{id: pane, solid: {kind: ring, finish: float-glass, radius: 4.215, bore: 4.185, length: 0.95, sweep-deg: 88}},{id: rail, rotate-deg: [0,0,1], repeat: {count: 4, turn-deg: 28.666667},parts: [{id: bar, at: [4.200,0,0], solid: {kind: box, finish: enamel, size: [0.07,0.09,0.84]}}]},{id: frame, at: [0,0,-0.42], repeat: {count: 3, step: [0,0,0.42]}, solid: {kind: ring, finish: enamel, radius: 4.235, bore: 4.165, length: 0.07, sweep-deg: 88}},{id: worn, rotate-deg: [0,0,1], parts: [{id: patch, at: [4.200,0,0], solid: {kind: box, finish: cut-steel, size: [0.078,0.098,0.36]}}]},{id: worn-arc, rotate-deg: [0,0,3], solid: {kind: ring, finish: cut-steel, radius: 4.238, bore: 4.162, length: 0.075, sweep-deg: 4}},{id: handle, rotate-deg: [0,0,5], parts: [{id: grip, at: [4.290,0,0], solid: {kind: cylinder, finish: oak, radius: 0.020, length: 0.30}},{id: post, at: [4.250,0,-0.12], rotate-deg: [0,90,0], repeat: {count: 2, step: [-0.24,0,0]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.013, length: 0.09}}]}]}
+      - {id: guide-brass-6, at: [0,0,6.37], rotate-deg: [0,0,-11], parts: [{id: vane, at: [0,1.811,0], rotate-deg: [0,-32,0], repeat: {count: 35, turn-deg: 7.826087}, solid: {kind: blade, finish: old-brass, size: [0.05,2.269,0.26], taper: 1}}]}
+      - {id: wall-aft, at: [0,0,7.24], solid: {kind: ring, finish: ship-iron, radius: 4.300, bore: 0.60, length: 0.09}}
+      - {id: gland-aft, at: [0,0,7.36], solid: {kind: ring, finish: old-brass, radius: 0.92, bore: 0.47, length: 0.26}}
+      # small lamps in the gap behind each wheel, so its blades stand against light
+      - {id: inner-lamp-0-0, at: [-0.159,1.823,1.17], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-0-1, at: [-1.830,0.000,1.17], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-0-2, at: [-0.159,-1.823,1.17], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-1-0, at: [-0.703,2.042,2.15], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-1-1, at: [-2.096,-0.523,2.15], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-1-2, at: [0.338,-2.133,2.15], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-2-0, at: [-1.356,2.088,3.13], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-2-1, at: [-2.199,-1.169,3.13], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-2-2, at: [0.973,-2.292,3.13], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-3-0, at: [-2.062,1.923,4.11], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-3-1, at: [-2.096,-1.887,4.11], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-3-2, at: [1.697,-2.252,4.11], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-4-0, at: [-2.755,1.527,5.09], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-4-1, at: [-1.761,-2.611,5.09], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-4-2, at: [2.448,-1.982,5.09], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-5-0, at: [-3.361,0.901,6.07], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-5-1, at: [-1.190,-3.270,6.07], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-5-2, at: [3.154,-1.471,6.07], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-6-0, at: [-3.809,0.066,7.05], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-6-1, at: [-0.398,-3.789,7.05], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      - {id: inner-lamp-6-2, at: [3.740,-0.727,7.05], lamp: {kelvin: 2900, watts: 42}, solid: {kind: bulb, finish: float-glass, radius: 0.032, length: 0.08}}
+      # and in the open quarter, a lamp ahead of each shut wheel, so the faces
+      # seen from the walk are lit; the open wheel has the work lamp
+      - {id: face-lamp-0, at: [1.39,1.16,0.49], lamp: {kelvin: 3100, watts: 10}, solid: {kind: bulb, finish: float-glass, radius: 0.028, length: 0.07}}
+      - {id: face-lamp-1, at: [1.59,1.34,1.47], lamp: {kelvin: 3100, watts: 11}, solid: {kind: bulb, finish: float-glass, radius: 0.028, length: 0.07}}
+      - {id: face-lamp-2, at: [1.79,1.50,2.45], lamp: {kelvin: 3100, watts: 12}, solid: {kind: bulb, finish: float-glass, radius: 0.028, length: 0.07}}
+      - {id: face-lamp-4, at: [2.18,1.83,4.41], lamp: {kelvin: 3100, watts: 15}, solid: {kind: bulb, finish: float-glass, radius: 0.028, length: 0.07}}
+      - {id: face-lamp-5, at: [2.37,1.99,5.39], lamp: {kelvin: 3100, watts: 16}, solid: {kind: bulb, finish: float-glass, radius: 0.028, length: 0.07}}
+      - {id: face-lamp-6, at: [2.55,2.14,6.37], lamp: {kelvin: 3100, watts: 17}, solid: {kind: bulb, finish: float-glass, radius: 0.028, length: 0.07}}
+      - {id: gland-bolt, at: [0.76,0,7.50], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: polished-brass, radius: 0.04, length: 0.08}}
+      # spent steam goes forward and down, to a condenser made as a still is
+      - {id: spent-1, solid: {kind: tube, finish: polished-copper, radius: 0.15, path: [[-3.010,-2.710,6.75],[-3.285,-2.958,6.55],[-3.329,-2.998,5.6],[-3.270,-2.944,3.4],[-1.412,-3.75,2.2],[-0.334,-3.90,1.9]]}}
+      - {id: spent-2, solid: {kind: tube, finish: polished-copper, radius: 0.15, path: [[-1.647,-3.700,6.75],[-1.798,-4.038,6.55],[-1.822,-4.093,5.6],[-1.790,-4.020,3.4],[-0.773,-3.75,2.2],[-0.183,-3.90,1.9]]}}
+      - {id: spent-3, solid: {kind: tube, finish: polished-copper, radius: 0.15, path: [[1.647,-3.700,6.75],[1.798,-4.038,6.55],[1.822,-4.093,5.6],[1.790,-4.020,3.4],[0.773,-3.75,2.2],[0.183,-3.90,1.9]]}}
+      - {id: spent-4, solid: {kind: tube, finish: polished-copper, radius: 0.15, path: [[3.010,-2.710,6.75],[3.285,-2.958,6.55],[3.329,-2.998,5.6],[3.270,-2.944,3.4],[1.412,-3.75,2.2],[0.334,-3.90,1.9]]}}
+      - {id: condenser, at: [0,-3.92,1.1], solid: {kind: cylinder, finish: polished-copper, radius: 0.58, length: 3.0}}
+      - {id: condenser-hoop, at: [0,-3.92,-0.3], repeat: {count: 4, step: [0,0,0.93]}, solid: {kind: ring, finish: old-brass, radius: 0.62, bore: 0.57, length: 0.09}}
+      - {id: condenser-head, at: [0,-3.92,-0.4], rotate-deg: [0,180,0], solid: {kind: dome, finish: polished-copper, radius: 0.58, bore: 0.55, length: 0.30}}
+      - id: rotor
+        joint: {kind: spin, drive: turbine}
+        parts:
+          - {id: spindle, at: [0,0,3.6], solid: {kind: cylinder, finish: titanium, radius: 0.46, length: 8.2}}
+          - {id: disc-0, at: [0,0,0.85], solid: {kind: cylinder, finish: cut-steel, radius: 1.320, length: 0.26}}
+          - {id: disc-rim-0, at: [0,0,0.85], solid: {kind: ring, finish: polished-brass, radius: 1.350, bore: 1.220, length: 0.32}}
+          - {id: blade-0, at: [0,1.330,0.85], rotate-deg: [0,38,0], repeat: {count: 54, turn-deg: 6.666667}, solid: {kind: blade, finish: cut-steel, size: [0.045,0.680,0.30], taper: 0.8}}
+          - {id: shroud-0, at: [0,0,0.85], solid: {kind: ring, finish: old-brass, radius: 2.045, bore: 1.990, length: 0.07}}
+          - {id: disc-1, at: [0,0,1.83], solid: {kind: cylinder, finish: cut-steel, radius: 1.456, length: 0.26}}
+          - {id: disc-rim-1, at: [0,0,1.83], solid: {kind: ring, finish: polished-brass, radius: 1.486, bore: 1.356, length: 0.32}}
+          - {id: blade-1, at: [0,1.466,1.83], rotate-deg: [0,38,0], repeat: {count: 54, turn-deg: 6.666667}, solid: {kind: blade, finish: cut-steel, size: [0.045,0.874,0.30], taper: 0.8}}
+          - {id: shroud-1, at: [0,0,1.83], solid: {kind: ring, finish: old-brass, radius: 2.375, bore: 2.320, length: 0.07}}
+          - {id: disc-2, at: [0,0,2.81], solid: {kind: cylinder, finish: cut-steel, radius: 1.569, length: 0.26}}
+          - {id: disc-rim-2, at: [0,0,2.81], solid: {kind: ring, finish: polished-brass, radius: 1.599, bore: 1.469, length: 0.32}}
+          - {id: blade-2, at: [0,1.579,2.81], rotate-deg: [0,38,0], repeat: {count: 54, turn-deg: 6.666667}, solid: {kind: blade, finish: cut-steel, size: [0.045,1.091,0.30], taper: 0.8}}
+          - {id: shroud-2, at: [0,0,2.81], solid: {kind: ring, finish: old-brass, radius: 2.705, bore: 2.650, length: 0.07}}
+          - {id: disc-3, at: [0,0,3.79], solid: {kind: cylinder, finish: cut-steel, radius: 1.659, length: 0.26}}
+          - {id: disc-rim-3, at: [0,0,3.79], solid: {kind: ring, finish: polished-brass, radius: 1.689, bore: 1.559, length: 0.32}}
+          - {id: blade-3, at: [0,1.669,3.79], rotate-deg: [0,38,0], repeat: {count: 54, turn-deg: 6.666667}, solid: {kind: blade, finish: cut-steel, size: [0.045,1.331,0.30], taper: 0.8}}
+          - {id: shroud-3, at: [0,0,3.79], solid: {kind: ring, finish: old-brass, radius: 3.035, bore: 2.980, length: 0.07}}
+          - {id: disc-4, at: [0,0,4.77], solid: {kind: cylinder, finish: cut-steel, radius: 1.726, length: 0.26}}
+          - {id: disc-rim-4, at: [0,0,4.77], solid: {kind: ring, finish: polished-brass, radius: 1.756, bore: 1.626, length: 0.32}}
+          - {id: blade-4, at: [0,1.736,4.77], rotate-deg: [0,38,0], repeat: {count: 54, turn-deg: 6.666667}, solid: {kind: blade, finish: cut-steel, size: [0.045,1.594,0.30], taper: 0.8}}
+          - {id: shroud-4, at: [0,0,4.77], solid: {kind: ring, finish: old-brass, radius: 3.365, bore: 3.310, length: 0.07}}
+          - {id: disc-5, at: [0,0,5.75], solid: {kind: cylinder, finish: cut-steel, radius: 1.770, length: 0.26}}
+          - {id: disc-rim-5, at: [0,0,5.75], solid: {kind: ring, finish: polished-brass, radius: 1.800, bore: 1.670, length: 0.32}}
+          - {id: blade-5, at: [0,1.780,5.75], rotate-deg: [0,38,0], repeat: {count: 54, turn-deg: 6.666667}, solid: {kind: blade, finish: cut-steel, size: [0.045,1.880,0.30], taper: 0.8}}
+          - {id: shroud-5, at: [0,0,5.75], solid: {kind: ring, finish: old-brass, radius: 3.695, bore: 3.640, length: 0.07}}
+          - {id: disc-6, at: [0,0,6.73], solid: {kind: cylinder, finish: cut-steel, radius: 1.791, length: 0.26}}
+          - {id: disc-rim-6, at: [0,0,6.73], solid: {kind: ring, finish: polished-brass, radius: 1.821, bore: 1.691, length: 0.32}}
+          - {id: blade-6, at: [0,1.801,6.73], rotate-deg: [0,38,0], repeat: {count: 54, turn-deg: 6.666667}, solid: {kind: blade, finish: cut-steel, size: [0.045,2.189,0.30], taper: 0.8}}
+          - {id: shroud-6, at: [0,0,6.73], solid: {kind: ring, finish: old-brass, radius: 4.025, bore: 3.970, length: 0.07}}
+  - id: gears
+    at: [0,0,18.7]
+    parts:
+      # cold light behind the wheels, on the wall, so they stand off it
+      - {id: cold-1, at: [2.25,1.30,-0.72], lamp: {tint: [0.22,0.48,1.0], watts: 30}, solid: {kind: bulb, finish: float-glass, radius: 0.035, length: 0.09}}
+      - {id: cold-2, at: [-2.25,1.30,-0.72], lamp: {tint: [0.22,0.48,1.0], watts: 30}, solid: {kind: bulb, finish: float-glass, radius: 0.035, length: 0.09}}
+      - {id: cold-3, at: [0,-2.60,-0.72], lamp: {tint: [0.22,0.48,1.0], watts: 30}, solid: {kind: bulb, finish: float-glass, radius: 0.035, length: 0.09}}
+      - {id: ring-gear,solid: {kind: gear, finish: cut-steel, radius: 3.6, rim: 4.25, length: 0.70, teeth: 120}}
+      - {id: ring-bolt, at: [0,3.98,-0.38], repeat: {count: 48, turn-deg: 7.5}, solid: {kind: cylinder, finish: cut-steel, radius: 0.055, length: 0.10}}
+      - id: sun
+        joint: {kind: spin, drive: turbine}
+        parts:
+          - {id: gear, solid: {kind: gear, finish: cut-brass, radius: 1.44, bore: 0.45, length: 0.66, teeth: 48}}
+          - {id: shaft, at: [0,0,-0.5], solid: {kind: cylinder, finish: cut-steel, radius: 0.46, length: 1.4}}
+      - id: carrier
+        joint: {kind: planet-carrier, drive: turbine, sun-teeth: 48, planet-teeth: 36, ring-teeth: 120}
+        parts:
+          # one casting: three curved arms, swelling into the hub in fillets
+          - {id: spider, at: [0,0,0.55], solid: {kind: pierced, finish: ship-iron, length: 0.24, outline: [[0.908,0.562],[0.869,0.774],[0.821,0.974],[0.766,1.163],[0.706,1.344],[0.643,1.518],[0.577,1.686],[0.510,1.848],[0.443,2.006],[0.380,2.159],[0.385,2.269],[0.444,2.399],[0.460,2.541],[0.431,2.681],[0.361,2.805],[0.256,2.902],[0.127,2.962],[-0.015,2.980],[-0.155,2.953],[-0.280,2.885],[-0.379,2.781],[-0.441,2.652],[-0.460,2.511],[-0.435,2.370],[-0.368,2.244],[-0.109,1.987],[-0.068,1.835],[-0.036,1.685],[-0.017,1.536],[-0.013,1.390],[-0.024,1.248],[-0.054,1.113],[-0.102,0.988],[-0.168,0.878],[-0.251,0.786],[-0.288,0.698],[-0.340,0.625],[-0.405,0.568],[-0.484,0.525],[-0.578,0.497],[-0.685,0.485],[-0.806,0.488],[-0.941,0.505],[-1.105,0.366],[-1.254,0.225],[-1.391,0.082],[-1.517,-0.060],[-1.636,-0.202],[-1.748,-0.343],[-1.856,-0.483],[-1.959,-0.619],[-2.060,-0.751],[-2.157,-0.801],[-2.299,-0.815],[-2.430,-0.872],[-2.537,-0.967],[-2.610,-1.090],[-2.641,-1.229],[-2.629,-1.371],[-2.573,-1.503],[-2.480,-1.611],[-2.358,-1.685],[-2.219,-1.719],[-2.077,-1.708],[-1.944,-1.654],[-1.835,-1.562],[-1.759,-1.441],[-1.666,-1.088],[-1.556,-0.976],[-1.441,-0.874],[-1.322,-0.783],[-1.197,-0.706],[-1.068,-0.645],[-0.937,-0.603],[-0.805,-0.582],[-0.677,-0.584],[-0.555,-0.610],[-0.461,-0.599],[-0.372,-0.607],[-0.289,-0.635],[-0.212,-0.682],[-0.142,-0.749],[-0.078,-0.836],[-0.019,-0.942],[0.033,-1.068],[0.236,-1.140],[0.433,-1.198],[0.624,-1.245],[0.811,-1.284],[0.993,-1.315],[1.171,-1.342],[1.346,-1.366],[1.516,-1.387],[1.680,-1.409],[1.772,-1.468],[1.855,-1.584],[1.970,-1.668],[2.106,-1.714],[2.249,-1.715],[2.385,-1.673],[2.502,-1.591],[2.588,-1.477],[2.635,-1.342],[2.638,-1.199],[2.598,-1.062],[2.517,-0.945],[2.404,-0.857],[2.270,-0.808],[2.127,-0.803],[1.775,-0.899],[1.623,-0.859],[1.478,-0.811],[1.339,-0.753],[1.210,-0.684],[1.093,-0.603],[0.991,-0.510],[0.907,-0.406],[0.844,-0.294],[0.806,-0.176],[0.749,-0.100],[0.711,-0.019],[0.694,0.067],[0.697,0.157],[0.720,0.252],[0.762,0.351],[0.825,0.454]]}}
+          # a rib down each edge and the middle of every arm, and a boss round each pin
+          - {id: rib-lead, at: [0,0,0.67], repeat: {count: 3, turn-deg: 120}, solid: {kind: tube, finish: ship-iron, radius: 0.070, path: [[0.836,0.534,0],[0.762,0.900,0],[0.662,1.231,0],[0.550,1.539,0],[0.431,1.830,0],[0.314,2.108,0],[0.213,2.372,0]]}}
+          - {id: rib-mid, at: [0,0,0.67], repeat: {count: 3, turn-deg: 120}, solid: {kind: tube, finish: ship-iron, radius: 0.055, path: [[0.323,0.644,0],[0.358,0.919,0],[0.351,1.203,0],[0.308,1.488,0],[0.235,1.771,0],[0.144,2.048,0],[0.050,2.319,0]]}}
+          - {id: rib-trail, at: [0,0,0.67], repeat: {count: 3, turn-deg: 120}, solid: {kind: tube, finish: ship-iron, radius: 0.070, path: [[-0.191,0.753,0],[-0.046,0.939,0],[0.040,1.175,0],[0.066,1.438,0],[0.040,1.712,0],[-0.026,1.988,0],[-0.113,2.267,0]]}}
+          - {id: boss, at: [0,2.52,0.70], repeat: {count: 3, turn-deg: 120}, solid: {kind: ring, finish: ship-iron, radius: 0.465, bore: 0.350, length: 0.14}}
+          - {id: hub, at: [0,0,0.60], solid: {kind: cylinder, finish: ship-iron, radius: 0.80, length: 0.40}}
+          - {id: pin, at: [0,2.52,0.1], repeat: {count: 3, turn-deg: 120}, solid: {kind: cylinder, finish: cut-steel, radius: 0.26, length: 1.0}}
+          - {id: output, at: [0,0,3.6], solid: {kind: cylinder, finish: cut-steel, radius: 0.46, length: 6.0}}
+          # in the ship it goes on, past a coupling, to the screw's own housing
+          - {id: shaft-on, aboard: true, at: [0,0,11.67], solid: {kind: cylinder, finish: cut-steel, radius: 0.46, length: 10.18}}
+          - {id: coupling, aboard: true, at: [0,0,6.45], repeat: {count: 2, step: [0,0,0.20]}, solid: {kind: ring, finish: ship-iron, radius: 0.74, bore: 0.455, length: 0.17}}
+          - {id: coupling-bolt, aboard: true, at: [0,0.62,6.55], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: old-brass, radius: 0.036, length: 0.46}}
+          - {id: collar, at: [0,0,0.86], solid: {kind: ring, finish: polished-brass, radius: 0.74, bore: 0.455, length: 0.12}}
+          - {id: collar-bolt, at: [0,0.62,0.93], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: old-brass, radius: 0.035, length: 0.06}}
+          - {id: pin-cap, at: [0,2.52,0.70], repeat: {count: 3, turn-deg: 120}, solid: {kind: dome, finish: polished-brass, radius: 0.36, bore: 0.10, length: 0.16}}
+          - id: planet
+            at: [0,2.52,0]
+            repeat: {count: 3, turn-deg: 120}
+            joint: {kind: planet-spin, drive: turbine, sun-teeth: 48, planet-teeth: 36, ring-teeth: 120}
+            parts:
+              - {id: gear, solid: {kind: gear, finish: cut-copper, radius: 1.08, bore: 0.262, length: 0.66, teeth: 36}}
+  # an oak catwalk at the window, brass railed, and the floor below
+  - {id: walk-board, at: [3.55,-1.10,0.0], repeat: {count: 93, step: [0,0,0.16]}, solid: {kind: box, finish: oak, size: [1.15,0.045,0.155]}}
+  - {id: walk-beam, at: [3.02,-1.19,7.36], repeat: {count: 2, step: [1.06,0,0]}, solid: {kind: box, finish: ship-iron, size: [0.08,0.14,14.9]}}
+  - {id: rail-post, at: [3.03,-0.58,0.1], rotate-deg: [90,0,0], repeat: {count: 2, step: [0,0,1.1]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.020, length: 1.0}}
+  # a hand rail along the turbine only, so nothing crosses the view in at the
+  # glass; it stops short of the open hatch, where the casing swells past it
+  - {id: turbine-post, at: [3.03,-0.58,10.1], rotate-deg: [90,0,0], repeat: {count: 4, step: [0,0,1.12]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.020, length: 1.0}}
+  - {id: hand-rail, at: [3.03,-0.08,11.785], solid: {kind: cylinder, finish: polished-brass, radius: 0.028, length: 3.57}}
+  # one more board, so that there is no slot at the bulkhead
+  - {id: walk-board-fore, at: [3.55,-1.10,-0.16], solid: {kind: box, finish: oak, size: [1.15,0.045,0.155]}}
+  # a low fence for whoever is under the hand rail: a kick plate, seven wires and
+  # a mid rail at 0.48, with no gap over 0.038, which is under three quarters of a
+  # small dog's skull. It is too low to be seen in at the glass. By the turbine it
+  # ends against the casing, and aft a hoop follows the casing to the outer rail.
+  # Its nought is the top of the boards.
+  - id: walk-fence
+    at: [0,-1.0775,0]
+    parts:
+      - {id: kick-out, at: [4.10,0.060,7.275], solid: {kind: box, finish: old-brass, size: [0.012,0.120,15.05]}}
+      - {id: wire-out, at: [4.10,0.1607,7.275], repeat: {count: 7, step: [0,0.0437,0]}, solid: {kind: cylinder, finish: old-brass, radius: 0.003, length: 15.05}}
+      - {id: rail-out, at: [4.10,0.4775,7.275], solid: {kind: cylinder, finish: polished-brass, radius: 0.014, length: 15.05}}
+      - {id: post-out, at: [4.10,0.2387,-0.20], rotate-deg: [90,0,0], repeat: {count: 16, step: [0,0,0.998]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.014, length: 0.4775}}
+      - {id: kick-in, at: [3.03,0.060,6.70], solid: {kind: box, finish: old-brass, size: [0.012,0.120,13.90]}}
+      - {id: wire-in, at: [3.03,0.1607,6.70], repeat: {count: 7, step: [0,0.0437,0]}, solid: {kind: cylinder, finish: old-brass, radius: 0.003, length: 13.90}}
+      - {id: rail-in, at: [3.03,0.4775,6.70], solid: {kind: cylinder, finish: polished-brass, radius: 0.014, length: 13.90}}
+      - {id: post-in-fore, at: [3.03,0.2387,-0.20], rotate-deg: [90,0,0], solid: {kind: cylinder, finish: polished-brass, radius: 0.014, length: 0.4775}}
+      - {id: post-in, at: [3.03,0.2387,2.175], rotate-deg: [90,0,0], repeat: {count: 8, step: [0,0,0.99]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.014, length: 0.4775}}
+      - {id: kick-aft, at: [3.755,0.060,14.79], solid: {kind: box, finish: old-brass, size: [0.69,0.120,0.012]}}
+      - {id: wire-aft, at: [3.80,0.1607,14.79], rotate-deg: [0,90,0], repeat: {count: 7, step: [0,0.0437,0]}, solid: {kind: cylinder, finish: old-brass, radius: 0.003, length: 0.60}}
+      - {id: rail-aft, at: [3.8225,0.4775,14.79], rotate-deg: [0,90,0], solid: {kind: cylinder, finish: polished-brass, radius: 0.014, length: 0.555}}
+      - {id: hoop-aft, at: [0,1.0775,14.79], rotate-deg: [0,0,-17.6], solid: {kind: ring, finish: polished-brass, radius: 3.612, bore: 3.588, length: 0.020, sweep-deg: 8.4}}
+  - {id: floor-board, at: [-2.9,-3.62,4.7], repeat: {count: 30, step: [0.20,0,0]}, solid: {kind: box, finish: scuffed-floor-oak, size: [0.195,0.05,9.8]}}
+  # the same fence across the end of the floor, where it stops over the bilge
+  - id: floor-fence
+    at: [0,-3.595,9.585]
+    parts:
+      - {id: kick, at: [0,0.060,0], solid: {kind: box, finish: old-brass, size: [6.0,0.120,0.012]}}
+      - {id: wire, at: [0,0.1607,0], rotate-deg: [0,90,0], repeat: {count: 7, step: [0,0.0437,0]}, solid: {kind: cylinder, finish: old-brass, radius: 0.003, length: 6.0}}
+      - {id: rail, at: [0,0.4775,0], rotate-deg: [0,90,0], solid: {kind: cylinder, finish: polished-brass, radius: 0.014, length: 6.0}}
+      - {id: post, at: [-2.985,0.2387,0], rotate-deg: [90,0,0], repeat: {count: 7, step: [0.995,0,0]}, solid: {kind: cylinder, finish: polished-brass, radius: 0.014, length: 0.4775}}
+  # Edison lamps, hung clear of the iron: one close to a plate burns a spot on
+  # it that every polished thing in the hall picks up as sparks
+  - {id: lamp-1-port, at: [-2.20,3.35,0.95], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-1-star, at: [2.20,3.35,0.95], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-2-port, at: [-2.20,3.35,3.9], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-2-star, at: [2.20,3.35,3.9], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-3-port, at: [-2.20,3.35,8.8], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-3-star, at: [2.20,3.35,8.8], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-4-port, at: [-2.30,3.1,11.7], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-5-port, at: [-2.30,3.1,13.0], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-6-port, at: [-3.00,2.5,20.6], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-6-star, at: [3.00,2.5,20.6], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-7-port, at: [-3.00,-1.9,20.6], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-7-star, at: [3.00,-1.9,20.6], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-8-port, at: [-2.90,2.6,23.6], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: lamp-8-star, at: [2.90,2.6,23.6], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 70}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: walk-lamp-1, at: [3.95,1.45,0.95], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 30}, solid: {kind: bulb, finish: float-glass, radius: 0.05, length: 0.14}}
+  - {id: walk-lamp-2, at: [3.95,1.45,8.6], rotate-deg: [90,0,0], lamp: {kelvin: 2750, watts: 30}, solid: {kind: bulb, finish: float-glass, radius: 0.05, length: 0.14}}
+  - {id: hatch-lamp, at: [3.1,2.75,10.7], rotate-deg: [90,0,0], lamp: {kelvin: 2900, watts: 60}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  # somebody is cleaning the fourth wheel: its hatch is up, a caged lamp hangs
+  # from the hoop beside the opening, and their things are about it
+  - id: work-lamp
+    at: [3.32,0.95,13.98]
+    parts:
+      - {id: bulb, rotate-deg: [-90,0,0], lamp: {kelvin: 3000, watts: 38}, solid: {kind: bulb, finish: float-glass, radius: 0.050, length: 0.14}}
+      - {id: cap, at: [0,0.18,0], rotate-deg: [90,0,0], solid: {kind: cylinder, finish: old-brass, radius: 0.048, length: 0.08}}
+      - {id: cage-ring, at: [0,-0.01,0], rotate-deg: [90,0,0], solid: {kind: ring, finish: old-brass, radius: 0.092, bore: 0.076, length: 0.014}}
+      - {id: cage-waist, at: [0,0.08,0], rotate-deg: [90,0,0], solid: {kind: ring, finish: old-brass, radius: 0.108, bore: 0.092, length: 0.014}}
+      - {id: wire-0, solid: {kind: tube, finish: old-brass, radius: 0.007, path: [[0.035,0.17,0],[0.095,0.11,0],[0.100,0.05,0],[0.075,-0.03,0],[0,-0.055,0]]}}
+      - {id: wire-1, rotate-deg: [0,60,0], solid: {kind: tube, finish: old-brass, radius: 0.007, path: [[0.035,0.17,0],[0.095,0.11,0],[0.100,0.05,0],[0.075,-0.03,0],[0,-0.055,0]]}}
+      - {id: wire-2, rotate-deg: [0,120,0], solid: {kind: tube, finish: old-brass, radius: 0.007, path: [[0.035,0.17,0],[0.095,0.11,0],[0.100,0.05,0],[0.075,-0.03,0],[0,-0.055,0]]}}
+      - {id: wire-3, rotate-deg: [0,180,0], solid: {kind: tube, finish: old-brass, radius: 0.007, path: [[0.035,0.17,0],[0.095,0.11,0],[0.100,0.05,0],[0.075,-0.03,0],[0,-0.055,0]]}}
+      - {id: wire-4, rotate-deg: [0,240,0], solid: {kind: tube, finish: old-brass, radius: 0.007, path: [[0.035,0.17,0],[0.095,0.11,0],[0.100,0.05,0],[0.075,-0.03,0],[0,-0.055,0]]}}
+      - {id: wire-5, rotate-deg: [0,300,0], solid: {kind: tube, finish: old-brass, radius: 0.007, path: [[0.035,0.17,0],[0.095,0.11,0],[0.100,0.05,0],[0.075,-0.03,0],[0,-0.055,0]]}}
+  # its flex runs up to the hoop and is hooked over it
+  - {id: work-flex, solid: {kind: tube, finish: flex, radius: 0.012, path: [[3.32,1.16,13.98],[3.26,1.40,13.91],[3.05,1.62,13.78],[2.82,1.60,13.70],[2.70,1.50,13.70]]}}
+  # a rag thrown over the end of the hand rail, in folds
+  - id: rag
+    at: [3.03,-0.08,13.12]
+    parts:
+      - {id: over, solid: {kind: ring, finish: rag, radius: 0.054, bore: 0.030, length: 0.40, sweep-deg: 180}}
+      # round folds, gathering and clinging as they fall, no two one length
+      - {id: fold-1, solid: {kind: tube, finish: rag, radius: 0.024, path: [[0.036,0.012,-0.185],[0.052,-0.07,-0.180],[0.040,-0.16,-0.150],[0.058,-0.25,-0.140]]}}
+      - {id: fold-2, solid: {kind: tube, finish: rag, radius: 0.030, path: [[0.040,0.010,-0.135],[0.072,-0.10,-0.125],[0.060,-0.22,-0.105],[0.044,-0.34,-0.085],[0.052,-0.41,-0.090]]}}
+      - {id: fold-3, solid: {kind: tube, finish: rag, radius: 0.020, path: [[0.036,0.012,-0.085],[0.038,-0.09,-0.078],[0.036,-0.20,-0.055],[0.040,-0.29,-0.040]]}}
+      - {id: fold-4, solid: {kind: tube, finish: rag, radius: 0.033, path: [[0.042,0.010,-0.035],[0.076,-0.08,-0.040],[0.064,-0.19,-0.020],[0.080,-0.31,-0.010],[0.062,-0.45,-0.025]]}}
+      - {id: fold-5, solid: {kind: tube, finish: rag, radius: 0.021, path: [[0.036,0.012,0.020],[0.040,-0.10,0.022],[0.050,-0.21,0.035],[0.036,-0.36,0.030]]}}
+      - {id: fold-6, solid: {kind: tube, finish: rag, radius: 0.031, path: [[0.040,0.010,0.070],[0.070,-0.09,0.075],[0.054,-0.21,0.060],[0.064,-0.30,0.050],[0.052,-0.38,0.062]]}}
+      - {id: fold-7, solid: {kind: tube, finish: rag, radius: 0.019, path: [[0.036,0.012,0.122],[0.044,-0.08,0.120],[0.036,-0.16,0.098],[0.042,-0.24,0.094]]}}
+      - {id: fold-8, solid: {kind: tube, finish: rag, radius: 0.027, path: [[0.038,0.010,0.170],[0.060,-0.07,0.175],[0.046,-0.15,0.160],[0.060,-0.29,0.130],[0.050,-0.33,0.135]]}}
+      - {id: skin, at: [0.030,-0.11,-0.005], solid: {kind: box, finish: rag, size: [0.016,0.22,0.36]}}
+      - {id: far-1, solid: {kind: tube, finish: rag, radius: 0.028, path: [[-0.040,0.010,-0.150],[-0.060,-0.11,-0.135],[-0.048,-0.25,-0.110]]}}
+      - {id: far-2, solid: {kind: tube, finish: rag, radius: 0.034, path: [[-0.040,0.010,-0.050],[-0.068,-0.13,-0.045],[-0.052,-0.30,-0.020]]}}
+      - {id: far-3, solid: {kind: tube, finish: rag, radius: 0.026, path: [[-0.040,0.010,0.055],[-0.056,-0.09,0.050],[-0.046,-0.21,0.045]]}}
+      - {id: far-4, solid: {kind: tube, finish: rag, radius: 0.030, path: [[-0.040,0.010,0.150],[-0.064,-0.12,0.140],[-0.050,-0.27,0.120]]}}
+  # a drop cloth on the boards under the opening, and the spanners laid on it
+  - {id: drop-cloth, at: [3.52,-1.068,14.16], rotate-deg: [0,7,0], solid: {kind: box, finish: drop-cloth, size: [0.86,0.012,1.00]}}
+  - id: spanner
+    at: [3.56,-1.045,13.90]
+    repeat: {count: 4, step: [0,0,0.13]}
+    parts:
+      - {id: shank, rotate-deg: [0,90,0], solid: {kind: cylinder, finish: steel, radius: 0.016, length: 0.34}}
+      - {id: jaw, at: [-0.19,0,0], rotate-deg: [90,0,0], solid: {kind: ring, finish: steel, radius: 0.048, bore: 0.024, length: 0.022, sweep-deg: 290}}
+      - {id: eye, at: [0.19,0,0], rotate-deg: [90,0,0], solid: {kind: ring, finish: steel, radius: 0.040, bore: 0.022, length: 0.022}}
+  # a pail of wash, its bail up
+  - id: pail
+    at: [3.28,-0.90,13.78]
+    parts:
+      - {id: side, rotate-deg: [90,0,0], solid: {kind: ring, finish: pail-blue, radius: 0.175, bore: 0.158, length: 0.34}}
+      - {id: foot, at: [0,-0.16,0], rotate-deg: [90,0,0], solid: {kind: cylinder, finish: pail-blue, radius: 0.165, length: 0.025}}
+      - {id: lip, at: [0,0.175,0], rotate-deg: [90,0,0], solid: {kind: ring, finish: polished-brass, radius: 0.190, bore: 0.160, length: 0.022}}
+      - {id: wash, at: [0,0.10,0], rotate-deg: [90,0,0], solid: {kind: cylinder, finish: suds, radius: 0.160, length: 0.02}}
+      - {id: bail, solid: {kind: tube, finish: steel, radius: 0.010, path: [[0,0.15,-0.18],[0,0.32,-0.13],[0,0.38,0],[0,0.32,0.13],[0,0.15,0.18]]}}
+  # a long brush stood in the opening, its head against the blades
+  - {id: brush-handle, solid: {kind: tube, finish: brush-wood, radius: 0.024, path: [[3.55,-1.04,14.55],[3.34,-0.40,14.50],[3.12,0.24,14.44]]}}
+  - id: brush-head
+    at: [3.09,0.32,14.44]
+    rotate-deg: [0,0,18]
+    parts:
+      - {id: back, solid: {kind: box, finish: brush-wood, size: [0.08,0.46,0.10]}}
+      - {id: tuft, at: [-0.11,-0.198,0], repeat: {count: 12, step: [0,0.036,0]}, solid: {kind: box, finish: bristle, size: [0.14,0.024,0.08]}}
+  # one shaded bulb over the aft hand wheel, on a flex from the frame above
+  - {id: wheel-lamp, at: [0.55,1.50,9.30], rotate-deg: [-90,0,0], lamp: {kelvin: 2900, watts: 55}, solid: {kind: bulb, finish: float-glass, radius: 0.055, length: 0.15}}
+  - {id: wheel-shade, at: [0.55,1.60,9.30], rotate-deg: [-90,0,0], solid: {kind: dome, finish: enamel, radius: 0.19, bore: 0.175, length: 0.12}}
+  - {id: wheel-flex, solid: {kind: tube, finish: flex, radius: 0.012, path: [[0.55,1.70,9.30],[0.55,3.00,9.10],[0.55,4.66,8.80]]}}
+  - {id: hatch-lamp-low,at: [4.3,0.9,9.7], rotate-deg: [90,0,0], lamp: {kelvin: 3000, watts: 40}, solid: {kind: bulb, finish: float-glass, radius: 0.05, length: 0.14}}

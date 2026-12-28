@@ -28,14 +28,14 @@ func birdThings(key, stance string, from seed, at maths.Subspace) ([]thing.Thing
 
 // TestBirdSpeciesAreNotRegistryAliases
 //
-//	tests: bird_api
-//	behaviour: bird species are not registry aliases
+//	tests: table, KindNamed
+//	behaviour: no bird species and stance is registered as a bird- kind name
 //	ft:id=manufacture.bird_api.bird_species_are_not_registry_aliases
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestBirdSpeciesAreNotRegistryAliases(t *testing.T) {
 	rows := table()
 	for _, key := range birdRead.Species() {
@@ -52,15 +52,16 @@ func TestBirdSpeciesAreNotRegistryAliases(t *testing.T) {
 
 // TestEveryBirdIsMadeInEveryStance
 //
-//	tests: bird_api
-//	behaviour: every bird is made in every stance
+//	tests: ReadBirdProfiles, BirdProfiles.NewBird, maker.made
+//	behaviour: every bird species in every stance is made with some parts and an extent
 //	ft:id=manufacture.bird_api.every_bird_is_made_in_every_stance
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEveryBirdIsMadeInEveryStance(t *testing.T) {
+	t.Parallel()
 	book, err := ReadBirdProfiles("birds.yaml", birdRaw)
 	if err != nil {
 		t.Fatal(err)
@@ -84,14 +85,14 @@ func TestEveryBirdIsMadeInEveryStance(t *testing.T) {
 
 // TestAnUnsownBirdIsRefused
 //
-//	tests: bird_api
-//	behaviour: an unsown bird is refused
+//	tests: birdKind.made
+//	behaviour: a heron cannot be made from a seed never sown
 //	ft:id=manufacture.bird_api.an_unsown_bird_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAnUnsownBirdIsRefused(t *testing.T) {
 	if _, err := (birdKind{species: "grey-heron"}).made(seed{}); err == nil {
 		t.Error("a bird was made from a seed never sown")

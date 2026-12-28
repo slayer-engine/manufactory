@@ -1,0 +1,87 @@
+version: 1
+name: architeuthis-command-deck-sole
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The command deck's sole: teak planks 136 mm wide, scrubbed white and never
+# varnished, laid fore and aft with pitch between them, each its own length.
+# They stop under the covering board at the bow and under the ring round the
+# grating. Nought is the deck's. `varnish` is the finish whose grain is one
+# plank's; its gloss is taken nearly all away.
+parts:
+  - {name: plank/00, shape: box, finish: varnish, colour: &teak [0.40,0.30,0.185], gloss: &dry 0.14, grain: &quiet [0.335,0.245,0.145], at: [0.07,-0.0225,-1.999], size: [0.1355,0.045,5.698], mirror: true, seed: 1}
+  - {name: plank/01, shape: box, finish: varnish, colour: &brown [0.375,0.275,0.165], gloss: *dry, grain: *quiet, at: [0.21,-0.0225,-1.986], size: [0.1355,0.045,5.712], mirror: true, seed: 2}
+  - {name: plank/02, shape: box, finish: varnish, colour: &pale [0.415,0.315,0.20], gloss: *dry, grain: *quiet, at: [0.35,-0.0225,-1.966], size: [0.1355,0.045,5.732], mirror: true, seed: 3}
+  - {name: plank/03, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [0.49,-0.0225,-1.934], size: [0.1355,0.045,5.768], mirror: true, seed: 4}
+  - {name: plank/04, shape: box, finish: varnish, colour: &dark [0.365,0.27,0.165], gloss: *dry, grain: *quiet, at: [0.63,-0.0225,-1.8845], size: [0.1355,0.045,5.829], mirror: true, seed: 5}
+  - {name: plank/05, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [0.77,-0.0225,-1.8235], size: [0.1355,0.045,5.907], mirror: true, seed: 6}
+  - {name: plank/06, shape: box, finish: varnish, colour: *pale, gloss: *dry, grain: *quiet, at: [0.91,-0.0225,-1.740], size: [0.1355,0.045,6.020], mirror: true, seed: 7}
+  - {name: plank/07, shape: box, finish: varnish, colour: *brown, gloss: *dry, grain: *quiet, at: [1.05,-0.0225,-1.6245], size: [0.1355,0.045,6.189], mirror: true, seed: 8}
+  - {name: plank/08, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [1.19,-0.0225,-1.3965], size: [0.1355,0.045,6.573], mirror: true, seed: 9}
+  - {name: plank/00-aft, shape: box, finish: varnish, colour: *brown, gloss: *dry, grain: *quiet, at: [0.07,-0.0225,4.125], size: [0.1355,0.045,1.75], mirror: true, seed: 11}
+  - {name: plank/01-aft, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [0.21,-0.0225,4.115], size: [0.1355,0.045,1.77], mirror: true, seed: 12}
+  - {name: plank/02-aft, shape: box, finish: varnish, colour: *dark, gloss: *dry, grain: *quiet, at: [0.35,-0.0225,4.100], size: [0.1355,0.045,1.80], mirror: true, seed: 13}
+  - {name: plank/03-aft, shape: box, finish: varnish, colour: *pale, gloss: *dry, grain: *quiet, at: [0.49,-0.0225,4.075], size: [0.1355,0.045,1.85], mirror: true, seed: 14}
+  - {name: plank/04-aft, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [0.63,-0.0225,4.035], size: [0.1355,0.045,1.93], mirror: true, seed: 15}
+  - {name: plank/05-aft, shape: box, finish: varnish, colour: *brown, gloss: *dry, grain: *quiet, at: [0.77,-0.0225,3.985], size: [0.1355,0.045,2.03], mirror: true, seed: 16}
+  - {name: plank/06-aft, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [0.91,-0.0225,3.915], size: [0.1355,0.045,2.17], mirror: true, seed: 17}
+  - {name: plank/07-aft, shape: box, finish: varnish, colour: *pale, gloss: *dry, grain: *quiet, at: [1.05,-0.0225,3.815], size: [0.1355,0.045,2.37], mirror: true, seed: 18}
+  - {name: plank/08-aft, shape: box, finish: varnish, colour: *dark, gloss: *dry, grain: *quiet, at: [1.19,-0.0225,3.605], size: [0.1355,0.045,2.79], mirror: true, seed: 19}
+  - {name: plank/09, shape: box, finish: varnish, colour: *brown, gloss: *dry, grain: *quiet, at: [1.33,-0.0225,0.178], size: [0.1355,0.045,9.644], mirror: true, seed: 20}
+  - {name: plank/10, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [1.47,-0.0225,0.2005], size: [0.1355,0.045,9.599], mirror: true, seed: 21}
+  - {name: plank/11, shape: box, finish: varnish, colour: *pale, gloss: *dry, grain: *quiet, at: [1.61,-0.0225,0.225], size: [0.1355,0.045,9.550], mirror: true, seed: 22}
+  - {name: plank/12, shape: box, finish: varnish, colour: *dark, gloss: *dry, grain: *quiet, at: [1.75,-0.0225,0.2525], size: [0.1355,0.045,9.495], mirror: true, seed: 23}
+  - {name: plank/13, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [1.89,-0.0225,0.282], size: [0.1355,0.045,9.436], mirror: true, seed: 24}
+  - {name: plank/14, shape: box, finish: varnish, colour: *brown, gloss: *dry, grain: *quiet, at: [2.03,-0.0225,0.314], size: [0.1355,0.045,9.372], mirror: true, seed: 25}
+  - {name: plank/15, shape: box, finish: varnish, colour: *pale, gloss: *dry, grain: *quiet, at: [2.17,-0.0225,0.349], size: [0.1355,0.045,9.302], mirror: true, seed: 26}
+  - {name: plank/16, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [2.31,-0.0225,0.387], size: [0.1355,0.045,9.226], mirror: true, seed: 27}
+  - {name: plank/17, shape: box, finish: varnish, colour: *brown, gloss: *dry, grain: *quiet, at: [2.45,-0.0225,0.428], size: [0.1355,0.045,9.144], mirror: true, seed: 28}
+  - {name: plank/18, shape: box, finish: varnish, colour: *pale, gloss: *dry, grain: *quiet, at: [2.59,-0.0225,0.4725], size: [0.1355,0.045,9.055], mirror: true, seed: 29}
+  - {name: plank/19, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [2.73,-0.0225,0.52], size: [0.1355,0.045,8.96], mirror: true, seed: 30}
+  - {name: plank/20, shape: box, finish: varnish, colour: *dark, gloss: *dry, grain: *quiet, at: [2.87,-0.0225,0.5715], size: [0.1355,0.045,8.857], mirror: true, seed: 31}
+  - {name: plank/21, shape: box, finish: varnish, colour: *brown, gloss: *dry, grain: *quiet, at: [3.01,-0.0225,0.627], size: [0.1355,0.045,8.746], mirror: true, seed: 32}
+  - {name: plank/22, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [3.15,-0.0225,0.6865], size: [0.1355,0.045,8.627], mirror: true, seed: 33}
+  - {name: plank/23, shape: box, finish: varnish, colour: *pale, gloss: *dry, grain: *quiet, at: [3.29,-0.0225,0.751], size: [0.1355,0.045,8.498], mirror: true, seed: 34}
+  - {name: plank/24, shape: box, finish: varnish, colour: *brown, gloss: *dry, grain: *quiet, at: [3.43,-0.0225,0.8215], size: [0.1355,0.045,8.357], mirror: true, seed: 35}
+  - {name: plank/25, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [3.57,-0.0225,0.8975], size: [0.1355,0.045,8.205], mirror: true, seed: 36}
+  - {name: plank/26, shape: box, finish: varnish, colour: *pale, gloss: *dry, grain: *quiet, at: [3.71,-0.0225,0.9805], size: [0.1355,0.045,8.039], mirror: true, seed: 37}
+  - {name: plank/27, shape: box, finish: varnish, colour: *dark, gloss: *dry, grain: *quiet, at: [3.85,-0.0225,1.072], size: [0.1355,0.045,7.856], mirror: true, seed: 38}
+  - {name: plank/28, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [3.99,-0.0225,1.1735], size: [0.1355,0.045,7.653], mirror: true, seed: 39}
+  - {name: plank/29, shape: box, finish: varnish, colour: *brown, gloss: *dry, grain: *quiet, at: [4.13,-0.0225,1.287], size: [0.1355,0.045,7.426], mirror: true, seed: 40}
+  - {name: plank/30, shape: box, finish: varnish, colour: *pale, gloss: *dry, grain: *quiet, at: [4.27,-0.0225,1.4175], size: [0.1355,0.045,7.165], mirror: true, seed: 41}
+  - {name: plank/31, shape: box, finish: varnish, colour: *teak, gloss: *dry, grain: *quiet, at: [4.41,-0.0225,1.571], size: [0.1355,0.045,6.858], mirror: true, seed: 42}
+  - {name: plank/32, shape: box, finish: varnish, colour: *brown, gloss: *dry, grain: *quiet, at: [4.55,-0.0225,1.762], size: [0.1355,0.045,6.476], mirror: true, seed: 43}
+  # each is two planks, 66 mm wide as a yacht's are: a seam down the middle of
+  # it. The seams stand a hair over the wood, and end under the boards round them
+  - {name: seam/fore-0, shape: box, finish: dark, colour: &pitch [0.006,0.005,0.004], at: [0.07,0,-1.870], size: [0.0045,0.0016,5.48], repeat: 3, step: [0.14,0,0], mirror: true}
+  - {name: seam/fore-3, shape: box, finish: dark, colour: *pitch, at: [0.49,0,-1.790], size: [0.0045,0.0016,5.64], repeat: 3, step: [0.14,0,0], mirror: true}
+  - {name: seam/fore-6, shape: box, finish: dark, colour: *pitch, at: [0.91,0,-1.625], size: [0.0045,0.0016,5.97], repeat: 2, step: [0.14,0,0], mirror: true}
+  - {name: seam/fore-8, shape: box, finish: dark, colour: *pitch, at: [1.19,0,-1.360], size: [0.0045,0.0016,6.50], mirror: true}
+  - {name: seam/aft-0, shape: box, finish: dark, colour: *pitch, at: [0.07,0,4.115], size: [0.0045,0.0016,1.77], repeat: 3, step: [0.14,0,0], mirror: true}
+  - {name: seam/aft-3, shape: box, finish: dark, colour: *pitch, at: [0.49,0,4.035], size: [0.0045,0.0016,1.93], repeat: 3, step: [0.14,0,0], mirror: true}
+  - {name: seam/aft-6, shape: box, finish: dark, colour: *pitch, at: [0.91,0,3.870], size: [0.0045,0.0016,2.26], repeat: 2, step: [0.14,0,0], mirror: true}
+  - {name: seam/aft-8, shape: box, finish: dark, colour: *pitch, at: [1.19,0,3.600], size: [0.0045,0.0016,2.80], mirror: true}
+  - {name: seam/09, shape: box, finish: dark, colour: *pitch, at: [1.33,0,0.195], size: [0.0045,0.0016,9.61], repeat: 5, step: [0.14,0,0], mirror: true}
+  - {name: seam/14, shape: box, finish: dark, colour: *pitch, at: [2.03,0,0.420], size: [0.0045,0.0016,9.16], repeat: 6, step: [0.14,0,0], mirror: true}
+  - {name: seam/20, shape: box, finish: dark, colour: *pitch, at: [2.87,0,0.695], size: [0.0045,0.0016,8.61], repeat: 5, step: [0.14,0,0], mirror: true}
+  - {name: seam/25, shape: box, finish: dark, colour: *pitch, at: [3.57,0,1.025], size: [0.0045,0.0016,7.95], repeat: 4, step: [0.14,0,0], mirror: true}
+  - {name: seam/29, shape: box, finish: dark, colour: *pitch, at: [4.13,0,1.400], size: [0.0045,0.0016,7.20], repeat: 3, step: [0.14,0,0], mirror: true}
+  - {name: seam/32, shape: box, finish: dark, colour: *pitch, at: [4.55,0,1.750], size: [0.0045,0.0016,6.50], mirror: true}
+  # where one plank ends and the next begins, set over from its neighbours
+  - {name: butt/a, shape: box, finish: dark, colour: *pitch, at: [0.49,-0.0002,-1.35], size: [0.1355,0.002,0.0045], repeat: 10, step: [0.42,0,0], mirror: true}
+  - {name: butt/b, shape: box, finish: dark, colour: *pitch, at: [0.35,-0.0002,-0.10], size: [0.1355,0.002,0.0045], repeat: 10, step: [0.42,0,0], mirror: true}
+  - {name: butt/c, shape: box, finish: dark, colour: *pitch, at: [0.21,-0.0002,-2.65], size: [0.1355,0.002,0.0045], repeat: 9, step: [0.42,0,0], mirror: true}
+  - {name: butt/d, shape: box, finish: dark, colour: *pitch, at: [1.33,-0.0002,2.55], size: [0.1355,0.002,0.0045], repeat: 8, step: [0.42,0,0], mirror: true}
+  - {name: butt/e, shape: box, finish: dark, colour: *pitch, at: [1.61,-0.0002,3.75], size: [0.1355,0.002,0.0045], repeat: 7, step: [0.42,0,0], mirror: true}
+  # the board along each side, the brass that ends it, and the ring round the well
+  - {name: covering/side, shape: box, finish: varnish, colour: &mahogany [0.105,0.024,0.008], gloss: 0.45, at: [4.80,-0.0205,2.50], size: [0.40,0.045,5.00], mirror: true, seed: 44}
+  - {name: covering/edge, shape: box, finish: polished-brass, at: [5.009,-0.010,2.50], size: [0.026,0.110,5.00], mirror: true}
+  - {name: well/ring, shape: turned, finish: varnish, colour: *mahogany, gloss: 0.45, at: [0,0,2.05], outline: [[1.10,-0.045],[1.30,-0.045],[1.30,0.0005],[1.295,0.0025],[1.105,0.0025],[1.10,0.0005]]}
+  - {name: well/screw, shape: turned, finish: polished-brass, at: [1.20,0.0022,2.05], outline: [[0,0],[0.010,0],[0.010,0.0008],[0,0.0012]], around: {count: 24, axis: y, centre: [0,0,2.05]}}
+  # what holds it up: iron beams across, and a heavier one under each column
+  - {name: beam/fore-1, shape: box, finish: rubber, colour: &iron [0.045,0.070,0.052], at: [0,-0.145,-4.0], size: [6.0,0.20,0.09], worn: {wear: 0.4, seed: 51}}
+  - {name: beam/fore-2, shape: box, finish: rubber, colour: *iron, at: [0,-0.145,-3.2], size: [7.6,0.20,0.09], worn: {wear: 0.4, seed: 52}}
+  - {name: beam/fore-3, shape: box, finish: rubber, colour: *iron, at: [0,-0.145,-2.4], size: [8.7,0.20,0.09], worn: {wear: 0.4, seed: 53}}
+  - {name: beam/fore-4, shape: box, finish: rubber, colour: *iron, at: [0,-0.145,-1.6], size: [9.4,0.20,0.09], worn: {wear: 0.4, seed: 54}}
+  - {name: beam/fore-5, shape: box, finish: rubber, colour: *iron, at: [0,-0.145,-0.8], size: [9.8,0.20,0.09], worn: {wear: 0.4, seed: 55}}
+  - {name: beam/aft, shape: box, finish: rubber, colour: *iron, at: [0,-0.145,0.0], size: [10.0,0.20,0.09], repeat: 7, step: [0,0,0.80], worn: {wear: 0.4, seed: 56}}
+  - {name: beam/carling, shape: box, finish: rubber, colour: *iron, at: [1.42,-0.146,0.6], size: [0.09,0.20,8.6], mirror: true, worn: {wear: 0.4, seed: 57}}

@@ -1,5 +1,5 @@
-# Authored population: 214 kinds, seeds 5/11 and four requested details.
-# Original: 144 cases, 78 geometries, 66 refusals, kept byte-identical.
+# Authored population: 224 kinds, seeds 5/11 and four requested details.
+# Original: 144 cases, 78 geometries, 66 refusals before subsequent detail passes.
 # Spacecraft additions: 40 cases, all supported geometry, including Roman.
 # Ground additions: 32 cases, all supported geometry.
 # Survey addition: 8 cases, all supported geometry.
@@ -13,8 +13,8 @@
 # Stage light additions: 64 cases, quick only, 16 geometries and 48 refusals.
 # Stage scaffold and tower additions: 16 cases, quick only, 4 geometries
 # and 12 refusals.
-# Truck additions (vehicle-reference-arm64.txt): 48 cases, quick only, 12
-# geometries and 36 refusals.
+# Six trucks now build all four levels, with grooved tyres and inset bed walls.
+# Recaptured 48 supported cases on darwin/arm64, 2026-12-26.
 # Saucer additions (saucer-reference-arm64.txt): 16 cases, all supported
 # geometry: the Larson in flight, and from 2026-11-12 the Larson landed.
 # Re-captured 2026-11-12 with Webb's eight rows; see
@@ -44,5 +44,5 @@
 # Jet display assemblies: five added kinds and 40 supported cases.
 # Nissan and Mazda road engines: four added kinds and 32 supported cases.
 cases: 1792
-geometries: 1560
-refusals: 232
+geometries: 1596
+refusals: 196

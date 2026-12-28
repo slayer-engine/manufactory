@@ -1,0 +1,14 @@
+says: a soft square frame in clear pale lilac, arms and all, with a bridge like a keyhole
+lens: {wide: 48, high: 39, bridge: 19, base: 130, index: 1.53}
+outline: [[0, 1.0], [0.58, 0.97], [0.90, 0.78], [1.0, 0.24], [0.96, -0.40], [0.78, -0.84], [0.34, -1.0], [-0.32, -0.99], [-0.76, -0.82], [-0.96, -0.36], [-1.0, 0.28], [-0.88, 0.80], [-0.54, 0.97]]
+rim: {top: 4.4, outer: 4.2, bottom: 3.6, nose: 3.4, deep: 4.0}
+bridge: {high: 9, thick: 6.4, arch: 1.4, key: 4.2}
+round: 1.2
+hinge: 11
+wrap: 420
+tilt: 7
+temple: {long: 142, high: 6.0, end: 4.4, thick: 3.4}
+made:
+  front: {colour: [0.72, 0.56, 0.84], clear: true}
+  hinge: {metal: steel}
+tint: {coat: [0.030, 0.018, 0.048]}

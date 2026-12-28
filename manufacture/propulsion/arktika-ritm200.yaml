@@ -6,7 +6,7 @@ sources:
   - "https://www.emsa.europa.eu/tags/download/7997/5366/23.html"
   - "https://rosatomflot.ru/press-centr/novosti-predpriyatiya/2026/07/14/11751-atomnyy-ledokol-arktika-obespechil-vyvod-ledostoykoy-platformy-severnyy-polyus/"
 geometry-notes: "New Arktika-class dual-reactor and three-shaft turboelectric installation. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only. Secondary-side condenser and circulator cutaways are schematic machinery studies."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/steam-plant.yaml]
 mounts:
   sea-water-inlet: {at: [0, 0, 0.0939191], on: condensate-and-seawater/sea-water-inlet}
   sea-water-return: {at: [0, 0, 0.1079529], on: condensate-and-seawater/sea-water-return}
@@ -23,6 +23,7 @@ parts:
     at: [-1.3468, 0.7844, -3.256]
     explode: [0, 0.74, -0.3996]
     parts:
+      - {id: plinth, use: reactor-plinth, scale: 1.7412}
       - {id: shield-envelope, at: [0, 0, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: casting, radius: 0.814, length: 2.0128}}
       - {id: upper-cover, at: [0, 1.036, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: dark, radius: 0.8584, length: 0.1924}}
       - {id: lower-mount-ring, at: [0, -0.9028, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.9176, bore: 0.7252, length: 0.1776}}
@@ -37,6 +38,7 @@ parts:
     at: [1.3468, 0.7844, -3.256]
     explode: [0, 0.74, -0.3996]
     parts:
+      - {id: plinth, use: reactor-plinth, scale: 1.7412}
       - {id: shield-envelope, at: [0, 0, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: casting, radius: 0.814, length: 2.0128}}
       - {id: upper-cover, at: [0, 1.036, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: dark, radius: 0.8584, length: 0.1924}}
       - {id: lower-mount-ring, at: [0, -0.9028, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.9176, bore: 0.7252, length: 0.1776}}
@@ -157,6 +159,7 @@ parts:
             parts:
               - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.383616, length: 0.11661926}}
               - {id: blade, at: [0, 0.38169792, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.03239424, 0.47078208, 0.1619712], taper: 0.8}}
+  - {id: supports, use: turbine-supports, scale: 1.7412}
   - id: feedwater-system
     at: [1.1692, 0.1628, -0.4588]
     explode: [0.37, 0, 0]
@@ -194,6 +197,7 @@ parts:
       - {id: motor-stator, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.6364, bore: 0.51948, length: 1.1396, sweep-deg: 315}}
       - {id: motor-rotor, at: [0, 0, 0], joint: {kind: spin, drive: propeller-shaft, ratio: 1}, solid: {kind: cylinder, finish: steel, radius: 0.5032, length: 1.0508}}
       - {id: output-shaft, at: [0, 0, 0.6364], joint: {kind: spin, drive: propeller-shaft, ratio: 1}, solid: {kind: cylinder, finish: steel, radius: 0.11396, length: 2.3976}}
+      - {id: saddle, use: drive-saddle, scale: 1.7412}
       - {id: bearing-carrier, at: [0, 0, 0.9176], solid: {kind: ring, finish: steel, radius: 0.2368, bore: 0.11544, length: 0.1924}}
       - id: screw
         at: [0, 0, 1.7464]
@@ -208,6 +212,7 @@ parts:
       - {id: motor-stator, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.6364, bore: 0.51948, length: 1.1396, sweep-deg: 315}}
       - {id: motor-rotor, at: [0, 0, 0], joint: {kind: spin, drive: propeller-shaft, ratio: 1}, solid: {kind: cylinder, finish: steel, radius: 0.5032, length: 1.0508}}
       - {id: output-shaft, at: [0, 0, 0.6364], joint: {kind: spin, drive: propeller-shaft, ratio: 1}, solid: {kind: cylinder, finish: steel, radius: 0.11396, length: 2.3976}}
+      - {id: saddle, use: drive-saddle, scale: 1.7412}
       - {id: bearing-carrier, at: [0, 0, 0.9176], solid: {kind: ring, finish: steel, radius: 0.2368, bore: 0.11544, length: 0.1924}}
       - id: screw
         at: [0, 0, 1.7464]
@@ -222,6 +227,7 @@ parts:
       - {id: motor-stator, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.6364, bore: 0.51948, length: 1.1396, sweep-deg: 315}}
       - {id: motor-rotor, at: [0, 0, 0], joint: {kind: spin, drive: propeller-shaft, ratio: 1}, solid: {kind: cylinder, finish: steel, radius: 0.5032, length: 1.0508}}
       - {id: output-shaft, at: [0, 0, 0.6364], joint: {kind: spin, drive: propeller-shaft, ratio: 1}, solid: {kind: cylinder, finish: steel, radius: 0.11396, length: 2.3976}}
+      - {id: saddle, use: drive-saddle, scale: 1.7412}
       - {id: bearing-carrier, at: [0, 0, 0.9176], solid: {kind: ring, finish: steel, radius: 0.2368, bore: 0.11544, length: 0.1924}}
       - id: screw
         at: [0, 0, 1.7464]

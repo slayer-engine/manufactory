@@ -17,14 +17,14 @@ import (
 
 // TestSpecializedMakersRequireTheirSeedAndSupportedRepresentation
 //
-//	tests: boundaries
-//	behaviour: specialized makers require their seed and supported representation
+//	tests: shootKind.madeAt, optical.madeAt, recursiveFoliageWith, MakeWithComplexity
+//	behaviour: unsown seeds, missing profiles and details a maker lacks are each refused
 //	ft:id=manufacture.boundaries.specialized_makers_require_their_seed_and_supported_representation
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestSpecializedMakersRequireTheirSeedAndSupportedRepresentation(t *testing.T) {
 	for _, make := range []func() (good, error){
 		func() (good, error) { return (shootKind{style: 1}).madeAt(seed{}, "quick") },
@@ -62,14 +62,14 @@ func TestSpecializedMakersRequireTheirSeedAndSupportedRepresentation(t *testing.
 
 // TestShootChoiceFailuresRetainTheirActualParserOrNameCause
 //
-//	tests: boundaries
-//	behaviour: shoot choice failures retain their actual parser or name cause
+//	tests: shootValue
+//	behaviour: a missing or unreadable shoot choice panics with an error carrying its cause
 //	ft:id=manufacture.boundaries.shoot_choice_failures_retain_their_actual_parser_or_name_cause
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestShootChoiceFailuresRetainTheirActualParserOrNameCause(t *testing.T) {
 	for _, parse := range []bool{false, true} {
 		t.Run(map[bool]string{false: "missing name", true: "malformed data"}[parse], func(t *testing.T) {
@@ -130,14 +130,14 @@ func changedShootChoice(t *testing.T, name string, value float64) {
 
 // TestPrototypeRefusesInvalidAuthoredTubeAndNeedleGeometry
 //
-//	tests: boundaries
-//	behaviour: prototype refuses invalid authored tube and needle geometry
+//	tests: prototypeWith
+//	behaviour: a shoot of zero wood radius or needle width is refused with its cause
 //	ft:id=manufacture.boundaries.prototype_refuses_invalid_authored_tube_and_needle_geometry
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestPrototypeRefusesInvalidAuthoredTubeAndNeedleGeometry(t *testing.T) {
 	t.Run("woody radius", func(t *testing.T) {
 		changedShootChoice(t, "shoot-base-radius", 0)
@@ -156,14 +156,14 @@ func TestPrototypeRefusesInvalidAuthoredTubeAndNeedleGeometry(t *testing.T) {
 
 // TestRecursiveFoliageRequiresTerminalTubeAxes
 //
-//	tests: boundaries
-//	behaviour: recursive foliage requires terminal tube axes
+//	tests: Sow
+//	behaviour: foliage is refused with no terminal shoots, or a terminal shoot that has no axis
 //	ft:id=manufacture.boundaries.recursive_foliage_requires_terminal_tube_axes
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestRecursiveFoliageRequiresTerminalTubeAxes(t *testing.T) {
 	box := maths.Box{Min: maths.V(-1, 0, -1), Max: maths.V(1, 2, 1)}
 	for _, test := range []struct {
@@ -182,14 +182,14 @@ func TestRecursiveFoliageRequiresTerminalTubeAxes(t *testing.T) {
 
 // TestGroupedBoundsSurviveGatheringAndPlacement
 //
-//	tests: boundaries
-//	behaviour: grouped bounds survive gathering and placement
+//	tests: plain, good.Bounds, gather, good.placed
+//	behaviour: a mesh group's bounds hold when gathered, then move and double when placed
 //	ft:id=manufacture.boundaries.grouped_bounds_survive_gathering_and_placement
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroupedBoundsSurviveGatheringAndPlacement(t *testing.T) {
 	triangle, err := mesh.New([]maths.Vec{maths.Vec{}, maths.XAxis, maths.YAxis},
 		[][3]int{{0, 1, 2}}, nil, false)
@@ -222,14 +222,14 @@ func TestGroupedBoundsSurviveGatheringAndPlacement(t *testing.T) {
 
 // TestFoliageGroupFailureReturnsNoPartialSpecimen
 //
-//	tests: boundaries
-//	behaviour: foliage group failure returns no partial specimen
+//	tests: plain, good.withMeshGroups
+//	behaviour: an empty mesh group is refused whole, leaving the original part counts alone
 //	ft:id=manufacture.boundaries.foliage_group_failure_returns_no_partial_specimen
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestFoliageGroupFailureReturnsNoPartialSpecimen(t *testing.T) {
 	triangle, err := mesh.New([]maths.Vec{maths.Vec{}, maths.XAxis, maths.YAxis},
 		[][3]int{{0, 1, 2}}, nil, false)

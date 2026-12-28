@@ -10,14 +10,14 @@ import (
 // This finite phase domain complements the analytic envelope bounds. It is
 // exhaustive over blade indices, not sampling over procedural tree seeds.
 //
-//	tests: legacy_blade_phase_domain_sample
-//	behaviour: diagnostic legacy blade phase domain
+//	tests: spruceRow, norwayRow
+//	behaviour: spruce rows keep legacy sizes, and no blade's cosine phase of 12,000 nears zero within 5e-5
 //	ft:id=manufacture.legacy_blade_phase_domain_sample.diagnostic_legacy_blade_phase_domain
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestDiagnosticLegacyBladePhaseDomain(t *testing.T) {
 	if foliageBudget != 12000 {
 		t.Fatal("legacy blade budget changed; review the domain argument")

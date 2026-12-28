@@ -85,8 +85,9 @@ func (hull boatHull) z(at float64) float64 {
 func (hull boatHull) plan(at float64) float64 {
 	if at < hull.bow {
 		ahead := spaceOne - at/hull.bow
+		// both are whole numbers, and a half of them would be nought
 		return math.Pow(spaceOne-math.Pow(ahead, boatBowPower),
-			spaceOne/boatBowPower)
+			float64(spaceOne)/boatBowPower)
 	}
 	aft := (at - hull.bow) / (spaceOne - hull.bow)
 	return spaceOne - (spaceOne-hull.transom)*math.Pow(aft, boatSternPower)

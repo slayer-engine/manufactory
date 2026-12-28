@@ -21,14 +21,14 @@ func unsown[Seed any](_ Seed) Seed {
 
 // TestSpacecraftRejectsAnUnsownSeedFromThePublicAPI
 //
-//	tests: spacecraft_refusals
-//	behaviour: spacecraft rejects an unsown seed from the public api
+//	tests: manufacture.Spacecraft, manufacture.MakeWithComplexity
+//	behaviour: an unsown seed makes no spacecraft at any detail, and nothing of it can be placed
 //	ft:id=manufacture.spacecraft_refusals.spacecraft_rejects_an_unsown_seed_from_the_public_api
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestSpacecraftRejectsAnUnsownSeedFromThePublicAPI(test *testing.T) {
 	data := readSpacecraftContract(test)
 	for _, profile := range data.Profiles {
@@ -56,14 +56,14 @@ var spacecraftRefusalsRaw []byte
 
 // TestTinySpacecraftFailsCleanlyBeforeRendering
 //
-//	tests: spacecraft_refusals
-//	behaviour: tiny spacecraft fails cleanly before rendering
+//	tests: manufacture.Spacecraft, manufacture.MakeWithComplexity
+//	behaviour: a spacecraft too small to hold its numbers never yields placeable meshes
 //	ft:id=manufacture.spacecraft_refusals.tiny_spacecraft_fails_cleanly_before_rendering
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestTinySpacecraftFailsCleanlyBeforeRendering(test *testing.T) {
 	var data struct {
 		Design   string

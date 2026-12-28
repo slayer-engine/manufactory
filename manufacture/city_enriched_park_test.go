@@ -11,14 +11,14 @@ import (
 
 // TestParkEnrichmentKeepsBaselinePlantingAndAddsWalkableDiverseGrove
 //
-//	tests: city_enriched_park
-//	behaviour: park enrichment keeps baseline planting and adds walkable diverse grove
+//	tests: PlanClusteredCity, ClusteredCityLayout.Trees, parkTerrainHeight
+//	behaviour: enrichment keeps old trees in place and adds 200 or more small ones clear of the camera path
 //	ft:id=manufacture.city_enriched_park.park_enrichment_keeps_baseline_planting_and_adds_walkable_diverse_grove
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestParkEnrichmentKeepsBaselinePlantingAndAddsWalkableDiverseGrove(t *testing.T) {
 	spec := greenClusteredCity(false)
 	baseline, err := PlanClusteredCity(spec, Sow(31))
@@ -99,14 +99,14 @@ func TestParkEnrichmentKeepsBaselinePlantingAndAddsWalkableDiverseGrove(t *testi
 
 // TestCityTreeSizeScaleRejectsInvalidValues
 //
-//	tests: city_enriched_park
-//	behaviour: city tree size scale rejects invalid values
+//	tests: DefaultCityTrees, CityTreeSpec.check
+//	behaviour: a tree size scale of -1, 2, NaN or infinity is refused
 //	ft:id=manufacture.city_enriched_park.city_tree_size_scale_rejects_invalid_values
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityTreeSizeScaleRejectsInvalidValues(t *testing.T) {
 	spec := DefaultCityTrees()
 	for _, value := range []float64{-1, 2, math.NaN(), math.Inf(1)} {
@@ -119,14 +119,14 @@ func TestCityTreeSizeScaleRejectsInvalidValues(t *testing.T) {
 
 // TestEnrichedParkUsesSharedDetailedNativeFoliageAndDistinctLooks
 //
-//	tests: city_enriched_park
-//	behaviour: enriched park uses shared detailed native foliage and distinct looks
+//	tests: greenClusteredCity, PlanClusteredCity, ClusteredCityLayout.treeGroups
+//	behaviour: four tree families draw as 100 or more shared foliage parts in three or more material groups
 //	ft:id=manufacture.city_enriched_park.enriched_park_uses_shared_detailed_native_foliage_and_distinct_looks
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestEnrichedParkUsesSharedDetailedNativeFoliageAndDistinctLooks(t *testing.T) {
 	spec := greenClusteredCity(false)
 	spec.Trees.SizeScale = 1.0 / 250
@@ -170,14 +170,14 @@ func TestEnrichedParkUsesSharedDetailedNativeFoliageAndDistinctLooks(t *testing.
 
 // TestUrbanRowsPreserveGroveAndReserveWholeTreeBounds
 //
-//	tests: city_enriched_park
-//	behaviour: urban rows preserve grove and reserve whole tree bounds
+//	tests: PlanClusteredCity, CityTreeSpec.check, parkTerrainHeight
+//	behaviour: street rows leave old trees be and clear them, and rows without enrichment are refused
 //	ft:id=manufacture.city_enriched_park.urban_rows_preserve_grove_and_reserve_whole_tree_bounds
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestUrbanRowsPreserveGroveAndReserveWholeTreeBounds(t *testing.T) {
 	spec := greenClusteredCity(false)
 	spec.ParkRelief = true

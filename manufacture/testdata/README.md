@@ -32,3 +32,14 @@ later_foliage_sample_test.go prints the later-twig vertices retained in
 assembly_later_foliage_vertices_contracts_test.go. Use it like the earlier
 foliage producer, with TestDiagnosticPrintLaterFoliageSamples. The two
 records cover the first four supporting twigs.
+
+## RC model detail, 2026-12-26
+
+The geometry digests include material properties. Recomputed affected
+records with MakeWithComplexity, Sow(5) and Sow(11), and referenceDigest
+on Darwin arm64 with Go 1.28-devel 9affd0ffed. This includes the new
+turned profiles, truck assemblies, plants and surface finishes. The six
+truck recipes now support all four levels. The original captures and
+their provenance remain available at 0f5bca2b. The independent conifer
+pre-profile file still checks the original finish. The record population
+predates the full public catalogue and omits newer makers.

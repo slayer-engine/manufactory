@@ -1,0 +1,7 @@
+like: tee
+says: a close T-shirt to wear under a jacket, long enough to tuck in
+let:
+  ease: 0.030
+  hem: -hip-down - 0.05
+  arm: (upper-arm + 0.028) / 2
+  long: 0.120

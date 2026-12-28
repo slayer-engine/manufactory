@@ -1,0 +1,35 @@
+# A turbocharger and a crank blower, shared by every profile that carries
+# one. Use one with a scale and a drive bound to "input".
+#
+# The turbocharger's shaft is z: the compressor snail ahead, its eye and
+# inlet facing -z, the turbine snail behind, its outlet facing +z. Both
+# outlet ducts leave upward, the compressor's at +x and the turbine's
+# inlet at -x, toward the engine. At scale 1 its reach is 0.062 m.
+version: gadget-library/v1
+templates:
+  turbocharger:
+    - {id: cold-cover, at: [0, 0, -0.028], cover: true, solid: {kind: volute, finish: casting, radius: 0.062, bore: 0.024, length: 0.036}}
+    - {id: inlet-lip, at: [0, 0, -0.0465], solid: {kind: ring, finish: steel, radius: 0.030, bore: 0.025, length: 0.003}}
+    - {id: bearing-housing, at: [0, 0, 0.001], solid: {kind: ring, finish: dark, radius: 0.022, bore: 0.0086, length: 0.030}}
+    - {id: bearing-flange, at: [0, 0, -0.012], repeat: {count: 2, step: [0, 0, 0.027]}, solid: {kind: ring, finish: steel, radius: 0.031, bore: 0.021, length: 0.005}}
+    - {id: oil-feed, at: [0, 0.025, 0.001], rotate-deg: [90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.006, length: 0.012}}
+    - {id: turbine-cover, at: [0, 0, 0.030], rotate-deg: [0, 180, 0], cover: true, solid: {kind: volute, finish: hot, radius: 0.058, bore: 0.022, length: 0.032}}
+    - {id: exhaust-flange, at: [0, 0, 0.047], solid: {kind: ring, finish: hot, radius: 0.031, bore: 0.023, length: 0.005}}
+    - {id: wastegate-can, at: [0.040, 0.034, -0.012], solid: {kind: turned, finish: steel, profile: [[0, -0.010], [0.008, -0.010], [0.014, -0.004], [0.014, 0.004], [0.008, 0.010], [0, 0.010]]}}
+    - {id: wastegate-rod, at: [0.040, 0.034, 0.012], solid: {kind: cylinder, finish: steel, radius: 0.0025, length: 0.032}}
+    - id: rotating-group
+      joint: {kind: spin, drive: input}
+      parts:
+        - {id: common-shaft, solid: {kind: cylinder, finish: steel, radius: 0.0062, length: 0.070}}
+        - {id: compressor-impeller, at: [0, 0, -0.028], solid: {kind: compressor-wheel, finish: steel, radius: 0.036, length: 0.032}}
+        - {id: radial-inflow-turbine, at: [0, 0, 0.030], solid: {kind: turbine-wheel, finish: blade, radius: 0.033, length: 0.028}}
+  centrifugal-supercharger:
+    - {id: casing, rotate-deg: [0, 180, 0], cover: true, solid: {kind: volute, finish: casting, radius: 0.062, bore: 0.024, length: 0.040}}
+    - {id: back-plate, at: [0, 0, -0.019], solid: {kind: ring, finish: casting, radius: 0.052, bore: 0.009, length: 0.006}}
+    - {id: inlet, at: [0, 0, 0.033], solid: {kind: ring, finish: fin, radius: 0.027, bore: 0.024, length: 0.030}}
+    - {id: flange-screw, at: [0, 0.047, -0.022], repeat: {count: 8, turn-deg: 45}, solid: {kind: cylinder, finish: steel, radius: 0.0028, length: 0.010}}
+    - id: impeller
+      joint: {kind: spin, drive: input}
+      parts:
+        - {id: shaft, at: [0, 0, -0.022], solid: {kind: cylinder, finish: steel, radius: 0.008, length: 0.044}}
+        - {id: wheel, at: [0, 0, 0.002], rotate-deg: [0, 180, 0], solid: {kind: compressor-wheel, finish: steel, radius: 0.040, length: 0.032}}

@@ -5,12 +5,21 @@ title: "Detroit Diesel 8V-71 dressed power unit"
 sources:
   - "https://img1.wsimg.com/blobby/go/7c4463e3-109c-48af-b9be-98e22cdf2116/downloads/detroit_diesel_71_series_service_manual.pdf"
 geometry-notes: "Naturally aspirated Detroit Diesel V-71 two-stroke industrial V8 with Roots-driven scavenging and mechanical unit injectors. Public specifications establish configuration. Chosen display geometry, rod/seat details and rates; no service clearances, ignition events, valve timing or flow inferred. This study depicts the four-exhaust-valve head family. Ports and injector internals are sectional display parts."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/long-block-vee.yaml]
 mounts:
   crank-output: {on: cranktrain/crankshaft/flywheel, at: [0, 0, 0.008636]}
   fuel-feed: {on: mechanical-fuel/transfer-pump/inlet, at: [0, 0, -0.0115]}
 drives:
   crank: {hz: 1}
+brackets:
+  - {hold: mechanical-fuel/transfer-pump/casing, on: short-block/right-cylinder-bank/long-block/timing-cover}
+  - {hold: roots-blower/air-inlet-cover, on: roots-blower/case-roof}
+  - {hold: roots-blower/case-roof, on: short-block/right-cylinder-bank/long-block/left-side}
+  - {hold: roots-blower/drive-pulley, on: short-block/left-cylinder-bank/long-block/timing-cover}
+  - {hold: roots-blower/drive-rotor/shaft, on: roots-blower/case-roof}
+  - {hold: scavenge-airbox/plate, on: short-block/right-cylinder-bank/long-block/left-side}
+  - {hold: water-and-oil/oil-filter/shell, on: water-and-oil/water-pump/cover}
+  - {hold: water-and-oil/oil-pump/casing, on: short-block/right-cylinder-bank/long-block/timing-cover}
 parts:
   - id: cranktrain
     explode: [0.1, -0.17, 0]
@@ -683,16 +692,8 @@ parts:
   - id: exhaust
     explode: [0.12, 0, 0]
     parts:
-      - {id: right-header-runner-1, at: [0.29269059, 0.28074482, -0.23047325], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.01241425, length: 0.0464185}}
-      - {id: right-header-runner-2, at: [0.29269059, 0.28074482, -0.09553575], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.01241425, length: 0.0464185}}
-      - {id: right-header-runner-3, at: [0.29269059, 0.28074482, 0.03940175], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.01241425, length: 0.0464185}}
-      - {id: right-header-runner-4, at: [0.29269059, 0.28074482, 0.17433925], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.01241425, length: 0.0464185}}
-      - {id: left-header-runner-1, at: [-0.29269059, 0.28074482, -0.17433925], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.01241425, length: 0.0464185}}
-      - {id: left-header-runner-2, at: [-0.29269059, 0.28074482, -0.03940175], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.01241425, length: 0.0464185}}
-      - {id: left-header-runner-3, at: [-0.29269059, 0.28074482, 0.09553575], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.01241425, length: 0.0464185}}
-      - {id: left-header-runner-4, at: [-0.29269059, 0.28074482, 0.23047325], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.01241425, length: 0.0464185}}
-      - {id: collector-1, at: [0.31101031, 0.2624251, 0], solid: {kind: cylinder, finish: hot, radius: 0.0161925, length: 0.464185}}
-      - {id: collector-2, at: [-0.31101031, 0.2624251, 0], solid: {kind: cylinder, finish: hot, radius: 0.0161925, length: 0.464185}}
+      - {id: left-manifold, solid: {kind: manifold, finish: hot, radius: 0.0168, trunk-m: 0.0286, mouth-m: 0.0236, leave: [-0.7071, -0.7071, 0], ports: [[-0.2763, 0.2972, -0.1743], [-0.2763, 0.2972, -0.0394], [-0.2763, 0.2972, 0.0955], [-0.2763, 0.2972, 0.2305]], path: [[-0.3377, 0.2489, -0.193], [-0.3377, 0.2489, 0.2553], [-0.3377, 0.224, 0.3174]]}}
+      - {id: right-manifold, solid: {kind: manifold, finish: hot, radius: 0.0168, trunk-m: 0.0286, mouth-m: 0.0236, leave: [0.7071, -0.7071, 0], ports: [[0.2763, 0.2972, -0.2305], [0.2763, 0.2972, -0.0955], [0.2763, 0.2972, 0.0394], [0.2763, 0.2972, 0.1743]], path: [[0.3377, 0.2489, -0.2491], [0.3377, 0.2489, 0.1992], [0.3377, 0.224, 0.2612]]}}
   - id: scavenge-airbox
     parts:
       - {id: plate, at: [0, 0.39, 0], cover: true, solid: {kind: box, finish: casting, size: [0.22, 0.05, 0.47]}}
@@ -709,13 +710,13 @@ parts:
         joint: {kind: spin, drive: crank, ratio: 1.4}
         parts:
           - {id: shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.030042485, length: 0.464185}}
-          - {id: lobe, at: [0, 0.03918585, 0], repeat: {count: 3, turn-deg: 120}, solid: {kind: box, finish: steel, size: [0.034614168, 0.034614168, 0.4270502]}}
+          - {id: lobes, solid: {kind: lobe-rotor, finish: steel, radius: 0.069, length: 0.4270502, sweep-deg: 60}}
       - id: driven-rotor
         at: [0.056819482, 0, 0]
         joint: {kind: spin, drive: crank, ratio: -1.4, phase-deg: 60}
         parts:
           - {id: shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.030042485, length: 0.464185}}
-          - {id: lobe, at: [0, 0.03918585, 0], repeat: {count: 3, turn-deg: 120}, solid: {kind: box, finish: steel, size: [0.034614168, 0.034614168, 0.4270502]}}
+          - {id: lobes, rotate-deg: [0, 0, 60], solid: {kind: lobe-rotor, finish: steel, radius: 0.069, length: 0.4270502, sweep-deg: -60}}
       - {id: drive-pulley, at: [-0.056819482, 0, -0.27386915], joint: {kind: spin, drive: crank, ratio: 1.4}, solid: {kind: cylinder, finish: dark, radius: 0.0442595, length: 0.01349375}}
       - {id: crank-pulley, at: [0, -0.36519114, -0.27386915], joint: {kind: spin, drive: crank, ratio: 1}, solid: {kind: cylinder, finish: dark, radius: 0.06207125, length: 0.01349375}}
       - {id: air-inlet-cover, at: [0, 0.10776109, 0], cover: true, solid: {kind: box, finish: paint, size: [0.23184961, 0.04048125, 0.31100395]}}

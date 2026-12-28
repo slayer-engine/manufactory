@@ -9,14 +9,14 @@ import (
 
 // TestPinnipedProfileRefusals
 //
-//	tests: pinniped
-//	behaviour: pinniped profile refusals
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.NewHarborSeal
+//	behaviour: a bad bone count, angle, form or missing date is refused, as is a harbour seal not in the book
 //	ft:id=manufacture.pinniped.pinniped_profile_refusals
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedProfileRefusals(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"thoracic: 15", "thoracic: null"},
@@ -49,14 +49,14 @@ func TestPinnipedProfileRefusals(t *testing.T) {
 
 // TestPinnipedWalrusRefusesAnatomyThatCannotBeRendered
 //
-//	tests: pinniped
-//	behaviour: pinniped walrus refuses anatomy that cannot be rendered
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.NewWalrus
+//	behaviour: a walrus with 32 thoracic bones or no forward ankle reads but cannot be built
 //	ft:id=manufacture.pinniped.pinniped_walrus_refuses_anatomy_that_cannot_be_rendered
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedWalrusRefusesAnatomyThatCannotBeRendered(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"thoracic: 14", "thoracic: 32"},
@@ -81,14 +81,14 @@ func TestPinnipedWalrusRefusesAnatomyThatCannotBeRendered(t *testing.T) {
 
 // TestPinnipedSpeciesAndPoseSelection
 //
-//	tests: pinniped
-//	behaviour: pinniped species and pose selection
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.NewPinniped
+//	behaviour: each species takes only its own poses, and unknown species or a nil book are refused
 //	ft:id=manufacture.pinniped.pinniped_species_and_pose_selection
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedSpeciesAndPoseSelection(t *testing.T) {
 	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
 	if err != nil {
@@ -129,14 +129,14 @@ func TestPinnipedSpeciesAndPoseSelection(t *testing.T) {
 
 // TestPinnipedFormIsProfileData
 //
-//	tests: pinniped
-//	behaviour: pinniped form is profile data
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.NewPinniped
+//	behaviour: renamed seal and walrus profiles still build their own forms under the new names
 //	ft:id=manufacture.pinniped.pinniped_form_is_profile_data
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedFormIsProfileData(t *testing.T) {
 	raw := bytes.Replace(pinnipedProfilesRaw, []byte("kind: harbor-seal"), []byte("kind: authored-seal"), 1)
 	raw = bytes.Replace(raw, []byte("kind: walrus"), []byte("kind: authored-walrus"), 1)
@@ -168,14 +168,14 @@ func TestPinnipedFormIsProfileData(t *testing.T) {
 
 // TestPinnipedEvidenceDistinguishesReadFromPicked
 //
-//	tests: pinniped
-//	behaviour: pinniped evidence distinguishes read from picked
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.profile
+//	behaviour: only harbour seal and walrus thoracic and lumbar counts are marked read, each with source and value
 //	ft:id=manufacture.pinniped.pinniped_evidence_distinguishes_read_from_picked
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedEvidenceDistinguishesReadFromPicked(t *testing.T) {
 	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
 	if err != nil {
@@ -208,14 +208,14 @@ func TestPinnipedEvidenceDistinguishesReadFromPicked(t *testing.T) {
 
 // TestPinnipedEvidenceRejectsMissingOrStaleClaims
 //
-//	tests: pinniped
-//	behaviour: pinniped evidence rejects missing or stale claims
+//	tests: ReadPinnipedProfiles
+//	behaviour: missing, unknown or stale evidence is refused, but a changed count marked picked is accepted
 //	ft:id=manufacture.pinniped.pinniped_evidence_rejects_missing_or_stale_claims
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedEvidenceRejectsMissingOrStaleClaims(t *testing.T) {
 	base := string(pinnipedProfilesRaw)
 	const readThoracic = `thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 15}`
@@ -248,14 +248,14 @@ func TestPinnipedEvidenceRejectsMissingOrStaleClaims(t *testing.T) {
 // An external profile changes the actual loft, its bone holds and its face,
 // rather than merely selecting one of the built-in species by name.
 //
-//	tests: pinniped
-//	behaviour: pinniped rejects invalid loft outlines
+//	tests: ReadPinnipedProfiles
+//	behaviour: a loft outline with a zero or NaN size or stations out of order is refused
 //	ft:id=manufacture.pinniped.pinniped_rejects_invalid_loft_outlines
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedRejectsInvalidLoftOutlines(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"length: 1.75", "length: 0"},
@@ -277,14 +277,14 @@ func TestPinnipedRejectsInvalidLoftOutlines(t *testing.T) {
 
 // TestPinnipedRejectsOutlineOutsideSharedRig
 //
-//	tests: pinniped
-//	behaviour: pinniped rejects outline outside shared rig
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.NewHarborSeal
+//	behaviour: a harbour seal outline station that does not fit the shared rig is refused when building
 //	ft:id=manufacture.pinniped.pinniped_rejects_outline_outside_shared_rig
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedRejectsOutlineOutsideSharedRig(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"[.7500, .0690, .0790, .067]", "[.7500, .20, .0790, .067]"},
@@ -305,14 +305,14 @@ func TestPinnipedRejectsOutlineOutsideSharedRig(t *testing.T) {
 
 // TestWalrusRejectsOutlineOutsideItsRig
 //
-//	tests: pinniped
-//	behaviour: walrus rejects outline outside its rig
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.NewWalrus
+//	behaviour: a walrus outline that does not fit its rig is refused at reading or building
 //	ft:id=manufacture.pinniped.walrus_rejects_outline_outside_its_rig
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestWalrusRejectsOutlineOutsideItsRig(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"[1.30, .502, .915, -.080, 2.2]", "[1.30, .75, .915, -.080, 2.2]"},

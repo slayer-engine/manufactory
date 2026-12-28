@@ -1,0 +1,6 @@
+says: a chain for glasses, small white pearls with a few plump coral-red hearts on the same string
+chain:
+  long: 900
+  pearl: {wide: 5.2, colour: [0.84, 0.735, 0.645], gloss: 1, satin: 0.29, lustre: [0.175, 0.125, 0.127]}
+  hearts: {each: 4, first: 46, apart: 41, wide: 10.5, colour: [0.60, 0.040, 0.030], gloss: 1, satin: 0.16}
+  ring: {metal: gold, colour: [0.50, 0.34, 0.10], gloss: 0.92, satin: 0.14}

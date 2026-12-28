@@ -14,14 +14,14 @@ import (
 
 // TestHumanFeatureFraming
 //
-//	tests: human_framing
-//	behaviour: human feature framing
+//	tests: NewHuman, Human.Pose, HumanPose.FeaturePose, HumanPose.Frame
+//	behaviour: a front shot follows a turned head and measures 4 features, and fails at 6 pixels wide
 //	ft:id=manufacture.human_framing.human_feature_framing
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestHumanFeatureFraming(t *testing.T) {
 	body, err := NewHuman(AdultHuman())
 	if err != nil {

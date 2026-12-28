@@ -9,14 +9,14 @@ import "testing"
 // Captured from registry specimens at 8d95e0e405fb, before their loose-shoot
 // profile constructor. The digest covers surfaces, placement, bounds and dress.
 //
-//	tests: shoot_profile_witness
-//	behaviour: conifer shoots keep pre profile output
+//	tests: ConiferProfiles.NewConiferShoot, MakeWithComplexity
+//	behaviour: redwood and sequoia shoots match pre-profile digests at three seeds and four details
 //	ft:id=manufacture.shoot_profile_witness.conifer_shoots_keep_pre_profile_output
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferShootsKeepPreProfileOutput(t *testing.T) {
 	for _, tc := range []struct {
 		species   string
@@ -48,6 +48,10 @@ func TestConiferShootsKeepPreProfileOutput(t *testing.T) {
 		row, err := defaultConiferProfiles.NewConiferShoot(tc.species)
 		if err != nil {
 			t.Fatal(err)
+		}
+		// Apply the historical finish before checking the pre-profile witness.
+		for _, material := range row.how.(shootKind).dressed {
+			material.Gloss, material.Satin = 0, 0
 		}
 		for _, variant := range []struct {
 			seed    uint64

@@ -10,14 +10,14 @@ import (
 
 // TestATelescopeStandsInsideItsRoofAndOnlyWhereItsDomeFits
 //
-//	tests: condoboards
-//	behaviour: a telescope stands inside its roof and only where its dome fits
+//	tests: drawer.fixed, drawer.telescope
+//	behaviour: a roof telescope's dome stays inside the roof, and no room is taken when none is mounted
 //	ft:id=manufacture.condoboards.a_telescope_stands_inside_its_roof_and_only_where_its_dome_fits
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATelescopeStandsInsideItsRoofAndOnlyWhereItsDomeFits(t *testing.T) {
 	mounted := 0
 	for seed := range Seed(seeds) {
@@ -54,14 +54,14 @@ func TestATelescopeStandsInsideItsRoofAndOnlyWhereItsDomeFits(t *testing.T) {
 
 // TestADesignCarriesItsTelescopesAndTheyMoveWithIt
 //
-//	tests: condoboards
-//	behaviour: a design carries its telescopes and they move with it
+//	tests: CondominiumAt, Design.at, standingAt
+//	behaviour: some demo condominium keeps a telescope, which moves by the same offset as the design
 //	ft:id=manufacture.condoboards.a_design_carries_its_telescopes_and_they_move_with_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestADesignCarriesItsTelescopesAndTheyMoveWithIt(t *testing.T) {
 	district := Seed(drawerOf(t, condominiumCulture, 1).district)
 	found := false
@@ -94,14 +94,14 @@ func TestADesignCarriesItsTelescopesAndTheyMoveWithIt(t *testing.T) {
 
 // TestACondominiumBelowTheDemoLevelKeepsNoTelescope
 //
-//	tests: condoboards
-//	behaviour: a condominium below the demo level keeps no telescope
+//	tests: Condominium
+//	behaviour: a condominium at quick detail mounts no telescope
 //	ft:id=manufacture.condoboards.a_condominium_below_the_demo_level_keeps_no_telescope
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACondominiumBelowTheDemoLevelKeepsNoTelescope(t *testing.T) {
 	for index := range Seed(homeSeeds) {
 		design, err := Condominium(index)
@@ -117,14 +117,14 @@ func TestACondominiumBelowTheDemoLevelKeepsNoTelescope(t *testing.T) {
 
 // TestARoofBoardStandsInsideItsRoofOnItsPosts
 //
-//	tests: condoboards
-//	behaviour: a roof board stands inside its roof on its posts
+//	tests: drawer.roofBoard
+//	behaviour: every part of a roof board lies within the roof's area
 //	ft:id=manufacture.condoboards.a_roof_board_stands_inside_its_roof_on_its_posts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestARoofBoardStandsInsideItsRoofOnItsPosts(t *testing.T) {
 	area := roofArea{x0: 0.2, z0: 0.2, x1: 28, z1: 11, y: 14}
 	boards := 0
@@ -148,14 +148,14 @@ func TestARoofBoardStandsInsideItsRoofOnItsPosts(t *testing.T) {
 
 // TestAWallBoardCoversOnlyTheBlankEndOfTheLowTier
 //
-//	tests: condoboards
-//	behaviour: a wall board covers only the blank end of the low tier
+//	tests: drawer.fixed, drawer.wallBoard
+//	behaviour: wall boards sit on the low tier's end walls, and a wall 5 high gets none
 //	ft:id=manufacture.condoboards.a_wall_board_covers_only_the_blank_end_of_the_low_tier
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAWallBoardCoversOnlyTheBlankEndOfTheLowTier(t *testing.T) {
 	shape := massShape{width: 28, depth: 11.5}
 	boards := 0

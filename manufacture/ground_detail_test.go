@@ -12,14 +12,14 @@ import (
 // TestGroundDetailKeepsTheShellAndSlitClear checks the generated vertices,
 // including the tube thickness near the dome apex, not just rod endpoints.
 //
-//	tests: ground_detail
-//	behaviour: ground detail keeps the shell and slit clear
+//	tests: groundRows, groundObservatory.enclosureDetails, groundValue, part.skin
+//	behaviour: enclosure details of three domes stay inside the shell and out of the 50 degree slit
 //	ft:id=manufacture.ground_detail.ground_detail_keeps_the_shell_and_slit_clear
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestGroundDetailKeepsTheShellAndSlitClear(t *testing.T) {
 	for _, name := range []string{"keck-i", "subaru", "elt"} {
 		t.Run(name, func(t *testing.T) {
@@ -63,14 +63,14 @@ func TestGroundDetailKeepsTheShellAndSlitClear(t *testing.T) {
 
 // TestGroundDetailRailingStaysHumanScale catches aperture-scaled posts.
 //
-//	tests: ground_detail
-//	behaviour: ground detail railing stays human scale
+//	tests: groundRows, groundObservatory.gallery, groundValue, part.skin
+//	behaviour: the gallery railing parts of three domes are each 1 to 1.2 high
 //	ft:id=manufacture.ground_detail.ground_detail_railing_stays_human_scale
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestGroundDetailRailingStaysHumanScale(t *testing.T) {
 	for _, name := range []string{"keck-i", "subaru", "elt"} {
 		row := groundRows()[name].(groundObservatory)
@@ -92,14 +92,14 @@ func TestGroundDetailRailingStaysHumanScale(t *testing.T) {
 
 // TestGroundDetailStaysBehindThePrimary holds the new cell behind its mirror.
 //
-//	tests: ground_detail
-//	behaviour: ground detail stays behind the primary
+//	tests: groundRows, groundObservatory.opticalFrame, groundObservatory.opticsDetails, part.skin
+//	behaviour: no optics support reaches in front of the primary mirror on four telescopes
 //	ft:id=manufacture.ground_detail.ground_detail_stays_behind_the_primary
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestGroundDetailStaysBehindThePrimary(t *testing.T) {
 	for _, name := range []string{"keck-i", "subaru", "rubin", "elt"} {
 		row := groundRows()[name].(groundObservatory)
@@ -120,14 +120,14 @@ func TestGroundDetailStaysBehindThePrimary(t *testing.T) {
 
 // TestGroundDetailWingMembersStayOnTheirTier checks actual surface bounds.
 //
-//	tests: ground_detail
-//	behaviour: ground detail wing members stay on their tier
+//	tests: surveyOptics.facilityDetails, facilityValue, part.skin
+//	behaviour: only cladding is left, and each tier's beams and posts keep within its wing
 //	ft:id=manufacture.ground_detail.ground_detail_wing_members_stay_on_their_tier
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestGroundDetailWingMembersStayOnTheirTier(t *testing.T) {
 	assembly := &instrumentAssembly{fine: cut{around: 12}}
 	survey := surveyOptics{}

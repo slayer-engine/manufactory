@@ -13,11 +13,35 @@ import (
 // HumanHair selects independently seeded hair populations.
 // A nil population leaves its roots bare.
 type HumanHair struct {
-	Scalp     *ScalpHair
+	Scalp *ScalpHair
+	// Cut is hair by the barber, in place of Scalp.
+	Cut       *CutHair
 	Body      *BodyHair
 	Vellus    *VellusHair
 	Eyebrows  *Eyebrows
 	Eyelashes *Eyelashes
+	Beard     *Beard
+	// Far is how many times as thick, and as few, all but the lashes are, for
+	// being seen from far off. Nought is as they grow.
+	Far float64
+}
+
+// farther is hair so many times as thick, and as few.
+func farther(layers []hair.Layer, far float64) {
+	if far <= 1 {
+		return
+	}
+	for i := range layers {
+		profile := layers[i].Profile
+		layers[i].Density /= far
+		layers[i].Profile = func(site hair.Site) hair.Strand {
+			strand := profile(site)
+			// a stubble hair stays longer than it is wide
+			const stout = .4
+			strand.Radius = min(strand.Radius*far, max(strand.Radius, stout*strand.Length))
+			return strand
+		}
+	}
 }
 
 // Hairline moves the reference cuts in the canonical human chart.
@@ -78,7 +102,7 @@ type ScalpWispShape struct {
 // when posing the returned groom.
 func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 	surface := hair.Surface{Points: human.points, Chart: human.chart, Faces: human.faces}
-	layers := make([]hair.Layer, 0, 9)
+	layers := make([]hair.Layer, 0, 11)
 	if style.Scalp != nil {
 		scalp, err := style.Scalp.layers(surface)
 		if err != nil {
@@ -96,6 +120,13 @@ func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 			}
 		}
 		layers = append(layers, scalp...)
+	}
+	if style.Cut != nil {
+		cut, err := style.Cut.layers(human)
+		if err != nil {
+			return nil, err
+		}
+		layers = append(layers, cut...)
 	}
 	if style.Body != nil {
 		body, err := style.Body.layer()
@@ -119,13 +150,31 @@ func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 			return nil, err
 		}
 		layers = append(layers, brows)
+		if style.Eyebrows.Wiry > 0 {
+			wiry, err := style.Eyebrows.wiry(brows)
+			if err != nil {
+				return nil, err
+			}
+			layers = append(layers, wiry)
+		}
 	}
+	farther(layers, style.Far)
 	if style.Eyelashes != nil {
 		lashes, err := style.Eyelashes.layers(human.lashMargins)
 		if err != nil {
 			return nil, err
 		}
 		layers = append(layers, lashes...)
+	}
+	if style.Beard != nil {
+		grown := *style.Beard
+		grown.chinned = human.worn != nil
+		beard, err := grown.layers()
+		if err != nil {
+			return nil, err
+		}
+		farther(beard, style.Far)
+		layers = append(layers, beard...)
 	}
 	return hair.New(surface, layers)
 }

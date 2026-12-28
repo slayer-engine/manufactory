@@ -330,7 +330,7 @@ func (body *birdBody) bareHead(frame skeleton.Frame, seed uint64,
 	}
 	skin, faces := birdBareSkin(seed)
 	if err := add(skin, skin, faces, &thing.Material{Name: "bare head",
-		Colour: body.colour("crown"), Gloss: .25, Bumps: 2e-7,
+		Colour: body.colour("crown"), Gloss: .25,
 		Texture: birdSkinPaint{seed: seed, skin: body.colour("crown"),
 			warts: birdWarts(seed)}}); err != nil {
 		return nil, nil, err
@@ -339,7 +339,7 @@ func (body *birdBody) bareHead(frame skeleton.Frame, seed uint64,
 		horn, faces := birdHornSkin(table)
 		if err := add(horn, horn, faces, &thing.Material{
 			Name:   []string{"upper bill", "lower bill"}[i],
-			Colour: body.colour("bill"), Gloss: .5, Bumps: 1e-7,
+			Colour: body.colour("bill"), Gloss: .5,
 			Texture: birdHornPaint{seed: seed,
 				horn: body.colour("bill")}}); err != nil {
 			return nil, nil, err

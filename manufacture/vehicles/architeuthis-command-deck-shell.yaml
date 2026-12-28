@@ -1,0 +1,111 @@
+version: 1
+name: architeuthis-command-deck-shell
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The command deck, in the glass of her bow: the after bulkhead and its two
+# doors, the ladder to the deck above, and the steam that comes through from
+# aft. Nought is on the sole under the middle of the sphere: x to
+# starboard, y up, z aft. In the ship it is at [0, -1.79, -31.957].
+mounts:
+  # the iron door from the passage, hinged to port and hooked back
+  door: {at: [-0.47,0,4.94], turn-deg: [0,100,0]}
+  # her lung: a brass bell over a blue light, that lifts as she breathes in
+  breath: {at: [0,0,0], joint: {slide: {axis: [0,1,0], least: 0, most: 0.13, rest: 0.09}}}
+clips:
+  # in for three seconds and out for four and a half: three bars of the film's
+  # music. The heavy metal's surge is fullest at the top of each breath.
+  breathing:
+    keys:
+      - {at: {value: 0, unit: s}, slides: {breath: 0.012}}
+      - {at: {value: 3, unit: s}, slides: {breath: 0.125}}
+      - {at: {value: 7.5, unit: s}, slides: {breath: 0.012}}
+      - {at: {value: 10.5, unit: s}, slides: {breath: 0.125}}
+      - {at: {value: 15, unit: s}, slides: {breath: 0.012}}
+      - {at: {value: 18, unit: s}, slides: {breath: 0.125}}
+      - {at: {value: 22.5, unit: s}, slides: {breath: 0.012}}
+      - {at: {value: 25.5, unit: s}, slides: {breath: 0.125}}
+      - {at: {value: 30, unit: s}, slides: {breath: 0.012}}
+clip: breathing
+parts:
+  # ---- the after bulkhead: frames up it, a stringer across, rivets
+  - {name: frame/post, shape: box, finish: rubber, colour: &iron [0.045,0.070,0.052], at: [0.70,1.75,4.965], size: [0.09,3.50,0.07], mirror: true, worn: {wear: 0.4, seed: 61}}
+  - {name: frame/post-out, shape: box, finish: rubber, colour: *iron, at: [3.82,1.75,4.965], size: [0.09,3.50,0.07], mirror: true, worn: {wear: 0.4, seed: 62}}
+  - {name: frame/stringer, shape: box, finish: rubber, colour: *iron, at: [0,3.44,4.965], size: [10.4,0.12,0.07], worn: {wear: 0.4, seed: 63}}
+  - {name: frame/skirting, shape: box, finish: varnish, at: [2.26,0.09,4.985], size: [3.02,0.18,0.03], mirror: true, seed: 64}
+  - {name: frame/rivet-post, shape: stud, finish: rubber, colour: *iron, radius: 0.012, at: [0.70,0.30,4.930], turn-deg: [-90,0,0], repeat: 22, step: [0,0.145,0], mirror: true}
+  - {name: frame/rivet-out, shape: stud, finish: rubber, colour: *iron, radius: 0.012, at: [3.82,0.30,4.930], turn-deg: [-90,0,0], repeat: 22, step: [0,0.145,0], mirror: true}
+  - {name: frame/rivet-stringer, shape: stud, finish: rubber, colour: *iron, radius: 0.012, at: [0.10,3.44,4.930], turn-deg: [-90,0,0], repeat: 34, step: [0.145,0,0], mirror: true}
+
+  # ---- the door from the passage: her sill, 0.11 high, and an iron leaf
+  - {name: way-in/rim, shape: box, finish: old-brass, at: [0.495,1.02,4.965], size: [0.07,2.04,0.07], mirror: true}
+  - {name: way-in/head, shape: box, finish: old-brass, at: [0,2.035,4.965], size: [1.06,0.07,0.07]}
+  - {name: way-in/coaming, shape: box, finish: polished-brass, at: [0,0.055,5.030], size: [0.92,0.11,0.07]}
+  - {name: way-in/leaf-low, shape: box, finish: rubber, mount: door, colour: &leaf [0.095,0.135,0.105], at: [0.47,0.60,0], size: [0.94,1.16,0.05], worn: {wear: 0.35, seed: 71}}
+  - {name: way-in/leaf-high, shape: box, finish: rubber, mount: door, colour: *leaf, at: [0.47,1.905,0], size: [0.94,0.21,0.05], worn: {wear: 0.35, seed: 72}}
+  - {name: way-in/leaf-side, shape: box, finish: rubber, mount: door, colour: *leaf, at: [0.085,1.49,0], size: [0.17,0.64,0.05], repeat: 2, step: [0.77,0,0], worn: {wear: 0.35, seed: 73}}
+  - {name: way-in/doubler, shape: turned, finish: rubber, mount: door, colour: *leaf, at: [0.47,1.49,0.01], turn-deg: [90,0,0], outline: [[0.235,-0.01],[0.452,-0.01],[0.452,0.028],[0.235,0.028]]}
+  - {name: way-in/glass-ring, shape: turned, finish: polished-brass, mount: door, at: [0.47,1.49,0.01], turn-deg: [90,0,0], outline: [[0.225,-0.02],[0.25,-0.02],[0.325,0.030],[0.330,0.048],[0.315,0.070],[0.265,0.078],[0.235,0.070],[0.225,0.04]]}
+  - {name: way-in/glass, shape: turned, finish: glass, mount: door, at: [0.47,1.49,0], turn-deg: [90,0,0], outline: [[0,0],[0.232,0],[0.232,0.018],[0,0.018]]}
+  - {name: way-in/dogs, shape: turned, finish: old-brass, mount: door, at: [0.47,1.778,0.080], turn-deg: [90,0,0], outline: [[0,0],[0.020,0],[0.020,0.014],[0.012,0.019],[0.012,0.030],[0,0.033]], around: {count: 8, axis: z, centre: [0.47,1.49,0]}}
+  - {name: way-in/wheel, shape: turned, finish: polished-brass, mount: door, at: [0.47,0.86,0.15], turn-deg: [90,0,0], outline: [[0.17,0],[0.185,-0.012],[0.198,0],[0.200,0.012],[0.185,0.022],[0.170,0.012]]}
+  - {name: way-in/spokes, shape: beam, finish: polished-brass, mount: door, radius: 0.008, points: [[0.47,0.86,0.155],[0.655,0.86,0.155]], around: {count: 5, axis: z, centre: [0.47,0.86,0]}}
+  - {name: way-in/hub, shape: turned, finish: polished-brass, mount: door, at: [0.47,0.86,0.02], turn-deg: [90,0,0], outline: [[0,0],[0.045,0],[0.036,0.09],[0.040,0.13],[0.030,0.155],[0,0.160]]}
+  - {name: way-in/bars, shape: beam, finish: old-brass, mount: door, radius: 0.014, points: [[0.03,0.86,0.050],[0.91,0.86,0.050]]}
+  - {name: way-in/kick, shape: box, finish: polished-brass, mount: door, at: [0.47,0.17,0.028], size: [0.88,0.26,0.006]}
+  - {name: way-in/hinge, shape: turned, finish: old-brass, mount: door, at: [0,0.25,0.02], outline: [[0,0],[0.020,0],[0.024,0.010],[0.024,0.16],[0.020,0.17],[0,0.17]], repeat: 3, step: [0,0.68,0]}
+
+  # ---- the way out, to the chart room: a mahogany leaf that slides on a rail
+  - {name: way-out/rim, shape: box, finish: varnish, at: [3.955,1.02,4.965], size: [0.07,2.04,0.07], repeat: 2, step: [0.990,0,0], seed: 81}
+  - {name: way-out/head, shape: box, finish: varnish, at: [4.45,2.035,4.965], size: [1.06,0.07,0.07], seed: 82}
+  - {name: way-out/coaming, shape: box, finish: polished-brass, at: [4.45,0.055,5.020], size: [0.92,0.11,0.12]}
+  - {name: way-out/rail, shape: beam, finish: polished-brass, radius: 0.017, points: [[2.92,2.13,4.885],[4.96,2.13,4.885]]}
+  - {name: way-out/rail-foot, shape: beam, finish: old-brass, radius: 0.012, points: [[2.98,2.13,4.885],[2.98,2.13,4.99]], repeat: 5, step: [0.485,0,0]}
+  - {name: way-out/roller, shape: turned, finish: polished-brass, at: [3.14,2.168,4.872], turn-deg: [90,0,0], outline: [[0,0],[0.046,0],[0.050,0.004],[0.041,0.013],[0.050,0.022],[0.046,0.026],[0,0.026]], repeat: 2, step: [0.62,0,0]}
+  - {name: way-out/hanger, shape: box, finish: old-brass, at: [3.14,2.09,4.866], size: [0.036,0.18,0.007], repeat: 2, step: [0.62,0,0]}
+  - {name: way-out/leaf, shape: box, finish: varnish, at: [3.45,1.075,4.885], size: [0.92,1.89,0.030], seed: 83}
+  - {name: way-out/panel-low, shape: raised-panel, finish: varnish, at: [3.45,0.52,4.869], turn-deg: [0,180,0], size: [0.70,0.56,0.022], seed: 84}
+  - {name: way-out/panel-high, shape: raised-panel, finish: varnish, at: [3.45,1.38,4.869], turn-deg: [0,180,0], size: [0.70,0.92,0.022], seed: 85}
+  - {name: way-out/pull, shape: limb, finish: polished-brass, limb: [[3.87,0.92,4.870,0.010,0.010],[3.87,0.94,4.832,0.009,0.009],[3.87,1.04,4.822,0.011,0.009],[3.87,1.14,4.832,0.009,0.009],[3.87,1.16,4.870,0.010,0.010]]}
+  - {name: way-out/kick, shape: box, finish: polished-brass, at: [3.45,0.17,4.868], size: [0.86,0.07,0.005]}
+  # the lobby behind it, the thickness of a wall and a coat
+  - {name: lobby/sole, shape: box, finish: sole, at: [4.45,-0.03,5.36], size: [1.10,0.06,0.62], seed: 86}
+  - {name: lobby/side, shape: box, finish: painted-boards, at: [3.92,1.10,5.36], size: [0.05,2.20,0.62], repeat: 2, step: [1.06,0,0], seed: 87}
+  - {name: lobby/top, shape: box, finish: painted-boards, at: [4.45,2.20,5.36], size: [1.10,0.05,0.62], seed: 88}
+
+  # ---- what holds up the forward deck over it, in the ship's own places. That
+  # deck, its rails and the owner's door are a room of their own, 3.75 higher
+  - {name: column/in, shape: turned, finish: polished-brass, at: [1.82,0,2.74], mirror: true, outline: [[0,0],[0.150,0],[0.150,0.030],[0.120,0.045],[0.100,0.10],[0.076,0.14],[0.070,0.30],[0.062,3.20],[0.072,3.28],[0.086,3.31],[0.072,3.34],[0.110,3.49],[0.140,3.57],[0.140,3.585],[0,3.585]]}
+  - {name: column/out-collar, shape: turned, finish: old-brass, at: [2.95,1.05,3.91], mirror: true, outline: [[0.080,-0.030],[0.094,-0.030],[0.098,0],[0.094,0.030],[0.080,0.030]]}
+  - {name: column/out, shape: turned, finish: rubber, colour: *iron, worn: {wear: 0.4, seed: 66}, at: [2.95,0,3.91], mirror: true, outline: [[0,0],[0.170,0],[0.170,0.030],[0.140,0.045],[0.115,0.10],[0.096,0.14],[0.090,0.30],[0.080,3.24],[0.095,3.32],[0.130,3.46],[0.160,3.53],[0,3.53]]}
+
+  # ---- the ladder to it, to port: fourteen treads worn hollow in the middle
+  - {name: ladder/string, shape: box, finish: varnish, at: [-3.715,1.83,1.755], turn-deg: [-57.4,0,0], size: [0.045,0.24,4.45], repeat: 2, step: [0.71,0,0], seed: 101}
+  - {name: ladder/tread, shape: limb, finish: varnish, colour: [0.24,0.10,0.040], limb: [[-3.70,0.235,0.640,0.105,0.020],[-3.52,0.231,0.640,0.105,0.018],[-3.36,0.227,0.640,0.105,0.016],[-3.20,0.231,0.640,0.105,0.018],[-3.02,0.235,0.640,0.105,0.020]], up: [0,1,0], repeat: 14, step: [0,0.25,0.1715]}
+  - {name: ladder/nosing, shape: box, finish: polished-brass, at: [-3.36,0.239,0.555], size: [0.668,0.016,0.026], repeat: 14, step: [0,0.25,0.1715]}
+  - {name: ladder/rail, shape: beam, finish: polished-brass, radius: 0.020, points: [[-3.005,0.95,0.50],[-3.005,4.66,3.04]]}
+  - {name: ladder/rail-port, shape: beam, finish: polished-brass, radius: 0.020, points: [[-3.715,0.95,0.50],[-3.715,4.66,3.04]]}
+  - {name: ladder/newel, shape: turned, finish: polished-brass, at: [-3.715,0,0.46], outline: [[0,0],[0.050,0],[0.050,0.015],[0.026,0.040],[0.020,0.45],[0.024,0.94],[0.040,0.97],[0.034,1.02],[0,1.04]], repeat: 2, step: [0.71,0,0]}
+
+  # ---- the steam, come through from the passage overhead: one hot, one cold
+  - {name: collar/in, shape: turned, finish: old-brass, at: [-0.56,2.11,5.0], turn-deg: [-90,0,0], outline: [[0.053,0],[0.085,0],[0.085,0.018],[0.053,0.018]]}
+  - {name: collar/return, shape: turned, finish: old-brass, at: [-0.44,2.14,5.0], turn-deg: [-90,0,0], outline: [[0.035,0],[0.058,0],[0.058,0.018],[0.035,0.018]]}
+  - {name: steam/hot, shape: limb, finish: copper, limb: [[-0.56,2.11,5.06,0.052,0.052],[-0.56,2.112,4.93,0.052,0.052],[-0.56,2.155,4.845,0.052,0.052],[-0.565,2.25,4.80,0.052,0.052],[-0.60,2.36,4.80,0.052,0.052],[-0.68,2.42,4.80,0.052,0.052],[-0.80,2.43,4.80,0.052,0.052],[-1.40,2.43,4.80,0.052,0.052],[-2.40,2.43,4.80,0.052,0.052],[-3.00,2.43,4.80,0.052,0.052],[-3.15,2.40,4.80,0.052,0.052],[-3.24,2.31,4.80,0.052,0.052],[-3.27,2.16,4.80,0.052,0.052],[-3.27,1.50,4.80,0.052,0.052],[-3.27,0.60,4.80,0.052,0.052],[-3.27,-0.20,4.80,0.052,0.052]]}
+  - {name: steam/cold, shape: limb, finish: copper, colour: [0.20,0.085,0.040], limb: [[-0.44,2.14,5.06,0.034,0.034],[-0.44,2.142,4.92,0.034,0.034],[-0.44,2.185,4.835,0.034,0.034],[-0.443,2.29,4.79,0.034,0.034],[-0.465,2.45,4.79,0.034,0.034],[-0.54,2.545,4.79,0.034,0.034],[-0.68,2.565,4.79,0.034,0.034],[-1.40,2.565,4.79,0.034,0.034],[-2.40,2.565,4.79,0.034,0.034],[-3.17,2.565,4.79,0.034,0.034],[-3.33,2.53,4.79,0.034,0.034],[-3.425,2.43,4.79,0.034,0.034],[-3.45,2.26,4.79,0.034,0.034],[-3.45,1.50,4.79,0.034,0.034],[-3.45,0.60,4.79,0.034,0.034],[-3.45,-0.20,4.79,0.034,0.034]]}
+  - {name: steam/saddle, shape: box, finish: old-brass, at: [-1.10,2.50,4.88], size: [0.05,0.26,0.24], repeat: 4, step: [-0.62,0,0]}
+  - {name: steam/flange, shape: turned, finish: old-brass, at: [-3.27,1.90,4.80], outline: [[0.050,-0.022],[0.084,-0.022],[0.084,0.022],[0.050,0.022]], repeat: 2, step: [0,-1.35,0]}
+  - {name: steam/flange-cold, shape: turned, finish: old-brass, at: [-3.45,1.74,4.79], outline: [[0.033,-0.016],[0.058,-0.016],[0.058,0.016],[0.033,0.016]], repeat: 2, step: [0,-1.10,0]}
+  # the cold one sweats: beads down its face, and a tray under for the drip
+  - {name: sweat/bead-a, shape: stud, finish: clear-glass, radius: 0.0042, at: [-3.440,1.68,4.7575], turn-deg: [-90,0,0], repeat: 14, step: [0,-0.071,0]}
+  - {name: sweat/bead-b, shape: stud, finish: clear-glass, radius: 0.0032, at: [-3.459,1.65,4.7575], turn-deg: [-90,0,0], repeat: 17, step: [0,-0.057,0]}
+  - {name: sweat/bead-c, shape: stud, finish: clear-glass, radius: 0.0052, at: [-3.430,1.60,4.7625], turn-deg: [-90,0,0], repeat: 9, step: [0,-0.107,0]}
+  - {name: sweat/bead-d, shape: stud, finish: clear-glass, radius: 0.0030, at: [-3.448,1.665,4.7565], turn-deg: [-90,0,0], repeat: 22, step: [0,-0.0445,0]}
+  - {name: sweat/tray, shape: turned, finish: copper, at: [-3.40,0.002,4.74], outline: [[0,0],[0.17,0],[0.19,0.05],[0.197,0.052],[0.195,0.057],[0.185,0.053],[0.166,0.006],[0,0.006]]}
+  - {name: sweat/pool, shape: turned, finish: water, at: [-3.40,0.008,4.74], outline: [[0,0],[0.170,0],[0.176,0.014],[0,0.014]]}
+
+  # ---- her lung, on the board to port of the door: it lifts, and blue comes out
+  - {name: lung/foot, shape: turned, finish: polished-brass, at: [-1.00,1.86,4.76], outline: [[0,0],[0.085,0],[0.090,0.010],[0.080,0.022],[0.060,0.030],[0,0.030]]}
+  - {name: lung/bracket, shape: box, finish: old-brass, at: [-1.00,1.85,4.87], size: [0.08,0.022,0.24]}
+  - {name: lung/light, shape: turned, finish: lamp, colour: [0.05,0.32,0.95], at: [-1.00,1.89,4.76], outline: [[0,0],[0.030,0.004],[0.042,0.04],[0.040,0.09],[0.026,0.125],[0,0.135]]}
+  - {name: lung/post, shape: beam, finish: polished-brass, radius: 0.004, points: [[-0.935,1.885,4.76],[-0.935,2.20,4.76]], around: {count: 3, axis: y, centre: [-1.00,0,4.76]}}
+  - {name: lung/cap, shape: turned, finish: polished-brass, at: [-1.00,2.20,4.76], outline: [[0,0],[0.072,0],[0.072,0.010],[0.030,0.022],[0.012,0.040],[0,0.044]]}
+  - {name: lung/bell, shape: turned, finish: polished-brass, mount: breath, at: [-1.00,1.89,4.76], outline: [[0.0535,0.002],[0.0560,0],[0.0580,0.004],[0.0545,0.02],[0.0530,0.10],[0.0480,0.140],[0.030,0.165],[0.008,0.172],[0.008,0.166],[0.028,0.160],[0.0455,0.137],[0.0505,0.10],[0.0520,0.02]]}

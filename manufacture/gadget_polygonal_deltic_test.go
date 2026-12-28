@@ -14,14 +14,14 @@ import (
 
 // TestPolygonalDelticBuildsTheRequestedRing
 //
-//	tests: gadget_polygonal_deltic
-//	behaviour: polygonal deltic builds the requested ring
+//	tests: PolygonalDeltic, ReadGadgetAssembly, GadgetAssemblyProvider, GadgetAssemblyInventoryOf
+//	behaviour: a static ring of 3, 5, 7 or 12 banks, each spanning two cranks with opposed pistons
 //	ft:id=manufacture.gadget_polygonal_deltic.polygonal_deltic_builds_the_requested_ring
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestPolygonalDelticBuildsTheRequestedRing(t *testing.T) {
 	for _, count := range []int{3, 5, 7, 12} {
 		t.Run(fmt.Sprint(count), func(t *testing.T) {
@@ -93,14 +93,14 @@ func TestPolygonalDelticBuildsTheRequestedRing(t *testing.T) {
 
 // TestPolygonalDelticRejectsUnsupportedCounts
 //
-//	tests: gadget_polygonal_deltic
-//	behaviour: polygonal deltic rejects unsupported counts
+//	tests: PolygonalDeltic
+//	behaviour: -1, 0, 2, 13 and 200 sides are refused with no profile
 //	ft:id=manufacture.gadget_polygonal_deltic.polygonal_deltic_rejects_unsupported_counts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestPolygonalDelticRejectsUnsupportedCounts(t *testing.T) {
 	for _, count := range []int{-1, 0, 2, 13, 200} {
 		if raw, _, err := PolygonalDeltic(count); err == nil || raw != nil {

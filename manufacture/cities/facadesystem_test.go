@@ -26,14 +26,14 @@ func systemFacade(t *testing.T, seed Seed, kind string) facade {
 
 // TestAPrecastFaceHasSeamsThatNeverCrossAWindow
 //
-//	tests: facadesystem
-//	behaviour: a precast face has seams that never cross a window
+//	tests: facade.system, facade.storeyHeight, crosses
+//	behaviour: precast seams stay on the face, and no upright seam crosses a window
 //	ft:id=manufacture.facadesystem.a_precast_face_has_seams_that_never_cross_a_window
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAPrecastFaceHasSeamsThatNeverCrossAWindow(t *testing.T) {
 	seams := 0
 	for seed := range Seed(homeSeeds) {
@@ -61,14 +61,14 @@ func TestAPrecastFaceHasSeamsThatNeverCrossAWindow(t *testing.T) {
 
 // TestACurtainWallHasABandUnderAndOverEachWindowAndTwoMullions
 //
-//	tests: facadesystem
-//	behaviour: a curtain wall has a band under and over each window and two mullions
+//	tests: facade.storeyHeight, facade.system
+//	behaviour: a curtain wall storey has two mullions a window and at least one band each
 //	ft:id=manufacture.facadesystem.a_curtain_wall_has_a_band_under_and_over_each_window_and_two_mullions
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACurtainWallHasABandUnderAndOverEachWindowAndTwoMullions(t *testing.T) {
 	for seed := range Seed(homeSeeds) {
 		facade := systemFacade(t, seed, systemCurtain)
@@ -98,14 +98,14 @@ func TestACurtainWallHasABandUnderAndOverEachWindowAndTwoMullions(t *testing.T) 
 
 // TestAStuccoFaceShowsNoMethodOfBuilding
 //
-//	tests: facadesystem
-//	behaviour: a stucco face shows no method of building
+//	tests: facade.system, facade.storeyHeight
+//	behaviour: a rendered face draws no seams, bands or mullions
 //	ft:id=manufacture.facadesystem.a_stucco_face_shows_no_method_of_building
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAStuccoFaceShowsNoMethodOfBuilding(t *testing.T) {
 	facade := systemFacade(t, 1, systemRender)
 	if parts := facade.system(facade.Storeys[1], facade.storeyHeight()); len(
@@ -116,14 +116,14 @@ func TestAStuccoFaceShowsNoMethodOfBuilding(t *testing.T) {
 
 // TestEveryBuildingIsBuiltByOneMethodAndBrickByNone
 //
-//	tests: facadesystem
-//	behaviour: every building is built by one method and brick by none
+//	tests: wall, drawer.system
+//	behaviour: seeds build in render, precast and curtain wall, and brick is always render
 //	ft:id=manufacture.facadesystem.every_building_is_built_by_one_method_and_brick_by_none
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryBuildingIsBuiltByOneMethodAndBrickByNone(t *testing.T) {
 	kinds := map[string]bool{}
 	district := Seed(drawerOf(t, condominiumCulture, 1).district)
@@ -150,14 +150,14 @@ func TestEveryBuildingIsBuiltByOneMethodAndBrickByNone(t *testing.T) {
 
 // TestEveryStairCoreHasAPortalAndAGuardAtEachLandingWindow
 //
-//	tests: facadesystem
-//	behaviour: every stair core has a portal and a guard at each landing window
+//	tests: CondominiumAt, Design.Rendered
+//	behaviour: each stair core has one portal lintel, two jambs and one entry panel
 //	ft:id=manufacture.facadesystem.every_stair_core_has_a_portal_and_a_guard_at_each_landing_window
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryStairCoreHasAPortalAndAGuardAtEachLandingWindow(t *testing.T) {
 	district := Seed(drawerOf(t, condominiumCulture, 1).district)
 	for index := range Seed(homeSeeds) {
@@ -185,14 +185,14 @@ func TestEveryStairCoreHasAPortalAndAGuardAtEachLandingWindow(t *testing.T) {
 
 // TestSomeCondominiumsShowSeamsAndSomeShowCurtainWalls
 //
-//	tests: facadesystem
-//	behaviour: some condominiums show seams and some show curtain walls
+//	tests: CondominiumAt, Design.Rendered
+//	behaviour: across seeds some condominiums show precast joints and some curtain mullions
 //	ft:id=manufacture.facadesystem.some_condominiums_show_seams_and_some_show_curtain_walls
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestSomeCondominiumsShowSeamsAndSomeShowCurtainWalls(t *testing.T) {
 	district := Seed(drawerOf(t, condominiumCulture, 1).district)
 	shown := map[string][]Seed{}

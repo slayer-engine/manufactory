@@ -13,8 +13,8 @@ mounts:
   rear-left-hub: {at: [-0.745, 0.325, 1.3075]}
   front-right-hub: {at: [0.745, 0.325, -1.3075]}
   front-left-hub: {at: [-0.745, 0.325, -1.3075]}
-  rear-right-lamp: {at: [0.510, 0.690, 2.150], turn-deg: [0, 3, 0]}
-  rear-left-lamp: {at: [-0.510, 0.690, 2.150], turn-deg: [0, -3, 0]}
+  rear-right-lamp: {at: [0.510, 0.690, 2.136], turn-deg: [0, 3, 0]}
+  rear-left-lamp: {at: [-0.510, 0.690, 2.136], turn-deg: [0, -3, 0]}
   rear-spoiler: {at: [0, 0.895, 2.00]}
   exhaust-port: {at: [-0.49, 0.205, 2.02]}
 parts:
@@ -266,8 +266,8 @@ parts:
     shape: warp-profile
     finish: trim
     knots:
-      - {at: [0.02, 0.92, 1.24], tangent: [0.44, 0.02, 0.00]}
-      - {at: [0.46, 0.94, 1.24], tangent: [0.44, 0.02, 0.00]}
+      - {at: [0.02, 0.865, 1.24], tangent: [0.44, 0.02, 0.00]}
+      - {at: [0.46, 0.885, 1.24], tangent: [0.44, 0.02, 0.00]}
     start-profile: [0.009, 0.007, 0.003]
     end-profile: [0.007, 0.006, 0.003]
 
@@ -277,7 +277,7 @@ parts:
     finish: lacquer
     mirror: true
     knots:
-      - {at: [0.74, 0.90, -0.52], tangent: [0.13, 0.03, 0.02]}
+      - {at: [0.72, 0.895, -0.52], tangent: [0.13, 0.03, 0.02]}
       - {at: [0.87, 0.93, -0.50], tangent: [0.13, 0.01, 0.02]}
     start-profile: [0.026, 0.024, 0.014]
     end-profile: [0.042, 0.046, 0.024]
@@ -285,11 +285,11 @@ parts:
   # Dark recessed front headlamps & orange corner indicators (matching R32-03.jpg).
   - name: lamps/front-headlamp
     shape: warp-profile
-    finish: glass
+    finish: window-glass
     mirror: true
     knots:
-      - {at: [0.52, 0.56, -2.14], tangent: [0, 0, -0.08]}
-      - {at: [0.52, 0.56, -2.22], tangent: [0, 0, -0.08]}
+      - {at: [0.52, 0.56, -2.18], tangent: [0, 0, -0.08]}
+      - {at: [0.52, 0.56, -2.27], tangent: [0, 0, -0.08]}
     start-profile: [0.145, 0.048, 0.016]
     end-profile: [0.140, 0.044, 0.016]
 
@@ -298,8 +298,8 @@ parts:
     finish: amber
     mirror: true
     knots:
-      - {at: [0.70, 0.555, -2.08], tangent: [0.04, 0, -0.10]}
-      - {at: [0.72, 0.555, -2.16], tangent: [0.04, 0, -0.10]}
+      - {at: [0.72, 0.555, -2.10], tangent: [0.04, 0, -0.10]}
+      - {at: [0.735, 0.555, -2.20], tangent: [0.04, 0, -0.10]}
     start-profile: [0.045, 0.042, 0.016]
     end-profile: [0.042, 0.038, 0.016]
 
@@ -515,7 +515,7 @@ parts:
     finish: chrome
     mirror: true
     knots:
-      - {at: [0.205, 0.415, 2.130], tangent: [0, 0, 0.025]}
+      - {at: [0.205, 0.415, 2.112], tangent: [0, 0, 0.025]}
       - {at: [0.205, 0.415, 2.155], tangent: [0, 0, 0.025]}
     start-profile: [0.025, 0.040, 0.006]
     end-profile: [0.025, 0.040, 0.006]
@@ -539,7 +539,7 @@ parts:
         mirror: true
         smooth-radius: 0.018
         knots:
-          - {at: [0.70, -0.025, -0.18], tangent: [0.00, 0.04, 0.20]}
+          - {at: [0.70, -0.050, -0.18], tangent: [0.00, 0.04, 0.20]}
           - {at: [0.70, 0.045, 0.00], tangent: [0.00, 0.12, 0.14]}
           - {at: [0.70, 0.135, 0.08], tangent: [0.00, 0.12, 0.06]}
         start-profile: [0.036, 0.024, 0.014]

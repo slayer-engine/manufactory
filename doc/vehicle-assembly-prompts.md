@@ -1,89 +1,50 @@
-# Vehicle Assembly Sculpting Prompts for Manufactory
+# Making a car: the prompt for its warp fittings
 
 ![BNR32 rear-quarter assembly study authored in pure Manufactory YAML and rendered with ordinary slayer draw.](media/r32-rear-quarter.jpg)
 
-_Rendered natively via `slayer draw` from
-[bnr32-rear-quarter-studio.yaml](examples/bnr32-rear-quarter-studio.yaml) and
-[bnr32-rear-quarter.yaml](examples/bnr32-rear-quarter.yaml) using `warp-coons`,
-`warp-profile`, `warp-tube`, `warp-wheel`, `subtract`, and `mounts`._
+_[bnr32-rear-quarter.yaml](examples/bnr32-rear-quarter.yaml), drawn by `slayer draw` from
+[bnr32-rear-quarter-studio.yaml](examples/bnr32-rear-quarter-studio.yaml)._
 
-Manufactory exposes Scrith's checked Warp geometry (`warp-tube`, `warp-sweep`,
-`warp-profile`, `warp-coons`, `warp-wheel`, `combine`, `subtract`) and explicit
-mounting frames (`mounts`, `mount`, `bays`) directly in ordinary vehicle YAML
-profiles validated by `manufacture/vehicles/vehicle.schema.json`. Every YAML
-shape and field cited here is verified against `vehicle.schema.json` by
-`TestVehicleAssemblyPromptsMatchSchema`.
+A car is one recipe in YAML, checked against
+`manufacture/vehicles/vehicle.schema.json`. Give an artist, or a model, two
+things to read: the `coachwork` guide in `assess`, for the body, and the prompt
+below, for what is fixed to it. It is written so that a small model can use it.
 
-## Core Rule: Author Mated Assemblies in YAML, Never Monolithic Voxel Hacks
+`manufacture.CoachVehicle` needs neither: give it the file as it is, even empty,
+and it says what to do next.
 
-- **Models vs. Assemblies:** The host vehicle defines the primary chassis datum
-  and named `mounts` (hubs, lamp pockets, spoiler seats, gill/louver frames,
-  exhaust ports). Each multi-part component (wheel+brake, tail-lamp stack,
-  spoiler, quarter panel) mounts onto its named frame in local coordinates.
-- **No Go test harnesses for ordinary vehicles:** Use `warp-coons` for crowned
-  bodywork, flying buttresses, and UV `grooves` / `slot-arrays` (shutlines,
-  cooling gills, louvers); `warp-profile` for wings, raked finishers, and mirror
-  pods; `warp-tube` for hollow lamp bezels, lenses, and exhaust tips; `subtract`
-  for clean socket bores and wheel arches; and `warp-wheel` for handed concave
-  wheels with built-in brake discs and tire-envelope checks.
-- **Scrooge LOD:** Calling `manufacture.VehicleWarpAssembly` builds a checked
-  `warp.Assembly` (`scrooge.Node`) directly from the YAML recipe so distant
-  views pay only for the coarse aggregate while close-ups resolve full detail.
+Every shape it names is checked against the schema by
+`TestVehicleAssemblyPromptsMatchSchema`, and its example is
+[warp-fittings.yaml](examples/warp-fittings.yaml).
 
-## YAML Capability-to-Prompt Matrix
+## The prompt
 
-| Automotive feature | Manufactory YAML shape & keys | Built-in validation |
-|---|---|---|
-| Crowned panels, fenders, C-pillars, flying buttresses | `shape: warp-coons` (`coons`: `south`, `north`, `west`, `east`, `thickness`, `direction`) | Corner match, fold/inversion check, curvature vs thickness |
-| Continuous filleted body skins (no 0 mm origami panel joins) | `combine` (`op`: `smooth-union` / `union` / `smooth-intersect`, `smooth-radius`, `mirror`) | Proven 1-Lipschitz smooth blend across adjacent surfaces |
-| Crisp 2.5 mm shutlines, angled cooling gills, deck louvers | `grooves`, `slot-arrays` inside `coons` | Patch-UV analytical cuts, zero voxel stair-stepping |
-| Wheel arches, lamp sockets, license recesses | `subtract` (`warp-tube` / `warp-profile` / `warp-coons`, `mirror`, optional `smooth-radius`) | Reversed cut normals, conservative bounds |
-| Spoilers, endplates, raked finishers, mirror pods | `shape: warp-profile` (`knots`, `start-profile`, `end-profile`, `twist-deg`, `start-rake`, `end-rake`) | Proven Lipschitz bound, rake angle <= 60 deg |
-| Hollow tail-lamp rings, lenses, exhaust tips | `shape: warp-tube` (`start`, `end`, `start-radius`, `end-radius`, `inner-start-radius`, `open-ends`) | Analytic `shape.Hitter`, zero axial bounds bloat |
-| Curved exhausts, intake plumbing, trim rails | `shape: warp-sweep` (`knots`, `radius`, `inner-start-radius`, `open-ends`) | Curvature pinch, self-overlap, turn-back mouth check |
-| Handed concave forged 5-spoke wheels with brake rotor & studs | `shape: warp-wheel` (`size: [radius, width, dish]`, `count`, `finish: gunmetal`) | Tapered flat-faced `ProfileSweep` spokes; compile-time `warp.CheckEnvelope` |
-| Non-emissive deep optics & metallic trims | `finish`: `ruby`, `amber`, `chrome`, `gunmetal`, `glass`, `body`, `trim`, `dark` | Realistic specular depth without flat emissive glow |
-| Named attachment points & mirroring | `mounts`, `mount`, `mirror` | Right-handed mirrored normals on `warp-coons` |
+It is kept where assess can print it, in
+[assess/fittings_guide.md](../assess/fittings_guide.md), as the guide `fittings`. It
+covers `warp-sweep`, `warp-tube`, `warp-profile`, `warp-coons` and `warp-wheel`.
 
-## Ready-to-Use YAML Vehicle Assembly Prompt
+## Then look
 
-```markdown
-Author <VEHICLE_NAME> as an ordinary Manufactory YAML vehicle profile
-(`version: 1`) validated by `manufacture/vehicles/vehicle.schema.json` and
-rendered through ordinary `slayer draw` (no ad-hoc Go render harness).
+Assess the recipe with `manufacture.AssessVehicle`. Act on `part-floating` and
+`part-buried` first: they say which way to move a part and how far. Then draw it
+with `slayer draw`, from the rear, the front, the side and above, and close up at
+each fitting. Assess being quiet does not mean that a car is right.
 
-1. Inspect EVERY supplied reference photograph first and record a view-by-view
-   inventory of every distinct feature (lamp lenses, garnish colour, indicator
-   position, bumper crease, spoiler stanchions, wheel spoke face) before
-   writing a single coordinate.
-2. Declare shared datum `mounts` up front (axle hubs, rear/front lamp seats,
-   spoiler seat, exhaust port) in right-handed vehicle coordinates (ground
-   Y = 0, forward -Z, rearward +Z, symmetric across X = 0).
-3. Build exterior coachwork as ONE continuous filleted body skin using
-   `combine` (`op: smooth-union`, `smooth-radius: 0.015`–`0.030`, `mirror: true`)
-   across rounded `warp-profile` and `warp-coons` volumes instead of abutting
-   flat sharp-edged sheets. Cut wheel arches, lamp pockets, and license recesses
-   via `subtract` (`smooth-radius` for rolled lips) and shutlines via `grooves`.
-4. Build multi-part hardware assemblies on their declared `mount` frames:
-   - Wheels: `shape: warp-wheel` with `size: [radius, width, dish]`, `count`
-     spokes, and `finish: gunmetal` or `metal` (automatically handed, tapered
-     flat-faced spokes, and envelope-checked inside the tire sidewalls).
-   - Tail lamps: match the exact reference architecture (e.g. body-coloured
-     curved garnish or smoked housing, concentric `open-ends: true` `warp-tube`
-     bezels, `chrome` reflectors, non-emissive `ruby` lenses, and separate
-     `amber` / reverse segments placed exactly where the photos show them).
-   - Spoilers and trim: tapered, raked `warp-profile` blades and uprights with
-     clean open air gaps.
-5. Run the unified `manufactory/assess` recursive refinement loop before finish:
-   - `manufacture.ReadVehicleProfile` succeeds with zero schema violations.
-   - `manufacture.AssessVehicleWarp` (`manufactory/assess.VehicleCoachworkSuite`)
-     surfaces sharp exterior edges, seam overlaps, envelope overshoots, and LOD
-     issues using the shared `scrith/assess.Report` — inspect problem parts via
-     `asm.PartsIn(f.Region.Area)`, refine, and verify `report.Delta(prev)`.
-   - Render matte clay + gloss overhead-softbox reflection strip (Pass 1) first,
-     then single-lamp close-up (Pass 2), then full finish hero stills via
-     `slayer draw` (Pass 3).
-```
+`manufacture.VehicleWarpAssembly` gives a recipe's warp parts as one
+`warp.Assembly`, a `scrooge.Node`, so that a far view pays only for the coarse
+whole.
 
-See [bnr32-rear-quarter.yaml](examples/bnr32-rear-quarter.yaml) for a complete,
-runnable reference recipe using every assembly primitive above.
+## Poses and variants: one file to an airframe
+
+A vehicle is one file and one name. Swept wings or a later model never get a
+file of their own. They are overlays on the file, as in `b-1.yaml`:
+
+- `base-pose` and `base-variant` name what the file's own parts are.
+- `poses` and `variants` name the others. Each may give `paint`, `trim`,
+  `power-units`, `bays` (each replaces the file's) and `parts`.
+- An overlay part is a whole part. With the name of a part of the file it
+  replaces it; a new one follows the part its `after` names, or comes last.
+- A variant is laid first, then a pose. Every combination must build.
+
+A scene asks the registry, with `Options.Pose` and `Options.Variant`, or
+`manufacture.PosedKind`. Left empty, each is the default.

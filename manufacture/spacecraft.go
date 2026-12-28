@@ -162,6 +162,7 @@ func (row spacecraft) madeAt(from seed, detail string) (good, error) {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err
 	}
+	assembly.roundOff()
 	object, err := assembly.finish(row.reach(size))
 	if err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one

@@ -11,14 +11,14 @@ import (
 
 // TestMosasaurSwimSpreadsRecoveryBendAlongBlade
 //
-//	tests: mosasaur_swim
-//	behaviour: mosasaur swim spreads recovery bend along blade
+//	tests: mosasaurSkeleton.posed, mosasaurPaddleRig.bindPaddle
+//	behaviour: in recovery the paddle's trailing edge turns at most 0.14 rad a step and stretches within limits
 //	ft:id=manufacture.mosasaur_swim.mosasaur_swim_spreads_recovery_bend_along_blade
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSwimSpreadsRecoveryBendAlongBlade(t *testing.T) {
 	rig, err := mosasaurRestRig()
 	if err != nil {
@@ -54,14 +54,14 @@ func TestMosasaurSwimSpreadsRecoveryBendAlongBlade(t *testing.T) {
 
 // TestMosasaurSwimSeparatesInsideAndOutsideRearTrim
 //
-//	tests: mosasaur_swim
-//	behaviour: mosasaur swim separates inside and outside rear trim
+//	tests: mosasaurSkeleton.posed, mosasaurPaddleRig.bindPaddle
+//	behaviour: in a turn the inside rear paddle's tip goes down and the outside one's goes up
 //	ft:id=manufacture.mosasaur_swim.mosasaur_swim_separates_inside_and_outside_rear_trim
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSwimSeparatesInsideAndOutsideRearTrim(t *testing.T) {
 	rig, err := mosasaurRestRig()
 	if err != nil {
@@ -86,14 +86,14 @@ func TestMosasaurSwimSeparatesInsideAndOutsideRearTrim(t *testing.T) {
 
 // TestMosasaurSwimSocketKeepsTheTrailingBladeWithItsBones
 //
-//	tests: mosasaur_swim
-//	behaviour: mosasaur swim socket keeps the trailing blade with its bones
+//	tests: mosasaurSkeleton.posed, mosasaurSkeleton.bindSwimmingBody, mosasaurPaddleRig.bindPaddle
+//	behaviour: the body binding follows each paddle's trailing blade within 15 mm and has no jump at the socket
 //	ft:id=manufacture.mosasaur_swim.mosasaur_swim_socket_keeps_the_trailing_blade_with_its_bones
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSwimSocketKeepsTheTrailingBladeWithItsBones(t *testing.T) {
 	rig, err := mosasaurRestRig()
 	if err != nil {
@@ -121,14 +121,14 @@ func TestMosasaurSwimSocketKeepsTheTrailingBladeWithItsBones(t *testing.T) {
 
 // TestMosasaurSwimFollowsThroughBehindThePaddles
 //
-//	tests: mosasaur_swim
-//	behaviour: mosasaur swim follows through behind the paddles
+//	tests: mosasaurAxialSwimAngle
+//	behaviour: in the pectoral stroke the hip stays nearly still and the fluke swings a little, late in the cycle
 //	ft:id=manufacture.mosasaur_swim.mosasaur_swim_follows_through_behind_the_paddles
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSwimFollowsThroughBehindThePaddles(t *testing.T) {
 	pose := MosasaurSkinPose{Amplitude: .4, Stroke: MosasaurPectoralStroke}
 	const hip, fluke = -2.8, -6.4

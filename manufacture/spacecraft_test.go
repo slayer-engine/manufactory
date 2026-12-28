@@ -78,14 +78,14 @@ func makeSpacecraft(test *testing.T, profile spacecraftProfile,
 
 // TestSpacecraftProfilesKeepClosedBoundedGeometryAtEveryDetail
 //
-//	tests: spacecraft
-//	behaviour: spacecraft profiles keep closed bounded geometry at every detail
+//	tests: Complexities
+//	behaviour: each spacecraft keeps one envelope at every detail, with closed meshes within a face budget
 //	ft:id=manufacture.spacecraft.spacecraft_profiles_keep_closed_bounded_geometry_at_every_detail
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestSpacecraftProfilesKeepClosedBoundedGeometryAtEveryDetail(test *testing.T) {
 	contract := readSpacecraftContract(test)
 	for _, profile := range contract.Profiles {
@@ -159,14 +159,14 @@ func probed(test *testing.T, object thing.Thing, ray maths.Ray) bool {
 
 // TestSpacecraftConstructorRefusesInvalidSizesAndUnknownDesigns
 //
-//	tests: spacecraft
-//	behaviour: spacecraft constructor refuses invalid sizes and unknown designs
+//	tests: Spacecraft
+//	behaviour: a bad aperture is refused with its own message, and an unknown design is refused
 //	ft:id=manufacture.spacecraft.spacecraft_constructor_refuses_invalid_sizes_and_unknown_designs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestSpacecraftConstructorRefusesInvalidSizesAndUnknownDesigns(test *testing.T) {
 	contract := readSpacecraftContract(test)
 	for _, invalid := range contract.InvalidApertures {

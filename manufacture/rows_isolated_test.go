@@ -23,14 +23,14 @@ func invented() stone {
 // in the table. This guards adding a row; it is not the guard for the
 // one-ulp case, which TestAStonesBreakingIsWorkedOutAsConstants holds.
 //
-//	tests: rows_isolated
-//	behaviour: adding a row does not change a cobble
+//	tests: good.skins, table, makeOf
+//	behaviour: a cobble has the same skins after an invented stone is added to the table
 //	ft:id=manufacture.rows_isolated.adding_a_row_does_not_change_a_cobble
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestAddingARowDoesNotChangeACobble(t *testing.T) {
 	before := mustMake(t, "cobble", isolatedSeed).skins()
 	rows := table()
@@ -52,14 +52,14 @@ func TestAddingARowDoesNotChangeACobble(t *testing.T) {
 // float64 from the same numbers it differs in the last place, which moved
 // every pebble, cobble and campfire when plates were added.
 //
-//	tests: rows_isolated
-//	behaviour: a stones breaking is worked out as constants
+//	tests: stoneBreaking, complement
+//	behaviour: a stone's breaking uses 1 - squarest worked as a constant, which float64 sums differ from
 //	ft:id=manufacture.rows_isolated.a_stones_breaking_is_worked_out_as_constants
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestAStonesBreakingIsWorkedOutAsConstants(t *testing.T) {
 	const exact = 1 - squarest
 	broken := stoneBreaking()

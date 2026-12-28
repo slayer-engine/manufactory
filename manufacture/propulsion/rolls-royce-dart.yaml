@@ -7,7 +7,7 @@ sources:
   - "https://www.rafmuseum.org.uk/research/collections/hawker-siddeley-andover-e3a/"
   - "https://www.rafmuseum.org.uk/research/collections/engine-rolls-royce-dart-rda-3-mk-506/"
 geometry-notes: "Dart centrifugal-compressor family as used by the RAF Andover and Argosy. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. Family cutaway rather than a claim about an exact Andover or Argosy subvariant. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fuel-feed: {at: [0, 0, -0.0282813], on: accessory-drive/fuel-feed-union}
   propeller-control-oil: {at: [0, 0, 0.0237563], on: propeller-control/oil-feed-flange}
@@ -59,6 +59,7 @@ parts:
     parts:
       - {id: combustor-can, at: [0, 0.3283, 0.1625], repeat: {count: 7, turn-deg: 51.428571}, solid: {kind: ring, finish: hot, radius: 0.06174, bore: 0.04802, length: 0.295}}
       - {id: fuel-nozzle, at: [0, 0.3528, 0.0425], repeat: {count: 7, turn-deg: 51.428571}, solid: {kind: cylinder, finish: brass, radius: 0.01862, length: 0.0825}}
+      - {id: dome, at: [0, 0, 0.0239], solid: {kind: ring, finish: hot, radius: 0.39, bore: 0.2666, length: 0.0177}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -0.60625], solid: {kind: ring, finish: steel, radius: 0.545664, bore: 0.51292416, length: 0.07, sweep-deg: 265}}
@@ -76,13 +77,11 @@ parts:
       - id: compressor-stage-1
         at: [0, 0, -0.60625]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.21168, length: 0.07789824}}
-          - {id: blade, at: [0, 0.2106216, 0], rotate-deg: [0, 50, 0], repeat: {count: 19, turn-deg: 18.947368}, solid: {kind: blade, finish: steel, size: [0.0178752, 0.2597784, 0.108192], taper: 0.8}}
+          - {id: wheel, solid: {kind: compressor-wheel, finish: steel, radius: 0.4704, length: 0.22}}
       - id: compressor-stage-2
         at: [0, 0, -0.21875]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.16317, length: 0.06004656}}
-          - {id: blade, at: [0, 0.16235415, 0], rotate-deg: [0, 50, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.0137788, 0.20024585, 0.083398], taper: 0.8}}
+          - {id: wheel, solid: {kind: compressor-wheel, finish: steel, radius: 0.3626, length: 0.17}}
       - id: turbine-stage-1
         at: [0, 0, 0.45]
         parts:
@@ -135,7 +134,7 @@ parts:
       - {id: gearcase-pad, at: [0.4277748, -0.2262507, -0.4125], cover: true, solid: {kind: box, finish: casting, size: [0.2488758, 0.2488758, 0.4298764]}}
       - {id: fuel-pump, use: external-gear-pump, at: [0.6042503, -0.1583755, -0.5143128], scale: 2.2625072, bind-drives: {input: gas-generator}}
       - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.6042503, -0.1583755, -0.3310497], scale: 2.2625072, bind-drives: {input: gas-generator}}
-      - {id: lube-filter, use: sealed-filter, at: [0.7286882, -0.2715009, -0.1183741], scale: 2.2625072}
+      - {id: lube-filter, use: sealed-filter, at: [0.7286882, -0.2715009, -0.20661], scale: 2.2625072}
       - {id: fuel-feed-union, at: [0.4865999, -0.1583755, -0.5143128], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0294126, bore: 0.0203626, length: 0.0565627}}
   - id: propeller-control
     explode: [0.2715009, -0.2488758, 0]

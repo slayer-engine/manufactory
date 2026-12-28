@@ -46,13 +46,13 @@ func facesOf(made good, of slot) int {
 // stand. slayer's mesh built each, so each is a surface a scene can hold.
 //
 //	tests: good
-//	behaviour: a grown thing is one mesh a matter
+//	behaviour: a spruce is one bark mesh and one needle mesh, with all their faces, where placed
 //	ft:id=manufacture.good.a_grown_thing_is_one_mesh_a_matter
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAGrownThingIsOneMeshAMatter(t *testing.T) {
 	spruce, err := spruceGrowth(6, 5, spruceHabit())
 	if err != nil {
@@ -95,13 +95,13 @@ func TestAGrownThingIsOneMeshAMatter(t *testing.T) {
 // a thing of one form is one thing: a stone, a can.
 //
 //	tests: good
-//	behaviour: a thing of one form is one thing
+//	behaviour: a stone and a can are each one thing in the one material
 //	ft:id=manufacture.good.a_thing_of_one_form_is_one_thing
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAThingOfOneFormIsOneThing(t *testing.T) {
 	fine := mustCut(t, 12)
 	forms := map[string]form{
@@ -127,13 +127,13 @@ func TestAThingOfOneFormIsOneThing(t *testing.T) {
 // TestAThingThatCannotBeMadeOrDrawnIsRefused
 //
 //	tests: good
-//	behaviour: a thing that cannot be made or drawn is refused
+//	behaviour: no form, cut, growth, seed, size, look or parts is each refused with its error
 //	ft:id=manufacture.good.a_thing_that_cannot_be_made_or_drawn_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAThingThatCannotBeMadeOrDrawnIsRefused(t *testing.T) {
 	fine := mustCut(t, 6)
 	if _, err := newGood(nil, fine); !errors.Is(err, errGood) {
@@ -180,13 +180,13 @@ const tubeApart = 2.0
 // the most allowed, and one face more is refused.
 //
 //	tests: good
-//	behaviour: a thing of too many faces is refused
+//	behaviour: a thing at the face budget is made, and so is one just past it
 //	ft:id=manufacture.good.a_thing_of_too_many_faces_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAThingOfTooManyFacesIsRefused(t *testing.T) {
 	one, err := newGood(mustTube(t, 1, 0.1, 0.1), mustCut(t, 5))
 	if err != nil {
@@ -233,13 +233,13 @@ func TestAThingOfTooManyFacesIsRefused(t *testing.T) {
 // the coarsest cut there is will do.
 //
 //	tests: good
-//	behaviour: a thing of one form is that form at its size
+//	behaviour: a can 0.122 tall is a mesh 0.122 tall
 //	ft:id=manufacture.good.a_thing_of_one_form_is_that_form_at_its_size
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAThingOfOneFormIsThatFormAtItsSize(t *testing.T) {
 	const tall, wide = 0.122, 0.033
 	made, err := newGood(mustTube(t, tall, wide, wide),

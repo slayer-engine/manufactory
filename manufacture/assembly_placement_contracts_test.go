@@ -12,14 +12,14 @@ import (
 
 // TestFireLightQuadratureAcceptsBothDocumentedEndpoints
 //
-//	tests: assembly_placement_contracts
-//	behaviour: fire light quadrature accepts both documented endpoints
+//	tests: Burn, burner.Place
+//	behaviour: a fire of 3 or 8 light cells is placed with volumes and lamps
 //	ft:id=manufacture.assembly_placement_contracts.fire_light_quadrature_accepts_both_documented_endpoints
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestFireLightQuadratureAcceptsBothDocumentedEndpoints(t *testing.T) {
 	for _, cells := range []int{3, 8} {
 		spec := burnerFixture()
@@ -37,14 +37,14 @@ func TestFireLightQuadratureAcceptsBothDocumentedEndpoints(t *testing.T) {
 
 // TestFirePlacementRejectsPositiveHandedButNonorthonormalBases
 //
-//	tests: assembly_placement_contracts
-//	behaviour: fire placement rejects positive handed but nonorthonormal bases
+//	tests: Burn, burner.Place
+//	behaviour: a fire placed on a stretched, skewed or mirrored basis is refused with nothing returned
 //	ft:id=manufacture.assembly_placement_contracts.fire_placement_rejects_positive_handed_but_nonorthonormal_bases
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestFirePlacementRejectsPositiveHandedButNonorthonormalBases(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {
@@ -68,14 +68,14 @@ func TestFirePlacementRejectsPositiveHandedButNonorthonormalBases(t *testing.T) 
 
 // TestFirePlacementHoldsEachOrthogonalityBoundary
 //
-//	tests: assembly_placement_contracts
-//	behaviour: fire placement holds each orthogonality boundary
+//	tests: Burn, burner.Place
+//	behaviour: basis axes may be off square by just under 1e-9 and no more
 //	ft:id=manufacture.assembly_placement_contracts.fire_placement_holds_each_orthogonality_boundary
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestFirePlacementHoldsEachOrthogonalityBoundary(t *testing.T) {
 	made, err := Burn(burnerFixture())
 	if err != nil {

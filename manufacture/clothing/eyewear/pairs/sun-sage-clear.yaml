@@ -1,0 +1,17 @@
+says: a soft square in see-through grey-green, a thin gold bar for a bridge and thin gold arms, green-brown lenses that fade to pale
+lens: {wide: 53, high: 44, bridge: 19, base: 125, index: 1.53}
+outline: [[0, 1.0], [0.56, 0.97], [0.89, 0.78], [1.0, 0.24], [0.95, -0.38], [0.74, -0.84], [0.28, -1.0], [-0.36, -0.98], [-0.77, -0.78], [-0.97, -0.28], [-0.98, 0.34], [-0.86, 0.80], [-0.52, 0.97]]
+rim: {top: 4.8, outer: 4.8, bottom: 4.2, nose: 4.0, deep: 4.4}
+bridge: {high: 11, thick: 2.1, arch: 2.6}
+round: 1.2
+hinge: 13
+wrap: 360
+tilt: 8
+temple: {long: 142, high: 2.6, end: 1.8, thick: 1.6, tips: 40}
+made:
+  front: {colour: [0.50, 0.62, 0.52], clear: true}
+  bridge: {metal: gold}
+  temple: {metal: gold}
+  tips: {colour: [0.50, 0.62, 0.52], clear: true}
+  hinge: {metal: gold}
+tint: {through: [0.17, 0.175, 0.065], fade: 0.30, coat: [0.030, 0.034, 0.028]}

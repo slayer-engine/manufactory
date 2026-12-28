@@ -66,14 +66,14 @@ var referenceFiles = []string{
 
 // TestAuthoredCatalogueMatchesItsGeometryRecords
 //
-//	tests: b_geometry_reference_contracts_draw
-//	behaviour: authored catalogue matches its geometry records
+//	tests: MakeWithComplexity, KindNames, good.Things
+//	behaviour: every recorded catalogue specimen still builds the geometry on record
 //	ft:id=manufacture.b_geometry_reference_contracts_draw.authored_catalogue_matches_its_geometry_records
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestAuthoredCatalogueMatchesItsGeometryRecords(t *testing.T) {
 	var sources []io.Reader
 	for _, name := range referenceFiles {
@@ -116,7 +116,10 @@ func referencePopulation(t *testing.T, rows []referenceRecord) {
 		"coast-redwood-shoot", "giant-sequoia-shoot", "fern", "saguaro",
 		"valley-oak", "alder", "poplar", "manzanita", "chaparral-brush", "joshua-tree",
 		"kandelia-obovata", "aegiceras-corniculatum", "avicennia-marina", "bruguiera-gymnorhiza", "sonneratia-apetala",
-		"pandanus-tectorius", "scaevola-taccada", "metrosideros-polymorpha", "barringtonia-asiatica", "quercus-ilex", "erica-arborea", "salix-alba")
+		"pandanus-tectorius", "scaevola-taccada", "metrosideros-polymorpha", "barringtonia-asiatica", "quercus-ilex", "erica-arborea", "salix-alba",
+		// Folded into a pose or variant; testKind resolves the labels.
+		"alfa-hero", "sampan-at-anchor", "fishing-boat-at-anchor",
+		"ferry-at-anchor")
 	if err := validateReferencePopulation(rows, actual, counts); err != nil {
 		t.Fatal(err)
 	}

@@ -30,9 +30,11 @@ import (
 // kelvin, and its strength, in watts of the kit's relative light or in
 // candela, one of the two.
 type mechanismLamp struct {
-	Kelvin  float64 `yaml:"kelvin"`
-	Watts   float64 `yaml:"watts,omitempty"`
-	Candela float64 `yaml:"candela,omitempty"`
+	Kelvin float64 `yaml:"kelvin,omitempty"`
+	// Tint is a colour in kelvin's place, for a light no hot thing gives.
+	Tint    [3]float64 `yaml:"tint,omitempty"`
+	Watts   float64    `yaml:"watts,omitempty"`
+	Candela float64    `yaml:"candela,omitempty"`
 }
 
 // lampGlassKey is a lamp and how near its glass is to it, in metres:
@@ -132,6 +134,9 @@ func restStretch(motion thing.Motion) float64 {
 
 // validate is why a lamp's heat or strength is out of range, or nothing.
 func (lamp mechanismLamp) validate() error {
+	if lamp.tinted() {
+		return lamp.validTint()
+	}
 	if !(lamp.Kelvin >= lampColdest && lamp.Kelvin <= lampHottest) {
 		return fmt.Errorf("a lamp's kelvin must be from %d to %d",
 			lampColdest, lampHottest)
@@ -159,6 +164,9 @@ func (lamp mechanismLamp) light() (light, error) {
 	if lamp.Candela > 0 {
 		return lamp.candleLight()
 	}
+	if lamp.tinted() {
+		return lamp.tintedLight()
+	}
 	return newRelativeLight(measure.Kelvin(lamp.Kelvin), lamp.luminance())
 }
 
@@ -168,6 +176,11 @@ func (lamp mechanismLamp) light() (light, error) {
 // pi. So a stronger lamp glows brighter and a hotter one whiter.
 func (lamp mechanismLamp) glass(near float64) *thing.Material {
 	glow := glassHaze * lamp.luminance() / (math.Pi * near * near)
+	if lamp.tinted() {
+		return &thing.Material{Name: fmt.Sprintf("lamp glass %v %gW", lamp.Tint, lamp.Watts),
+			Colour: lampGlass, Gloss: lampGloss,
+			Glow: maths.RGB(lamp.Tint[0], lamp.Tint[1], lamp.Tint[2]).Scale(glow)}
+	}
 	return &thing.Material{
 		Name:   fmt.Sprintf("lamp glass %.0fK %gW", lamp.Kelvin, lamp.Watts),
 		Colour: lampGlass, Gloss: lampGloss,

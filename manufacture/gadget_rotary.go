@@ -148,16 +148,17 @@ func buildMazdaRotary(a *engineModuleBuild, count int) {
 
 	a.module("exhaust", "", gadgetAt(.205, .336, 0), maths.V(.24, -.034, 0))
 	frontTurbo, rearTurbo := front+.046, rear-.046
-	for j := range count {
-		z := first + float64(j)*rotaryPitch
-		elbow := maths.V(.239, .279, z)
-		turboStation := frontTurbo
-		if j > 0 {
-			turboStation = rearTurbo
+	for index, station := range []float64{frontTurbo, rearTurbo} {
+		// the front turbo takes the first rotor, the rear one the rest
+		var ports []maths.Vec
+		for j := range count {
+			if (j > 0) == (index > 0) {
+				z := first + float64(j)*rotaryPitch
+				ports = append(ports, maths.V(.192, .315, z))
+			}
 		}
-		a.rod(maths.V(.192, .315, z), elbow, .020, gadgetExhaust)
-		a.rod(elbow, maths.V(.264, .275, turboStation), .021, gadgetExhaust)
-		a.displayElbow(elbow, .021, gadgetExhaust)
+		a.gathered(ports, maths.V(.282, .243, station),
+			.064+.006*float64(index))
 	}
 	for index, station := range []float64{frontTurbo, rearTurbo} {
 		at := maths.V(.282, .243, station)

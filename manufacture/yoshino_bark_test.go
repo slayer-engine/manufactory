@@ -16,14 +16,13 @@ import (
 // pixel on the seawall's cherry trunks, 2026-12-07) could darken a channel
 // below nought, which shading took silently and paint refused.
 //
-//	tests: yoshino_bark
-//	behaviour: yoshino bark is a reflectance at every footprint
+//	tests: yoshinoBark.Within
+//	behaviour: Yoshino bark colour lies in 0 to 1 at any seed, place and footprint
 //	ft:id=manufacture.yoshino_bark.yoshino_bark_is_a_reflectance_at_every_footprint
 //	ft:role=property
 //	ft:inputs=inline
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-07
 func TestYoshinoBarkIsAReflectanceAtEveryFootprint(t *testing.T) {
 	rapid.Check(t, func(draw *rapid.T) {
 		bark := yoshinoBark{seed: rapid.Uint64().Draw(draw, "seed")}
@@ -60,14 +59,14 @@ func darkestBark() float64 {
 // The same as the property above, over a fixed patch, so it fails every
 // run and not only when rapid draws a deep lenticel.
 //
-//	tests: yoshino_bark
-//	behaviour: yoshino bark never darkens below black
+//	tests: yoshinoBark.Within
+//	behaviour: the darkest bark red over a patch is not below zero
 //	ft:id=manufacture.yoshino_bark.yoshino_bark_never_darkens_below_black
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-07
 func TestYoshinoBarkNeverDarkensBelowBlack(t *testing.T) {
 	if darkest := darkestBark(); darkest < 0 {
 		t.Fatalf("the darkest red over the patch is %g, below nought", darkest)
@@ -77,14 +76,14 @@ func TestYoshinoBarkNeverDarkensBelowBlack(t *testing.T) {
 // anti-test: the bark's darkest marks must reach the bottom of the range
 // with the detail all shown, or the tests above prove nothing about them.
 //
-//	tests: yoshino_bark
-//	behaviour: yoshino barks darkest marks are black at the finest footprint
+//	tests: yoshinoBark.Within
+//	behaviour: the darkest bark red over a patch is at most .005
 //	ft:id=manufacture.yoshino_bark.yoshino_barks_darkest_marks_are_black_at_the_finest_footprint
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-07
 func TestYoshinoBarksDarkestMarksAreBlackAtTheFinestFootprint(t *testing.T) {
 	if darkest := darkestBark(); darkest > .005 {
 		t.Fatalf("the darkest red over the patch is %g; the marks never "+

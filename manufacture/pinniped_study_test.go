@@ -9,14 +9,14 @@ import (
 
 // TestPinnipedStudiesSelectProfiledDrawnRigs
 //
-//	tests: pinniped_study
-//	behaviour: pinniped studies select profiled drawn rigs
+//	tests: ReadPinnipedProfiles, PinnipedProfiles.NewPinnipedStudy
+//	behaviour: a study takes its rig and wet look from its profile, and unknown species or studies are refused
 //	ft:id=manufacture.pinniped_study.pinniped_studies_select_profiled_drawn_rigs
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedStudiesSelectProfiledDrawnRigs(t *testing.T) {
 	base, err := ReadPinnipedProfiles("base.yaml", pinnipedProfilesRaw)
 	if err != nil {
@@ -73,14 +73,14 @@ func TestPinnipedStudiesSelectProfiledDrawnRigs(t *testing.T) {
 
 // TestPinnipedStudiesRefuseInvalidScaffoldsAndLooks
 //
-//	tests: pinniped_study
-//	behaviour: pinniped studies refuse invalid scaffolds and looks
+//	tests: ReadPinnipedProfiles
+//	behaviour: a study with an unknown scaffold, a bad or unsupported look or a wrong status is refused
 //	ft:id=manufacture.pinniped_study.pinniped_studies_refuse_invalid_scaffolds_and_looks
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedStudiesRefuseInvalidScaffoldsAndLooks(t *testing.T) {
 	for _, tc := range []struct{ from, to string }{
 		{"scaffold: detailed-rig", "scaffold: unknown-rig"},

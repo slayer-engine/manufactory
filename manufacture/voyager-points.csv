@@ -10,12 +10,12 @@ bus-mast-top,0,-0.73,0,offset,chosen,the top of the short mast under the bus
 bus-mast-bottom,0,-1.32,0,offset,chosen,the bottom of the short mast under the bus
 dish-centre,0,2,1.12,offset,chosen,the centre of the high-gain reflector against the bus
 boom-head-size,0.34,0.24,0.32,metre,chosen,the width height and depth of an instrument head on the magnetometer boom
-rtg-base,0.82,-0.42,0.1,offset,chosen,where the generator boom leaves the bus
-science-base,0.08,0.14,-0.68,offset,chosen,where the science boom leaves the bus
+rtg-base,0.88,-0.42,0.1,offset,chosen,where the generator boom leaves the bus
+science-base,0.08,0.14,-0.84,offset,chosen,where the science boom leaves the bus
 platform-size,0.92,0.18,0.58,metre,chosen,the width height and depth of the scan platform
 platform-corner,-0.46,-0.09,-0.29,offset,chosen,the minimum corner of the scan platform against its mount
-scan-heads,-0.29,0.2,-0.12,offset,chosen,the mount of the first camera or spectrometer head against the platform
-scan-heads,0.02,0.2,-0.12,offset,chosen,the mount of the second camera or spectrometer head against the platform
+scan-heads,-0.29,0.18,-0.12,offset,chosen,the mount of the first camera or spectrometer head against the platform
+scan-heads,0.02,0.18,-0.12,offset,chosen,the mount of the second camera or spectrometer head against the platform
 scan-camera-size,0.34,0.31,0.28,metre,chosen,the width height and depth of the box beside the scan heads
 scan-camera-corner,0.18,0.18,0.12,offset,chosen,the minimum corner of that box against the platform
 scan-plate-size,0.46,0.08,0.36,metre,chosen,the width height and depth of the plate behind the scan heads

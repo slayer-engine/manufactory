@@ -22,14 +22,14 @@ func molluscTriangle() Spec {
 
 // TestMolluscBuildsAnIndependentPosedSoftBody
 //
-//	tests: mollusc
-//	behaviour: mollusc builds an independent posed soft body
+//	tests: NewMollusc, Mollusc.Body, Mollusc.Nearest
+//	behaviour: a mollusc's skin is posed at scale, and changing the source mesh later moves nothing
 //	ft:id=manufacture.mollusc.mollusc_builds_an_independent_posed_soft_body
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestMolluscBuildsAnIndependentPosedSoftBody(t *testing.T) {
 	spec := molluscTriangle()
 	made, err := NewMollusc(spec)
@@ -59,14 +59,14 @@ func TestMolluscBuildsAnIndependentPosedSoftBody(t *testing.T) {
 
 // TestMolluscRejectsInvalidInputs
 //
-//	tests: mollusc
-//	behaviour: mollusc rejects invalid inputs
+//	tests: NewMollusc
+//	behaviour: a mollusc with no rest, pose or skin, a bad scale or a broken face is refused
 //	ft:id=manufacture.mollusc.mollusc_rejects_invalid_inputs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestMolluscRejectsInvalidInputs(t *testing.T) {
 	cases := []struct {
 		name   string

@@ -14,14 +14,14 @@ func fallingToTheDoor(_, z float64) float64 { return -0.3 * z }
 
 // TestATerraceFoundedAtItsDoorsStandsLowerThanOneOnTheHighestGround
 //
-//	tests: founded
-//	behaviour: a terrace founded at its doors stands lower than one on the highest ground
+//	tests: Founded, MakeWithComplexity
+//	behaviour: on falling ground, founding a row at its doors tops out over 1 lower than at the high point
 //	ft:id=manufacture.founded.a_terrace_founded_at_its_doors_stands_lower_than_one_on_the_highest_ground
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestATerraceFoundedAtItsDoorsStandsLowerThanOneOnTheHighestGround(t *testing.T) {
 	row, err := KindNamed("terrace-portofino")
 	if err != nil {
@@ -51,14 +51,14 @@ func TestATerraceFoundedAtItsDoorsStandsLowerThanOneOnTheHighestGround(t *testin
 
 // TestOnlyATerraceOnSomeGroundCanBeFoundedAtItsDoor
 //
-//	tests: founded
-//	behaviour: only a terrace on some ground can be founded at its door
+//	tests: KindNamed, Founded
+//	behaviour: a yurt, a condominium or a terrace on no ground cannot be founded at its door
 //	ft:id=manufacture.founded.only_a_terrace_on_some_ground_can_be_founded_at_its_door
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestOnlyATerraceOnSomeGroundCanBeFoundedAtItsDoor(t *testing.T) {
 	yurt, err := KindNamed("yurt")
 	if err != nil {
@@ -86,14 +86,14 @@ func TestOnlyATerraceOnSomeGroundCanBeFoundedAtItsDoor(t *testing.T) {
 
 // TestTheRunOfATerraceIsTheLengthOfTheRowItsKindMakes
 //
-//	tests: founded
-//	behaviour: the run of a terrace is the length of the row its kind makes
+//	tests: RunOf, MakeWithComplexity
+//	behaviour: a made terrace is at most a tenth shorter than its run says, and a yurt has no run
 //	ft:id=manufacture.founded.the_run_of_a_terrace_is_the_length_of_the_row_its_kind_makes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTheRunOfATerraceIsTheLengthOfTheRowItsKindMakes(t *testing.T) {
 	const number = 42
 	run, err := RunOf("terrace-portofino", number)

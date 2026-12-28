@@ -53,6 +53,9 @@ func (book *ConiferProfiles) selectTree(name string) (conifer, conifers.Profile,
 		dressed: looks{body: plain(profile.BarkName, profile.BarkColour[0], profile.BarkColour[1], profile.BarkColour[2]),
 			leaf: plain(profile.LeafName, profile.LeafColour[0], profile.LeafColour[1], profile.LeafColour[2])},
 		shootConfig: &shootConfig{profile: profile.Needle.Geometry(), store: book.shoots, measured: measured, picked: picked}}
+	// Needles have a waxy cuticle. The rough bole scatters more widely.
+	row.dressed[body].Gloss, row.dressed[body].Satin = .08, .86
+	row.dressed[leaf].Gloss, row.dressed[leaf].Satin = .29, .37
 	return row, profile, nil
 }
 

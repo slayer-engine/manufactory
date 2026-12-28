@@ -1,0 +1,10 @@
+# How a gas turbine's rings are held: every stator, flange, case and
+# collector is cut to meet the outer case, so none can drift clear of it.
+version: gadget-library/v1
+seats:
+  - {ring: "stationary-flow-path/*/carrier", in: external-casing, closed: true}
+  - {ring: "flanges-and-collectors/*-case-flange-*", on: external-casing}
+  - {ring: flanges-and-collectors/combustor-case, in: external-casing}
+  - {ring: flanges-and-collectors/inlet-bell, in: external-casing}
+  - {ring: flanges-and-collectors/exhaust-collector, in: external-casing}
+  - {ring: combustion-section/dome, in: flanges-and-collectors/combustor-case}

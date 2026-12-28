@@ -33,19 +33,15 @@ parts:
       - [7.1896,1.0626,0.7815,1.887]
       - [8.3248,0.6969,0.93,1.7138]
       - [9.46,0.3312,1.0785,1.5405]
+  # One piece of glass with no bow, highest over the pilot's head and long
+  # behind it. Screens, a head-up display, and the stick at the right hand.
   - name: airframe/canopy
-    shape: body
-    finish: glass
-    sections:
-      - [-6.868,0.054,1.79,1.887]
-      - [-6.4271,0.2214,1.79,2.2168]
-      - [-5.9863,0.3888,1.79,2.5466]
-      - [-5.4132,0.4644,1.79,2.6533]
-      - [-4.8401,0.54,1.79,2.76]
-      - [-4.267,0.5022,1.79,2.5757]
-      - [-3.6939,0.4644,1.79,2.3914]
-      - [-3.0768,0.2646,1.79,2.1295]
-      - [-2.4596,0.0648,1.79,1.8676]
+    shape: canopy
+    finish: coated-glass
+    canopy: {body: airframe/fuselage, from: -6.95, peak: -4.95, to: -2.50, top: 2.70, wide: 0.56}
+  - name: airframe/cockpit
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/fuselage, panel: screens, sight: head-up, stick: side, throttles: 2}
   - name: surfaces/chines
     shape: foil
     panels: {along: 5, around: 14}

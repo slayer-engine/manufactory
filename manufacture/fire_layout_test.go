@@ -13,14 +13,14 @@ import (
 
 // TestFireLayoutsKeepDistinctSeededSourcesInOneVolume
 //
-//	tests: fire_layout
-//	behaviour: fire layouts keep distinct seeded sources in one volume
+//	tests: Burn, burner.Place, sourcePatches
+//	behaviour: a line or cluster of 7 sources shares one field, each in bounds with its own seed
 //	ft:id=manufacture.fire_layout.fire_layouts_keep_distinct_seeded_sources_in_one_volume
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestFireLayoutsKeepDistinctSeededSourcesInOneVolume(t *testing.T) {
 	for _, layout := range []FireLayout{
 		{Pattern: "cluster", Count: 7, Radius: measure.Metres(0.8), Variation: 0.3},
@@ -79,14 +79,14 @@ func TestFireLayoutsKeepDistinctSeededSourcesInOneVolume(t *testing.T) {
 
 // TestFireLayoutRejectsImpossibleOrIgnoredParameters
 //
-//	tests: fire_layout
-//	behaviour: fire layout rejects impossible or ignored parameters
+//	tests: Burn
+//	behaviour: unknown patterns, bad counts or variation, and missing or unused sizes are refused
 //	ft:id=manufacture.fire_layout.fire_layout_rejects_impossible_or_ignored_parameters
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestFireLayoutRejectsImpossibleOrIgnoredParameters(t *testing.T) {
 	for _, layout := range []FireLayout{
 		{Pattern: "unknown", Count: 7},
@@ -108,14 +108,14 @@ func TestFireLayoutRejectsImpossibleOrIgnoredParameters(t *testing.T) {
 
 // TestFireFuelRadiusAccountsForItsLayout
 //
-//	tests: fire_layout
-//	behaviour: fire fuel radius accounts for its layout
+//	tests: BurnSpec.FuelRadius
+//	behaviour: the fuel radius is 2.6 for a 4 m line and 1.4 for a 0.8 m cluster
 //	ft:id=manufacture.fire_layout.fire_fuel_radius_accounts_for_its_layout
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestFireFuelRadiusAccountsForItsLayout(t *testing.T) {
 	spec := burnerFixture()
 	spec.Layout = FireLayout{Pattern: "line", Count: 3, Length: measure.Metres(4)}

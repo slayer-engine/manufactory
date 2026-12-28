@@ -41,14 +41,14 @@ func readLargeContract(test *testing.T) largeContract {
 
 // TestGroundObservatoryLargeHasItsAperturePanelsAndClosedMirrors
 //
-//	tests: large_observatory
-//	behaviour: ground observatory large has its aperture panels and closed mirrors
+//	tests: manufacture.KindNamed, manufacture.MakeWithComplexity, meshContract.assertMeshes
+//	behaviour: at every level the large telescope keeps its size, closed meshes and panel count
 //	ft:id=manufacture.large_observatory.ground_observatory_large_has_its_aperture_panels_and_closed_mirrors
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroundObservatoryLargeHasItsAperturePanelsAndClosedMirrors(
 	test *testing.T,
 ) {
@@ -124,14 +124,14 @@ func (data largeContract) checkPrimary(test *testing.T, polygon *mesh.Mesh) {
 
 // TestGroundObservatoryLargeRefusesAnUnsownSeed
 //
-//	tests: large_observatory
-//	behaviour: ground observatory large refuses an unsown seed
+//	tests: KindNamed, Sow, MakeWithComplexity, good.Things
+//	behaviour: an unsown seed gives an error and no geometry for the large telescope
 //	ft:id=manufacture.large_observatory.ground_observatory_large_refuses_an_unsown_seed
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroundObservatoryLargeRefusesAnUnsownSeed(test *testing.T) {
 	data := readLargeContract(test)
 	row, err := manufacture.KindNamed(data.Kind)

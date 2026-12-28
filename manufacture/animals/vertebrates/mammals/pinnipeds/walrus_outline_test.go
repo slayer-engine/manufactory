@@ -23,14 +23,14 @@ func testWalrusOutline(t *testing.T) *walrusOutline {
 
 // TestWalrusOutlineIsABullsLength
 //
-//	tests: walrus_outline
-//	behaviour: walrus outline is a bulls length
+//	tests: walrusTheOutline
+//	behaviour: the walrus outline is within a tenth of 3.15 m long, with its stations spanning it
 //	ft:id=manufacture.walrus_outline.walrus_outline_is_a_bulls_length
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusOutlineIsABullsLength(t *testing.T) {
 	// "about 315 cm", read; the outline is held to within a tenth of it.
 	const read = 3.15
@@ -50,14 +50,14 @@ func TestWalrusOutlineIsABullsLength(t *testing.T) {
 
 // TestWalrusOutlineEnclosesABullsMass
 //
-//	tests: walrus_outline
-//	behaviour: walrus outline encloses a bulls mass
+//	tests: walrusOutline.volume
+//	behaviour: the walrus outline above the floor holds 1200 to 1500 kg at the picked density
 //	ft:id=manufacture.walrus_outline.walrus_outline_encloses_a_bulls_mass
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusOutlineEnclosesABullsMass(t *testing.T) {
 	// "weighing up to 1200 to 1500 kg", read; the density is picked.
 	const density, least, most = 1030., 1200., 1500.
@@ -70,14 +70,14 @@ func TestWalrusOutlineEnclosesABullsMass(t *testing.T) {
 
 // TestWalrusOutlinePassesThroughItsStations
 //
-//	tests: walrus_outline
-//	behaviour: walrus outline passes through its stations
+//	tests: walrusOutline.at
+//	behaviour: the outline's width, top and bottom are within 2 mm of each station's
 //	ft:id=manufacture.walrus_outline.walrus_outline_passes_through_its_stations
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusOutlinePassesThroughItsStations(t *testing.T) {
 	const near = .002
 	outline := testWalrusOutline(t)
@@ -97,14 +97,14 @@ func TestWalrusOutlinePassesThroughItsStations(t *testing.T) {
 
 // TestWalrusOutlineHasNoRingBeadOrWaist
 //
-//	tests: walrus_outline
-//	behaviour: walrus outline has no ring bead or waist
+//	tests: walrusTheOutline
+//	behaviour: the walrus widens to one greatest girth, 0.3 to 0.5 of the way back, then narrows
 //	ft:id=manufacture.walrus_outline.walrus_outline_has_no_ring_bead_or_waist
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusOutlineHasNoRingBeadOrWaist(t *testing.T) {
 	// From the nose the width only grows to the greatest girth and only
 	// falls from there to the tail: one swelling, in the front half.
@@ -132,14 +132,14 @@ func TestWalrusOutlineHasNoRingBeadOrWaist(t *testing.T) {
 
 // TestWalrusHeadIsSmallOnItsNeck
 //
-//	tests: walrus_outline
-//	behaviour: walrus head is small on its neck
+//	tests: walrusOutline.at, walrusRig.walrusEyeSocket, defaultWalrusRig
+//	behaviour: the head at the eyes is under half as wide as the shoulders, the muzzle wider than tall
 //	ft:id=manufacture.walrus_outline.walrus_head_is_small_on_its_neck
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusHeadIsSmallOnItsNeck(t *testing.T) {
 	outline := testWalrusOutline(t)
 	eyes := outline.at(defaultWalrusRig().walrusEyeSocket(1).X).wide
@@ -162,14 +162,14 @@ var testWalrusInsideBones = []string{"cervical", "thoracic", "lumbar",
 
 // TestWalrusOutlineHoldsTheBones
 //
-//	tests: walrus_outline
-//	behaviour: walrus outline holds the bones
+//	tests: walrusOutline.distance
+//	behaviour: the walrus bones meant to be inside lie inside its outline
 //	ft:id=manufacture.walrus_outline.walrus_outline_holds_the_bones
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusOutlineHoldsTheBones(t *testing.T) {
 	outline := testWalrusOutline(t)
 	for name, form := range walrusRest.forms {
@@ -190,14 +190,14 @@ func TestWalrusOutlineHoldsTheBones(t *testing.T) {
 
 // TestWalrusOutlineDistanceIsSigned
 //
-//	tests: walrus_outline
-//	behaviour: walrus outline distance is signed
+//	tests: walrusOutline.at, walrusOutline.distance
+//	behaviour: distance to the walrus outline is negative inside it and not negative outside
 //	ft:id=manufacture.walrus_outline.walrus_outline_distance_is_signed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusOutlineDistanceIsSigned(t *testing.T) {
 	outline := testWalrusOutline(t)
 	middle := outline.at(0)
@@ -220,14 +220,14 @@ func TestWalrusOutlineDistanceIsSigned(t *testing.T) {
 
 // TestWalrusOutlineFlankAndCrownLieOnIt
 //
-//	tests: walrus_outline
-//	behaviour: walrus outline flank and crown lie on it
+//	tests: walrusOutline.at, walrusOutline.flank, walrusOutline.distance, walrusOutline.crown
+//	behaviour: points given as the walrus's flank and crown lie within 3 mm of its outline
 //	ft:id=manufacture.walrus_outline.walrus_outline_flank_and_crown_lie_on_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusOutlineFlankAndCrownLieOnIt(t *testing.T) {
 	const near = .003
 	outline := testWalrusOutline(t)
@@ -249,14 +249,14 @@ func TestWalrusOutlineFlankAndCrownLieOnIt(t *testing.T) {
 
 // TestWalrusOutlineHasNoFlankAboveItsBack
 //
-//	tests: walrus_outline
-//	behaviour: walrus outline has no flank above its back
+//	tests: walrusOutline.at, walrusOutline.flank, walrusOutline.crown
+//	behaviour: no flank is found above the back or past the nose, and no crown wide of or behind the body
 //	ft:id=manufacture.walrus_outline.walrus_outline_has_no_flank_above_its_back
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusOutlineHasNoFlankAboveItsBack(t *testing.T) {
 	outline := testWalrusOutline(t)
 	section := outline.at(0)
@@ -276,14 +276,14 @@ func TestWalrusOutlineHasNoFlankAboveItsBack(t *testing.T) {
 
 // TestWalrusOutlineBackLiesOnTheRoundedEnd
 //
-//	tests: walrus_outline
-//	behaviour: walrus outline back lies on the rounded end
+//	tests: walrusOutline.crown, walrusOutline.back, walrusOutline.distance, walrusOutline.at
+//	behaviour: the walrus's back lies on its outline and drops far more at the nose's rim than mid-body
 //	ft:id=manufacture.walrus_outline.walrus_outline_back_lies_on_the_rounded_end
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestWalrusOutlineBackLiesOnTheRoundedEnd(t *testing.T) {
 	const exact, across, tenfold = 1e-9, .04, 10
 	outline := testWalrusOutline(t)
@@ -312,14 +312,14 @@ func TestWalrusOutlineBackLiesOnTheRoundedEnd(t *testing.T) {
 
 // TestWalrusOutlineRefusesABadTable
 //
-//	tests: walrus_outline
-//	behaviour: walrus outline refuses a bad table
+//	tests: walrusSections, walrusOutlineOf
+//	behaviour: sections out of order, flat, pinched, too few or with no width are refused
 //	ft:id=manufacture.walrus_outline.walrus_outline_refuses_a_bad_table
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusOutlineRefusesABadTable(t *testing.T) {
 	good := walrusSections(walrusStations, 1)
 	swapped := append([]walrusSection{}, good...)
@@ -346,14 +346,14 @@ func TestWalrusOutlineRefusesABadTable(t *testing.T) {
 
 // TestWalrusSectionAreaIsItsShapes
 //
-//	tests: walrus_outline
-//	behaviour: walrus section area is its shapes
+//	tests: walrusSection.area, walrusOutline.girth
+//	behaviour: a walrus section's area matches its ellipse or near square, halved or nil by the ground
 //	ft:id=manufacture.walrus_outline.walrus_section_area_is_its_shapes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusSectionAreaIsItsShapes(t *testing.T) {
 	none := math.Inf(-1)
 	round := walrusSection{wide: .5, high: .25, square: 2}
@@ -380,15 +380,29 @@ func TestWalrusSectionAreaIsItsShapes(t *testing.T) {
 
 // TestWalrusForeDigitsShortenAfterTheFirst
 //
-//	tests: walrus_outline
-//	behaviour: walrus fore digits shorten after the first
+//	tests: walrusForeLimb, walrusFlipperRays
+//	behaviour: each walrus fore digit is shorter than the one before it
 //	ft:id=manufacture.walrus_outline.walrus_fore_digits_shorten_after_the_first
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusForeDigitsShortenAfterTheFirst(t *testing.T) {
+	rays := walrusFlipperRays(walrusSkeleton())
+	for _, fore := range []int{0, 2} {
+		previous := math.Inf(1)
+		for ray, line := range rays[fore] {
+			length := 0.0
+			for i := 1; i < len(line); i++ {
+				length += line[i].Sub(line[i-1]).Len()
+			}
+			if length <= 0 || length >= previous {
+				t.Fatalf("flipper %d digit %d length %g after %g", fore, ray, length, previous)
+			}
+			previous = length
+		}
+	}
 	previous := math.Inf(1)
 	for ray, bones := range walrusForeDigits {
 		length := walrusForePalm[ray]

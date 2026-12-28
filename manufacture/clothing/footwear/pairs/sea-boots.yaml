@@ -1,0 +1,13 @@
+says: sea boots to over the ankle, black oiled leather, a capped toe, a deep lugged sole
+top: 142
+rise: 7
+wall: 4.6
+room: 15
+toe: 46
+upper: {colour: [0.020, 0.017, 0.015], gloss: 0.26, satin: 0.50}
+cap: {at: 0.76, wing: -6, colour: [0.017, 0.014, 0.012], gloss: 0.30, satin: 0.45}
+counter: {to: 0.33, colour: [0.017, 0.014, 0.012], gloss: 0.30, satin: 0.45}
+stay: {colour: [0.017, 0.014, 0.012], gloss: 0.30, satin: 0.45}
+sole: {colour: [0.014, 0.012, 0.011], gloss: 0.12, satin: 0.65, high: 25, edge: 5, lip: 2, arch: 13, lugs: 5,
+       welt: {colour: [0.060, 0.045, 0.028], satin: 0.7}}
+laces: {rows: 7, to: 0.92, thick: 3.6, colour: [0.030, 0.026, 0.022], satin: 0.85, eyes: {colour: [0.12, 0.085, 0.045], gloss: 0.7, satin: 0.3}}

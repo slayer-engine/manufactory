@@ -27,8 +27,22 @@ func (study Study) hairStyle(seed uint64) (HumanHair, error) {
 	if study.FacialHair {
 		style.Eyebrows, style.Eyelashes = studyBrowsAndLashes(seed)
 	}
+	if study.Eyes != nil && style.Eyelashes != nil {
+		style.Eyelashes.Upper, style.Eyelashes.Lower = closeLashes()
+	}
 	if study.VellusHair {
 		style.Vellus = studyVellus(seed)
+	}
+	if study.Grizzled {
+		style.grizzle(seed)
+	}
+	if study.Hair != nil {
+		if err := study.Hair.Validate(); err != nil {
+			return HumanHair{}, err
+		}
+		if err := study.Hair.groomed(&style, seed); err != nil {
+			return HumanHair{}, err
+		}
 	}
 	return style, nil
 }
@@ -95,6 +109,14 @@ func studyBrowsAndLashes(seed uint64) (*Eyebrows, *Eyelashes) {
 		},
 	}
 	return brows, lashes
+}
+
+// closeLashes are the upper and lower lashes of an eye to be seen close: a
+// hundred or so above and half as many below, fine and well curved, where the
+// plain face has few and thick ones that carry from farther off.
+func closeLashes() (upper, lower *LashLine) {
+	return &LashLine{Density: 5_200_000, Length: .0064, Radius: .000034, Curl: .80},
+		&LashLine{Density: 3_000_000, Length: .0039, Radius: .000025, Curl: .55}
 }
 
 // studyVellus is the fine pale hair of the vellus study.

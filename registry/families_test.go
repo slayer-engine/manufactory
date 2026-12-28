@@ -24,7 +24,7 @@ const (
 // book's rows could be short of its tens of rows.
 const (
 	fishCount        = 10
-	birdCount        = 10
+	birdCount        = 12
 	seasonalAtLeast  = 21
 	pinnipedLengthHS = 1.75
 	cactusLeast      = 4
@@ -40,14 +40,14 @@ var sceneNames = []string{"pacific-sardine", "pacific-bluefin-tuna",
 
 // TestEachFamilyIsWalkedAtItsKind
 //
-//	tests: families
-//	behaviour: each family is walked at its kind
+//	tests: Select, Registry.Under
+//	behaviour: each family's path gives its own entries, by name or by count
 //	ft:id=registry.families.each_family_is_walked_at_its_kind
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestEachFamilyIsWalkedAtItsKind(t *testing.T) {
 	found := defaultRegistry(t)
 	cases := map[string][]string{
@@ -76,14 +76,14 @@ func TestEachFamilyIsWalkedAtItsKind(t *testing.T) {
 
 // TestTheNamesScenesUseFindEntries
 //
-//	tests: families
-//	behaviour: the names scenes use find entries
+//	tests: Registry.Named
+//	behaviour: every name scenes use finds an entry, and a heron's binomial finds the same one
 //	ft:id=registry.families.the_names_scenes_use_find_entries
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestTheNamesScenesUseFindEntries(t *testing.T) {
 	found := defaultRegistry(t)
 	for _, name := range sceneNames {
@@ -99,14 +99,14 @@ func TestTheNamesScenesUseFindEntries(t *testing.T) {
 
 // TestScienceNamesAreOnlyWhatTheProfilesGive
 //
-//	tests: families
-//	behaviour: science names are only what the profiles give
+//	tests: Registry.Named, Entry.Names
+//	behaviour: science names are those the profiles give, and empty where they give none
 //	ft:id=registry.families.science_names_are_only_what_the_profiles_give
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestScienceNamesAreOnlyWhatTheProfilesGive(t *testing.T) {
 	found := defaultRegistry(t)
 	cases := map[string]string{"grey-heron": "Ardea cinerea",
@@ -122,14 +122,14 @@ func TestScienceNamesAreOnlyWhatTheProfilesGive(t *testing.T) {
 
 // TestAnimalSizeComesFromTheProfile
 //
-//	tests: families
-//	behaviour: animal size comes from the profile
+//	tests: Registry.Named, Answer.Get, Entry.Size
+//	behaviour: sardine and harbour seal lengths come from their profiles, and the walrus's is unknown
 //	ft:id=registry.families.animal_size_comes_from_the_profile
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAnimalSizeComesFromTheProfile(t *testing.T) {
 	found := defaultRegistry(t)
 	sardine, _ := found.Named("pacific-sardine")
@@ -153,14 +153,14 @@ func TestAnimalSizeComesFromTheProfile(t *testing.T) {
 
 // TestAnimalSeasonIsUnknownAndNeverAsksAPhenology
 //
-//	tests: families
-//	behaviour: animal season is unknown and never asks a phenology
+//	tests: Registry.Named, Entry.Season
+//	behaviour: a fish, bird and walrus answer an unknown season for want of animal data
 //	ft:id=registry.families.animal_season_is_unknown_and_never_asks_a_phenology
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAnimalSeasonIsUnknownAndNeverAsksAPhenology(t *testing.T) {
 	found := defaultRegistry(t)
 	for _, name := range []string{"pacific-sardine", "grey-heron", "walrus"} {
@@ -174,14 +174,14 @@ func TestAnimalSeasonIsUnknownAndNeverAsksAPhenology(t *testing.T) {
 
 // TestSeasonalPlantsAskGophernologyByBinomial
 //
-//	tests: families
-//	behaviour: seasonal plants ask gophernology by binomial
+//	tests: Default, Registry.Named, Entry.Leafing, Entry.Season
+//	behaviour: oak leafing is asked by binomial, and plants without one have unknown season
 //	ft:id=registry.families.seasonal_plants_ask_gophernology_by_binomial
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestSeasonalPlantsAskGophernologyByBinomial(t *testing.T) {
 	phenology := newPhenology(t)
 	found, err := Default(phenology)
@@ -208,14 +208,14 @@ func TestSeasonalPlantsAskGophernologyByBinomial(t *testing.T) {
 
 // TestPlantSizesSayWhatTheProfilesSay
 //
-//	tests: families
-//	behaviour: plant sizes say what the profiles say
+//	tests: Registry.Named, Answer.Get, Entry.Size
+//	behaviour: saguaro and maize report profile sizes, and valley oak's size is unknown
 //	ft:id=registry.families.plant_sizes_say_what_the_profiles_say
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestPlantSizesSayWhatTheProfilesSay(t *testing.T) {
 	found := defaultRegistry(t)
 	saguaro, _ := found.Named("saguaro")
@@ -237,14 +237,14 @@ func TestPlantSizesSayWhatTheProfilesSay(t *testing.T) {
 
 // TestEntriesBuildWhatTheyWrapWithTheirOptions
 //
-//	tests: families
-//	behaviour: entries build what they wrap with their options
+//	tests: Registry.Named, Entry.New
+//	behaviour: plants, fish, birds and pinnipeds build from registry entries with their options
 //	ft:id=registry.families.entries_build_what_they_wrap_with_their_options
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestEntriesBuildWhatTheyWrapWithTheirOptions(t *testing.T) {
 	found := defaultRegistry(t)
 	season := manufacture.SeasonNames()[0]
@@ -263,14 +263,14 @@ func TestEntriesBuildWhatTheyWrapWithTheirOptions(t *testing.T) {
 
 // TestAFamilyRefusesAnOptionItDoesNotTake
 //
-//	tests: families
-//	behaviour: a family refuses an option it does not take
+//	tests: Registry.Named, Entry.New
+//	behaviour: a fish given a study, or a saguaro a missing season, is refused
 //	ft:id=registry.families.a_family_refuses_an_option_it_does_not_take
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAFamilyRefusesAnOptionItDoesNotTake(t *testing.T) {
 	found := defaultRegistry(t)
 	sardine, _ := found.Named("pacific-sardine")
@@ -285,14 +285,14 @@ func TestAFamilyRefusesAnOptionItDoesNotTake(t *testing.T) {
 
 // TestACerealIsACropAndNotAKind
 //
-//	tests: families
-//	behaviour: a cereal is a crop and not a kind
+//	tests: Registry.Named, Entry.New, Entry.Crop
+//	behaviour: maize refuses New but gives a crop, and a spruce gives no crop
 //	ft:id=registry.families.a_cereal_is_a_crop_and_not_a_kind
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestACerealIsACropAndNotAKind(t *testing.T) {
 	found := defaultRegistry(t)
 	maize, _ := found.Named("zea-mays")
@@ -311,14 +311,14 @@ func TestACerealIsACropAndNotAKind(t *testing.T) {
 
 // TestAProfileNoRowNamesIsRefused
 //
-//	tests: families
-//	behaviour: a profile no row names is refused
+//	tests: entriesOf
+//	behaviour: a profile with no name row is refused, naming it
 //	ft:id=registry.families.a_profile_no_row_names_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAProfileNoRowNamesIsRefused(t *testing.T) {
 	maker := func(nameRow) *Entry { return nil }
 	_, err := entriesOf(nil, map[string]builtThing{},
@@ -330,14 +330,14 @@ func TestAProfileNoRowNamesIsRefused(t *testing.T) {
 
 // TestARowNoProfileAnswersIsRefused
 //
-//	tests: families
-//	behaviour: a row no profile answers is refused
+//	tests: entriesOf
+//	behaviour: a name row with no profile is refused, naming it
 //	ft:id=registry.families.a_row_no_profile_answers_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestARowNoProfileAnswersIsRefused(t *testing.T) {
 	rows := []nameRow{{ID: "Lost", Short: "lost", Kind: "animals/lost"}}
 	_, err := entriesOf(rows, map[string]builtThing{},
@@ -349,14 +349,14 @@ func TestARowNoProfileAnswersIsRefused(t *testing.T) {
 
 // TestAKindTwoFamiliesGiveIsRefused
 //
-//	tests: families
-//	behaviour: a kind two families give is refused
+//	tests: mergeMakers
+//	behaviour: merging two maker maps that both hold the key "both" returns an error
 //	ft:id=registry.families.a_kind_two_families_give_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAKindTwoFamiliesGiveIsRefused(t *testing.T) {
 	maker := func(nameRow) *Entry { return nil }
 	first := map[string]entryMaker{"both": maker}
@@ -368,14 +368,14 @@ func TestAKindTwoFamiliesGiveIsRefused(t *testing.T) {
 
 // TestALengthTheProfileLacksIsUnknown
 //
-//	tests: families
-//	behaviour: a length the profile lacks is unknown
+//	tests: lengthOf
+//	behaviour: a row with no length gives an unknown size, saying why
 //	ft:id=registry.families.a_length_the_profile_lacks_is_unknown
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestALengthTheProfileLacksIsUnknown(t *testing.T) {
 	got := lengthOf(animalRow{})
 	if got.State != Unknown || got.Reason != reasonNoLength {
@@ -385,14 +385,14 @@ func TestALengthTheProfileLacksIsUnknown(t *testing.T) {
 
 // TestAFigureIsMeasuredOnlyWhenItIsReadAndCited
 //
-//	tests: families
-//	behaviour: a figure is measured only when it is read and cited
+//	tests: provenanceOf
+//	behaviour: a read or derived figure with a source is measured, and others are authored
 //	ft:id=registry.families.a_figure_is_measured_only_when_it_is_read_and_cited
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAFigureIsMeasuredOnlyWhenItIsReadAndCited(t *testing.T) {
 	cases := []struct {
 		basis, source string

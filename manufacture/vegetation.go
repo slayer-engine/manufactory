@@ -200,9 +200,14 @@ func (plant seasonalPlant) looks() looks {
 		plant.look.palette == paletteLeafOut {
 		green = *profile.Spring
 	}
-	return looks{body: plain("bark", profile.Bark.R, profile.Bark.G, profile.Bark.B),
-		leaf:         plain("broad foliage", green.R, green.G, green.B),
-		plantDryLeaf: plain("old leaf skirt", profile.Dry.R, profile.Dry.G, profile.Dry.B)}
+	wood := plain("bark", profile.Bark.R, profile.Bark.G, profile.Bark.B)
+	blade := plain("broad foliage", green.R, green.G, green.B)
+	skirt := plain("old leaf skirt", profile.Dry.R, profile.Dry.G, profile.Dry.B)
+	// Picked for the waxy cuticle, the papery dead skirt and rough bark.
+	wood.Gloss, wood.Satin = .09, .83
+	blade.Gloss, blade.Satin = .32, .41
+	skirt.Gloss, skirt.Satin = .12, .74
+	return looks{body: wood, leaf: blade, plantDryLeaf: skirt}
 }
 
 // leaves keeps shared twigs even when deciduous leaves are absent, and

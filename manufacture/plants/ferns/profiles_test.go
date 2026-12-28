@@ -19,14 +19,14 @@ func specimen() Profile {
 
 // TestBookCopiesAndChecksSpecies
 //
-//	tests: profiles
-//	behaviour: book copies and checks species
+//	tests: Book.Get, Book.Species, Read, newBook
+//	behaviour: a fern book keeps its own copies and refuses empty, duplicate, infinite or overbudget species
 //	ft:id=manufacture.profiles.book_copies_and_checks_species
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBookCopiesAndChecksSpecies(t *testing.T) {
 	var absent *Book
 	if _, ok := absent.Get("fern"); ok || len(absent.Species()) != 0 {
@@ -73,14 +73,14 @@ func TestBookCopiesAndChecksSpecies(t *testing.T) {
 
 // TestGrowthHabitKeepsFernLeafletsPairedAndTapered
 //
-//	tests: profiles
-//	behaviour: growth habit keeps fern leaflets paired and tapered
+//	tests: Anatomy.habit
+//	behaviour: the fern habit turns by pi, reaches .22 and shortens by .85, from at fewest 1
 //	ft:id=manufacture.profiles.growth_habit_keeps_fern_leaflets_paired_and_tapered
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestGrowthHabitKeepsFernLeafletsPairedAndTapered(t *testing.T) {
 	habit := specimen().Anatomy.habit()
 	if err := habit.Sound(); err != nil {

@@ -12,14 +12,13 @@ import (
 
 // TestSanOnofreReactorInventory
 //
-//	tests: san_onofre
-//	behaviour: san onofre reactor inventory
+//	tests: readMechanism, mechanismSelection
+//	behaviour: the reactor has 217 fuel assemblies, four coolant pumps and over 2000 uniquely named parts
 //	ft:id=manufacture.san_onofre.san_onofre_reactor_inventory
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestSanOnofreReactorInventory(t *testing.T) {
 	raw, err := os.ReadFile(movedSet(t, "san-onofre/reactor.yaml"))
 	if err != nil {
@@ -71,14 +70,14 @@ func TestSanOnofreReactorInventory(t *testing.T) {
 
 // TestDomeSolidIsClosedAndRejectsInvalidThickness
 //
-//	tests: san_onofre
-//	behaviour: dome solid is closed and rejects invalid thickness
+//	tests: mechanismSolid.validate, mechanismSolid.skin, mechanismPart.swept
+//	behaviour: a dome has outward volume inside its bound, and no thickness or a part sweep is refused
 //	ft:id=manufacture.san_onofre.dome_solid_is_closed_and_rejects_invalid_thickness
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestDomeSolidIsClosedAndRejectsInvalidThickness(t *testing.T) {
 	dome := mechanismSolid{Kind: "dome", Finish: "casting", Radius: 20, Bore: 18.8, Length: 20}
 	if err := dome.validate(); err != nil {
@@ -109,14 +108,13 @@ func TestDomeSolidIsClosedAndRejectsInvalidThickness(t *testing.T) {
 
 // TestSanOnofreAssembliesProduceGeometry
 //
-//	tests: san_onofre
-//	behaviour: san onofre assemblies produce geometry
+//	tests: readMechanism, mechanismSelection, mechanismView.madeAt
+//	behaviour: site, reactor and turbine make one shape per part, both assembled and cut away
 //	ft:id=manufacture.san_onofre.san_onofre_assemblies_produce_geometry
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestSanOnofreAssembliesProduceGeometry(t *testing.T) {
 	for _, name := range []string{"site", "reactor", "turbine-generator"} {
 		t.Run(name, func(t *testing.T) {
@@ -147,14 +145,13 @@ func TestSanOnofreAssembliesProduceGeometry(t *testing.T) {
 
 // TestSanOnofreReactorRejectsMissingSource
 //
-//	tests: san_onofre
-//	behaviour: san onofre reactor rejects missing source
+//	tests: readMechanism
+//	behaviour: a reactor file whose source is http rather than https is refused
 //	ft:id=manufacture.san_onofre.san_onofre_reactor_rejects_missing_source
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestSanOnofreReactorRejectsMissingSource(t *testing.T) {
 	raw, err := os.ReadFile(movedSet(t, "san-onofre/reactor.yaml"))
 	if err != nil {
@@ -167,14 +164,13 @@ func TestSanOnofreReactorRejectsMissingSource(t *testing.T) {
 
 // TestSanOnofreTurbineTrain
 //
-//	tests: san_onofre
-//	behaviour: san onofre turbine train
+//	tests: readMechanism, mechanismSelection
+//	behaviour: the turbine train has four turbine stages and a generator, with only some parts moving
 //	ft:id=manufacture.san_onofre.san_onofre_turbine_train
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestSanOnofreTurbineTrain(t *testing.T) {
 	raw, err := os.ReadFile(movedSet(t, "san-onofre/turbine-generator.yaml"))
 	if err != nil {

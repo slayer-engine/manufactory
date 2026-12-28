@@ -35,14 +35,14 @@ type civicContract struct {
 
 // TestCivicObservatoryKeepsClosedRoofsAndNominalObjective
 //
-//	tests: civic_observatory
-//	behaviour: civic observatory keeps closed roofs and nominal objective
+//	tests: manufacture.MakeWithComplexity, good.Things, good.Bounds
+//	behaviour: at every level the observatory keeps its bounds, roof heights and objective diameter
 //	ft:id=manufacture.civic_observatory.civic_observatory_keeps_closed_roofs_and_nominal_objective
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestCivicObservatoryKeepsClosedRoofsAndNominalObjective(test *testing.T) {
 	var data civicContract
 	if err := yamlfile.Read("civic-observatory.yaml", civicContractRaw,

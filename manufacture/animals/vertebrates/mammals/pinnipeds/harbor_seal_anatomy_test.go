@@ -12,14 +12,14 @@ import (
 
 // TestSealDigitStationsRunAlongTheOutline
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal digit stations run along the outline
+//	tests: sealDigitStations
+//	behaviour: flipper outlines of 16 and 18 points are given their set digit stations
 //	ft:id=manufacture.harbor_seal_anatomy.seal_digit_stations_run_along_the_outline
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealDigitStationsRunAlongTheOutline(t *testing.T) {
 	for _, test := range []struct {
 		loop int
@@ -36,14 +36,14 @@ func TestSealDigitStationsRunAlongTheOutline(t *testing.T) {
 
 // TestSealDigitLabelsHaveWebBetweenOutlineVertices
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal digit labels have web between outline vertices
+//	tests: sealHand.labels
+//	behaviour: 16 outline points give 32 labels, every other one web, and every digit is labelled
 //	ft:id=manufacture.harbor_seal_anatomy.seal_digit_labels_have_web_between_outline_vertices
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealDigitLabelsHaveWebBetweenOutlineVertices(t *testing.T) {
 	labels := foreHand.labels(16)
 	if len(labels) != 32 {
@@ -65,14 +65,14 @@ func TestSealDigitLabelsHaveWebBetweenOutlineVertices(t *testing.T) {
 
 // TestSealHandWebFallsShortOfItsDigits
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal hand web falls short of its digits
+//	tests: sealHand.reachAt, sealHand.thickness
+//	behaviour: the web between two digits is shorter than both and thinner than a digit
 //	ft:id=manufacture.harbor_seal_anatomy.seal_hand_web_falls_short_of_its_digits
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealHandWebFallsShortOfItsDigits(t *testing.T) {
 	for _, hand := range []sealHand{foreHand, hindHand} {
 		for digit := range sealDigits - 1 {
@@ -89,14 +89,14 @@ func TestSealHandWebFallsShortOfItsDigits(t *testing.T) {
 
 // TestSealRigFlippersEndInFiveSeparateDigits
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal rig flippers end in five separate digits
+//	tests: NewHarborSealRig, SealRig.posed, sealDigitMean
+//	behaviour: on every seal flipper neighbouring digit tips are at least 12 mm apart
 //	ft:id=manufacture.harbor_seal_anatomy.seal_rig_flippers_end_in_five_separate_digits
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealRigFlippersEndInFiveSeparateDigits(t *testing.T) {
 	rig := NewHarborSealRig()
 	points := rig.posed(SealRigPose{})
@@ -115,14 +115,14 @@ func TestSealRigFlippersEndInFiveSeparateDigits(t *testing.T) {
 
 // TestSealRigHindFlippersTrailAtEveryLegalPose
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal rig hind flippers trail at every legal pose
+//	tests: NewHarborSealRig, SealRig.Skeleton
+//	behaviour: hind flipper tips stay behind their roots in every legal pose, and a turn of 0.9 is refused
 //	ft:id=manufacture.harbor_seal_anatomy.seal_rig_hind_flippers_trail_at_every_legal_pose
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealRigHindFlippersTrailAtEveryLegalPose(t *testing.T) {
 	rig := NewHarborSealRig()
 	for step := -8; step <= 8; step++ {
@@ -145,14 +145,14 @@ func TestSealRigHindFlippersTrailAtEveryLegalPose(t *testing.T) {
 
 // TestSealRigTailEndsBehindTheTrunkAndKeepsOneClosedSkin
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal rig tail ends behind the trunk and keeps one closed skin
+//	tests: NewHarborSealRig, SealRig.Skin
+//	behaviour: the seal's skin is one closed mesh with a short tail reaching behind the hips
 //	ft:id=manufacture.harbor_seal_anatomy.seal_rig_tail_ends_behind_the_trunk_and_keeps_one_closed_skin
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealRigTailEndsBehindTheTrunkAndKeepsOneClosedSkin(t *testing.T) {
 	rig := NewHarborSealRig()
 	skin, err := rig.Skin(SealRigPose{})
@@ -173,14 +173,14 @@ func TestSealRigTailEndsBehindTheTrunkAndKeepsOneClosedSkin(t *testing.T) {
 
 // TestSealRigRestHasNoFoldsAndTheNeckRollsOnTheInside
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal rig rest has no folds and the neck rolls on the inside
+//	tests: NewHarborSealRig, SealRig.posed, sealNeckFold
+//	behaviour: the neck folds under the chin on a nod and at the nape on a tip back, never at rest
 //	ft:id=manufacture.harbor_seal_anatomy.seal_rig_rest_has_no_folds_and_the_neck_rolls_on_the_inside
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealRigRestHasNoFoldsAndTheNeckRollsOnTheInside(t *testing.T) {
 	rig := NewHarborSealRig()
 	rest := rig.posed(SealRigPose{})
@@ -211,14 +211,14 @@ func TestSealRigRestHasNoFoldsAndTheNeckRollsOnTheInside(t *testing.T) {
 
 // TestSealRootFoldNeedsATurnAndStaysNearTheRoot
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal root fold needs a turn and stays near the root
+//	tests: sealRootFold
+//	behaviour: a fold rings a flipper's root only when it is turned, and not far from the root
 //	ft:id=manufacture.harbor_seal_anatomy.seal_root_fold_needs_a_turn_and_stays_near_the_root
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealRootFoldNeedsATurnAndStaysNearTheRoot(t *testing.T) {
 	ring := sealRootPeriod / 2
 	for ring < sealRootNear+sealRootBlend {
@@ -237,14 +237,14 @@ func TestSealRootFoldNeedsATurnAndStaysNearTheRoot(t *testing.T) {
 
 // TestSealRigFoldsStayWithinTheirDepth
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal rig folds stay within their depth
+//	tests: NewHarborSealRig, SealRig.fold
+//	behaviour: in an extreme pose no point folds further than the neck and root depths allow
 //	ft:id=manufacture.harbor_seal_anatomy.seal_rig_folds_stay_within_their_depth
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealRigFoldsStayWithinTheirDepth(t *testing.T) {
 	rig := NewHarborSealRig()
 	pose := SealRigPose{HeadPitch: -.9, Fore: [2]float64{-1, 1}, Hind: [2]float64{.7, -.7}}
@@ -258,14 +258,14 @@ func TestSealRigFoldsStayWithinTheirDepth(t *testing.T) {
 
 // TestSealRestHitFindsTheSkinFromOutside
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal rest hit finds the skin from outside
+//	tests: NewHarborSealRig, SealRig.restHit
+//	behaviour: a ray down onto the seal's back hits its skin, and a ray leaving it hits nothing
 //	ft:id=manufacture.harbor_seal_anatomy.seal_rest_hit_finds_the_skin_from_outside
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealRestHitFindsTheSkinFromOutside(t *testing.T) {
 	rig := NewHarborSealRig()
 	point, normal, found := rig.restHit(maths.V(0, .5, 0), maths.V(0, -1, 0))
@@ -279,14 +279,14 @@ func TestSealRestHitFindsTheSkinFromOutside(t *testing.T) {
 
 // TestSealPartsBuildEveryLandmarkOnTheSkin
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal parts build every landmark on the skin
+//	tests: NewHarborSealRig, SealRig.umbilicus, SealRig.whiskers
+//	behaviour: the seal gets its eyes, ears, nostrils, navel and one mesh strand for each whisker
 //	ft:id=manufacture.harbor_seal_anatomy.seal_parts_build_every_landmark_on_the_skin
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealPartsBuildEveryLandmarkOnTheSkin(t *testing.T) {
 	rig := NewHarborSealRig()
 	var molds sealMolds
@@ -317,14 +317,14 @@ func TestSealPartsBuildEveryLandmarkOnTheSkin(t *testing.T) {
 
 // TestSealPartsHaveNoPinnaAndTheEarIsAnOpeningAtSkinLevel
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal parts have no pinna and the ear is an opening at skin level
+//	tests: NewHarborSealRig, SealRig.ear
+//	behaviour: a seal's ear is a small rim no more than four ear lengths across
 //	ft:id=manufacture.harbor_seal_anatomy.seal_parts_have_no_pinna_and_the_ear_is_an_opening_at_skin_level
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealPartsHaveNoPinnaAndTheEarIsAnOpeningAtSkinLevel(t *testing.T) {
 	rig := NewHarborSealRig()
 	var molds sealMolds
@@ -353,14 +353,14 @@ func sealMoldBox(mold *sealMold) maths.Box {
 
 // TestSealNostrilsCloseToASeam
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal nostrils close to a seam
+//	tests: NewHarborSealRig, SealRig.nostril
+//	behaviour: a shut seal nostril is smaller across than an open one
 //	ft:id=manufacture.harbor_seal_anatomy.seal_nostrils_close_to_a_seam
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealNostrilsCloseToASeam(t *testing.T) {
 	rig := NewHarborSealRig()
 	widths := make([]float64, 0, 2)
@@ -379,14 +379,14 @@ func TestSealNostrilsCloseToASeam(t *testing.T) {
 
 // TestSealNostrilsMirrorAsAV
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal nostrils mirror as av
+//	tests: NewHarborSealRig, SealRig.nostril
+//	behaviour: the two nostrils sit on opposite sides of the midline and are equally tall
 //	ft:id=manufacture.harbor_seal_anatomy.seal_nostrils_mirror_as_av
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealNostrilsMirrorAsAV(t *testing.T) {
 	rig := NewHarborSealRig()
 	var left, right sealMolds
@@ -415,14 +415,14 @@ const sealMirrorTolerance = 1e-9
 
 // TestSealHeadNormalsMirrorAcrossTheMidline
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal head normals mirror across the midline
+//	tests: NewHarborSealRig
+//	behaviour: every point of the seal's head has a mirror point with a mirrored normal
 //	ft:id=manufacture.harbor_seal_anatomy.seal_head_normals_mirror_across_the_midline
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestSealHeadNormalsMirrorAcrossTheMidline(t *testing.T) {
 	rig := NewHarborSealRig()
 	checked := 0
@@ -456,14 +456,14 @@ func TestSealHeadNormalsMirrorAcrossTheMidline(t *testing.T) {
 
 // TestSealClawsEndEveryDigit
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal claws end every digit
+//	tests: NewHarborSealRig, SealRig.claws, SealRig.posed
+//	behaviour: the seal's claws have faces enough for twenty digits and span more than one claw
 //	ft:id=manufacture.harbor_seal_anatomy.seal_claws_end_every_digit
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealClawsEndEveryDigit(t *testing.T) {
 	rig := NewHarborSealRig()
 	var molds sealMolds
@@ -479,14 +479,14 @@ func TestSealClawsEndEveryDigit(t *testing.T) {
 
 // TestSealFurIsPlentifulAndWetHairLiesFlatter
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal fur is plentiful and wet hair lies flatter
+//	tests: NewHarborSealRig, SealRig.Fur, sealFurFor
+//	behaviour: a dry seal has over 50,000 hair faces, and wet hair is fewer, shorter and flatter
 //	ft:id=manufacture.harbor_seal_anatomy.seal_fur_is_plentiful_and_wet_hair_lies_flatter
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealFurIsPlentifulAndWetHairLiesFlatter(t *testing.T) {
 	rig := NewHarborSealRig()
 	pose := harborSealRelaxed
@@ -512,14 +512,14 @@ func TestSealFurIsPlentifulAndWetHairLiesFlatter(t *testing.T) {
 
 // TestSealFurIsRepeatableAndTakesItsSeed
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal fur is repeatable and takes its seed
+//	tests: NewHarborSealRig, SealRig.Fur
+//	behaviour: seal fur grows the same from one seed and differently from another
 //	ft:id=manufacture.harbor_seal_anatomy.seal_fur_is_repeatable_and_takes_its_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealFurIsRepeatableAndTakesItsSeed(t *testing.T) {
 	rig := NewHarborSealRig()
 	one, err := rig.Fur(SealRigPose{}, SealLook{Seed: 3})
@@ -538,14 +538,14 @@ func TestSealFurIsRepeatableAndTakesItsSeed(t *testing.T) {
 
 // TestSealFurIsBareOnTheNoseAndAroundTheEye
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal fur is bare on the nose and around the eye
+//	tests: NewHarborSealRig, SealRig.bareDiscs, bareAt
+//	behaviour: seal fur is bare on the nose pad and eyelid but not on the flank
 //	ft:id=manufacture.harbor_seal_anatomy.seal_fur_is_bare_on_the_nose_and_around_the_eye
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealFurIsBareOnTheNoseAndAroundTheEye(t *testing.T) {
 	rig := NewHarborSealRig()
 	discs, err := rig.bareDiscs()
@@ -566,14 +566,14 @@ func TestSealFurIsBareOnTheNoseAndAroundTheEye(t *testing.T) {
 
 // TestSealFurRefusesAPoseOutsideItsBounds
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal fur refuses a pose outside its bounds
+//	tests: NewHarborSealRig, SealRig.Fur, SealRig.Parts
+//	behaviour: a head pitch of 2, a wetness of 2 and a NaN nostril are each refused
 //	ft:id=manufacture.harbor_seal_anatomy.seal_fur_refuses_a_pose_outside_its_bounds
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealFurRefusesAPoseOutsideItsBounds(t *testing.T) {
 	rig := NewHarborSealRig()
 	if _, err := rig.Fur(SealRigPose{HeadPitch: 2}, SealLook{}); err == nil {
@@ -589,14 +589,14 @@ func TestSealFurRefusesAPoseOutsideItsBounds(t *testing.T) {
 
 // TestSealFlowRunsTailwardAndAwayFromTheFlipperRoots
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal flow runs tailward and away from the flipper roots
+//	tests: NewHarborSealRig, SealRig.flowField, sealFlow.at
+//	behaviour: the coat runs tailward on the back, out along flippers and off the head's midline
 //	ft:id=manufacture.harbor_seal_anatomy.seal_flow_runs_tailward_and_away_from_the_flipper_roots
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealFlowRunsTailwardAndAwayFromTheFlipperRoots(t *testing.T) {
 	rig := NewHarborSealRig()
 	field := rig.flowField()
@@ -619,14 +619,14 @@ func TestSealFlowRunsTailwardAndAwayFromTheFlipperRoots(t *testing.T) {
 
 // TestSealPelageDarkensWhenWetAndKeepsANosePad
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal pelage darkens when wet and keeps a nose pad
+//	tests: NewHarborSealRig, SealRig.Pelage, sealNose
+//	behaviour: a soaked seal coat is darker than a dry one, and the nose pad is where the muzzle ends
 //	ft:id=manufacture.harbor_seal_anatomy.seal_pelage_darkens_when_wet_and_keeps_a_nose_pad
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealPelageDarkensWhenWetAndKeepsANosePad(t *testing.T) {
 	rig := NewHarborSealRig()
 	dry, wet := rig.Pelage(SealLook{Seed: 5}), rig.Pelage(SealLook{Wet: 1, Seed: 5})
@@ -650,14 +650,14 @@ func sealLuminance(colour maths.Light) float64 {
 
 // TestSealPelageStreaksFollowTheFlowAndFadeWithFootprint
 //
-//	tests: harbor_seal_anatomy
-//	behaviour: seal pelage streaks follow the flow and fade with footprint
+//	tests: NewHarborSealRig, SealRig.Pelage, sealPelage.streak
+//	behaviour: coat streaks show for a narrow ray and vanish at a far footprint
 //	ft:id=manufacture.harbor_seal_anatomy.seal_pelage_streaks_follow_the_flow_and_fade_with_footprint
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSealPelageStreaksFollowTheFlowAndFadeWithFootprint(t *testing.T) {
 	rig := NewHarborSealRig()
 	pelage := rig.Pelage(SealLook{Seed: 5}).(sealPelage)

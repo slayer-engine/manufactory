@@ -1,0 +1,181 @@
+fingerprint 2
+commit b88193ba5333057434cff73178a18a57a98bdb68
+tree 7460835e5a7c7633610f60487da5df91a32058e9
+dirty false
+package assess code 15005 tests 13389 statements 4089 covered 3641 coverage 89.0 declared 393 packages-passed 1
+package assess/coach code 3469 tests 317 statements 1439 covered 804 coverage 55.9 declared 7 packages-passed 1
+package bdo/lantern code 1467 tests 551 statements 423 covered 356 coverage 84.2 declared 15 packages-passed 1
+package bioforms/assembly code 245 tests 51 statements 83 covered 22 coverage 26.5 declared 1 packages-passed 1
+package bioforms/barber code 2844 tests 1231 statements 1023 covered 942 coverage 92.1 declared 33 packages-passed 1
+package bioforms/diffusion code 252 tests 62 statements 135 covered 57 coverage 42.2 declared 2 packages-passed 1
+package bioforms/facesculpt code 464 tests 53 statements 266 covered 138 coverage 51.9 declared 2 packages-passed 1
+package bioforms/framing code 576 tests 114 statements 233 covered 126 coverage 54.1 declared 2 packages-passed 1
+package bioforms/hair code 2282 tests 490 statements 929 covered 377 coverage 40.6 declared 10 packages-passed 1
+package bioforms/mosasaurus code 39 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package bioforms/muscle code 790 tests 500 statements 310 covered 270 coverage 87.1 declared 14 packages-passed 1
+package bioforms/ocular code 554 tests 84 statements 230 covered 216 coverage 93.9 declared 2 packages-passed 1
+package bioforms/pelage code 420 tests 399 statements 138 covered 135 coverage 97.8 declared 19 packages-passed 1
+package bioforms/pigment code 744 tests 350 statements 287 covered 161 coverage 56.1 declared 8 packages-passed 1
+package bioforms/relief code 91 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package bioforms/skeleton code 2254 tests 1251 statements 750 covered 499 coverage 66.5 declared 46 packages-passed 1
+package bioforms/speech code 1095 tests 549 statements 411 covered 367 coverage 89.3 declared 14 packages-passed 1
+package bioforms/swimming code 1640 tests 436 statements 584 covered 523 coverage 89.6 declared 11 packages-passed 1
+package bioforms/visage code 4503 tests 2110 statements 1815 covered 1575 coverage 86.8 declared 50 packages-passed 1
+package bioforms/walking code 3172 tests 930 statements 1196 covered 1116 coverage 93.3 declared 23 packages-passed 1
+package bioforms/way code 314 tests 187 statements 80 covered 80 coverage 100.0 declared 5 packages-passed 1
+package catalogue code 6 tests 178 statements 0 covered 0 coverage 100.0 declared 5 packages-passed 1
+package cluster code 1838 tests 6846 statements 468 covered 455 coverage 97.2 declared 172 packages-passed 1
+package cluster/clock code 195 tests 1007 statements 44 covered 44 coverage 100.0 declared 40 packages-passed 1
+package cluster/joint code 417 tests 2573 statements 107 covered 107 coverage 100.0 declared 80 packages-passed 1
+package cluster/scale code 581 tests 2627 statements 165 covered 165 coverage 100.0 declared 56 packages-passed 1
+package cluster/signal code 456 tests 2563 statements 133 covered 133 coverage 100.0 declared 74 packages-passed 1
+package gadgets/profile code 14 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package geom code 100 tests 238 statements 19 covered 19 coverage 100.0 declared 11 packages-passed 1
+package manufacture code 102258 tests 98517 statements 39771 covered 36649 coverage 92.2 declared 2403 packages-passed 1
+package manufacture/algae/kelp code 773 tests 73 statements 276 covered 54 coverage 19.6 declared 2 packages-passed 1
+package manufacture/animals/cnidarians/coral code 219 tests 153 statements 85 covered 70 coverage 82.4 declared 5 packages-passed 1
+package manufacture/animals/molluscs code 74 tests 94 statements 22 covered 22 coverage 100.0 declared 2 packages-passed 1
+package manufacture/animals/molluscs/squid code 380 tests 56 statements 156 covered 10 coverage 6.4 declared 2 packages-passed 1
+package manufacture/animals/vertebrates/dinosaurs/sauropods code 547 tests 633 statements 299 covered 281 coverage 94.0 declared 12 packages-passed 1
+package manufacture/animals/vertebrates/dinosaurs/theropods code 392 tests 136 statements 213 covered 166 coverage 77.9 declared 4 packages-passed 1
+package manufacture/animals/vertebrates/dinosaurs/theropods/birds code 5891 tests 2857 statements 2364 covered 2222 coverage 94.0 declared 83 packages-passed 1
+package manufacture/animals/vertebrates/fishes code 2332 tests 510 statements 911 covered 752 coverage 82.5 declared 10 packages-passed 1
+package manufacture/animals/vertebrates/mammals code 45 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package manufacture/animals/vertebrates/mammals/bovids code 701 tests 621 statements 285 covered 285 coverage 100.0 declared 18 packages-passed 1
+package manufacture/animals/vertebrates/mammals/canids code 2253 tests 1271 statements 948 covered 858 coverage 90.5 declared 25 packages-passed 1
+package manufacture/animals/vertebrates/mammals/pinnipeds code 8295 tests 5158 statements 2819 covered 2564 coverage 91.0 declared 151 packages-passed 1
+package manufacture/animals/vertebrates/mammals/primates code 12537 tests 3127 statements 5427 covered 4096 coverage 75.5 declared 84 packages-passed 1
+package manufacture/animals/vertebrates/mammals/whales code 5390 tests 2430 statements 1891 covered 1207 coverage 63.8 declared 65 packages-passed 1
+package manufacture/animals/vertebrates/reptiles code 485 tests 369 statements 209 covered 192 coverage 91.9 declared 9 packages-passed 1
+package manufacture/animals/vertebrates/reptiles/crocodylians code 138 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package manufacture/animals/vertebrates/reptiles/pliosaurs code 181 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package manufacture/animals/vertebrates/reptiles/pterosaurs code 3003 tests 423 statements 1135 covered 805 coverage 70.9 declared 11 packages-passed 1
+package manufacture/animals/vertebrates/reptiles/snakes code 602 tests 981 statements 288 covered 272 coverage 94.4 declared 24 packages-passed 1
+package manufacture/branching code 592 tests 600 statements 195 covered 162 coverage 83.1 declared 14 packages-passed 1
+package manufacture/briar code 1319 tests 443 statements 463 covered 425 coverage 91.8 declared 15 packages-passed 1
+package manufacture/cities code 25722 tests 19459 statements 9001 covered 8550 coverage 95.0 declared 569 packages-passed 1
+package manufacture/clothing code 1409 tests 215 statements 564 covered 541 coverage 95.9 declared 7 packages-passed 1
+package manufacture/clothing/drape code 3163 tests 376 statements 1500 covered 1390 coverage 92.7 declared 12 packages-passed 1
+package manufacture/clothing/eyewear code 1990 tests 342 statements 845 covered 788 coverage 93.3 declared 10 packages-passed 1
+package manufacture/clothing/finish code 1687 tests 257 statements 854 covered 729 coverage 85.4 declared 10 packages-passed 1
+package manufacture/clothing/footwear code 3136 tests 567 statements 1414 covered 1339 coverage 94.7 declared 19 packages-passed 1
+package manufacture/clothing/form code 495 tests 93 statements 187 covered 152 coverage 81.3 declared 3 packages-passed 1
+package manufacture/clothing/garments code 87 tests 176 statements 36 covered 30 coverage 83.3 declared 4 packages-passed 1
+package manufacture/clothing/headwear code 389 tests 91 statements 145 covered 138 coverage 95.2 declared 2 packages-passed 1
+package manufacture/clothing/hung code 1235 tests 413 statements 544 covered 509 coverage 93.6 declared 11 packages-passed 1
+package manufacture/clothing/measure code 534 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package manufacture/clothing/pattern code 1321 tests 146 statements 554 covered 427 coverage 77.1 declared 4 packages-passed 1
+package manufacture/clothing/solid code 1309 tests 242 statements 668 covered 320 coverage 47.9 declared 6 packages-passed 1
+package manufacture/clothing/wear code 564 tests 116 statements 233 covered 60 coverage 25.8 declared 2 packages-passed 1
+package manufacture/geometry code 2059 tests 2501 statements 914 covered 705 coverage 77.1 declared 87 packages-passed 1
+package manufacture/geometry/cage code 686 tests 172 statements 300 covered 279 coverage 93.0 declared 5 packages-passed 1
+package manufacture/groom code 354 tests 442 statements 159 covered 157 coverage 98.7 declared 16 packages-passed 1
+package manufacture/larder code 5081 tests 1257 statements 2143 covered 1901 coverage 88.7 declared 33 packages-passed 1
+package manufacture/lightrig code 918 tests 846 statements 300 covered 280 coverage 93.3 declared 19 packages-passed 1
+package manufacture/machines/vehicles/watercraft/sailing code 1705 tests 309 statements 623 covered 527 coverage 84.6 declared 9 packages-passed 1
+package manufacture/machines/vehicles/watercraft/submarines/architeuthis code 524 tests 64 statements 203 covered 21 coverage 10.3 declared 2 packages-passed 1
+package manufacture/plants/cacti code 405 tests 107 statements 176 covered 64 coverage 36.4 declared 3 packages-passed 1
+package manufacture/plants/cereals code 1737 tests 1293 statements 449 covered 443 coverage 98.7 declared 25 packages-passed 1
+package manufacture/plants/cereals/mocks code 57 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package manufacture/plants/citrus code 2371 tests 872 statements 839 covered 750 coverage 89.4 declared 23 packages-passed 1
+package manufacture/plants/conifers code 725 tests 329 statements 307 covered 231 coverage 75.2 declared 7 packages-passed 1
+package manufacture/plants/cover code 1371 tests 570 statements 470 covered 382 coverage 81.3 declared 11 packages-passed 1
+package manufacture/plants/cover/mocks code 85 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package manufacture/plants/ferns code 175 tests 193 statements 57 covered 51 coverage 89.5 declared 4 packages-passed 1
+package manufacture/plants/flowering code 150 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package manufacture/plants/forest code 105 tests 292 statements 27 covered 27 coverage 100.0 declared 11 packages-passed 1
+package manufacture/plants/grasses code 665 tests 876 statements 172 covered 137 coverage 79.7 declared 22 packages-passed 1
+package manufacture/plants/grasses/mocks code 85 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package manufacture/plants/seasonal code 1815 tests 1681 statements 652 covered 561 coverage 86.0 declared 41 packages-passed 1
+package manufacture/profilecheck code 317 tests 139 statements 138 covered 109 coverage 79.0 declared 4 packages-passed 1
+package manufacture/textiles code 829 tests 160 statements 328 covered 305 coverage 93.0 declared 6 packages-passed 1
+package manufacture/weathering code 535 tests 597 statements 197 covered 121 coverage 61.4 declared 24 packages-passed 1
+package manufacture/weldment code 304 tests 398 statements 150 covered 142 coverage 94.7 declared 16 packages-passed 1
+package registry code 6409 tests 2365 statements 651 covered 584 coverage 89.7 declared 79 packages-passed 1
+package registry/gen code 48 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+package registry/internal/namegen code 130 tests 169 statements 50 covered 50 coverage 100.0 declared 7 packages-passed 1
+package registry/mocks code 71 tests 0 statements 0 covered 0 coverage 100.0 declared 0 packages-passed 0
+total code 266991 tests 195663 statements 98964 covered 86220 coverage 87.1 declared 5147 packages-passed 80 packages 93
+sha256 da23c0bde53a420c73b36dfed2ad723b5149b0198e01f279d6aa9a3055567cb2
+
+unhashed
+timing assess (sealed)
+timing assess/coach (sealed)
+timing bdo/lantern (sealed)
+timing bioforms/assembly (sealed)
+timing bioforms/barber (sealed)
+timing bioforms/diffusion (sealed)
+timing bioforms/facesculpt (sealed)
+timing bioforms/framing (sealed)
+timing bioforms/hair (sealed)
+timing bioforms/muscle (sealed)
+timing bioforms/ocular (sealed)
+timing bioforms/pelage (sealed)
+timing bioforms/pigment (sealed)
+timing bioforms/skeleton (sealed)
+timing bioforms/speech (sealed)
+timing bioforms/swimming (sealed)
+timing bioforms/visage (sealed)
+timing bioforms/walking (sealed)
+timing bioforms/way (sealed)
+timing catalogue (sealed)
+timing cluster (sealed)
+timing cluster/clock (sealed)
+timing cluster/joint (sealed)
+timing cluster/scale (sealed)
+timing cluster/signal (sealed)
+timing geom (sealed)
+timing manufacture (sealed)
+timing manufacture/algae/kelp (sealed)
+timing manufacture/animals/cnidarians/coral (sealed)
+timing manufacture/animals/molluscs (sealed)
+timing manufacture/animals/molluscs/squid (sealed)
+timing manufacture/animals/vertebrates/dinosaurs/sauropods (sealed)
+timing manufacture/animals/vertebrates/dinosaurs/theropods (sealed)
+timing manufacture/animals/vertebrates/dinosaurs/theropods/birds (sealed)
+timing manufacture/animals/vertebrates/fishes (sealed)
+timing manufacture/animals/vertebrates/mammals/bovids (sealed)
+timing manufacture/animals/vertebrates/mammals/canids (sealed)
+timing manufacture/animals/vertebrates/mammals/pinnipeds (sealed)
+timing manufacture/animals/vertebrates/mammals/primates (sealed)
+timing manufacture/animals/vertebrates/mammals/whales (sealed)
+timing manufacture/animals/vertebrates/reptiles (sealed)
+timing manufacture/animals/vertebrates/reptiles/pterosaurs (sealed)
+timing manufacture/animals/vertebrates/reptiles/snakes (sealed)
+timing manufacture/branching (sealed)
+timing manufacture/briar (sealed)
+timing manufacture/cities (sealed)
+timing manufacture/clothing (sealed)
+timing manufacture/clothing/drape (sealed)
+timing manufacture/clothing/eyewear (sealed)
+timing manufacture/clothing/finish (sealed)
+timing manufacture/clothing/footwear (sealed)
+timing manufacture/clothing/form (sealed)
+timing manufacture/clothing/garments (sealed)
+timing manufacture/clothing/headwear (sealed)
+timing manufacture/clothing/hung (sealed)
+timing manufacture/clothing/pattern (sealed)
+timing manufacture/clothing/solid (sealed)
+timing manufacture/clothing/wear (sealed)
+timing manufacture/geometry (sealed)
+timing manufacture/geometry/cage (sealed)
+timing manufacture/groom (sealed)
+timing manufacture/larder (sealed)
+timing manufacture/lightrig (sealed)
+timing manufacture/machines/vehicles/watercraft/sailing (sealed)
+timing manufacture/machines/vehicles/watercraft/submarines/architeuthis (sealed)
+timing manufacture/plants/cacti (sealed)
+timing manufacture/plants/cereals (sealed)
+timing manufacture/plants/citrus (sealed)
+timing manufacture/plants/conifers (sealed)
+timing manufacture/plants/cover (sealed)
+timing manufacture/plants/ferns (sealed)
+timing manufacture/plants/forest (sealed)
+timing manufacture/plants/grasses (sealed)
+timing manufacture/plants/seasonal (sealed)
+timing manufacture/profilecheck (sealed)
+timing manufacture/textiles (sealed)
+timing manufacture/weathering (sealed)
+timing manufacture/weldment (sealed)
+timing registry (sealed)
+timing registry/internal/namegen (sealed)

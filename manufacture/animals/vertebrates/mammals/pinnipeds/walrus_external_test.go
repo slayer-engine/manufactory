@@ -13,14 +13,14 @@ import (
 // Exercise the complete external construction, including the field mesh,
 // skin, face and tusks, and then independently build the default profile.
 //
-//	tests: walrus_external
-//	behaviour: pinniped walrus external specimen
+//	tests: Read, NewWalrus, Walrus.Build
+//	behaviour: a walrus from an edited book moves its eyes and keeps a closed hide, with tusks on its skull
 //	ft:id=manufacture.walrus_external.pinniped_walrus_external_specimen
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedWalrusExternalSpecimen(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("thoracic: 14"), []byte("thoracic: 15"), 1)
 	raw = bytes.Replace(raw, []byte(`thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 14}`), []byte("thoracic: {basis: picked}"), 1)

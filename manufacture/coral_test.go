@@ -13,14 +13,14 @@ import (
 
 // TestCoralConstruction
 //
-//	tests: coral
-//	behaviour: coral construction
+//	tests: Coral, Make, good.Things
+//	behaviour: a default coral has 121 parts, with bounds that repeat by seed and change with another
 //	ft:id=manufacture.coral.coral_construction
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCoralConstruction(t *testing.T) {
 	kind, err := Coral(DefaultCoral())
 	if err != nil {
@@ -49,14 +49,14 @@ func TestCoralConstruction(t *testing.T) {
 
 // TestCoralRejectsInvalidDimensions
 //
-//	tests: coral
-//	behaviour: coral rejects invalid dimensions
+//	tests: Coral
+//	behaviour: an empty spec, NaN height, a .1 radius on .2 height, or five levels is refused
 //	ft:id=manufacture.coral.coral_rejects_invalid_dimensions
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCoralRejectsInvalidDimensions(t *testing.T) {
 	for _, spec := range []CoralSpec{
 		{}, {Height: measure.Metres(math.NaN()), Radius: measure.Metres(.02), Levels: 3},
@@ -71,14 +71,14 @@ func TestCoralRejectsInvalidDimensions(t *testing.T) {
 
 // TestDetailedCoralColonyFitsSceneMesh
 //
-//	tests: coral
-//	behaviour: detailed coral colony fits scene mesh
+//	tests: Coral, Make, good.Things
+//	behaviour: a coral with fine surface and corallites turns into scene things without error
 //	ft:id=manufacture.coral.detailed_coral_colony_fits_scene_mesh
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestDetailedCoralColonyFitsSceneMesh(t *testing.T) {
 	spec := DefaultCoral()
 	spec.Corallites, spec.FineSurface = true, true

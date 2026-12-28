@@ -6,7 +6,7 @@ sources:
   - "https://www.mercuryracing.com/engines/competition/1100.html"
   - "https://www.mercuryracing.com/content/dam/mercury-racing/engines/sterndrive/MR-Sterndrive-Brochure.pdf"
 geometry-notes: "APBA Offshore 9.0 L twin-turbo V8 with four overhead cams and 32 valves. Public specifications establish configuration. Chosen display geometry, rod/seat details and rates; no service clearances, ignition events, valve timing or flow inferred. The engine-only configuration leaves the separately sold M6 or M8 drive outside the view. Added engine-side fuel, ignition, lubrication and cooling hardware uses functional cutaways and illustrative routing. Injection phases are display witnesses."
-libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml, libraries/long-block-vee.yaml]
 mounts:
   crank-output: {at: [0, 0, 0.00928], on: cranktrain/crankshaft/flywheel}
   fuel-feed: {at: [0, 0, 0.007], on: fuel-system/right-rail/rail-end-fitting}
@@ -663,74 +663,54 @@ parts:
   - id: exhaust
     explode: [0.12, 0, 0]
     parts:
-      - {id: right-header-runner-1, at: [0.24357, 0.23073342, -0.24766], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.01334, length: 0.04988}}
-      - {id: right-header-runner-2, at: [0.24357, 0.23073342, -0.10266], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.01334, length: 0.04988}}
-      - {id: right-header-runner-3, at: [0.24357, 0.23073342, 0.04234], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.01334, length: 0.04988}}
-      - {id: right-header-runner-4, at: [0.24357, 0.23073342, 0.18734], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.01334, length: 0.04988}}
-      - {id: left-header-runner-1, at: [-0.24357, 0.23073342, -0.18734], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.01334, length: 0.04988}}
-      - {id: left-header-runner-2, at: [-0.24357, 0.23073342, -0.04234], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.01334, length: 0.04988}}
-      - {id: left-header-runner-3, at: [-0.24357, 0.23073342, 0.10266], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.01334, length: 0.04988}}
-      - {id: left-header-runner-4, at: [-0.24357, 0.23073342, 0.24766], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.01334, length: 0.04988}}
-      - {id: collector-1, at: [0.26325585, 0.21104757, 0], solid: {kind: cylinder, finish: hot, radius: 0.0174, length: 0.4988}}
-      - {id: collector-2, at: [-0.26325585, 0.21104757, 0], solid: {kind: cylinder, finish: hot, radius: 0.0174, length: 0.4988}}
+      - {id: left-manifold, solid: {kind: manifold, finish: hot, radius: 0.0180, trunk-m: 0.0307, mouth-m: 0.0213, gather: true, leave: [-0.7071, -0.7071, 0], ports: [[-0.2259, 0.2484, -0.1873], [-0.2259, 0.2484, -0.0423], [-0.2259, 0.2484, 0.1027], [-0.2259, 0.2484, 0.2477]], path: [[-0.2946, 0.1717, 0.0261], [-0.292, 0.1156, 0.0261]]}}
+      - {id: right-manifold, solid: {kind: manifold, finish: hot, radius: 0.0180, trunk-m: 0.0307, mouth-m: 0.0213, gather: true, leave: [0.7071, -0.7071, 0], ports: [[0.2259, 0.2484, -0.2477], [0.2259, 0.2484, -0.1027], [0.2259, 0.2484, 0.0423], [0.2259, 0.2484, 0.1873]], path: [[0.2946, 0.1717, 0.0261], [0.292, 0.1156, 0.0261]]}}
   - id: intake
     explode: [-0.14, 0.05, 0]
     parts:
-      - {id: right-intake-runner-1, at: [0.13611806, 0.3668939, -0.24766], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: fin, radius: 0.01566, length: 0.04524}}
-      - {id: right-intake-runner-2, at: [0.13611806, 0.3668939, -0.10266], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: fin, radius: 0.01566, length: 0.04524}}
-      - {id: right-intake-runner-3, at: [0.13611806, 0.3668939, 0.04234], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: fin, radius: 0.01566, length: 0.04524}}
-      - {id: right-intake-runner-4, at: [0.13611806, 0.3668939, 0.18734], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: fin, radius: 0.01566, length: 0.04524}}
-      - {id: left-intake-runner-1, at: [-0.13611806, 0.3668939, -0.18734], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: fin, radius: 0.01566, length: 0.04524}}
-      - {id: left-intake-runner-2, at: [-0.13611806, 0.3668939, -0.04234], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: fin, radius: 0.01566, length: 0.04524}}
-      - {id: left-intake-runner-3, at: [-0.13611806, 0.3668939, 0.10266], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: fin, radius: 0.01566, length: 0.04524}}
-      - {id: left-intake-runner-4, at: [-0.13611806, 0.3668939, 0.24766], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: fin, radius: 0.01566, length: 0.04524}}
-      - {id: plenum, at: [0, 0.39956, 0], cover: true, solid: {kind: box, finish: fin, size: [0.11484, 0.03248, 0.4756]}}
+      - {id: intake-manifold, solid: {kind: manifold, finish: fin, radius: 0.0188, trunk-m: 0.0438, mouth-m: 0.0351, mirror: true, leave: [-0.7071, 0.7071, 0], ports: [[0.1521, 0.3509, -0.2477], [0.1521, 0.3509, -0.1027], [0.1521, 0.3509, 0.0423], [0.1521, 0.3509, 0.1873], [-0.1521, 0.3509, -0.1873], [-0.1521, 0.3509, -0.0423], [-0.1521, 0.3509, 0.1027], [-0.1521, 0.3509, 0.2477]], path: [[0, 0.4074, 0.2633], [0, 0.4074, -0.279], [0, 0.4074, -0.3416]]}}
+      # straight from compressor to intake: the charge cooler it passes
+      # through on the road is not an engine part, and is left out
+      - {id: charge-pipe-1, solid: {kind: tube, finish: fin, radius: 0.0288, path: [[0.4268, 0.1217, -0.0217], [0.4303, 0.1335, -0.0123], [0.4361, 0.1497, 0.0034], [0.4373, 0.1723, 0.0065], [0.4268, 0.2032, -0.0217], [0.403, 0.25, -0.1021], [0.3694, 0.3094, -0.2193], [0.3273, 0.3667, -0.3381], [0.2774, 0.4074, -0.4231], [0.2105, 0.4255, -0.4628], [0.1294, 0.4293, -0.4767], [0.0528, 0.4263, -0.4761], [0, 0.4237, -0.472], [-0.0195, 0.4215, -0.4638], [-0.0173, 0.4166, -0.4467], [-0.0065, 0.4111, -0.4259], [0, 0.4074, -0.4068], [0, 0.4063, -0.3886], [0, 0.4064, -0.3691], [0, 0.407, -0.3517], [0, 0.4074, -0.3396]]}}
+      - {id: charge-pipe-2, solid: {kind: tube, finish: fin, radius: 0.0288, path: [[-0.1571, 0.1217, -0.0217], [-0.1584, 0.1335, -0.0123], [-0.1605, 0.1497, 0.0034], [-0.161, 0.1723, 0.0065], [-0.1571, 0.2032, -0.0217], [-0.1483, 0.25, -0.1021], [-0.136, 0.3094, -0.2193], [-0.1205, 0.3667, -0.3381], [-0.1021, 0.4074, -0.4231], [-0.0775, 0.4255, -0.4628], [-0.0476, 0.4293, -0.4767], [-0.0195, 0.4263, -0.4761], [0, 0.4237, -0.472], [0.0072, 0.4215, -0.4638], [0.0064, 0.4166, -0.4467], [0.0024, 0.4111, -0.4259], [0, 0.4074, -0.4068], [0, 0.4063, -0.3886], [0, 0.4064, -0.3691], [0, 0.407, -0.3517], [0, 0.4074, -0.3396]]}}
   - id: turbo-1
-    at: [0.261, 0.3375346, 0]
+    at: [0.3569, 0.0245, 0]
     explode: [0.14732, 0, 0]
     parts:
-      - {id: cold-cover, at: [0, 0, -0.0287274], cover: true, solid: {kind: ring, finish: casting, radius: 0.0824992, bore: 0.0670306, length: 0.047879}}
-      - {id: inlet-lip, at: [0, 0, -0.0567182], solid: {kind: ring, finish: steel, radius: 0.0618744, bore: 0.0559816, length: 0.0088392}}
+      - {id: cold-cover, at: [0, 0, -0.0287274], cover: true, solid: {kind: volute, finish: casting, radius: 0.1011, bore: 0.0392, length: 0.0587}}
+      - {id: inlet-lip, at: [0, 0, -0.0567182], solid: {kind: ring, finish: steel, radius: 0.0489, bore: 0.0408, length: 0.0088392}}
       - {id: bearing-housing, at: [0, 0, 0.0018415], solid: {kind: ring, finish: dark, radius: 0.0316738, bore: 0.0139954, length: 0.025781}}
-      - {id: turbine-cover, at: [0, 0, 0.0324104], cover: true, solid: {kind: ring, finish: hot, radius: 0.069977, bore: 0.0500888, length: 0.040513}}
+      - {id: turbine-cover, at: [0, 0, 0.0324104], rotate-deg: [0, 180, 0], cover: true, solid: {kind: volute, finish: hot, radius: 0.0946, bore: 0.0359, length: 0.0522}}
+      - {id: oil-feed, at: [0, 0.036, 0.0016], rotate-deg: [90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.0098, length: 0.0196}}
+      - {id: wastegate-can, at: [0.0653, 0.0555, -0.0196], solid: {kind: cylinder, finish: steel, radius: 0.0212, length: 0.0294}}
+      - {id: wastegate-rod, at: [0.0653, 0.0555, 0.0196], solid: {kind: cylinder, finish: steel, radius: 0.0041, length: 0.0522}}
       - {id: exhaust-flange, at: [0, 0, 0.055245], solid: {kind: ring, finish: hot, radius: 0.051562, bore: 0.0449326, length: 0.007366}}
+      - {id: downpipe, solid: {kind: tube, finish: hot, radius: 0.0343, path: [[0, 0, 0.0585], [0.001, -0.0003, 0.0658], [0.0024, -0.0004, 0.0763], [0.0043, -0.0028, 0.0877], [0.0065, -0.0098, 0.0977], [0.0095, -0.0232, 0.1062], [0.0133, -0.0412, 0.1142], [0.0169, -0.0615, 0.1213], [0.0196, -0.0816, 0.127], [0.0212, -0.1032, 0.1311], [0.022, -0.1268, 0.1337], [0.0225, -0.1482, 0.1355], [0.0228, -0.1631, 0.1368]]}}
       - id: rotating-group
         joint: {kind: spin, drive: turbo-1, ratio: 1}
         parts:
           - {id: common-shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.0117856, length: 0.1112266}}
-          - id: compressor-impeller
-            at: [0, 0, -0.0287274]
-            parts:
-              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.03016377, length: 0.013513369}}
-              - {id: blade, at: [0, 0.030012951, 0], rotate-deg: [0, 43, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: steel, size: [0.0025471628, 0.037017649, 0.018768568], taper: 0.8}}
-          - id: radial-inflow-turbine
-            at: [0, 0, 0.0324104]
-            parts:
-              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: hot, radius: 0.02253996, length: 0.009015984}}
-              - {id: blade, at: [0, 0.02242726, 0], rotate-deg: [0, -38, 0], repeat: {count: 11, turn-deg: 32.727273}, solid: {kind: blade, finish: hot, size: [0.0019033744, 0.02766154, 0.0125222], taper: 0.8}}
+          - {id: compressor-impeller, at: [0, 0, -0.0287274], solid: {kind: compressor-wheel, finish: steel, radius: 0.0587, length: 0.0522}}
+          - {id: radial-inflow-turbine, at: [0, 0, 0.0324104], solid: {kind: turbine-wheel, finish: blade, radius: 0.0538, length: 0.0457}}
   - id: turbo-2
-    at: [-0.261, 0.3375346, 0]
+    at: [-0.227, 0.0245, 0]
     explode: [-0.14732, 0, 0]
     parts:
-      - {id: cold-cover, at: [0, 0, -0.0287274], cover: true, solid: {kind: ring, finish: casting, radius: 0.0824992, bore: 0.0670306, length: 0.047879}}
-      - {id: inlet-lip, at: [0, 0, -0.0567182], solid: {kind: ring, finish: steel, radius: 0.0618744, bore: 0.0559816, length: 0.0088392}}
+      - {id: cold-cover, at: [0, 0, -0.0287274], cover: true, solid: {kind: volute, finish: casting, radius: 0.1011, bore: 0.0392, length: 0.0587}}
+      - {id: inlet-lip, at: [0, 0, -0.0567182], solid: {kind: ring, finish: steel, radius: 0.0489, bore: 0.0408, length: 0.0088392}}
       - {id: bearing-housing, at: [0, 0, 0.0018415], solid: {kind: ring, finish: dark, radius: 0.0316738, bore: 0.0139954, length: 0.025781}}
-      - {id: turbine-cover, at: [0, 0, 0.0324104], cover: true, solid: {kind: ring, finish: hot, radius: 0.069977, bore: 0.0500888, length: 0.040513}}
+      - {id: turbine-cover, at: [0, 0, 0.0324104], rotate-deg: [0, 180, 0], cover: true, solid: {kind: volute, finish: hot, radius: 0.0946, bore: 0.0359, length: 0.0522}}
+      - {id: oil-feed, at: [0, 0.036, 0.0016], rotate-deg: [90, 0, 0], solid: {kind: cylinder, finish: brass, radius: 0.0098, length: 0.0196}}
+      - {id: wastegate-can, at: [0.0653, 0.0555, -0.0196], solid: {kind: cylinder, finish: steel, radius: 0.0212, length: 0.0294}}
+      - {id: wastegate-rod, at: [0.0653, 0.0555, 0.0196], solid: {kind: cylinder, finish: steel, radius: 0.0041, length: 0.0522}}
       - {id: exhaust-flange, at: [0, 0, 0.055245], solid: {kind: ring, finish: hot, radius: 0.051562, bore: 0.0449326, length: 0.007366}}
+      - {id: downpipe, solid: {kind: tube, finish: hot, radius: 0.0343, path: [[0, 0, 0.0585], [0.001, -0.0003, 0.0658], [0.0024, -0.0004, 0.0763], [0.0043, -0.0028, 0.0877], [0.0065, -0.0098, 0.0977], [0.0095, -0.0232, 0.1062], [0.0133, -0.0412, 0.1142], [0.0169, -0.0615, 0.1213], [0.0196, -0.0816, 0.127], [0.0212, -0.1032, 0.1311], [0.022, -0.1268, 0.1337], [0.0225, -0.1482, 0.1355], [0.0228, -0.1631, 0.1368]]}}
       - id: rotating-group
         joint: {kind: spin, drive: turbo-2, ratio: 1}
         parts:
           - {id: common-shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.0117856, length: 0.1112266}}
-          - id: compressor-impeller
-            at: [0, 0, -0.0287274]
-            parts:
-              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.03016377, length: 0.013513369}}
-              - {id: blade, at: [0, 0.030012951, 0], rotate-deg: [0, 43, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: steel, size: [0.0025471628, 0.037017649, 0.018768568], taper: 0.8}}
-          - id: radial-inflow-turbine
-            at: [0, 0, 0.0324104]
-            parts:
-              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: hot, radius: 0.02253996, length: 0.009015984}}
-              - {id: blade, at: [0, 0.02242726, 0], rotate-deg: [0, -38, 0], repeat: {count: 11, turn-deg: 32.727273}, solid: {kind: blade, finish: hot, size: [0.0019033744, 0.02766154, 0.0125222], taper: 0.8}}
+          - {id: compressor-impeller, at: [0, 0, -0.0287274], solid: {kind: compressor-wheel, finish: steel, radius: 0.0587, length: 0.0522}}
+          - {id: radial-inflow-turbine, at: [0, 0, 0.0324104], solid: {kind: turbine-wheel, finish: blade, radius: 0.0538, length: 0.0457}}
   - id: right-ignition
     at: [0, 0.1102, 0]
     explode: [0, 0.09, 0]
@@ -805,4 +785,5 @@ parts:
     explode: [0, 0, -0.078]
     parts:
       - {id: charging-machine, use: rotating-electrical-machine, at: [0.23125, 0.1882, -0.32539], scale: 1.25, bind-drives: {input: crank}}
-      - {id: crank-drive-pulley, at: [0, 0.1102, -0.33639], joint: {kind: spin, drive: crank}, solid: {kind: ring, finish: steel, radius: 0.06, bore: 0.02125, length: 0.019}}
+      - {id: brackets, use: accessory-brackets, at: [0, 0.1102, -0.33639], scale: 1.25}
+      - {id: crank-drive-pulley,at: [0, 0.1102, -0.33639], joint: {kind: spin, drive: crank}, solid: {kind: ring, finish: steel, radius: 0.06, bore: 0.02125, length: 0.019}}

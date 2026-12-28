@@ -68,14 +68,14 @@ func fishWith(name, key string, figure fishFigure) fishFile {
 // precaudal and caudal vertebrae, caudal rays, the fins' rays and the
 // finlets.
 //
-//	tests: fish_anatomy
-//	behaviour: fish column is the species
+//	tests: buildFish, fishPlan.whole
+//	behaviour: each fish has as many vertebrae, fin rays and finlets as its plan gives
 //	ft:id=manufacture.fish_anatomy.fish_column_is_the_species
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestFishColumnIsTheSpecies(t *testing.T) {
 	for _, name := range fishNames(t) {
 		plan := planFish(name, sow(3))
@@ -103,14 +103,14 @@ func TestFishColumnIsTheSpecies(t *testing.T) {
 // TestFishSeedsMakeDifferentFish holds the same seed to the same fish and
 // two seeds to two sizes.
 //
-//	tests: fish_anatomy
-//	behaviour: fish seeds make different fish
+//	tests: fishPlan.length
+//	behaviour: one seed gives one fish length, and another differs where the species has a range
 //	ft:id=manufacture.fish_anatomy.fish_seeds_make_different_fish
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestFishSeedsMakeDifferentFish(t *testing.T) {
 	for _, name := range fishNames(t) {
 		one, again := planFish(name, sow(1)), planFish(name, sow(1))
@@ -144,14 +144,14 @@ func fishSwing(t *testing.T, name string, s float64) float64 {
 // TestFishTunaBendsOnlyItsTail holds the tuna's middle to swing less
 // than the sardine's, and its tail to swing.
 //
-//	tests: fish_anatomy
-//	behaviour: fish tuna bends only its tail
+//	tests: buildFish, fishBody.stroke
+//	behaviour: a tuna's middle swings less than a sardine's, and its tail still swings
 //	ft:id=manufacture.fish_anatomy.fish_tuna_bends_only_its_tail
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestFishTunaBendsOnlyItsTail(t *testing.T) {
 	const middle, tail = .5, .85
 	tuna := fishSwing(t, "pacific-bluefin-tuna", middle)
@@ -168,14 +168,14 @@ func TestFishTunaBendsOnlyItsTail(t *testing.T) {
 // TestFishSchoolPacksByBodyLength holds the school's nearest fish to lie
 // within a few body lengths of one another, not on top of one another.
 //
-//	tests: fish_anatomy
-//	behaviour: fish school packs by body length
+//	tests: fishPlan.schoolPlaces
+//	behaviour: in a school of 200 each sardine's nearest neighbour is 0.2 to 2 body lengths away
 //	ft:id=manufacture.fish_anatomy.fish_school_packs_by_body_length
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestFishSchoolPacksByBodyLength(t *testing.T) {
 	plan := planFish("pacific-sardine", sow(4))
 	places := plan.schoolPlaces(200, 0)
@@ -200,14 +200,14 @@ func TestFishSchoolPacksByBodyLength(t *testing.T) {
 // basis, a read one with no source, a name nobody reads, and a column
 // with no caudal vertebrae are each refused.
 //
-//	tests: fish_anatomy
-//	behaviour: fish refuses a figure with no basis
+//	tests: fishFile.checked
+//	behaviour: a fish figure with no basis or source, an unknown name or an impossible range is refused
 //	ft:id=manufacture.fish_anatomy.fish_refuses_a_figure_with_no_basis
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestFishRefusesAFigureWithNoBasis(t *testing.T) {
 	name := fishNames(t)[0]
 	cases := map[string]fishFile{
@@ -232,14 +232,14 @@ func TestFishRefusesAFigureWithNoBasis(t *testing.T) {
 // TestFishSkinFollowsTheBones holds the skin at rest to be where the
 // loft put it, and in the stroke to move with the tail.
 //
-//	tests: fish_anatomy
-//	behaviour: fish skin follows the bones
+//	tests: buildFish, fishBody.skin, fishBody.stroke
+//	behaviour: a sardine's skin is at rest in the rest pose, and its tail end moves in a stroke
 //	ft:id=manufacture.fish_anatomy.fish_skin_follows_the_bones
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestFishSkinFollowsTheBones(t *testing.T) {
 	plan := planFish("pacific-sardine", sow(6))
 	body, err := buildFish(plan)
@@ -264,14 +264,14 @@ func TestFishSkinFollowsTheBones(t *testing.T) {
 
 // TestFishSchoolMotionPreservesSpacingWhileIndividualsWeave
 //
-//	tests: fish_anatomy
-//	behaviour: fish school motion preserves spacing while individuals weave
+//	tests: fishPlan.schoolPlaces, fishPlan.figure
+//	behaviour: schooling fish turn and shift against each other but never close within 0.36 of a cell
 //	ft:id=manufacture.fish_anatomy.fish_school_motion_preserves_spacing_while_individuals_weave
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestFishSchoolMotionPreservesSpacingWhileIndividualsWeave(t *testing.T) {
 	for _, species := range []string{"pacific-sardine", "mediterranean-chromis"} {
 		t.Run(species, func(t *testing.T) {

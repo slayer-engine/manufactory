@@ -168,7 +168,7 @@ func (species birdSpecies) checked() error {
 	if species.Native.Source == "" || species.Native.Quote == "" {
 		return errors.New("no source says where it is native")
 	}
-	if !slices.Contains([]string{birdSpatula, birdDagger, birdHooked, birdShoe},
+	if !slices.Contains([]string{birdSpatula, birdDagger, birdHooked, birdShoe, birdSickle},
 		species.Bill) {
 		return fmt.Errorf("no bill shape %q", species.Bill)
 	}
@@ -187,7 +187,11 @@ func (species birdSpecies) checked() error {
 
 // figuresChecked is why a row's figures cannot be used, or nil.
 func (species birdSpecies) figuresChecked() error {
-	for _, name := range birdFigureNames {
+	names := birdFigureNames
+	if species.parrot() {
+		names = append(append(slices.Clone(names), birdParrotFigures...), "contour")
+	}
+	for _, name := range names {
 		if _, ok := species.Figures[name]; !ok {
 			return fmt.Errorf("no figure %s", name)
 		}
@@ -222,6 +226,9 @@ func (species birdSpecies) plumageChecked() error {
 	regions := birdRegions
 	if species.Figures["plumes"].Most > 0 {
 		regions = append(slices.Clone(regions), "plumes")
+	}
+	if species.parrot() {
+		regions = append(slices.Clone(regions), birdParrotRegions...)
 	}
 	for _, region := range regions {
 		shade, ok := species.Plumage[region]
@@ -302,7 +309,8 @@ func birdProfileBounds(row birdSpecies) error {
 		return fmt.Errorf("bird needs name and binomial")
 	}
 	for name, f := range row.Figures {
-		if !slices.Contains(birdFigureNames, name) && !slices.Contains([]string{"plumes", "plume-length", "spatula", "web", "contour"}, name) {
+		if !slices.Contains(birdFigureNames, name) && !slices.Contains([]string{"plumes", "plume-length", "spatula", "web", "contour"}, name) &&
+			!(row.parrot() && slices.Contains(birdParrotFigures, name)) {
 			return fmt.Errorf("unknown figure %q", name)
 		}
 		if math.IsNaN(f.Least) || math.IsNaN(f.Most) || math.IsInf(f.Least, 0) || math.IsInf(f.Most, 0) || f.Most > 1000 {
@@ -338,7 +346,8 @@ func birdProfileBounds(row birdSpecies) error {
 		}
 	}
 	for name, shade := range row.Plumage {
-		if !slices.Contains(birdRegions, name) && name != "plumes" {
+		if !slices.Contains(birdRegions, name) && name != "plumes" &&
+			!(row.parrot() && slices.Contains(birdParrotRegions, name)) {
 			return fmt.Errorf("unknown plumage region %q", name)
 		}
 		for _, c := range shade.Colour {
@@ -403,6 +412,17 @@ func (book *Book) Species() []string { return book.file.keys() }
 type Specimen struct {
 	profile birdSpecies
 	stance  string
+	far     bool
+}
+
+// Far is the same bird for across a room: every feather where it was, and cut
+// from fewer pieces. Only a bird drawn feather by feather has any to save.
+func (bird Specimen) Far() (Specimen, error) {
+	if bird.profile.pick("contour", 0) == 0 {
+		return Specimen{}, fmt.Errorf("a %s is light already", bird.profile.Name)
+	}
+	bird.far = true
+	return bird, nil
 }
 
 // New selects one species and stance from the checked book.
@@ -410,12 +430,15 @@ func (book *Book) New(species, stance string) (Specimen, error) {
 	if book == nil {
 		return Specimen{}, fmt.Errorf("no bird book")
 	}
-	if !slices.Contains(birdStances, stance) {
+	if !slices.Contains(birdStances, stance) && !slices.Contains(birdParrotStances, stance) {
 		return Specimen{}, fmt.Errorf("unknown bird stance %q", stance)
 	}
 	row, ok := book.file.Species[species]
 	if !ok {
 		return Specimen{}, fmt.Errorf("no bird species %q", species)
+	}
+	if !slices.Contains(birdStances, stance) && !row.parrot() {
+		return Specimen{}, fmt.Errorf("a %s does not take the stance %q", species, stance)
 	}
 	return Specimen{profile: row, stance: stance}, nil
 }

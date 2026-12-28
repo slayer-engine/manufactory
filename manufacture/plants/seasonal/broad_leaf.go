@@ -11,6 +11,7 @@ import (
 type broadLeaf struct {
 	policy                           *Policy
 	length, width, thickness, camber float64
+	twist                            float64
 	outline                          string
 	lobes                            int
 	depth                            float64
@@ -33,10 +34,13 @@ func (leaf broadLeaf) station(index, sections int, front bool) leafStation {
 	if !front {
 		offset = -offset
 	}
+	// The two margins curl in opposite directions along the midrib.
+	// Taper the curl to zero at each pole to keep the blade closed.
+	curl := leaf.twist * width * (share - spaceHalf)
 	height := leaf.length * share
-	return leafStation{left: maths.V(-width, height, offset),
+	return leafStation{left: maths.V(-width, height, offset-curl),
 		middle: maths.V(spaceZero, height, middle+offset),
-		right:  maths.V(width, height, offset)}
+		right:  maths.V(width, height, offset+curl)}
 }
 
 // outlineWidth distinguishes oak lobes, narrow blades and deltoid foliage.
@@ -102,8 +106,9 @@ func leafFace(skin surface, a, b, c maths.Vec, front bool) surface {
 
 // bounds encloses every outline and both surface details.
 func (leaf broadLeaf) bounds() maths.Box {
-	low := maths.V(-leaf.width*spaceHalf, spaceZero, -leaf.thickness*spaceHalf)
+	curl := math.Abs(leaf.twist) * leaf.width * spaceHalf * spaceHalf
+	low := maths.V(-leaf.width*spaceHalf, spaceZero, -leaf.thickness*spaceHalf-curl)
 	high := maths.V(leaf.width*spaceHalf, leaf.length,
-		leaf.camber+leaf.thickness*spaceHalf)
+		max(leaf.camber, curl)+leaf.thickness*spaceHalf)
 	return maths.SegmentBox(low, high, spaceZero)
 }

@@ -1,0 +1,126 @@
+like: leggings
+says: a swimmer's wetsuit in one, ankle to wrist, with a low collar and a zip down the back
+cloth: neoprene-600
+let:
+  close: 0.96
+  waisted: waist * 0.98 / 4
+  chested: chest * 0.96 / 4
+  under: chest-up - 0.012
+  neck-x: neck-width / 2 + 0.020
+  neck-y: nape-up - 0.004
+  tip-x: shoulder-width / 2 + 0.004
+  tip-y: shoulder-up - 0.002
+  deep: tip-y - under
+  arm: (upper-arm + 0.010) / 2
+  cuff: (wrist + 0.008) / 2
+  head: {from: 0.01, to: 0.30, edge: sleeve.head-front, as: (front.armhole + back.armhole) / 2}
+  long: arm-length - head - 0.010
+  collar: 0.032
+pieces:
+  # the leggings' band is left out
+  band-front: {}
+  band-back: {}
+  front:
+    fold: middle
+    lay: {on: trunk, side: front}
+    points:
+      throat: [0, neck-y - 0.066]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [chested, under]
+      side: [waisted, 0]
+      middle: [0, 0]
+    from: throat
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.62, neck-y - 0.066], [neck-x, neck-y - 0.040]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.018, under + deep * 0.50], [tip-x - 0.008, under + 0.004]]}
+      - {edge: side, to: side, by: [[chested - 0.002, under * 0.55]]}
+      - {edge: hem, to: middle}
+      - {edge: middle, to: throat}
+  back:
+    fold: middle
+    lay: {on: trunk, side: back}
+    points:
+      nape: [0, neck-y - 0.018]
+      neck: [neck-x, neck-y]
+      tip: [tip-x, tip-y]
+      pit: [chested, under]
+      side: [waisted, 0]
+      middle: [0, 0.008]
+    from: nape
+    edges:
+      - {edge: neck, to: neck, by: [[neck-x * 0.75, neck-y - 0.018]]}
+      - {edge: shoulder, to: tip}
+      - {edge: armhole, to: pit, by: [[tip-x - 0.010, under + deep * 0.45], [tip-x, under + 0.004]]}
+      - {edge: side, to: side, by: [[chested - 0.002, under * 0.55]]}
+      - {edge: hem, to: middle}
+      - {edge: middle, to: nape}
+  sleeve:
+    pair: true
+    lay: {on: arm}
+    points:
+      head: [0, head]
+      front: [arm, 0]
+      back: [-arm, 0]
+      hem-front: [cuff, -long]
+      hem-back: [-cuff, -long]
+    from: head
+    edges:
+      - {edge: head-front, to: front, by: [[arm * 0.42, head], [arm * 0.58, 0]]}
+      - {edge: under-front, to: hem-front}
+      - {edge: hem, to: hem-back}
+      - {edge: under-back, to: back}
+      - {edge: head-back, to: head, by: [[-arm * 0.58, 0], [-arm * 0.42, head]]}
+  collar-front:
+    fold: middle
+    lay: {on: trunk, side: front, at: neck-y}
+    points:
+      low: [0, 0]
+      low-side: [front.neck * 0.95, 0]
+      high-side: [front.neck * 0.88, collar]
+      high: [0, collar]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: side, to: high-side}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+  collar-back:
+    fold: middle
+    lay: {on: trunk, side: back, at: neck-y}
+    points:
+      low: [0, 0]
+      low-side: [back.neck * 0.95, 0]
+      high-side: [back.neck * 0.88, collar]
+      high: [0, collar]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: side, to: high-side}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+seams:
+  - [leg-front.centre, leg-front.centre]
+  - [leg-back.centre, leg-back.centre]
+  - [leg-front.hip-out, leg-back.hip-out]
+  - [leg-front.thigh-out, leg-back.thigh-out]
+  - [leg-front.calf-out, leg-back.calf-out]
+  - [leg-front.shin-out, leg-back.shin-out]
+  - [leg-front.thigh-in, leg-back.thigh-in]
+  - [leg-front.calf-in, leg-back.calf-in]
+  - [leg-front.shin-in, leg-back.shin-in]
+  - [leg-front.top, front.hem]
+  - [leg-back.top, back.hem]
+  - [front.shoulder, back.shoulder]
+  - [front.side, back.side]
+  - [front.armhole, sleeve.head-front]
+  - [back.armhole, sleeve.head-back]
+  - [sleeve.under-front, sleeve.under-back]
+  - [front.neck, collar-front.bottom]
+  - [back.neck, collar-back.bottom]
+  - [collar-front.side, collar-back.side]
+held:
+trim:
+  - {topstitch: [front.side, front.shoulder, front.armhole, back.armhole, leg-front.thigh-out, leg-front.calf-out, leg-front.shin-out, leg-front.thigh-in, front.hem, back.hem], rows: 2, in: 0.002, apart: 0.004, colour: [0.045, 0.16, 0.20]}
+  - {zip: steel, on: back, at: [[0, 0.060]], end: [0, neck-y - 0.022], colour: [0.03, 0.03, 0.03]}

@@ -30,14 +30,14 @@ const authoredFern = `profiles:
 
 // TestReadOwnsBytesAndRejectsInvalidNumbers
 //
-//	tests: read
-//	behaviour: read owns bytes and rejects invalid numbers
+//	tests: Read, Book.Get
+//	behaviour: a fern book outlives changes to its bytes and refuses a null, infinite or negative minimum
 //	ft:id=manufacture.read.read_owns_bytes_and_rejects_invalid_numbers
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestReadOwnsBytesAndRejectsInvalidNumbers(t *testing.T) {
 	raw := []byte(authoredFern)
 	book, err := Read("fern.yaml", raw)

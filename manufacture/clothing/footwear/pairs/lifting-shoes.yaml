@@ -1,0 +1,32 @@
+# Nobody walks about in these: the heel is two centimetres higher than the ball
+# and does not give. They are drawn unworn, tipped so that the sole lies flat.
+says: weightlifting shoes in sky blue ripstop with one wide strap undone, a white panel, and a hard flat sole with a raised heel
+top: 54
+rise: 14
+wall: 3.6
+room: 10
+toe: 36
+upper: &sky {colour: [0.125, 0.37, 0.70], satin: 0.85, weave: plain, pitch: 0.0007, print: ripstop-sky}
+cap:
+  <<: *sky
+  at: 0.76
+  wing: 4
+  studs: {kind: holes, colour: [0.020, 0.040, 0.070], satin: 0.95, apart: 6.2, wide: 2.6, high: 0.30, low: 4, rows: 2, across: 40}
+counter: {<<: *sky, to: 0.30}
+stay: *sky
+stitch: {colour: [0.24, 0.52, 0.83], satin: 0.9, long: 2.6, thick: 0.6, in: 2.4, lines: 1, apart: 2}
+panel: {colour: [0.76, 0.755, 0.74], gloss: 0.20, satin: 0.6, from: 0.30, to: 0.47, low: 8, high: 42}
+strap:
+  <<: *sky
+  at: 0.565
+  wide: 27
+  over: 7
+  tail: 46
+  buckle: {metal: steel, colour: [0.50, 0.50, 0.51], gloss: 0.9, satin: 0.2, long: 9, high: 32}
+collar: {colour: [0.105, 0.32, 0.62], satin: 0.9, deep: 16, pad: 3.2}
+tongue: {colour: [0.15, 0.41, 0.74], satin: 0.9, pad: 4, high: 15, open: {wide: 2.0, apart: 3.8, from: 0.40, to: 0.74, across: 24}}
+loop: {colour: [0.060, 0.060, 0.064], gloss: 0.10, satin: 0.7, thick: 2.8, wide: 9, high: 10}
+lining: {colour: [0.105, 0.32, 0.62], satin: 0.9}
+insole: {colour: [0.014, 0.014, 0.015], satin: 0.9}
+sole: {colour: [0.040, 0.041, 0.044], gloss: 0.35, satin: 0.45, high: 13, edge: 3.6, lip: 5, waist: 4, arch: 0, lugs: 0, wedge: 20}
+laces: {rows: 6, to: 0.93, thick: 1.6, colour: [0.10, 0.31, 0.62], satin: 0.9, eyes: {colour: [0.070, 0.22, 0.46], satin: 0.7}}

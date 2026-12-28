@@ -1,0 +1,511 @@
+# The dogs, one row a dog: its height, build, colour and marks, and the breed
+# whose body it shares. A breed is written out under the first dog of it and
+# named by the rest: bones, the muscle laid on them, the head's parts, the fur
+# and how it lies, and the poses.
+#
+# Lengths are shares of the height at the withers, which is one. X is forward
+# from the withers, y is up from the ground and z is to the right. A row marked
+# paired is made twice, the second across the middle.
+#
+# Joints and proportions of the pinscher are blended from two photographs of
+# dogs standing side on (Wikimedia Commons: Zwergpinscher rosso cervo.jpeg, and
+# Pinscher Miniatura europeo..jpg), good to about 0.05; widths are weaker, for
+# no true view from in front was found. The rest is picked by eye.
+#
+# Colours are linear light. A patch is an egg at a place, as big as its three
+# sizes, its edge as soft as soft, each laid over the last. Leather is a patch
+# that colours bare skin as well as hair.
+profiles:
+  - kind: miniature-pinscher-black
+    scientific: Canis familiaris
+    words: a black and tan dog in his prime, deep in the chest and up on his toes
+    shoulder: {least: 0.285, most: 0.295, basis: read, source: "https://www.fci.be/Nomenclature/Standards/185g02-en.pdf: height at the withers, dogs and bitches, 25 to 30 cm"}
+    stout: 1.0
+    skin: [0.105, 0.080, 0.074]
+    pinna: [0.330, 0.190, 0.150]
+    leather: [0.010, 0.008, 0.008]
+    claw: [0.012, 0.010, 0.010]
+    base: [0.0052, 0.0044, 0.0046]
+    # how uneven the colours are: in clouds a hand wide, in tufts a finger
+    # wide, and hair by hair
+    mottle: {clouds: 0.14, tufts: 0.55, hairs: 0.16}
+    patches:
+      # the face: the muzzle's sides and the chin, up the cheek to a point
+      # behind the eye, and black left down the bridge
+      - {name: muzzle, at: [0.625, 1.195, 0.062], size: [0.105, 0.064, 0.052], soft: 0.14, colour: [0.450, 0.135, 0.028]}
+      - {name: cheek, at: [0.505, 1.198, 0.098], size: [0.100, 0.056, 0.060], soft: 0.16, colour: [0.450, 0.135, 0.028]}
+      - {name: cheek point, at: [0.440, 1.228, 0.115], size: [0.058, 0.036, 0.045], soft: 0.22, colour: [0.430, 0.128, 0.027]}
+      - {name: jaw, at: [0.545, 1.140, 0], size: [0.165, 0.044, 0.095], soft: 0.20, colour: [0.450, 0.140, 0.032]}
+      - {name: throat, at: [0.412, 1.108, 0], size: [0.092, 0.088, 0.080], soft: 0.35, colour: [0.430, 0.135, 0.032]}
+      # small and soft, or on a dog asleep they are his eyes, open
+      - {name: brows, at: [0.508, 1.330, 0.055], size: [0.017, 0.014, 0.017], soft: 0.75, colour: [0.300, 0.098, 0.024]}
+      - {name: ear edge, at: [0.372, 1.440, 0.060], size: [0.030, 0.110, 0.030], soft: 0.40, colour: [0.420, 0.130, 0.030]}
+      # the breast: a wedge each side, broad outward, that all but meet
+      - {name: breast, at: [0.230, 0.655, 0.104], size: [0.100, 0.046, 0.046], soft: 0.25, colour: [0.450, 0.135, 0.028]}
+      - {name: breast, at: [0.240, 0.690, 0.096], size: [0.100, 0.044, 0.038], soft: 0.25, colour: [0.450, 0.135, 0.028]}
+      - {name: breast, at: [0.255, 0.655, 0.066], size: [0.090, 0.034, 0.038], soft: 0.25, colour: [0.450, 0.135, 0.028]}
+      - {name: breast, at: [0.265, 0.648, 0.036], size: [0.080, 0.020, 0.024], soft: 0.30, colour: [0.450, 0.135, 0.028]}
+      - {name: breast, at: [0.240, 0.728, 0.108], size: [0.090, 0.030, 0.022], soft: 0.30, colour: [0.450, 0.135, 0.028]}
+      # the legs: higher behind and within than before
+      - {name: fore legs, at: [0.072, 0.120, 0.110], size: [0.110, 0.260, 0.086], soft: 0.09, colour: [0.450, 0.135, 0.028]}
+      - {name: behind fore, at: [0.026, 0.365, 0.118], size: [0.046, 0.165, 0.070], soft: 0.20, colour: [0.450, 0.135, 0.028]}
+      - {name: fore feet, at: [0.130, 0.050, 0.125], size: [0.110, 0.110, 0.090], soft: 0.12, colour: [0.450, 0.135, 0.028]}
+      - {name: inside fore, at: [0.050, 0.420, 0.085], size: [0.070, 0.170, 0.036], soft: 0.25, colour: [0.430, 0.135, 0.032]}
+      - {name: hind legs, at: [-0.715, 0.110, 0.112], size: [0.078, 0.210, 0.082], soft: 0.10, colour: [0.450, 0.135, 0.028]}
+      - {name: hind feet, at: [-0.730, 0.050, 0.125], size: [0.110, 0.095, 0.090], soft: 0.12, colour: [0.450, 0.135, 0.028]}
+      - {name: shin, at: [-0.615, 0.350, 0.112], size: [0.056, 0.185, 0.046], soft: 0.20, colour: [0.450, 0.135, 0.028]}
+      - {name: inside hind, at: [-0.590, 0.480, 0.070], size: [0.150, 0.270, 0.042], soft: 0.25, colour: [0.430, 0.135, 0.032]}
+      - {name: vent, at: [-0.715, 0.800, 0], size: [0.060, 0.120, 0.074], soft: 0.25, colour: [0.430, 0.135, 0.032]}
+      - {name: toe lines, at: [0.155, 0.072, 0.108], size: [0.040, 0.016, 0.0045], soft: 0.4, colour: [0.020, 0.012, 0.010]}
+      - {name: toe lines, at: [0.155, 0.072, 0.142], size: [0.040, 0.016, 0.0045], soft: 0.4, colour: [0.020, 0.012, 0.010]}
+      - {name: toe lines, at: [-0.708, 0.066, 0.1085], size: [0.038, 0.016, 0.0045], soft: 0.4, colour: [0.020, 0.012, 0.010]}
+      - {name: toe lines, at: [-0.708, 0.066, 0.1415], size: [0.038, 0.016, 0.0045], soft: 0.4, colour: [0.020, 0.012, 0.010]}
+      - {name: lips, at: [0.605, 1.166, 0.050], size: [0.110, 0.0052, 0.065], soft: 0.8, leather: true, colour: [0.024, 0.014, 0.011]}
+      - {name: nose, at: [0.722, 1.232, 0], size: [0.026, 0.032, 0.036], soft: 0.3, leather: true, colour: [0.010, 0.008, 0.008]}
+    breed: &miniature-pinscher
+      drawn: 1
+      bones:
+        - {name: trunk, from: [-0.55, 0.84, 0], to: [0.10, 0.84, 0], thick: [0.03, 0.03]}
+        # the spine bends behind the ribs, so that a dog can curl up, and close
+        # under the back: a bend set deep tears the back open where it turns
+        - {name: loin, parent: trunk, from: [-0.12, 0.935, 0], to: [-0.38, 0.93, 0], thick: [0.03, 0.03]}
+        - {name: rump, parent: loin, from: [-0.38, 0.93, 0], to: [-0.58, 0.90, 0], thick: [0.03, 0.03]}
+        - {name: neck-low, parent: trunk, from: [0.14, 0.955, 0], to: [0.26, 1.07, 0], thick: [0.03, 0.03]}
+        - {name: neck-high, parent: neck-low, from: [0.26, 1.07, 0], to: [0.33, 1.24, 0], thick: [0.03, 0.03]}
+        - {name: head, parent: neck-high, from: [0.33, 1.26, 0], to: [0.72, 1.22, 0], thick: [0.04, 0.02]}
+        - {name: ear, parent: head, paired: true, from: [0.32, 1.35, 0.080], to: [0.34, 1.60, 0.125], thick: [0.01, 0.01]}
+        - {name: scapula, parent: trunk, paired: true, from: [0.04, 0.94, 0.075], to: [0.23, 0.70, 0.115], thick: [0.03, 0.03]}
+        - {name: humerus, parent: scapula, paired: true, from: [0.23, 0.70, 0.115], to: [0.06, 0.56, 0.125], thick: [0.03, 0.03]}
+        - {name: forearm, parent: humerus, paired: true, from: [0.06, 0.56, 0.125], to: [0.09, 0.19, 0.125], thick: [0.03, 0.02]}
+        - {name: fore-pastern, parent: forearm, paired: true, from: [0.09, 0.19, 0.125], to: [0.115, 0.075, 0.125], thick: [0.02, 0.02]}
+        - {name: fore-foot, parent: fore-pastern, paired: true, from: [0.115, 0.075, 0.125], to: [0.20, 0.02, 0.125], thick: [0.02, 0.01]}
+        - {name: femur, parent: rump, paired: true, from: [-0.55, 0.80, 0.090], to: [-0.50, 0.52, 0.132], thick: [0.03, 0.03]}
+        - {name: tibia, parent: femur, paired: true, from: [-0.50, 0.52, 0.132], to: [-0.76, 0.26, 0.125], thick: [0.03, 0.02]}
+        - {name: hind-pastern, parent: tibia, paired: true, from: [-0.76, 0.26, 0.125], to: [-0.765, 0.075, 0.125], thick: [0.02, 0.02]}
+        - {name: hind-foot, parent: hind-pastern, paired: true, from: [-0.765, 0.075, 0.125], to: [-0.68, 0.02, 0.125], thick: [0.02, 0.01]}
+        - {name: tail-low, parent: rump, from: [-0.62, 0.91, 0], to: [-0.67, 1.125, 0], thick: [0.02, 0.02]}
+        - {name: tail-mid, parent: tail-low, from: [-0.67, 1.125, 0], to: [-0.625, 1.255, 0], thick: [0.02, 0.01]}
+        - {name: tail-high, parent: tail-mid, from: [-0.625, 1.255, 0], to: [-0.44, 1.325, 0], thick: [0.01, 0.01]}
+      # start and end are each half as tall and half as wide as the muscle is
+      # there. over is how far it melts into what it touches.
+      flesh:
+        # the trunk: ribs, loin, withers, croup, back, and the forechest
+        - {on: trunk, from: [-0.13, 0.781, 0], to: [-0.015, 0.768, 0], start: [0.198, 0.133], end: [0.220, 0.140], over: 0.05}
+        - {on: loin, from: [-0.28, 0.797, 0], to: [-0.14, 0.783, 0], start: [0.174, 0.125], end: [0.194, 0.132], over: 0.05}
+        - {on: loin, from: [-0.45, 0.800, 0], to: [-0.28, 0.798, 0], start: [0.166, 0.110], end: [0.174, 0.124], over: 0.05}
+        - {on: trunk, from: [-0.12, 0.935, 0], to: [0.06, 0.942, 0], start: [0.040, 0.040], end: [0.050, 0.045], over: 0.06}
+        # between the blade and the neck, or there is a pit there when he curls
+        - {on: trunk, paired: true, from: [0.040, 0.880, 0.052], to: [0.140, 0.820, 0.066], start: [0.066, 0.048], end: [0.070, 0.048], over: 0.09}
+        - {on: rump, from: [-0.60, 0.836, 0], to: [-0.44, 0.850, 0], start: [0.090, 0.092], end: [0.110, 0.110], over: 0.06}
+        - {on: rump, from: [-0.52, 0.895, 0], to: [-0.38, 0.902, 0], start: [0.052, 0.050], end: [0.052, 0.050], over: 0.06}
+        - {on: loin, from: [-0.36, 0.903, 0], to: [-0.14, 0.915, 0], start: [0.052, 0.050], end: [0.052, 0.050], over: 0.06}
+        - {on: trunk, from: [-0.11, 0.916, 0], to: [0.04, 0.925, 0], start: [0.052, 0.050], end: [0.052, 0.050], over: 0.06}
+        # the forechest goes with the neck, half way between the trunk and the
+        # head: carried by the trunk it stands up like a ball when he sits, and
+        # so do ribs whose round end reaches as far forward
+        - {on: trunk, from: [0.00, 0.698, 0], to: [0.045, 0.712, 0], start: [0.156, 0.122], end: [0.128, 0.112], over: 0.08}
+        - {on: neck-low, from: [0.12, 0.730, 0], to: [0.186, 0.724, 0], start: [0.130, 0.112], end: [0.095, 0.104], over: 0.09}
+        # the line from the throat to the breast, or it stands out like a shelf
+        - {on: neck-low, from: [0.278, 0.915, 0], to: [0.224, 0.780, 0], start: [0.050, 0.062], end: [0.052, 0.080], over: 0.085}
+        # the neck
+        # no thicker at its root than along it: a great round root stands out as
+        # a hump when the neck is bent down
+        - {on: neck-low, from: [0.135, 0.885, 0], to: [0.26, 1.075, 0], start: [0.130, 0.106], end: [0.122, 0.088], over: 0.07}
+        - {on: neck-high, from: [0.26, 1.075, 0], to: [0.330, 1.235, 0], start: [0.121, 0.087], end: [0.100, 0.086], over: 0.05}
+        # the head: a flat skull, a step down before the eyes, a deep blunt
+        # muzzle as level as the skull, the jaw within its lips, the chewing
+        # muscle, the brow, the back of the skull, and the lips' front
+        - {on: head, from: [0.354, 1.280, 0], to: [0.432, 1.282, 0], start: [0.099, 0.118], end: [0.097, 0.114], over: 0.030}
+        - {on: head, from: [0.425, 1.236, 0], to: [0.515, 1.218, 0], start: [0.098, 0.100], end: [0.079, 0.078], over: 0.035}
+        - {on: head, from: [0.540, 1.220, 0], to: [0.670, 1.211, 0], start: [0.076, 0.069], end: [0.057, 0.053], over: 0.024}
+        - {on: head, from: [0.415, 1.160, 0], to: [0.646, 1.166, 0], start: [0.046, 0.076], end: [0.032, 0.046], over: 0.022}
+        - {on: head, paired: true, from: [0.375, 1.210, 0.080], to: [0.470, 1.226, 0.084], start: [0.052, 0.030], end: [0.032, 0.020], over: 0.035}
+        - {on: head, paired: true, from: [0.450, 1.334, 0.064], to: [0.506, 1.322, 0.054], start: [0.017, 0.024], end: [0.014, 0.018], over: 0.026}
+        - {on: head, from: [0.298, 1.304, 0], to: [0.326, 1.308, 0], start: [0.030, 0.038], end: [0.042, 0.054], over: 0.06}
+        - {on: head, paired: true, from: [0.640, 1.192, 0.028], to: [0.688, 1.194, 0.020], start: [0.030, 0.028], end: [0.025, 0.022], over: 0.020}
+        - {on: head, paired: true, from: [0.300, 1.325, 0.058], to: [0.306, 1.372, 0.074], start: [0.046, 0.034], end: [0.030, 0.018], over: 0.030}
+        # the foreleg. The bone from the elbow down is one run of lengths as
+        # thick at each join as the next, or it is ringed like bamboo.
+        - {on: scapula, paired: true, from: [0.05, 0.925, 0.085], to: [0.180, 0.735, 0.116], start: [0.050, 0.026], end: [0.074, 0.044], over: 0.085}
+        - {on: humerus, paired: true, from: [0.186, 0.700, 0.118], to: [0.075, 0.585, 0.130], start: [0.070, 0.046], end: [0.064, 0.044], over: 0.060}
+        - {on: humerus, paired: true, from: [0.055, 0.725, 0.112], to: [0.045, 0.590, 0.127], start: [0.058, 0.030], end: [0.038, 0.028], over: 0.035}
+        - {on: forearm, paired: true, from: [0.032, 0.578, 0.130], to: [0.040, 0.548, 0.130], start: [0.026, 0.022], end: [0.028, 0.024], over: 0.020}
+        - {on: forearm, paired: true, from: [0.064, 0.555, 0.128], to: [0.082, 0.370, 0.126], start: [0.066, 0.049], end: [0.050, 0.039], over: 0.025}
+        - {on: forearm, paired: true, from: [0.082, 0.370, 0.126], to: [0.092, 0.190, 0.125], start: [0.050, 0.039], end: [0.0390, 0.0340], over: 0.004}
+        - {on: fore-pastern, paired: true, from: [0.092, 0.190, 0.125], to: [0.112, 0.085, 0.125], start: [0.0390, 0.0340], end: [0.0340, 0.0330], over: 0.004}
+        - {on: fore-pastern, paired: true, from: [0.068, 0.176, 0.125], to: [0.071, 0.162, 0.125], start: [0.009, 0.010], end: [0.009, 0.010], over: 0.018}
+        # the foot: four round toes held close, the middle two before
+        - {on: fore-foot, paired: true, from: [0.108, 0.050, 0.125], to: [0.130, 0.046, 0.125], start: [0.034, 0.040], end: [0.030, 0.040], over: 0.012}
+        - {on: fore-foot, paired: true, from: [0.130, 0.062, 0.1090], to: [0.152, 0.060, 0.1085], start: [0.0185, 0.0150], end: [0.0185, 0.0150], over: 0.005}
+        - {on: fore-foot, paired: true, from: [0.130, 0.062, 0.1410], to: [0.152, 0.060, 0.1415], start: [0.0185, 0.0150], end: [0.0185, 0.0150], over: 0.005}
+        - {on: fore-foot, paired: true, from: [0.154, 0.052, 0.1085], to: [0.166, 0.022, 0.1080], start: [0.0175, 0.0148], end: [0.0160, 0.0140], over: 0.005}
+        - {on: fore-foot, paired: true, from: [0.154, 0.052, 0.1415], to: [0.166, 0.022, 0.1420], start: [0.0175, 0.0148], end: [0.0160, 0.0140], over: 0.005}
+        - {on: fore-foot, paired: true, from: [0.112, 0.052, 0.0850], to: [0.130, 0.047, 0.0830], start: [0.0175, 0.0140], end: [0.0175, 0.0140], over: 0.006}
+        - {on: fore-foot, paired: true, from: [0.112, 0.052, 0.1650], to: [0.130, 0.047, 0.1670], start: [0.0175, 0.0140], end: [0.0175, 0.0140], over: 0.006}
+        - {on: fore-foot, paired: true, from: [0.131, 0.043, 0.0830], to: [0.143, 0.020, 0.0825], start: [0.0158, 0.0136], end: [0.0148, 0.0128], over: 0.005}
+        - {on: fore-foot, paired: true, from: [0.131, 0.043, 0.1670], to: [0.143, 0.020, 0.1675], start: [0.0158, 0.0136], end: [0.0148, 0.0128], over: 0.005}
+        # the hind leg: ham, back of the ham, knee, second thigh, the tendon
+        # above the hock, the hock, and down to the toes
+        - {on: femur, paired: true, from: [-0.545, 0.800, 0.085], to: [-0.510, 0.600, 0.120], start: [0.134, 0.062], end: [0.114, 0.056], over: 0.080}
+        - {on: femur, paired: true, from: [-0.645, 0.785, 0.070], to: [-0.595, 0.600, 0.108], start: [0.074, 0.056], end: [0.068, 0.046], over: 0.090}
+        # the fold of skin from flank to knee, without which there is a pit
+        - {on: loin, paired: true, from: [-0.375, 0.668, 0.070], to: [-0.445, 0.632, 0.098], start: [0.030, 0.026], end: [0.032, 0.024], over: 0.075}
+        - {on: tibia, paired: true, from: [-0.468, 0.555, 0.130], to: [-0.500, 0.500, 0.132], start: [0.036, 0.032], end: [0.040, 0.032], over: 0.035}
+        - {on: tibia, paired: true, from: [-0.530, 0.525, 0.129], to: [-0.655, 0.385, 0.127], start: [0.074, 0.042], end: [0.047, 0.032], over: 0.040}
+        - {on: tibia, paired: true, from: [-0.655, 0.385, 0.127], to: [-0.760, 0.265, 0.125], start: [0.047, 0.032], end: [0.032, 0.026], over: 0.020}
+        - {on: tibia, paired: true, from: [-0.605, 0.545, 0.118], to: [-0.700, 0.405, 0.122], start: [0.034, 0.022], end: [0.021, 0.016], over: 0.045}
+        - {on: tibia, paired: true, from: [-0.700, 0.405, 0.122], to: [-0.786, 0.272, 0.125], start: [0.021, 0.016], end: [0.018, 0.016], over: 0.022}
+        - {on: hind-pastern, paired: true, from: [-0.766, 0.262, 0.125], to: [-0.762, 0.085, 0.125], start: [0.034, 0.027], end: [0.028, 0.027], over: 0.010}
+        - {on: hind-foot, paired: true, from: [-0.768, 0.048, 0.125], to: [-0.742, 0.045, 0.125], start: [0.032, 0.036], end: [0.029, 0.038], over: 0.012}
+        - {on: hind-foot, paired: true, from: [-0.742, 0.060, 0.1090], to: [-0.720, 0.056, 0.1085], start: [0.0180, 0.0146], end: [0.0180, 0.0146], over: 0.005}
+        - {on: hind-foot, paired: true, from: [-0.742, 0.060, 0.1410], to: [-0.720, 0.056, 0.1415], start: [0.0180, 0.0146], end: [0.0180, 0.0146], over: 0.005}
+        - {on: hind-foot, paired: true, from: [-0.718, 0.050, 0.1085], to: [-0.704, 0.021, 0.1080], start: [0.0168, 0.0144], end: [0.0154, 0.0136], over: 0.005}
+        - {on: hind-foot, paired: true, from: [-0.718, 0.050, 0.1415], to: [-0.704, 0.021, 0.1420], start: [0.0168, 0.0144], end: [0.0154, 0.0136], over: 0.005}
+        - {on: hind-foot, paired: true, from: [-0.760, 0.049, 0.0870], to: [-0.742, 0.044, 0.0850], start: [0.0168, 0.0136], end: [0.0168, 0.0136], over: 0.006}
+        - {on: hind-foot, paired: true, from: [-0.760, 0.049, 0.1630], to: [-0.742, 0.044, 0.1650], start: [0.0168, 0.0136], end: [0.0168, 0.0136], over: 0.006}
+        - {on: hind-foot, paired: true, from: [-0.741, 0.041, 0.0850], to: [-0.728, 0.019, 0.0845], start: [0.0150, 0.0130], end: [0.0142, 0.0122], over: 0.005}
+        - {on: hind-foot, paired: true, from: [-0.741, 0.041, 0.1650], to: [-0.728, 0.019, 0.1655], start: [0.0150, 0.0130], end: [0.0142, 0.0122], over: 0.005}
+        # the tail, a sickle, in many short lengths that hardly melt: two that
+        # melt deeply swell where they meet, and the tail has knuckles
+        - {on: tail-low, from: [-0.575, 0.880, 0], to: [-0.622, 0.938, 0], start: [0.070, 0.062], end: [0.051, 0.047], over: 0.075}
+        - {on: tail-low, from: [-0.620, 0.935, 0], to: [-0.641, 0.978, 0], start: [0.050, 0.046], end: [0.045, 0.042], over: 0.0005}
+        - {on: tail-low, from: [-0.641, 0.978, 0], to: [-0.656, 1.024, 0], start: [0.045, 0.042], end: [0.041, 0.038], over: 0.0005}
+        - {on: tail-low, from: [-0.656, 1.024, 0], to: [-0.666, 1.072, 0], start: [0.041, 0.038], end: [0.037, 0.035], over: 0.0005}
+        - {on: tail-low, from: [-0.666, 1.072, 0], to: [-0.670, 1.121, 0], start: [0.037, 0.035], end: [0.034, 0.032], over: 0.0005}
+        - {on: tail-mid, from: [-0.670, 1.121, 0], to: [-0.668, 1.168, 0], start: [0.034, 0.032], end: [0.031, 0.030], over: 0.0005}
+        - {on: tail-mid, from: [-0.668, 1.168, 0], to: [-0.658, 1.211, 0], start: [0.031, 0.030], end: [0.028, 0.027], over: 0.0005}
+        - {on: tail-mid, from: [-0.658, 1.211, 0], to: [-0.641, 1.249, 0], start: [0.028, 0.027], end: [0.026, 0.025], over: 0.0005}
+        - {on: tail-high, from: [-0.641, 1.249, 0], to: [-0.616, 1.281, 0], start: [0.026, 0.025], end: [0.023, 0.022], over: 0.0005}
+        - {on: tail-high, from: [-0.616, 1.281, 0], to: [-0.584, 1.305, 0], start: [0.023, 0.022], end: [0.020, 0.020], over: 0.0005}
+        - {on: tail-high, from: [-0.584, 1.305, 0], to: [-0.547, 1.320, 0], start: [0.020, 0.020], end: [0.017, 0.017], over: 0.0005}
+        - {on: tail-high, from: [-0.547, 1.320, 0], to: [-0.508, 1.327, 0], start: [0.017, 0.017], end: [0.014, 0.014], over: 0.0005}
+        - {on: tail-high, from: [-0.508, 1.327, 0], to: [-0.470, 1.326, 0], start: [0.014, 0.014], end: [0.011, 0.011], over: 0.0005}
+        - {on: tail-high, from: [-0.470, 1.326, 0], to: [-0.436, 1.320, 0], start: [0.011, 0.011], end: [0.007, 0.007], over: 0.0005}
+      # hollows are pressed into the skin.
+      hollows:
+        - {on: trunk, paired: true, from: [-0.030, 0.72, 0.172], to: [-0.030, 0.61, 0.160], size: 0.012, over: 0.05}
+        - {on: neck-low, paired: true, from: [0.19, 0.93, 0.130], to: [0.29, 1.08, 0.105], size: 0.006, over: 0.05}
+        - {on: tibia, paired: true, from: [-0.650, 0.435, 0.152], to: [-0.735, 0.315, 0.148], size: 0.002, over: 0.028}
+        - {on: tibia, paired: true, from: [-0.650, 0.435, 0.098], to: [-0.735, 0.315, 0.102], size: 0.002, over: 0.028}
+        - {on: head, paired: true, from: [0.535, 1.258, 0.092], to: [0.600, 1.240, 0.080], size: 0.008, over: 0.03}
+        - {on: head, from: [0.400, 1.398, 0], to: [0.510, 1.345, 0], size: 0.005, over: 0.03}
+        - {on: head, paired: true, from: [0.706, 1.170, 0.018], to: [0.540, 1.161, 0.078], size: 0.0010, over: 0.004}
+      eye:
+        on: head
+        at: [0.498, 1.286, 0.0725]
+        facing: [0.72, 0.06, 0.69]
+        radius: 0.0300
+        wide: 60
+        tall: 31
+        slant: 14
+        iris: [0.022, 0.0075, 0.0035]
+      nose:
+        flesh:
+          # as wide as the muzzle's end and level with its top: a wedge's end,
+          # and not a ball on it
+          - {on: head, from: [0.672, 1.234, 0], to: [0.706, 1.236, 0], start: [0.029, 0.034], end: [0.022, 0.027], over: 0.010}
+          - {on: head, paired: true, from: [0.698, 1.228, 0.017], to: [0.708, 1.225, 0.015], start: [0.020, 0.016], end: [0.018, 0.014], over: 0.012}
+        hollows:
+          - {on: head, paired: true, from: [0.731, 1.228, 0.011], to: [0.718, 1.220, 0.032], size: 0.0055, over: 0.004}
+          - {on: head, from: [0.739, 1.232, 0], to: [0.731, 1.186, 0], size: 0.0015, over: 0.004}
+      ears:
+        on: ear
+        line: [[0.320, 1.292, 0.052], [0.325, 1.380, 0.087], [0.330, 1.450, 0.103], [0.333, 1.505, 0.107]]
+        facing: [0.80, 0.04, 0.60]
+        width: 0.063
+        cup: 0.066
+        thick: 0.014
+      claws:
+        - {on: fore-foot, from: [0.170, 0.028, 0.1080], to: [0.189, 0.005, 0.1078], radius: 0.0080, drop: 0.004}
+        - {on: fore-foot, from: [0.170, 0.028, 0.1420], to: [0.189, 0.005, 0.1422], radius: 0.0080, drop: 0.004}
+        - {on: fore-foot, from: [0.147, 0.025, 0.0825], to: [0.165, 0.005, 0.0818], radius: 0.0074, drop: 0.004}
+        - {on: fore-foot, from: [0.147, 0.025, 0.1675], to: [0.165, 0.005, 0.1682], radius: 0.0074, drop: 0.004}
+        - {on: hind-foot, from: [-0.699, 0.026, 0.1080], to: [-0.680, 0.005, 0.1078], radius: 0.0076, drop: 0.004}
+        - {on: hind-foot, from: [-0.699, 0.026, 0.1420], to: [-0.680, 0.005, 0.1422], radius: 0.0076, drop: 0.004}
+        - {on: hind-foot, from: [-0.723, 0.023, 0.0845], to: [-0.706, 0.005, 0.0840], radius: 0.0070, drop: 0.004}
+        - {on: hind-foot, from: [-0.723, 0.023, 0.1655], to: [-0.706, 0.005, 0.1660], radius: 0.0070, drop: 0.004}
+      whiskers:
+        - {on: head, at: [0.660, 1.200, 0.044], toward: [-0.55, -0.35, 0.75], spread: 0.022, fan: 0.30, long: 0.060, count: 4}
+        - {on: head, at: [0.505, 1.335, 0.056], toward: [0.45, 0.80, 0.40], spread: 0.008, fan: 0.25, long: 0.042, count: 3}
+        - {on: head, at: [0.600, 1.145, 0.020], toward: [0.10, -0.80, 0.60], spread: 0.020, fan: 0.40, long: 0.055, count: 5}
+        - {on: head, at: [0.470, 1.200, 0.100], toward: [0.00, -0.30, 0.95], spread: 0.006, fan: 0.20, long: 0.070, count: 2}
+      # The fur. No page gives a length in millimetres; these are judged from
+      # photographs. A stroke is one pass of the brush: near at, out to about
+      # reach, the hair lies toward. It stands off a little and shines broadly:
+      # flat, tight and bright is right with the nose against it, and is rubber
+      # from across a room, where no hair is seen and only the shine is.
+      fur:
+        length: 0.042
+        radius: 0.00018
+        density: 235000
+        lift: 19
+        settle: 4
+        stray: 6
+        drift: 13
+        tuft: 0.045
+        ragged: 0.45
+        bends: 2
+        gloss: 0.42
+        satin: 0.56
+        sleek: 0.36
+        strokes:
+          - {name: bridge, at: [0.62, 1.28, 0], toward: [-1, 0.10, 0], reach: 0.09, paired: false}
+          - {name: forehead, at: [0.43, 1.38, 0], toward: [-1, 0.10, 0], reach: 0.09, paired: false}
+          - {name: lips, at: [0.61, 1.19, 0.06], toward: [-0.95, -0.30, 0.10], reach: 0.07, paired: true}
+          - {name: cheek, at: [0.43, 1.22, 0.10], toward: [-0.80, -0.60, 0], reach: 0.08, paired: true}
+          - {name: jaw, at: [0.52, 1.12, 0], toward: [-1, -0.20, 0], reach: 0.08, paired: false}
+          - {name: ears, at: [0.33, 1.50, 0.11], toward: [0.05, 1, 0.15], reach: 0.10, paired: true}
+          - {name: throat, at: [0.36, 1.05, 0], toward: [-0.35, -1, 0], reach: 0.11, paired: false}
+          - {name: nape, at: [0.18, 1.18, 0], toward: [-0.55, -0.85, 0], reach: 0.13, paired: false}
+          - {name: neck sides, at: [0.24, 1.05, 0.09], toward: [-0.75, -0.65, 0.05], reach: 0.12, paired: true}
+          - {name: back, at: [-0.10, 1.00, 0], toward: [-1, -0.05, 0], reach: 0.20, paired: false}
+          - {name: loin, at: [-0.42, 0.95, 0], toward: [-1, -0.05, 0], reach: 0.16, paired: false}
+          - {name: shoulder, at: [0.14, 0.80, 0.16], toward: [-0.50, -0.85, 0.05], reach: 0.13, paired: true}
+          - {name: ribs, at: [-0.14, 0.78, 0.14], toward: [-0.93, -0.36, 0], reach: 0.18, paired: true}
+          - {name: flank, at: [-0.38, 0.78, 0.12], toward: [-0.90, -0.42, 0], reach: 0.13, paired: true}
+          - {name: brisket, at: [0.02, 0.55, 0], toward: [-1, 0, 0], reach: 0.14, paired: false}
+          - {name: belly, at: [-0.30, 0.64, 0.05], toward: [-0.80, 0, -0.60], reach: 0.14, paired: true}
+          - {name: ham, at: [-0.56, 0.74, 0.14], toward: [-0.55, -0.83, 0], reach: 0.13, paired: true}
+          - {name: breech, at: [-0.70, 0.72, 0.06], toward: [-0.30, -0.90, 0.30], reach: 0.08, paired: true}
+          - {name: forearm, at: [0.08, 0.40, 0.13], toward: [-0.08, -1, 0], reach: 0.16, paired: true}
+          - {name: fore pastern, at: [0.11, 0.12, 0.13], toward: [0.15, -1, 0], reach: 0.09, paired: true}
+          - {name: fore toes, at: [0.155, 0.05, 0.125], toward: [0.85, -0.50, 0], reach: 0.05, paired: true}
+          - {name: second thigh, at: [-0.60, 0.46, 0.13], toward: [-0.62, -0.78, 0], reach: 0.12, paired: true}
+          - {name: hind pastern, at: [-0.76, 0.17, 0.125], toward: [0, -1, 0], reach: 0.11, paired: true}
+          - {name: hind toes, at: [-0.71, 0.05, 0.125], toward: [0.85, -0.50, 0], reach: 0.05, paired: true}
+          - {name: tail, at: [-0.66, 1.05, 0], toward: [-0.10, 1, 0], reach: 0.09, paired: false}
+          - {name: tail arc, at: [-0.63, 1.22, 0], toward: [0.35, 0.93, 0], reach: 0.07, paired: false}
+          - {name: tail end, at: [-0.52, 1.31, 0], toward: [0.92, 0.38, 0], reach: 0.08, paired: false}
+        whorls:
+          - {name: breastbone, at: [0.300, 0.715, 0], reach: 0.050, twist: 25, strong: 1.6, paired: false}
+          - {name: breast, at: [0.235, 0.665, 0.070], reach: 0.030, twist: 60, strong: 1.0, paired: true}
+          - {name: elbow, at: [0.015, 0.565, 0.145], reach: 0.022, twist: 70, strong: 1.2, paired: true}
+          - {name: flank fold, at: [-0.420, 0.660, 0.130], reach: 0.030, twist: 50, strong: 0.6, paired: true}
+        patches:
+          - {name: muzzle, at: [0.640, 1.205, 0], size: [0.120, 0.110, 0.110], soft: 0.5, length: 0.26, density: 1.1, paired: false}
+          - {name: face, at: [0.470, 1.250, 0], size: [0.150, 0.170, 0.170], soft: 0.5, length: 0.38, density: 1.1, paired: false}
+          - {name: ears, at: [0.330, 1.500, 0.110], size: [0.110, 0.160, 0.100], soft: 0.3, length: 0.30, density: 1.1, paired: true}
+          - {name: temples, at: [0.415, 1.345, 0.100], size: [0.045, 0.030, 0.028], soft: 1, length: 0.35, density: 0.62, paired: true}
+          - {name: throat, at: [0.370, 1.010, 0], size: [0.080, 0.120, 0.065], soft: 0.8, length: 0.60, density: 0.38, paired: false}
+          - {name: belly, at: [-0.330, 0.630, 0], size: [0.260, 0.080, 0.085], soft: 0.6, length: 0.55, density: 0.12, paired: false}
+          - {name: groin, at: [-0.500, 0.680, 0.030], size: [0.110, 0.110, 0.050], soft: 0.6, length: 0.55, density: 0.12, paired: true}
+          - {name: armpit, at: [0.020, 0.600, 0.075], size: [0.080, 0.070, 0.035], soft: 0.6, length: 0.55, density: 0.25, paired: true}
+          - {name: forelegs, at: [0.100, 0.200, 0.125], size: [0.120, 0.260, 0.080], soft: 0.4, length: 0.32, density: 1, paired: true}
+          - {name: hind legs, at: [-0.730, 0.180, 0.125], size: [0.120, 0.220, 0.080], soft: 0.4, length: 0.32, density: 1, paired: true}
+          - {name: breech, at: [-0.710, 0.700, 0.050], size: [0.050, 0.130, 0.050], soft: 0.6, length: 1.35, density: 1, paired: true}
+          - {name: tail, at: [-0.560, 1.200, 0], size: [0.220, 0.240, 0.080], soft: 0.4, length: 0.50, density: 1, paired: false}
+          - {name: nose, at: [0.722, 1.232, 0], size: [0.024, 0.030, 0.034], soft: 0.2, length: 0.30, density: 0, paired: false}
+          - {name: toes, at: [0.145, 0.015, 0.125], size: [0.095, 0.085, 0.085], soft: 0.4, length: 0.14, density: 1.1, paired: true}
+          - {name: hind toes, at: [-0.725, 0.015, 0.125], size: [0.095, 0.085, 0.085], soft: 0.4, length: 0.14, density: 1.1, paired: true}
+          - {name: lip, at: [0.605, 1.166, 0.050], size: [0.085, 0.0034, 0.050], soft: 0.4, length: 0.30, density: 0, paired: true}
+      # a pose turns joints from the drawn stance, in degrees: swing lifts the
+      # bone toward the sky, turn is to the dog's right (less than nought, its
+      # left), roll tips it. The dog is then set down on the ground.
+      poses:
+        standing: []
+        watching:
+          - {joint: neck-low, turn: -9}
+          - {joint: neck-high, turn: -12, swing: 3}
+          - {joint: head, turn: -20, roll: 6}
+          - {joint: ear-left, turn: -14}
+          - {joint: tail-low, swing: -6, roll: 5}
+        sitting:
+          - {joint: trunk, swing: 56.8}
+          - {joint: neck-low, swing: -44.1}
+          - {joint: neck-high, swing: -8}
+          - {joint: head, swing: -4}
+          - {joint: scapula-right, swing: -28.8}
+          - {joint: scapula-left, swing: -28.8}
+          - {joint: humerus-right, swing: -33}
+          - {joint: humerus-left, swing: -33}
+          - {joint: forearm-right, swing: 5.7}
+          - {joint: forearm-left, swing: 5.7}
+          - {joint: fore-foot-right, swing: -1}
+          - {joint: fore-foot-left, swing: -1}
+          - {joint: femur-right, swing: 18.2, roll: -14}
+          - {joint: femur-left, swing: 18.2, roll: 14}
+          - {joint: tibia-right, swing: -100}
+          - {joint: tibia-left, swing: -100}
+          - {joint: hind-pastern-right, swing: 113}
+          - {joint: hind-pastern-left, swing: 113}
+          - {joint: hind-foot-right, swing: -88}
+          - {joint: hind-foot-left, swing: -88}
+          - {joint: tail-low, swing: 28}
+        stepping:
+          - {joint: neck-high, swing: 4}
+          # the elbow stays by the ribs: he lifts from there, not the shoulder
+          - {joint: scapula-right, swing: 8}
+          - {joint: humerus-right, swing: 12}
+          - {joint: forearm-right, swing: 40}
+          - {joint: fore-pastern-right, swing: -76}
+          - {joint: fore-foot-right, swing: -30}
+          - {joint: scapula-left, swing: -8}
+          - {joint: humerus-left, swing: 8}
+          - {joint: forearm-left, swing: -9}
+          - {joint: fore-foot-left, swing: 9}
+          # a trot goes by diagonals: the left hind swings forward under him
+          # while the right one bears
+          - {joint: femur-right, swing: 14}
+          - {joint: tibia-right, swing: -2}
+          - {joint: hind-pastern-right, swing: -12}
+          - {joint: femur-left, swing: 30}
+          - {joint: tibia-left, swing: -42}
+          - {joint: hind-pastern-left, swing: 12}
+          - {joint: hind-foot-left, swing: -14}
+        # asleep on his right side in one round: the back the outside of it, the
+        # head on it, the feet under him, the nose in his thigh and the tail
+        # along the bed about it. His ears stay up.
+        curled:
+          - {joint: trunk, roll: 91}
+          - {joint: loin, swing: 66, turn: 12}
+          - {joint: rump, swing: 52, roll: 10}
+          - {joint: neck-low, swing: -72, turn: -12, roll: -11}
+          - {joint: neck-high, swing: -39, turn: -10, roll: -12}
+          - {joint: head, swing: -1, turn: -15, roll: -19}
+          # upright from where his head lies, and one a little turned
+          - {joint: ear-right, swing: 2, turn: 14, roll: -10}
+          - {joint: ear-left, swing: 25, turn: -6, roll: 7}
+          - {joint: tail-low, swing: 124, turn: -9}
+          - {joint: tail-mid, swing: 72, turn: -3}
+          - {joint: tail-high, swing: 62, turn: -2}
+          - {joint: femur-right, swing: 45, turn: -1, roll: 6}
+          - {joint: tibia-right, swing: -80, turn: 3}
+          - {joint: hind-pastern-right, swing: 90}
+          - {joint: hind-foot-right, swing: -59}
+          - {joint: humerus-right, swing: -15, turn: 11, roll: 25}
+          - {joint: forearm-right, swing: 118, turn: -14}
+          - {joint: fore-pastern-right, swing: -145}
+          - {joint: fore-foot-right, swing: -40}
+          - {joint: femur-left, swing: 45, turn: -7, roll: -7}
+          - {joint: tibia-left, swing: -77, turn: -14}
+          - {joint: hind-pastern-left, swing: 70}
+          - {joint: hind-foot-left, swing: -2}
+          - {joint: humerus-left, swing: 38, turn: 18, roll: -25}
+          - {joint: forearm-left, swing: 109, turn: 14}
+          - {joint: fore-pastern-left, swing: -145}
+          - {joint: fore-foot-left, swing: -40}
+        # asleep the other way about, half uncurled, the chin on the forepaws
+        dozing:
+          - {joint: trunk, roll: -86}
+          - {joint: loin, swing: 36}
+          - {joint: rump, swing: 42}
+          - {joint: femur-right, swing: -25, turn: 12, roll: 12}
+          - {joint: femur-left, swing: -24}
+          - {joint: tibia-right, swing: -61, turn: 9}
+          - {joint: tibia-left, swing: -74}
+          - {joint: hind-pastern-right, swing: 102}
+          - {joint: hind-pastern-left, swing: 108}
+          - {joint: hind-foot-right, swing: -60}
+          - {joint: hind-foot-left, swing: -60}
+          - {joint: tail-low, swing: 105}
+          - {joint: tail-mid, swing: 30}
+          - {joint: neck-low, swing: -85, turn: 6, roll: 7}
+          - {joint: neck-high, swing: -54, turn: 3, roll: 11}
+          - {joint: head, swing: 29, turn: -6, roll: 35}
+          - {joint: ear-right, swing: -40, turn: 9, roll: 136}
+          - {joint: ear-left, swing: -40, turn: -9, roll: -136}
+          - {joint: humerus-right, swing: -34, roll: 17}
+          - {joint: humerus-left, swing: -42}
+          - {joint: forearm-right, swing: 61, roll: 18}
+          - {joint: forearm-left, swing: 74}
+          - {joint: fore-pastern-right, swing: -137}
+          - {joint: fore-pastern-left, swing: -141}
+      # the poses taken asleep: eyes shut, and lying down into what is under him
+      # by a share of his height, his underside flat there
+      asleep:
+        curled:
+          sunk: 0.100
+          # rolled on his side, the trunk's own x and y are the plane of the
+          # bed: these go once round it, from the breast by the back and the
+          # rump to under his chin, lower there, and one fills the middle
+          folds:
+            - {on: trunk, from: [0.260, 0.880, 0], to: [0.080, 0.920, 0], start: [0.130, 0.120], end: [0.140, 0.140], over: 0.06}
+            - {on: trunk, from: [0.080, 0.920, 0], to: [-0.095, 0.880, 0], start: [0.140, 0.140], end: [0.140, 0.150], over: 0.06}
+            - {on: trunk, from: [-0.095, 0.880, 0], to: [-0.150, 0.710, 0], start: [0.130, 0.150], end: [0.130, 0.145], over: 0.06}
+            - {on: trunk, from: [-0.150, 0.710, 0], to: [-0.083, 0.547, 0], start: [0.130, 0.145], end: [0.130, 0.130], over: 0.06}
+            - {on: trunk, from: [-0.083, 0.547, 0], to: [0.080, 0.480, 0], start: [0.130, 0.130], end: [0.085, 0.110], over: 0.05}
+            - {on: trunk, from: [0.080, 0.480, 0], to: [0.243, 0.547, 0], start: [0.085, 0.110], end: [0.085, 0.095], over: 0.03}
+            - {on: trunk, from: [0.243, 0.547, 0], to: [0.310, 0.710, 0], start: [0.085, 0.095], end: [0.130, 0.095], over: 0.04}
+            - {on: trunk, from: [0.310, 0.710, 0], to: [0.260, 0.880, 0], start: [0.130, 0.095], end: [0.130, 0.120], over: 0.04}
+            - {on: trunk, from: [-0.030, 0.700, 0], to: [0.080, 0.690, 0], start: [0.150, 0.160], end: [0.130, 0.145], over: 0.06}
+            # the ruff, or there is a pit between his skull and his shoulder
+            - {on: trunk, from: [0.080, 0.800, -0.020], to: [0.225, 0.790, -0.030], start: [0.110, 0.135], end: [0.095, 0.130], over: 0.05}
+        dozing: {sunk: 0.080}
+      # the same curl on his other side, for two dogs on one bed
+      mirrored: {curled-left: curled}
+      # how she goes. Lengths are shares of the height at the withers, angles are
+      # degrees against how she stands, and a stride is one foot's round.
+      # Read: a small dog trots at 0.9 to 1.1 m/s, 0.45 m in 0.44 s, a fore foot
+      # down for .47 of it and a hind one for .40 (UNESP, small dogs on a
+      # pressure walkway); down for .63 at a walk. Worked out: a bounce of about
+      # 15 mm at a trot. Guessed, by eye: the walk's speed and stride, how high
+      # feet are picked up, and every angle.
+      moves:
+        size: 0.29
+        gaits:
+          - {name: standing, speed: 0, stride: 0.62, fore: 0.74, hind: 0.74, touch: [0, 0.22, 0.5, 0.72], bounce: 0, crouch: 0, lift: [0.07, 0.06], track: [0.125, 0.125], under: [0.188, -0.681], sway: 0, roll: 0, nod: 0}
+          - {name: walk, speed: 0.55, stride: 0.57, fore: 0.63, hind: 0.61, touch: [0, 0.18, 0.5, 0.68], bounce: -0.010, crouch: 0.014, lift: [0.10, 0.08], track: [0.098, 0.092], under: [0.158, -0.601], sway: 5, roll: 3, nod: 2.5}
+          - {name: trot, speed: 0.95, stride: 0.44, fore: 0.47, hind: 0.41, touch: [0, 0.53, 0.5, 1.03], bounce: 0.026, crouch: 0.026, lift: [0.15, 0.12], track: [0.078, 0.076], under: [0.148, -0.581], sway: 4, roll: 2, nod: 0.6}
+          # a rotary gallop, hind pair, then fore pair, the back bending under
+          # and out: 3.6 strides a second for 5 kg as it leaves the trot, at 2.2
+          # m/s (recalled: Heglund, Taylor and McMahon, 1974). The rest by eye.
+          - {name: scamper, speed: 2.2, stride: 0.28, fore: 0.31, hind: 0.30, touch: [0, 0.50, 0.12, 0.62], bounce: 0.018, crouch: 0.035, lift: [0.20, 0.16], track: [0.070, 0.085], under: [0.170, -0.500], sway: 1.5, roll: 1, nod: 0, flex: 11, rock: 7}
+          - {name: run, speed: 3.8, stride: 0.245, fore: 0.22, hind: 0.21, touch: [0, 0.48, 0.10, 0.60], bounce: 0.026, crouch: 0.045, lift: [0.24, 0.19], track: [0.062, 0.080], under: [0.180, -0.460], sway: 1, roll: 1, nod: 0, flex: 15, rock: 9}
+        # one foot at a time, for a step or a coaming: each is down for four
+        # fifths of a stride and they take turns, a quarter apart. By eye.
+        careful: {name: careful, stride: 0.70, fore: 0.80, hind: 0.80, touch: [0, 0.25, 0.5, 0.75], bounce: -0.004, crouch: 0.012, lift: [0.15, 0.13], track: [0.110, 0.108], under: [0.170, -0.640], sway: 3, roll: 2.5, nod: 2}
+        feet:
+          long: 0.95
+          toes: [[0.188, 0.005], [-0.681, 0.005]]
+          blade: 34
+          # nought to one the foot is down, one to two it is in the air: it
+          # lands reaching, sinks, rolls over its toes, folds and reaches again
+          fore-pastern: [[0, 12], [0.40, 12], [0.80, -14], [1.0, -46], [1.25, -98], [1.55, -70], [1.85, 6]]
+          fore-foot: [[0, 8], [0.12, 0], [0.70, 0], [1.0, -46], [1.25, -104], [1.55, -78], [1.88, 8]]
+          hind-pastern: [[0, 20], [0.35, 8], [0.70, -14], [1.0, -46], [1.25, -58], [1.60, -14], [1.85, 18]]
+          hind-foot: [[0, 6], [0.12, 0], [0.65, 0], [1.0, -42], [1.25, -66], [1.60, -28], [1.90, 6]]
+        # a sit comes from the book's own sitting dog; the rest are by eye
+        postures:
+          sit: {drop: 0.600, shift: 0.080, pitch: 56.8, neck-low: -44, neck-high: -8, head: -4, tail-low: 28, blade: -28.8, step: [-0.290, 0.250], wide: [0, 0.030], pasterns: [0, 88], into: 0.85, out: 0.65}
+          lie: {drop: 0.500, shift: 0, pitch: 3, neck-low: 8, neck-high: 6, head: -10, tail-low: 40, blade: -18, step: [0.360, 0.330], wide: [0.010, 0.060], pasterns: [70, 88], into: 1.3, out: 0.9}
+          sniff: {drop: 0.030, shift: 0, pitch: -17, tail-low: 6, nose: 0.045, into: 0.45, out: 0.35}
+          bow: {drop: 0.020, shift: -0.060, pitch: -30, neck-low: 34, neck-high: 14, head: 6, blade: 20, step: [0.300, 0], wide: [0.030, 0.010], pasterns: [30, 0], into: 0.40, out: 0.35}
+          # all four braced and going on by themselves
+          skid: {slides: true, drop: 0.080, shift: -0.100, pitch: 5, neck-low: 8, tail-low: -25, into: 0.12, out: 0.22}
+        ears: {rate: 5.2, damp: 0.16, give: 0.55, most: 38}
+        tail: {rate: 2.6, damp: 0.30, give: 0.35, most: 30}
+        # read: a chihuahua shakes 6.8 times a second and a poodle 5.6, the spine
+        # going 30 degrees each way (Dickerson, Mills and Hu, 2012)
+        shake: {rate: 6.2, turn: [42, 36, 30, 24], late: [0, 0.05, 0.14, 0.22]}
+  - kind: miniature-pinscher-red
+    scientific: Canis familiaris
+    words: a stag red bitch some years older, lighter made, with grey coming at her lips
+    shoulder: {least: 0.262, most: 0.272, basis: read, source: "https://www.fci.be/Nomenclature/Standards/185g02-en.pdf: height at the withers, dogs and bitches, 25 to 30 cm"}
+    stout: 0.94
+    skin: [0.180, 0.115, 0.095]
+    pinna: [0.400, 0.225, 0.175]
+    leather: [0.014, 0.010, 0.009]
+    claw: [0.020, 0.013, 0.010]
+    base: [0.300, 0.078, 0.019]
+    mottle: {clouds: 0.14, tufts: 0.55, hairs: 0.16}
+    patches:
+      # a stag red is dark along the top, and pale below and within
+      - {name: back, at: [-0.200, 0.990, 0], size: [0.640, 0.300, 0.260], soft: 0.75, colour: [0.062, 0.015, 0.006]}
+      - {name: neck, at: [0.180, 1.180, 0], size: [0.150, 0.230, 0.090], soft: 1, colour: [0.090, 0.023, 0.009]}
+      - {name: ears, at: [0.330, 1.510, 0.115], size: [0.110, 0.150, 0.080], soft: 0.8, colour: [0.095, 0.026, 0.010]}
+      - {name: tail, at: [-0.590, 1.200, 0], size: [0.200, 0.200, 0.070], soft: 0.8, colour: [0.080, 0.021, 0.009]}
+      - {name: bridge, at: [0.600, 1.300, 0], size: [0.120, 0.060, 0.050], soft: 1, colour: [0.110, 0.034, 0.014]}
+      - {name: throat, at: [0.400, 1.060, 0], size: [0.110, 0.150, 0.080], soft: 0.9, colour: [0.520, 0.225, 0.080]}
+      - {name: breast, at: [0.260, 0.680, 0], size: [0.110, 0.130, 0.130], soft: 0.9, colour: [0.510, 0.215, 0.076]}
+      - {name: belly, at: [-0.260, 0.580, 0], size: [0.400, 0.150, 0.170], soft: 0.9, colour: [0.530, 0.240, 0.092]}
+      - {name: inside fore, at: [0.060, 0.420, 0.080], size: [0.080, 0.220, 0.040], soft: 0.6, colour: [0.500, 0.210, 0.074]}
+      - {name: inside hind, at: [-0.600, 0.480, 0.070], size: [0.160, 0.300, 0.045], soft: 0.6, colour: [0.500, 0.210, 0.074]}
+      - {name: feet, at: [0.130, 0.050, 0.125], size: [0.120, 0.120, 0.100], soft: 0.9, colour: [0.400, 0.140, 0.042]}
+      - {name: feet, at: [-0.730, 0.050, 0.125], size: [0.120, 0.120, 0.100], soft: 0.9, colour: [0.400, 0.140, 0.042]}
+      - {name: breech, at: [-0.720, 0.740, 0], size: [0.060, 0.180, 0.080], soft: 0.8, colour: [0.520, 0.225, 0.080]}
+      - {name: muzzle, at: [0.660, 1.170, 0], size: [0.080, 0.032, 0.060], soft: 0.7, colour: [0.440, 0.340, 0.265]}
+      - {name: chin, at: [0.640, 1.140, 0], size: [0.060, 0.022, 0.046], soft: 0.6, colour: [0.490, 0.415, 0.340]}
+      - {name: brows, at: [0.512, 1.336, 0.052], size: [0.022, 0.014, 0.020], soft: 0.9, colour: [0.360, 0.190, 0.105]}
+      - {name: lips, at: [0.605, 1.166, 0.050], size: [0.110, 0.0052, 0.065], soft: 0.8, leather: true, colour: [0.028, 0.016, 0.012]}
+      - {name: nose, at: [0.722, 1.232, 0], size: [0.026, 0.032, 0.036], soft: 0.3, leather: true, colour: [0.014, 0.010, 0.009]}
+    breed: *miniature-pinscher

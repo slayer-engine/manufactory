@@ -1,0 +1,6 @@
+$schema: https://github.com/janearc/slayer/schemas/job-v1.json
+scene: {set: banner.set.yaml}
+renderer: gpu-native
+film: {width: 2000, height: 800, rays: 16, wide: 70}
+camera: {name: banner}
+at: {value: 0, unit: s}

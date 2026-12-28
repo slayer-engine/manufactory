@@ -71,14 +71,14 @@ func alfaImmersed(size alfaSizes, height float64) (float64, float64) {
 // beam, draught and displacements, Wikipedia's draught beside it, and
 // Thamm's reserve buoyancy.
 //
-//	tests: alfa
-//	behaviour: the alfa file holds its cited numbers
+//	tests: readAlfa
+//	behaviour: the Alfa's file gives its length, beam, two draughts, displacements and reserve as cited
 //	ft:id=manufacture.alfa.the_alfa_file_holds_its_cited_numbers
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaFileHoldsItsCitedNumbers(t *testing.T) {
 	size := alfaRead
 	if size.Length != alfaLengthMeasured || size.Beam != alfaBeamMeasured ||
@@ -100,14 +100,14 @@ func TestTheAlfaFileHoldsItsCitedNumbers(t *testing.T) {
 // the stern at plus half, as wide as the beam, the keel at nought and
 // the top at the beam's height.
 //
-//	tests: alfa
-//	behaviour: the alfa hull is as long and as wide as cited
+//	tests: partBounds
+//	behaviour: the Alfa's hull and boss span the cited length and beam, keel at y = 0
 //	ft:id=manufacture.alfa.the_alfa_hull_is_as_long_and_as_wide_as_cited
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaHullIsAsLongAndAsWideAsCited(t *testing.T) {
 	hullAndBoss := append(alfaPartsOf(alfaHull), alfaPartsOf(alfaBoss)...)
 	box := partBounds(hullAndBoss)
@@ -125,14 +125,14 @@ func TestTheAlfaHullIsAsLongAndAsWideAsCited(t *testing.T) {
 // The hull is one solid, closed and wound outward, so the water knows
 // its inside from its outside; so is every other part.
 //
-//	tests: alfa
-//	behaviour: the alfa hull is one closed outward solid
+//	tests: part.skin, surface.meshed, surface.held
+//	behaviour: the Alfa has one hull part, and every part meshes and holds a positive volume
 //	ft:id=manufacture.alfa.the_alfa_hull_is_one_closed_outward_solid
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaHullIsOneClosedOutwardSolid(t *testing.T) {
 	hulls := alfaPartsOf(alfaHull)
 	if len(hulls) != 1 {
@@ -154,14 +154,14 @@ func TestTheAlfaHullIsOneClosedOutwardSolid(t *testing.T) {
 // and appendages left out, holds the drawn volume to within its
 // tolerance, so a change to its form is seen here.
 //
-//	tests: alfa
-//	behaviour: the alfa hull volume is pinned
+//	tests: alfaImmersed
+//	behaviour: the whole Alfa hull holds its pinned number of cubic metres
 //	ft:id=manufacture.alfa.the_alfa_hull_volume_is_pinned
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaHullVolumeIsPinned(t *testing.T) {
 	_, whole := alfaImmersed(alfaRead, alfaBeamMeasured)
 	if math.Abs(whole-alfaHullVolume) > alfaHullVolume*alfaVolumeNear {
@@ -178,14 +178,14 @@ func TestTheAlfaHullVolumeIsPinned(t *testing.T) {
 // between the hulls, which the displacement does not count. The
 // anti-test of fitting the form to the displacement.
 //
-//	tests: alfa
-//	behaviour: no round hull holds as little as the alfa displaces
+//	tests: alfaImmersed
+//	behaviour: the drawn hull holds more than a spheroid its size, which exceeds the water displaced
 //	ft:id=manufacture.alfa.no_round_hull_holds_as_little_as_the_alfa_displaces
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestNoRoundHullHoldsAsLittleAsTheAlfaDisplaces(t *testing.T) {
 	half := alfaBeamMeasured / 2
 	spheroid := 4.0 / 3 * math.Pi * half * half * alfaLengthMeasured / 2
@@ -205,14 +205,14 @@ func TestNoRoundHullHoldsAsLittleAsTheAlfaDisplaces(t *testing.T) {
 // other draught, Wikipedia's, would leave half that reserve: the
 // anti-test, and the reason 6.24 is the default.
 //
-//	tests: alfa
-//	behaviour: the alfa floats at its default draught
+//	tests: alfaSizes.waterline
+//	behaviour: the default draught immerses surfaced over submerged displacement, and Wikipedia's does not
 //	ft:id=manufacture.alfa.the_alfa_floats_at_its_default_draught
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaFloatsAtItsDefaultDraught(t *testing.T) {
 	want := float64(alfaSurfacedMeasured) / alfaSubmergedMeasured
 	below, whole := alfaImmersed(alfaRead, alfaRead.waterline())
@@ -234,14 +234,14 @@ func TestTheAlfaFloatsAtItsDefaultDraught(t *testing.T) {
 // the water by Floating, and the other name moves it; a kind that does
 // not float says so.
 //
-//	tests: alfa
-//	behaviour: the alfa waterline is its named draught
+//	tests: Floating, readAlfa, alfaSizes.waterline
+//	behaviour: the Alfa floats at the draught its file names, with a wet hull, and the J58 does not float
 //	ft:id=manufacture.alfa.the_alfa_waterline_is_its_named_draught
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaWaterlineIsItsNamedDraught(t *testing.T) {
 	afloat, floats := Floating("alfa")
 	if !floats || math.Abs(afloat.Waterline.InMetres()-alfaDraughtMeasured) >
@@ -267,14 +267,14 @@ func TestTheAlfaWaterlineIsItsNamedDraught(t *testing.T) {
 // The wet hull is a look the boat has and no face wears: the water
 // decides where the hull is wet.
 //
-//	tests: alfa
-//	behaviour: the alfa wet hull is worn by no face
+//	tests: alfaPartsOf, readAlfa
+//	behaviour: the Alfa has a wet hull look that no part wears
 //	ft:id=manufacture.alfa.the_alfa_wet_hull_is_worn_by_no_face
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaWetHullIsWornByNoFace(t *testing.T) {
 	if alfaRead.dressed[alfaWet] == nil {
 		t.Fatalf("the boat has no wet hull look")
@@ -288,14 +288,14 @@ func TestTheAlfaWetHullIsWornByNoFace(t *testing.T) {
 // and painted the file's colour when the file says so, the boss with
 // the hull. Both have a wet look.
 //
-//	tests: alfa
-//	behaviour: the alfa finish is a choice
+//	tests: readAlfa
+//	behaviour: a bare Alfa is metal, and a painted one has a near-black hull and boss with no metal
 //	ft:id=manufacture.alfa.the_alfa_finish_is_a_choice
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaFinishIsAChoice(t *testing.T) {
 	bare := alfaRead.dressed
 	if bare[alfaHull].Metal == nil || bare[alfaBoss].Metal == nil ||
@@ -318,16 +318,16 @@ func TestTheAlfaFinishIsAChoice(t *testing.T) {
 
 // TestTheAlfaHeroKindIsBlackWithoutChangingTheDefault
 //
-//	tests: alfa
-//	behaviour: the alfa hero kind is black without changing the default
+//	tests: Floating
+//	behaviour: the hero Alfa has a near-black hull and its own wet colour, and the plain one stays metal
 //	ft:id=manufacture.alfa.the_alfa_hero_kind_is_black_without_changing_the_default
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaHeroKindIsBlackWithoutChangingTheDefault(t *testing.T) {
-	ordinary, hero := mustMake(t, alfaKind, 3), mustMake(t, alfaHeroKind, 3)
+	ordinary, hero := mustMake(t, alfaKind, 3), mustMake(t, alfaHeroLabel, 3)
 	if ordinary.dressed[alfaHull].Metal == nil ||
 		hero.dressed[alfaHull].Metal != nil ||
 		hero.dressed[alfaHull].Colour != maths.RGB(.012, .012, .014) {
@@ -335,7 +335,11 @@ func TestTheAlfaHeroKindIsBlackWithoutChangingTheDefault(t *testing.T) {
 			ordinary.dressed[alfaHull], hero.dressed[alfaHull])
 	}
 	ordinaryFloat, ordinaryOK := Floating(alfaKind)
-	heroFloat, heroOK := Floating(alfaHeroKind)
+	heroKind, err := testKind(alfaHeroLabel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	heroFloat, heroOK := BuoyantKind(heroKind)
 	if !ordinaryOK || !heroOK || ordinaryFloat.Wet.Colour == heroFloat.Wet.Colour {
 		t.Errorf("ordinary/hero afloat looks are not independently dressed: %+v %+v",
 			ordinaryFloat, heroFloat)
@@ -344,14 +348,14 @@ func TestTheAlfaHeroKindIsBlackWithoutChangingTheDefault(t *testing.T) {
 
 // TestTheAlfaKindsAreReportedAsSubmarines
 //
-//	tests: alfa
-//	behaviour: the alfa kinds are reported as submarines
+//	tests: familyOf
+//	behaviour: the bare and painted Alfa are both of the submarine family
 //	ft:id=manufacture.alfa.the_alfa_kinds_are_reported_as_submarines
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaKindsAreReportedAsSubmarines(t *testing.T) {
 	for _, kind := range []maker{alfaBoat{}, alfaBoat{finish: "painted"}} {
 		if family := familyOf(kind); family != "submarine" {
@@ -364,14 +368,14 @@ func TestTheAlfaKindsAreReportedAsSubmarines(t *testing.T) {
 // hull, its front where the file says, its top the last level's height
 // over the hull's top.
 //
-//	tests: alfa
-//	behaviour: the alfa sail stands on the hull
+//	tests: partBounds, alfaSizes.sailRings, alfaSizes.radius, alfaSizes.hullRadius
+//	behaviour: the one sail reaches its given heights and front, with its foot inside the hull
 //	ft:id=manufacture.alfa.the_alfa_sail_stands_on_the_hull
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaSailStandsOnTheHull(t *testing.T) {
 	size := alfaRead
 	sails := alfaPartsOf(alfaSail)
@@ -399,14 +403,14 @@ func TestTheAlfaSailStandsOnTheHull(t *testing.T) {
 // sides between its foot and its crown, but its blunt trailing edge,
 // is shaded by one normal, so no face's edge shows.
 //
-//	tests: alfa
-//	behaviour: the alfa sail is smooth
+//	tests: alfaSizes.sailLevels, alfaLoft.skin, alfaLoft.normals
+//	behaviour: the sail's levels rise in order and inner points away from its tail share one normal
 //	ft:id=manufacture.alfa.the_alfa_sail_is_smooth
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaSailIsSmooth(t *testing.T) {
 	size := alfaRead
 	levels := size.sailLevels()
@@ -448,14 +452,14 @@ func TestTheAlfaSailIsSmooth(t *testing.T) {
 // the faces' edges along the nose and tail do not show; only the edge
 // round the flat end of the hull, inside the boss, stays sharp.
 //
-//	tests: alfa
-//	behaviour: the alfa hull shows no rings
+//	tests: turnedProfile.skin, alfaTurned.normals, alfaSizes.hullEnd
+//	behaviour: hull faces share one normal at each point ahead of the flat end, and the bow's faces forward
 //	ft:id=manufacture.alfa.the_alfa_hull_shows_no_rings
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaHullShowsNoRings(t *testing.T) {
 	size := alfaRead
 	hull := alfaPartsOf(alfaHull)[0]
@@ -490,14 +494,14 @@ func TestTheAlfaHullShowsNoRings(t *testing.T) {
 // and a hundredth of that at its trailing edge, and it is shaded
 // smooth. The anti-test of a flat blade.
 //
-//	tests: alfa
-//	behaviour: the alfa fins and planes are hydrofoils
+//	tests: alfaNaca
+//	behaviour: fins, rudders, flaps and planes are smooth NACA sections of their given thickness
 //	ft:id=manufacture.alfa.the_alfa_fins_and_planes_are_hydrofoils
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaFinsAndPlanesAreHydrofoils(t *testing.T) {
 	size := alfaRead
 	thick := map[slot]float64{alfaFin: size.Stern.Thick,
@@ -533,14 +537,14 @@ func TestTheAlfaFinsAndPlanesAreHydrofoils(t *testing.T) {
 // The rescue sphere is inside the sail: every corner of it is inside
 // the sail's section at its height, and it is as wide as the file says.
 //
-//	tests: alfa
-//	behaviour: the alfa rescue sphere is inside the sail
+//	tests: part.skin, alfaSizes.sailHalf, partBounds
+//	behaviour: the one rescue sphere lies within the sail's width and is as tall as its diameter
 //	ft:id=manufacture.alfa.the_alfa_rescue_sphere_is_inside_the_sail
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaRescueSphereIsInsideTheSail(t *testing.T) {
 	size := alfaRead
 	spheres := alfaPartsOf(alfaSphere)
@@ -583,14 +587,14 @@ func alfaRoot(each part) []maths.Vec {
 // the fins reaching up, down and across as the file says; and a bow
 // plane out to either side, rooted inside the hull too.
 //
-//	tests: alfa
-//	behaviour: the alfa has a cruciform stern
+//	tests: partBounds, alfaSizes.radius, alfaSizes.trailing, alfaSizes.planeTip
+//	behaviour: four fins root in the hull at their given reach, rudders behind, with two pods and two planes
 //	ft:id=manufacture.alfa.the_alfa_has_a_cruciform_stern
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaHasACruciformStern(t *testing.T) {
 	size := alfaRead
 	counts := map[slot]int{alfaFin: 4, alfaRudder: 2, alfaFlap: 2,
@@ -636,14 +640,14 @@ func TestTheAlfaHasACruciformStern(t *testing.T) {
 // A thruster pod holds each stabiliser's tip: every corner of the tip
 // is inside a pod.
 //
-//	tests: alfa
-//	behaviour: the alfa pods hold the stabilisers tips
+//	tests: alfaSizes.radius
+//	behaviour: every corner of each level fin's tip is inside a pod
 //	ft:id=manufacture.alfa.the_alfa_pods_hold_the_stabilisers_tips
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaPodsHoldTheStabilisersTips(t *testing.T) {
 	size := alfaRead
 	pods := alfaPartsOf(alfaPod)
@@ -673,14 +677,14 @@ func TestTheAlfaPodsHoldTheStabilisersTips(t *testing.T) {
 // Nothing fixed stands outside the measured beam or below the keel:
 // only the bow planes, drawn out, reach past the beam.
 //
-//	tests: alfa
-//	behaviour: the alfa is within its beam and above its keel
+//	tests: partBounds
+//	behaviour: apart from the bow planes no part reaches past the beam or below the keel
 //	ft:id=manufacture.alfa.the_alfa_is_within_its_beam_and_above_its_keel
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaIsWithinItsBeamAndAboveItsKeel(t *testing.T) {
 	var fixed []part
 	for _, each := range alfaParts("quick") {
@@ -705,14 +709,14 @@ func alfaFromAxis(size alfaSizes, point maths.Vec) float64 {
 // on the diameter, its roots inside the boss, every blade on the boss's
 // straight part and aft of the rudders and stern planes.
 //
-//	tests: alfa
-//	behaviour: the alfa has one propeller
+//	tests: partBounds, part.skin, alfaSizes.hullEnd
+//	behaviour: the propeller's blades root on the boss behind the rudders and reach its half diameter
 //	ft:id=manufacture.alfa.the_alfa_has_one_propeller
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaHasOnePropeller(t *testing.T) {
 	size := alfaRead
 	blades := alfaPartsOf(alfaBlade)
@@ -752,14 +756,14 @@ func TestTheAlfaHasOnePropeller(t *testing.T) {
 
 // TestTheAlfaHasSourcedFiveBladeMainAndTwoAuxiliaryScrews
 //
-//	tests: alfa
-//	behaviour: the alfa has sourced five blade main and two auxiliary screws
+//	tests: readAlfa, alfaPartsOf
+//	behaviour: the main screw has 5 unskewed blades, and each of two auxiliary screws has 2
 //	ft:id=manufacture.alfa.the_alfa_has_sourced_five_blade_main_and_two_auxiliary_screws
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaHasSourcedFiveBladeMainAndTwoAuxiliaryScrews(t *testing.T) {
 	if alfaRead.Propeller.Blades != 5 || alfaRead.Propeller.Skew != 0 {
 		t.Fatalf("main screw has %d blades and %v degrees skew; want sourced five-blade non-skewback form",
@@ -774,14 +778,14 @@ func TestTheAlfaHasSourcedFiveBladeMainAndTwoAuxiliaryScrews(t *testing.T) {
 
 // TestTheAlfaDemoAddsPhotoDerivedDeckDetails
 //
-//	tests: alfa
-//	behaviour: the alfa demo adds photo derived deck details
+//	tests: alfaSizes.laid
+//	behaviour: the demo Alfa has masts and deck fittings, and the quick one has neither
 //	ft:id=manufacture.alfa.the_alfa_demo_adds_photo_derived_deck_details
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaDemoAddsPhotoDerivedDeckDetails(t *testing.T) {
 	quick, demo := alfaRead.laid("quick").object.parts,
 		alfaRead.laid("demo").object.parts
@@ -804,14 +808,14 @@ func TestTheAlfaDemoAddsPhotoDerivedDeckDetails(t *testing.T) {
 
 // TestTheAlfaDemoMastsStandAboveTheSailCrown
 //
-//	tests: alfa
-//	behaviour: the alfa demo masts stand above the sail crown
+//	tests: alfaSizes.laid, partBounds
+//	behaviour: the demo Alfa's four masts rise from the crown of the sail
 //	ft:id=manufacture.alfa.the_alfa_demo_masts_stand_above_the_sail_crown
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaDemoMastsStandAboveTheSailCrown(t *testing.T) {
 	demo := alfaRead.laid("demo").object.parts
 	var masts []part
@@ -834,14 +838,14 @@ func TestTheAlfaDemoMastsStandAboveTheSailCrown(t *testing.T) {
 // from the leading edge to the middle of the trailing edge runs round
 // and aft at the helix angle of the pitch at that radius.
 //
-//	tests: alfa
-//	behaviour: the alfa propeller has its pitch
+//	tests: alfaSizes.blade
+//	behaviour: each section of a propeller blade is pitched as the file's pitch gives at its radius
 //	ft:id=manufacture.alfa.the_alfa_propeller_has_its_pitch
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaPropellerHasItsPitch(t *testing.T) {
 	size := alfaRead
 	screw := size.Propeller
@@ -862,14 +866,14 @@ func TestTheAlfaPropellerHasItsPitch(t *testing.T) {
 
 // The boat flattens into the meshes a renderer takes at every detail.
 //
-//	tests: alfa
-//	behaviour: the alfa flattens at every detail
+//	tests: alfaBoat.madeAt, good.Things
+//	behaviour: the Alfa is made and flattened into things at every detail
 //	ft:id=manufacture.alfa.the_alfa_flattens_at_every_detail
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestTheAlfaFlattensAtEveryDetail(t *testing.T) {
 	for _, detail := range alfaDetails {
 		made, err := alfaBoat{}.madeAt(Sow(5), detail)
@@ -884,14 +888,14 @@ func TestTheAlfaFlattensAtEveryDetail(t *testing.T) {
 
 // No face of any part, at any detail, is a sliver of no area.
 //
-//	tests: alfa
-//	behaviour: every alfa face has area
+//	tests: part.skin
+//	behaviour: no Alfa face at any detail has an area at or under the floor
 //	ft:id=manufacture.alfa.every_alfa_face_has_area
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestEveryAlfaFaceHasArea(t *testing.T) {
 	for _, detail := range alfaDetails {
 		for index, each := range alfaParts(detail) {
@@ -910,14 +914,14 @@ func TestEveryAlfaFaceHasArea(t *testing.T) {
 // A longer boat makes a longer boat: the numbers the tests hold are the
 // file's, and not a coincidence of the shape.
 //
-//	tests: alfa
-//	behaviour: another length makes another alfa
+//	tests: readAlfa, partBounds, alfaSizes.laid
+//	behaviour: an Alfa given 85 for its length is not built 81.4 long
 //	ft:id=manufacture.alfa.another_length_makes_another_alfa
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestAnotherLengthMakesAnotherAlfa(t *testing.T) {
 	longer := strings.Replace(string(alfaRaw), "length: 81.4",
 		"length: 85", 1)
@@ -1008,14 +1012,14 @@ var alfaRefusals = map[string]alfaRefused{
 // Sizes that cannot be built are refused when the file is read, by the
 // name of what is wrong.
 //
-//	tests: alfa
-//	behaviour: an alfa that cannot be built is refused
+//	tests: readAlfa
+//	behaviour: each listed bad edit to the Alfa file is refused with an error naming what is wrong
 //	ft:id=manufacture.alfa.an_alfa_that_cannot_be_built_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestAnAlfaThatCannotBeBuiltIsRefused(t *testing.T) {
 	whole := string(alfaRaw)
 	for name, each := range alfaRefusals {
@@ -1059,14 +1063,14 @@ var alfaAccepted = map[string]struct{ was, is string }{
 
 // Sizes one step inside each limit are read.
 //
-//	tests: alfa
-//	behaviour: an alfa one step inside its limits is read
+//	tests: readAlfa
+//	behaviour: each listed edit just inside the Alfa file's limits is read
 //	ft:id=manufacture.alfa.an_alfa_one_step_inside_its_limits_is_read
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestAnAlfaOneStepInsideItsLimitsIsRead(t *testing.T) {
 	whole := string(alfaRaw)
 	for name, each := range alfaAccepted {
@@ -1083,19 +1087,19 @@ func TestAnAlfaOneStepInsideItsLimitsIsRead(t *testing.T) {
 // Both finishes describe the same physical envelope. It must hold the
 // rendered geometry at every detail, including the tall demo fittings.
 //
-//	tests: alfa
-//	behaviour: the alfa has one envelope across details
+//	tests: ExtentOf, MakeWithComplexity, partBounds
+//	behaviour: alfa and alfa-hero have one bounding box at every detail, and the parts lie inside it
 //	ft:id=manufacture.alfa.the_alfa_has_one_envelope_across_details
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestTheAlfaHasOneEnvelopeAcrossDetails(t *testing.T) {
 	from := Sow(0)
 	var envelope maths.Box
-	for _, name := range []string{"alfa", "alfa-hero"} {
-		row, err := KindNamed(name)
+	for _, name := range []string{"alfa", alfaHeroLabel} {
+		row, err := testKind(name)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -11,14 +11,14 @@ import (
 
 // Seed 22 has one lit pane and five dark panes in the authored house recipe.
 //
-//	tests: assembly_single_pane_contracts
-//	behaviour: home keeps a single pane material alongside its other windows
+//	tests: homeRow, home.made, good.Things
+//	behaviour: a seeded home has one lit pane of 12 faces and five dark panes of 60
 //	ft:id=manufacture.assembly_single_pane_contracts.home_keeps_a_single_pane_material_alongside_its_other_windows
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestHomeKeepsASinglePaneMaterialAlongsideItsOtherWindows(t *testing.T) {
 	row := homeRow()
 	made, err := row.made(Sow(22))

@@ -13,14 +13,14 @@ const epsilon = 1e-6
 
 // TestTheWinnebagoKindIsOneGroupForEachOfFiveMaterials
 //
-//	tests: winnebago
-//	behaviour: the winnebago kind is one group for each of five materials
+//	tests: good.slots, good.Bounds
+//	behaviour: a winnebago has five materials, stands on the ground and reaches 3.3 m
 //	ft:id=manufacture.winnebago.the_winnebago_kind_is_one_group_for_each_of_five_materials
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheWinnebagoKindIsOneGroupForEachOfFiveMaterials(t *testing.T) {
 	made := mustMake(t, "winnebago", 1)
 	if got := len(made.slots()); got != 5 {
@@ -35,14 +35,14 @@ func TestTheWinnebagoKindIsOneGroupForEachOfFiveMaterials(t *testing.T) {
 
 // TestTheWinnebagosWheelsAreOneMeshPlacedSixTimes
 //
-//	tests: winnebago
-//	behaviour: the winnebagos wheels are one mesh placed six times
+//	tests: makeOf
+//	behaviour: one group has six members, the wheels, and the largest has seven
 //	ft:id=manufacture.winnebago.the_winnebagos_wheels_are_one_mesh_placed_six_times
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheWinnebagosWheelsAreOneMeshPlacedSixTimes(t *testing.T) {
 	made := mustMake(t, "winnebago", 1)
 	most := 0
@@ -66,14 +66,14 @@ func TestTheWinnebagosWheelsAreOneMeshPlacedSixTimes(t *testing.T) {
 
 // TestAWinnebagoNeedsASownSeed
 //
-//	tests: winnebago
-//	behaviour: a winnebago needs a sown seed
+//	tests: winnebagoRow.made
+//	behaviour: a winnebago from an empty seed is refused with errGood
 //	ft:id=manufacture.winnebago.a_winnebago_needs_a_sown_seed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAWinnebagoNeedsASownSeed(t *testing.T) {
 	if _, err := (winnebagoRow{}).made(seed{}); !errors.Is(err, errGood) {
 		t.Errorf("an unsown seed made a winnebago: %v", err)
@@ -82,14 +82,14 @@ func TestAWinnebagoNeedsASownSeed(t *testing.T) {
 
 // TestAWinnebagoIsMadeAtEveryDetailLevel
 //
-//	tests: winnebago
-//	behaviour: a winnebago is made at every detail level
+//	tests: winnebagoRow.madeAt
+//	behaviour: a winnebago is made at hull, clumps, quick and demo
 //	ft:id=manufacture.winnebago.a_winnebago_is_made_at_every_detail_level
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAWinnebagoIsMadeAtEveryDetailLevel(t *testing.T) {
 	for _, level := range []string{"hull", "clumps", "quick", "demo"} {
 		if _, err := (winnebagoRow{}).madeAt(sow(1), level); err != nil {
@@ -100,14 +100,14 @@ func TestAWinnebagoIsMadeAtEveryDetailLevel(t *testing.T) {
 
 // TestAWinnebagoAtNoDetailLevelIsRefused
 //
-//	tests: winnebago
-//	behaviour: a winnebago at no detail level is refused
+//	tests: winnebagoRow.madeAt
+//	behaviour: a winnebago is refused at a detail level called bespoke
 //	ft:id=manufacture.winnebago.a_winnebago_at_no_detail_level_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAWinnebagoAtNoDetailLevelIsRefused(t *testing.T) {
 	if _, err := (winnebagoRow{}).madeAt(sow(1), "bespoke"); err == nil {
 		t.Error("a winnebago was made at a level no data names")

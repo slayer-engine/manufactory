@@ -9,14 +9,14 @@ import (
 
 // TestLegacyFoliageSpendsItsAuthoredBladeBudgetAcrossActualLeaves
 //
-//	tests: assembly_foliage_budget_contracts
-//	behaviour: legacy foliage spends its authored blade budget across actual leaves
+//	tests: newTube, individualFoliage
+//	behaviour: one leaf or two share exactly 12,000 blades, one spray to each leaf
 //	ft:id=manufacture.assembly_foliage_budget_contracts.legacy_foliage_spends_its_authored_blade_budget_across_actual_leaves
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestLegacyFoliageSpendsItsAuthoredBladeBudgetAcrossActualLeaves(t *testing.T) {
 	axis, err := newTube(measure.Metres(1), measure.Metres(.1), measure.Metres(.02))
 	if err != nil {

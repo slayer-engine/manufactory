@@ -45,14 +45,13 @@ func recordedKinds(t *testing.T) map[string]bool {
 // cannot change a record: a record changes only by a deliberate change of
 // authored geometry, said in the change.
 //
-//	tests: later_reference_generate
-//	behaviour: write later reference
+//	tests: KindNames, KindNamed, MakeWithComplexity, referenceDigest
+//	behaviour: with LATER_REFERENCE_OUT set, rows for unrecorded kinds are written there
 //	ft:id=manufacture.later_reference_generate.write_later_reference
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;env-gated
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestWriteLaterReference(t *testing.T) {
 	path := os.Getenv("LATER_REFERENCE_OUT")
 	if path == "" {

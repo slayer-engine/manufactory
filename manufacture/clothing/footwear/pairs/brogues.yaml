@@ -1,0 +1,13 @@
+says: brown brogues, a winged and punched cap, a leather sole on a low heel
+top: 56
+rise: 9
+wall: 3.2
+room: 20
+toe: 33
+upper: {colour: [0.105, 0.040, 0.014], gloss: 0.34, satin: 0.38}
+cap: {at: 0.74, wing: 30, punched: true, colour: [0.070, 0.025, 0.009], gloss: 0.38, satin: 0.35}
+counter: {to: 0.30, colour: [0.070, 0.025, 0.009], gloss: 0.38, satin: 0.35}
+stay: {colour: [0.070, 0.025, 0.009], gloss: 0.38, satin: 0.35}
+sole: {colour: [0.035, 0.016, 0.008], gloss: 0.30, satin: 0.40, high: 12, edge: 4, lip: 1, arch: 7, lugs: 0,
+       welt: {colour: [0.17, 0.090, 0.040], gloss: 0.2, satin: 0.5}}
+laces: {rows: 5, to: 0.86, thick: 2.2, colour: [0.030, 0.013, 0.006], satin: 0.7, eyes: {colour: [0.030, 0.013, 0.006], satin: 0.6}}

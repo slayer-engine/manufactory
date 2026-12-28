@@ -21,14 +21,14 @@ func sectionDepth(t *testing.T, m *mesh.Mesh, x, y float64) float64 {
 
 // TestTransverseMedialWall
 //
-//	tests: chest
-//	behaviour: transverse medial wall
+//	tests: Adult, Torso.Landmarks, Torso.Surface
+//	behaviour: off the legacy contour the midline groove is 3 mm shallower and gone at the top height
 //	ft:id=manufacture.chest.transverse_medial_wall
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestTransverseMedialWall(t *testing.T) {
 	s := Adult()
 	s.LateralAttachment = true
@@ -59,14 +59,14 @@ func TestTransverseMedialWall(t *testing.T) {
 
 // TestPapillaryProjectionTracksPosedNormal
 //
-//	tests: chest
-//	behaviour: papillary projection tracks posed normal
+//	tests: Torso.chestPoint, Torso.sample, Torso.relief
+//	behaviour: added papilla projection moves along the posed normal, and a wider radius adds relief
 //	ft:id=manufacture.chest.papillary_projection_tracks_posed_normal
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestPapillaryProjectionTracksPosedNormal(t *testing.T) {
 	s := Adult()
 	s.Twist = .34
@@ -97,14 +97,14 @@ func TestPapillaryProjectionTracksPosedNormal(t *testing.T) {
 
 // TestShoulderContinuationIsOneManifoldWithAxillaryAir
 //
-//	tests: chest
-//	behaviour: shoulder continuation is one manifold with axillary air
+//	tests: Adult, Torso.Surface, Torso.Check
+//	behaviour: the torso with upper arms is one closed sphere-like shell with open air at each armpit
 //	ft:id=manufacture.chest.shoulder_continuation_is_one_manifold_with_axillary_air
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestShoulderContinuationIsOneManifoldWithAxillaryAir(t *testing.T) {
 	s := Adult()
 	s.ProximalArms = true
@@ -169,14 +169,14 @@ func TestShoulderContinuationIsOneManifoldWithAxillaryAir(t *testing.T) {
 
 // TestLoadFollowsGravityOnBentTrunk
 //
-//	tests: chest
-//	behaviour: load follows gravity on bent trunk
+//	tests: Adult, Torso.landmarks, sectionAt, Torso.chestPoint
+//	behaviour: on a bent, twisted trunk gravity moves breast tissue mostly straight down
 //	ft:id=manufacture.chest.load_follows_gravity_on_bent_trunk
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestLoadFollowsGravityOnBentTrunk(t *testing.T) {
 	s := Adult()
 	s.Twist = .3
@@ -194,14 +194,14 @@ func TestLoadFollowsGravityOnBentTrunk(t *testing.T) {
 
 // TestUpperShoulderRayCrossings
 //
-//	tests: chest
-//	behaviour: upper shoulder ray crossings
+//	tests: Adult, Torso.Surface
+//	behaviour: seen from the front, no ray at the upper shoulder passes through more than two surfaces
 //	ft:id=manufacture.chest.upper_shoulder_ray_crossings
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestUpperShoulderRayCrossings(t *testing.T) {
 	s := Adult()
 	s.ProximalArms = true
@@ -246,14 +246,14 @@ func TestUpperShoulderRayCrossings(t *testing.T) {
 
 // TestPapillaryOpticsUseIndependentRegionalWidth
 //
-//	tests: chest
-//	behaviour: papillary optics use independent regional width
+//	tests: Adult, Torso.landmarks, Torso.Optics
+//	behaviour: a wider papilla darkens the skin there, and the legacy contour colours it otherwise
 //	ft:id=manufacture.chest.papillary_optics_use_independent_regional_width
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestPapillaryOpticsUseIndependentRegionalWidth(t *testing.T) {
 	s := Adult()
 	cx, cy := s.landmarks(s.Left)
@@ -272,14 +272,14 @@ func TestPapillaryOpticsUseIndependentRegionalWidth(t *testing.T) {
 
 // TestAnteriorWallHasRegionalDepthPlanes
 //
-//	tests: chest
-//	behaviour: anterior wall has regional depth planes
+//	tests: Adult, Torso.wall
+//	behaviour: the front wall stands 9 mm or more forward at the upper flank and lower belly
 //	ft:id=manufacture.chest.anterior_wall_has_regional_depth_planes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestAnteriorWallHasRegionalDepthPlanes(t *testing.T) {
 	s := Adult()
 	// Relative to the rest chart, the upper rib wall advances anteriorly as
@@ -295,14 +295,14 @@ func TestAnteriorWallHasRegionalDepthPlanes(t *testing.T) {
 
 // TestLoadedInferiorMeridianHasLocalReturn
 //
-//	tests: chest
-//	behaviour: loaded inferior meridian has local return
+//	tests: Adult, Torso.landmarks, sectionAt, Torso.chestPoint
+//	behaviour: under gravity the breast's underside turns back at least 2 mm, and unloaded it does not
 //	ft:id=manufacture.chest.loaded_inferior_meridian_has_local_return
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestLoadedInferiorMeridianHasLocalReturn(t *testing.T) {
 	s := Adult()
 	s.Left.Projection, s.Left.Width, s.Compliance = .086, .097, .76

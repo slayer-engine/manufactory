@@ -33,14 +33,14 @@ type owlContract struct {
 
 // TestOWLPublicConstructionKeepsClosedComponentsInsideItsEnvelope
 //
-//	tests: owl_public
-//	behaviour: owl public construction keeps closed components inside its envelope
+//	tests: Complexities
+//	behaviour: the OWL and its shelter are closed meshes within declared bounds and face budget at every detail
 //	ft:id=manufacture.owl_public.owl_public_construction_keeps_closed_components_inside_its_envelope
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestOWLPublicConstructionKeepsClosedComponentsInsideItsEnvelope(test *testing.T) {
 	var data owlContract
 	if err := yamlfile.Read("owl-observatory.yaml", owlContractRaw, &data); err != nil {

@@ -3,10 +3,9 @@ package manufacture
 import (
 	"fmt"
 	"math"
-	"math/rand/v2"
 
+	"github.com/slayer-engine/manufactory/manufacture/machines/vehicles/watercraft/submarines/architeuthis"
 	"github.com/slayer-engine/scrith/maths"
-	"github.com/slayer-engine/scrith/scene/shape"
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 
@@ -19,6 +18,19 @@ type porcupineSpec struct {
 	Around int
 	Seed   uint64
 }
+
+// porcupineMost is the most rings, and the most panels round one: enough for the
+// hundred thousand panels of the real bay and half as many again.
+const porcupineMost = 300
+
+// step is how far it is from one ring of panels to the next.
+func (p porcupineSpec) step() float64 { return p.Length / float64(p.Rings) }
+
+// scale is the size of a panel's lamps and bolts against those drawn for a
+// step of porcupineStep.
+func (p porcupineSpec) scale() float64 { return min(p.step()/porcupineStep, 1) }
+
+const porcupineStep = .1923
 
 // checkPorcupine validates a porcupine-shell part and fills its defaults.
 // Size is [length, radius, _] in metres; Count is the ring count (default 48)
@@ -33,15 +45,15 @@ func checkPorcupine(spec vehiclePartSpec) (porcupineSpec, error) {
 	if rings == 0 {
 		rings = 48
 	}
-	if rings < 4 || rings > 180 {
-		return porcupineSpec{}, fmt.Errorf("porcupine-shell ring count %d outside [4, 180]", rings)
+	if rings < 4 || rings > porcupineMost {
+		return porcupineSpec{}, fmt.Errorf("porcupine-shell ring count %d outside [4, %d]", rings, porcupineMost)
 	}
 	around := int(math.Round(spec.Crowding))
 	if around == 0 {
 		around = 64
 	}
-	if around < 8 || around > 200 {
-		return porcupineSpec{}, fmt.Errorf("porcupine-shell around count %d outside [8, 200]", around)
+	if around < 8 || around > porcupineMost {
+		return porcupineSpec{}, fmt.Errorf("porcupine-shell around count %d outside [8, %d]", around, porcupineMost)
 	}
 	seed := spec.Seed
 	if seed == 0 {
@@ -70,128 +82,24 @@ func (m *meshBatch) addDiscN(center, n, right, up maths.Vec, rad float64, sides 
 	}
 }
 
-// porcupineShell lines the entire 10 m lozenge "Porcupine" sensor bay interior
-// edge-to-edge with our unified alternating △/▽ triangular panels (3 distressed
-// brass corner bolts + 3 larger R/G/B corner tubes + 1 smaller center
-// warm-amber-to-hot-blue tube) batched into compact BVH trees using
-// evalPorcupineArrayRig so thousands of curved addressable cells render fast
-// on Metal.
-//
-// It retains steel ribs, J-hooks + draped cables, low 2400 K foot
-// Edison lamps, and unwrapped mottled harbor-seal hides.
-func (b *showcaseBuild) porcupineShell(p porcupineSpec) {
-	halfLen := p.Length * 0.5
-	r := p.Radius
+// porcupineCell is one panel of the shell: its corners, the way it faces, and its
+// place on the contact pattern.
+type porcupineCell struct {
+	corners [3]maths.Vec
+	inward  maths.Vec
+	u, v    float64
+}
 
-	// Strictly matte materials (Gloss 0.0–0.02) except satin steel ribs.
-	iron := &thing.Material{Name: "porcupine matte iron", Colour: maths.RGB(0.055, 0.060, 0.068), Gloss: 0.01}
-	steelRib := &thing.Material{Name: "porcupine satin steel rib", Colour: maths.RGB(0.32, 0.34, 0.38), Gloss: 0.14}
-	agedCopper := &thing.Material{Name: "porcupine matte copper", Colour: maths.RGB(0.38, 0.21, 0.11), Gloss: 0.02}
-	rubberCable := &thing.Material{Name: "porcupine matte cable", Colour: maths.RGB(0.045, 0.048, 0.052), Gloss: 0.0}
-	edisonGlow := &thing.Material{Name: "porcupine edison foot", Colour: maths.RGB(1.0, 0.72, 0.34), Glow: maths.RGB(6.2, 3.1, 0.95)}
+// centre is the middle of the panel.
+func (cell porcupineCell) centre() maths.Vec {
+	return cell.corners[0].Add(cell.corners[1]).Add(cell.corners[2]).Scale(1.0 / 3.0)
+}
 
-	// Unwrapped harbor seal (Phoca vitulina) pelts: completely matte fur.
-	sealLight := &thing.Material{Name: "seal hide silver grey", Colour: maths.RGB(0.30, 0.31, 0.32), Gloss: 0.0}
-	sealTaupe := &thing.Material{Name: "seal hide warm taupe", Colour: maths.RGB(0.25, 0.22, 0.19), Gloss: 0.0}
-	sealSpot := &thing.Material{Name: "seal hide dark spot", Colour: maths.RGB(0.09, 0.09, 0.10), Gloss: 0.0}
-	sealSeam := &thing.Material{Name: "seal hide leather seam", Colour: maths.RGB(0.06, 0.045, 0.03), Gloss: 0.0}
-
-	// Batched tessellated panel & emitter buckets matching porcupine_array.go.
-	plateBatch := &meshBatch{mat: &thing.Material{Name: "pshell matte iron plate", Colour: maths.RGB(0.075, 0.078, 0.085), Gloss: 0.02}}
-	boltBatch := &meshBatch{mat: &thing.Material{Name: "pshell worn brass bolt", Colour: maths.RGB(0.38, 0.27, 0.12), Gloss: 0.05}}
-	cageBatch := &meshBatch{mat: &thing.Material{Name: "pshell weathered cage rim", Colour: maths.RGB(0.30, 0.32, 0.35), Gloss: 0.08}}
-
-	mkBuckets := func(prefix string, col, glow func(int) maths.Light) [4]*meshBatch {
-		var out [4]*meshBatch
-		for lvl := range 4 {
-			out[lvl] = &meshBatch{
-				mat: &thing.Material{
-					Name: fmt.Sprintf("%s-%d", prefix, lvl), Colour: col(lvl), Glow: glow(lvl), Gloss: 0.0,
-				},
-			}
-		}
-		return out
-	}
-	rBuckets := mkBuckets("pshell-r",
-		func(l int) maths.Light { return maths.RGB(0.16+0.26*float64(l), 0.03, 0.02) },
-		func(l int) maths.Light {
-			if l == 0 {
-				return maths.RGB(0.012, 0.004, 0.004)
-			}
-			return maths.RGB(0.95*float64(l)*1.15, 0.08*float64(l), 0.05*float64(l))
-		},
-	)
-	gBuckets := mkBuckets("pshell-g",
-		func(l int) maths.Light { return maths.RGB(0.03, 0.16+0.26*float64(l), 0.08) },
-		func(l int) maths.Light {
-			if l == 0 {
-				return maths.RGB(0.004, 0.015, 0.008)
-			}
-			return maths.RGB(0.06*float64(l), 0.85*float64(l)*1.1, 0.25*float64(l))
-		},
-	)
-	bBuckets := mkBuckets("pshell-b",
-		func(l int) maths.Light { return maths.RGB(0.03, 0.08+0.12*float64(l), 0.18+0.26*float64(l)) },
-		func(l int) maths.Light {
-			if l == 0 {
-				return maths.RGB(0.006, 0.010, 0.026)
-			}
-			return maths.RGB(0.06*float64(l), 0.35*float64(l), 1.0*float64(l)*1.15)
-		},
-	)
-	wCols := [4]maths.Light{
-		maths.RGB(0.12, 0.07, 0.03),
-		maths.RGB(1.0, 0.50, 0.16),
-		maths.RGB(1.0, 0.72, 0.34),
-		maths.RGB(0.68, 0.88, 1.0),
-	}
-	wGlows := [4]maths.Light{
-		maths.RGB(0.03, 0.014, 0.005),
-		maths.RGB(0.70, 0.30, 0.08),
-		maths.RGB(1.7, 1.05, 0.40),
-		maths.RGB(2.4, 3.0, 4.0),
-	}
-	wBuckets := mkBuckets("pshell-w", func(l int) maths.Light { return wCols[l] }, func(l int) maths.Light { return wGlows[l] })
-
-	// Helper: stamp one unified triangular panel (plate + 3 brass bolts +
-	// 3 larger R/G/B corner tubes + 1 smaller W center tube) oriented inward.
-	stampPanel := func(v0, v1, v2, inward maths.Vec, u, v float64) {
-		center := v0.Add(v1).Add(v2).Scale(1.0 / 3.0)
-		// Slight inset so dark frame seams remain visible between adjacent triangles.
-		p0 := center.Add(v0.Sub(center).Scale(0.95))
-		p1 := center.Add(v1.Sub(center).Scale(0.95))
-		p2 := center.Add(v2.Sub(center).Scale(0.95))
-		plateBatch.addTriN(p0, p1, p2, inward)
-
-		up := maths.YAxis
-		if math.Abs(inward.Dot(up)) > 0.92 {
-			up = maths.XAxis
-		}
-		right := up.Cross(inward).Unit()
-		orthoUp := inward.Cross(right).Unit()
-
-		rig := evalPorcupineArrayRig(u, v, 0.0)
-		corners := [3]maths.Vec{p0, p1, p2}
-		buckets := [3]*meshBatch{
-			rBuckets[quantizeLevel(rig.R)],
-			gBuckets[quantizeLevel(rig.G)],
-			bBuckets[quantizeLevel(rig.B)],
-		}
-		for k := range 3 {
-			// Corner distressed brass mounting bolt.
-			boltPos := center.Add(corners[k].Sub(center).Scale(0.80)).Add(inward.Scale(0.012))
-			boltBatch.addDiscN(boltPos, inward, right, orthoUp, 0.010, 6)
-			// Larger corner R/G/B vacuum-tube face + cage ring silhouette.
-			tubePos := center.Add(corners[k].Sub(center).Scale(0.46)).Add(inward.Scale(0.022))
-			cageBatch.addDiscN(tubePos.Add(inward.Scale(-0.004)), inward, right, orthoUp, 0.027, 8)
-			buckets[k].addDiscN(tubePos, inward, right, orthoUp, 0.020, 8)
-		}
-		// Smaller central warm-amber -> hot-blue tube.
-		cPos := center.Add(inward.Scale(0.020))
-		cageBatch.addDiscN(cPos.Add(inward.Scale(-0.004)), inward, right, orthoUp, 0.019, 8)
-		wBuckets[quantizeLevel(rig.W)].addDiscN(cPos, inward, right, orthoUp, 0.014, 8)
-	}
-
+// porcupineCells is every panel, in the order that numbers them: the barrel by
+// rings, but for the floor, and then the two ends.
+func porcupineCells(p porcupineSpec) []porcupineCell {
+	var cells []porcupineCell
+	halfLen, r := p.Length*0.5, p.Radius
 	// Tessellate the entire barrel with alternating △/▽ triangular panels.
 	rings := p.Rings
 	around := p.Around
@@ -212,15 +120,16 @@ func (b *showcaseBuild) porcupineShell(p porcupineSpec) {
 			b0 := maths.V(r*math.Cos(t0), r*math.Sin(t0), z1)
 			b1 := maths.V(r*math.Cos(t1), r*math.Sin(t1), z1)
 			inward := maths.V(-math.Cos(tm), -math.Sin(tm), 0)
-			stampPanel(a0, a1, b0, inward, u, v)
-			stampPanel(a1, b1, b0, inward, u, v)
+			cells = append(cells, porcupineCell{[3]maths.Vec{a0, a1, b0}, inward, u, v})
+			cells = append(cells, porcupineCell{[3]maths.Vec{a1, b1, b0}, inward, u, v})
 		}
 	}
 
 	// Tessellate BOTH hemispherical endcaps with alternating △/▽ panels.
 	for _, endSign := range []float64{-1, 1} {
 		capCenter := maths.V(0, 0, endSign*halfLen)
-		const latSteps = 10
+		// as deep as the rings of the barrel
+		latSteps := max(3, int(math.Round(r*math.Pi*0.46/p.step())))
 		for li := range latSteps {
 			p0 := (math.Pi * 0.46) * float64(li) / float64(latSteps)
 			p1 := (math.Pi * 0.46) * float64(li+1) / float64(latSteps)
@@ -238,32 +147,47 @@ func (b *showcaseBuild) porcupineShell(p porcupineSpec) {
 				b1 := capCenter.Add(maths.V(r1*math.Cos(t1), r1*math.Sin(t1), z1))
 				inward := capCenter.Sub(a0.Add(b1).Scale(0.5)).Unit()
 				u := (float64(ai) + 0.5) / float64(segs)
-				stampPanel(a0, a1, b0, inward, u, v)
-				stampPanel(a1, b1, b0, inward, u, v)
+				cells = append(cells, porcupineCell{[3]maths.Vec{a0, a1, b0}, inward, u, v})
+				cells = append(cells, porcupineCell{[3]maths.Vec{a1, b1, b0}, inward, u, v})
 			}
 		}
 	}
 
-	// Emit all batched panel/emitter meshes into b.object.native.
-	all := make([]*meshBatch, 0, 20)
-	all = append(all, plateBatch, boltBatch, cageBatch)
-	for _, group := range [4][4]*meshBatch{rBuckets, gBuckets, bBuckets, wBuckets} {
-		for _, batch := range group {
-			all = append(all, batch)
-		}
+	return cells
+}
+
+// porcupineShell lines the entire 10 m lozenge "Porcupine" sensor bay interior
+// edge-to-edge with our unified alternating △/▽ triangular panels (3 distressed
+// brass corner bolts + 3 larger R/G/B corner tubes + 1 smaller center
+// warm-amber-to-hot-blue tube) batched into compact BVH trees, the lamps
+// lit from one rig's table so thousands of addressable cells are made once.
+//
+// It has titanium ribs and J-hooks with draped cables. Its lamps and the pelts on
+// its floor are parts of their own.
+func (b *showcaseBuild) porcupineShell(p porcupineSpec) {
+	halfLen := p.Length * 0.5
+	r := p.Radius
+
+	// Strictly matte materials (Gloss 0.0–0.02) except satin steel ribs.
+	iron := &thing.Material{Name: "porcupine matte iron", Colour: maths.RGB(0.055, 0.060, 0.068), Gloss: 0.01}
+	steelRib := &thing.Material{Name: "porcupine satin titanium rib", Colour: maths.RGB(0.20, 0.19, 0.18),
+		Metal: thing.Titanium(), Gloss: .8, Satin: .45,
+		Crinkle: &thing.Crinkle{Size: .006, Slope: .06, Seed: 4}}
+	agedCopper := &thing.Material{Name: "porcupine old copper", Colour: maths.RGB(.14, .055, .025),
+		Metal: thing.Copper(), Gloss: .85, Satin: .42,
+		Film:    &thing.Film{Index: 1.5, Thickness: 1, Absorbs: [3]float64{.14, .22, .30}},
+		Crinkle: &thing.Crinkle{Size: .02, Slope: .05, Seed: 6}}
+	rubberCable := &thing.Material{Name: "porcupine matte cable", Colour: maths.RGB(0.045, 0.048, 0.052), Gloss: 0.0}
+
+	// The triangular panels, matching porcupine_array.go's.
+	panels := newPorcupinePanels(p.scale())
+
+	for _, cell := range porcupineCells(p) {
+		panels.stamp(cell.corners, cell.inward, cell.u, cell.v)
 	}
-	for _, batch := range all {
-		if len(batch.faces) == 0 {
-			continue
-		}
-		mesh, err := shape.NewSurfaceMesh(batch.verts, batch.faces, batch.norms)
-		if err != nil {
-			b.trouble = err
-			return
-		}
-		b.object.native = append(b.object.native, thing.Thing{
-			Shape: mesh, Material: batch.mat, Motion: thing.Still(maths.Local()),
-		})
+
+	if b.emitPanels(panels); b.trouble != nil {
+		return
 	}
 
 	// Outer sealed shell, endcap bulkheads, and lower deck skirt.
@@ -293,80 +217,19 @@ func (b *showcaseBuild) porcupineShell(p porcupineSpec) {
 	}
 	b.object.native = append(b.object.native, thing.Thing{
 		Shape: floorSkirtMesh, Material: iron,
-		Motion: thing.Still(engineFrameAt(maths.V(0, -1.68, 0))),
+		Motion: thing.Still(engineFrameAt(maths.V(0, -1.98, 0))),
 	})
 
-	// Unwrapped harbor-seal hides laid across the floor grating island.
-	hideRng := rand.New(rand.NewPCG(p.Seed, 888))
-	peltTorsoMesh, err := boxShape(0.68, 0.022, 0.92).skin(b.fine).shaded(nil)
-	if err != nil {
-		b.trouble = err
-		return
-	}
-	peltShoulderMesh, err := boxShape(0.50, 0.021, 0.36).skin(b.fine).shaded(nil)
-	if err != nil {
-		b.trouble = err
-		return
-	}
-	peltTailMesh, err := boxShape(0.30, 0.021, 0.34).skin(b.fine).shaded(nil)
-	if err != nil {
-		b.trouble = err
-		return
-	}
-	flipperMesh, err := boxShape(0.24, 0.019, 0.16).skin(b.fine).shaded(nil)
-	if err != nil {
-		b.trouble = err
-		return
-	}
-	spotMesh, err := boxShape(0.085, 0.008, 0.125).skin(b.fine).shaded(nil)
-	if err != nil {
-		b.trouble = err
-		return
-	}
-	seamMeshZ, err := boxShape(0.022, 0.024, 8.2).skin(b.fine).shaded(nil)
-	if err != nil {
-		b.trouble = err
-		return
-	}
-	for _, pl := range []struct {
-		x, z, yaw float64
-		mat       *thing.Material
-	}{
-		{-0.76, -2.05, 0.08, sealLight}, {0.02, -2.15, -0.05, sealTaupe}, {0.78, -1.95, -0.09, sealLight},
-		{-0.78, 0.05, -0.06, sealTaupe}, {0.0, -0.10, 0.04, sealLight}, {0.76, 0.15, 0.07, sealTaupe},
-		{-0.74, 2.05, 0.06, sealLight}, {0.04, 2.15, -0.03, sealTaupe}, {0.76, 2.05, -0.08, sealLight},
-	} {
-		yaw := maths.Rotation(maths.YAxis, pl.yaw)
-		put := func(mesh shape.Shape, lx, ly, lz float64, mat *thing.Material, scale float64) {
-			pos := maths.V(pl.x, -1.385+ly, pl.z).Add(yaw.Out(maths.V(lx, 0, lz)))
-			b.object.native = append(b.object.native, thing.Thing{
-				Shape: mesh, Material: mat, Motion: thing.Still(maths.NewSubspace(pos, yaw, scale)),
-			})
-		}
-		put(peltTorsoMesh, 0, 0, 0, pl.mat, 1)
-		put(peltShoulderMesh, 0, -0.001, -0.58, pl.mat, 1)
-		put(peltTailMesh, 0, -0.001, 0.56, pl.mat, 1)
-		put(flipperMesh, -0.38, -0.002, -0.32, pl.mat, 1)
-		put(flipperMesh, 0.38, -0.002, -0.32, pl.mat, 1)
-		put(flipperMesh, -0.22, -0.002, 0.68, pl.mat, 0.78)
-		put(flipperMesh, 0.22, -0.002, 0.68, pl.mat, 0.78)
-		for range 16 {
-			put(spotMesh, (hideRng.Float64()-0.5)*0.56, 0.014, (hideRng.Float64()-0.5)*0.92, sealSpot, 0.55+hideRng.Float64()*0.75)
-		}
-	}
-	for _, sx := range []float64{-0.39, 0.39} {
-		b.object.native = append(b.object.native, thing.Thing{
-			Shape: seamMeshZ, Material: sealSeam, Motion: thing.Still(engineFrameAt(maths.V(sx, -1.388, 0))),
-		})
-	}
-
 	// Structural satin steel ribs + parallel matte copper & braided cable rings.
-	ribMesh, err := (mechanismSolid{Kind: "ring", Radius: r + 0.06, Bore: r - 0.16, Length: 0.13}).skin(b.fine).shaded(nil)
+	// a rib is as wide as a hand and close to the eye, so it is cut finer than the rest
+	fine := b.fine
+	fine.around = max(fine.around, 192)
+	ribMesh, err := (mechanismSolid{Kind: "ring", Radius: r + 0.06, Bore: r - 0.16, Length: 0.13}).skin(fine).shaded(nil)
 	if err != nil {
 		b.trouble = err
 		return
 	}
-	conduitRingMesh, err := (mechanismSolid{Kind: "ring", Radius: r - 0.04, Bore: r - 0.082, Length: 0.042}).skin(b.fine).shaded(nil)
+	conduitRingMesh, err := (mechanismSolid{Kind: "ring", Radius: r - 0.04, Bore: r - 0.082, Length: 0.042}).skin(fine).shaded(nil)
 	if err != nil {
 		b.trouble = err
 		return
@@ -380,7 +243,7 @@ func (b *showcaseBuild) porcupineShell(p porcupineSpec) {
 		)
 	}
 
-	// Stylized cable-holding J-hooks carrying draped heavy braided cables.
+	// J-hooks carrying hung cables, each with a bare copper earth beneath it.
 	for _, deg := range []float64{22, 52, 78, 102, 128, 158, 198, -18} {
 		ang := deg * math.Pi / 180
 		inward := maths.V(-math.Cos(ang), -math.Sin(ang), 0)
@@ -397,29 +260,41 @@ func (b *showcaseBuild) porcupineShell(p porcupineSpec) {
 		}
 		for i := 0; i < len(hookPts)-1; i++ {
 			a, c := hookPts[i], hookPts[i+1]
-			mid := a.Add(c).Scale(0.5).Add(maths.V(0, -0.14, 0))
-			b.rod(a, mid, 0.030, showcaseDark)
-			b.rod(mid, c, 0.030, showcaseDark)
+			// a cable hangs in a curve, a little differently from each hook
+			sag := 0.11 + 0.02*float64((i*3+int(deg))%4)
+			hung := func(share float64) maths.Vec {
+				return a.Add(c.Sub(a).Scale(share)).Sub(maths.V(0, sag*4*share*(1-share), 0))
+			}
+			const spans = 12
 			off := maths.V(0, -0.055, 0)
-			b.rod(a.Add(off), mid.Add(off), 0.016, showcaseHot)
-			b.rod(mid.Add(off), c.Add(off), 0.016, showcaseHot)
+			for s := range spans {
+				from, to := hung(float64(s)/spans), hung(float64(s+1)/spans)
+				b.rod(from, to, 0.030, showcaseDark)
+				b.rod(from.Add(off), to.Add(off), 0.016, showcaseCopper)
+			}
 		}
 	}
 
-	// Dimmer low 2400 K Edison anchor globes tucked along the floor hide edge.
-	edisonMesh, err := (mechanismSolid{Kind: "cylinder", Radius: 0.068, Length: 0.12}).skin(b.fine).shaded(nil)
+}
+
+// porcupineQuills is the back of a shell's lamps: a pair of quills behind every
+// panel, from the same list.
+func (b *showcaseBuild) porcupineQuills(p porcupineSpec) error {
+	stamped := newPorcupinePanels(p.scale())
+	var panels []architeuthis.Panel
+	for _, cell := range porcupineCells(p) {
+		stamped.stamp(cell.corners, cell.inward, cell.u, cell.v)
+		panel := architeuthis.Panel{Centre: cell.centre(), Inward: cell.inward}
+		for k, corner := range cell.corners {
+			panel.Colours[k] = panel.Centre.Add(corner.Sub(panel.Centre).Scale(shellTubeAlong))
+		}
+		panels = append(panels, panel)
+	}
+	board, err := stamped.board()
 	if err != nil {
-		b.trouble = err
-		return
+		return err
 	}
-	for _, anchor := range []maths.Vec{
-		maths.V(-1.12, -1.32, -2.65), maths.V(1.12, -1.32, -2.65),
-		maths.V(-1.18, -1.32, -1.25), maths.V(1.18, -1.32, -1.25),
-		maths.V(-1.22, -1.32, 0.45), maths.V(1.22, -1.32, 0.45),
-		maths.V(-1.12, -1.32, 2.25), maths.V(1.12, -1.32, 2.25),
-	} {
-		b.object.native = append(b.object.native, thing.Thing{
-			Shape: edisonMesh, Material: edisonGlow, Motion: thing.Still(engineFrameAt(anchor)),
-		})
-	}
+	made, err := architeuthis.Quills(panels, board, p.Seed, min(p.scale()*1.15, 1), brassMetal())
+	b.object.native = append(b.object.native, made...)
+	return err
 }

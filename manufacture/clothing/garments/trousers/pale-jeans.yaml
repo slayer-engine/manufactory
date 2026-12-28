@@ -1,0 +1,19 @@
+like: flared-jeans
+says: pale washed jeans, straight from the knee, cut off over the ankle with a raw frayed hem
+cloth: denim-washed
+let:
+  # clear of a low shoe, fray and all
+  hem: 0.092 - waist-height
+  hem-half: max (0.110, ankle * 0.46)
+trim:
+  - {hem: [band-front.top, band-back.top], wide: 0.010}
+  # cut off with scissors, and washed since
+  - {fray: [leg-front.hem, leg-back.hem], long: 0.014}
+  - {topstitch: [leg-front.thigh-in, leg-front.flare-in, leg-back.centre, leg-front.centre], rows: 2, in: 0.002, apart: 0.006, colour: [0.56, 0.38, 0.17]}
+  - {topstitch: [band-front.top, band-back.top, band-front.bottom, band-back.bottom], rows: 1, in: 0.003}
+  - {patch: back-pocket, on: leg-back, at: [[back-in + waisted * 0.52, -0.135]], open: true, outline: [[-0.070, 0.072], [-0.062, -0.052], [0, -0.076], [0.062, -0.052], [0.070, 0.072]]}
+  - {button: brass, on: band-front, at: [[0, band * 0.5]], size: [0.017], colour: [0.30, 0.20, 0.09]}
+  - {tape: loop-front, on: band-front, at: [[0, 0]], size: [0.011], open: true, outline: [[waisted * 0.58, 0.002], [waisted * 0.58, band - 0.002]]}
+  - {tape: loop-left, on: band-front, size: [0.011], open: true, outline: [[-waisted * 0.58, 0.002], [-waisted * 0.58, band - 0.002]]}
+  - {tape: loop-back, on: band-back, size: [0.011], open: true, outline: [[0, 0.002], [0, band - 0.002]]}
+  - {rivet: copper, on: leg-front, at: [[front-in + waisted * 0.52, -0.012], [front-in + waisted * 0.90, -0.075]], size: [0.0085]}

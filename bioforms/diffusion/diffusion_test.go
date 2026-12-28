@@ -10,14 +10,14 @@ import (
 
 // TestLightSpreadsAcrossSkinOnly
 //
-//	tests: diffusion
-//	behaviour: light spreads across skin only
+//	tests: Apply
+//	behaviour: skin light spreads red furthest and blue least, none to bare pixels or another depth
 //	ft:id=bioforms.diffusion.diffusion.light_spreads_across_skin_only
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestLightSpreadsAcrossSkinOnly(t *testing.T) {
 	a, d, b := frame.New(19, 1), frame.New(19, 1), frame.New(19, 1)
 	for i := range a.Pix {
@@ -38,14 +38,14 @@ func TestLightSpreadsAcrossSkinOnly(t *testing.T) {
 
 // TestDiffusionRejectsBadInputs
 //
-//	tests: diffusion
-//	behaviour: diffusion rejects bad inputs
+//	tests: Apply
+//	behaviour: Apply refuses a zero radius, missing or unequal frames, zero scale and a marked pixel at depth 0
 //	ft:id=bioforms.diffusion.diffusion.diffusion_rejects_bad_inputs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestDiffusionRejectsBadInputs(t *testing.T) {
 	f := frame.New(1, 1)
 	p := Profile{Radius: [3]float64{.01, .01, .01}, Share: 1}

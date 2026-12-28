@@ -6,12 +6,21 @@ sources:
   - "https://www.nhra.com/news/2020/engine-wars-f1-vs-indycar-vs-pro-stock-vs-nascar-vs-top-fuel"
   - "https://www.nhra.com/drag-racing-classes"
 geometry-notes: "NHRA 500 cu in rule-envelope 90-degree Hemi V8, pushrod valvetrain and mechanically coupled 14-71 Roots blower. Public specifications establish configuration. Chosen display geometry, rod/seat details and rates; no service clearances, ignition events, valve timing or flow inferred. This is a class-reference assembly. Stroke is derived from nominal class displacement and the cited bore. The Roots lobes and individual team parts have schematic geometry. Added engine-side fuel, ignition, lubrication and cooling hardware uses functional cutaways and illustrative routing. Injection phases are display witnesses."
-libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml, libraries/long-block-vee.yaml]
 mounts:
   crank-output: {at: [0, 0, 0.008509], on: cranktrain/crankshaft/flywheel}
   fuel-feed: {at: [0, 0, 0.007], on: fuel-system/right-rail/rail-end-fitting}
 drives:
   crank: {hz: 1}
+brackets:
+  - {hold: fuel-system/left-rail/rail-tube, on: short-block/left-cylinder-bank/long-block/left-side}
+  - {hold: fuel-system/right-rail/rail-tube, on: short-block/right-cylinder-bank/long-block/left-side}
+  - {hold: lubrication/pressure-pump/casing, on: short-block/right-cylinder-bank/long-block/timing-cover}
+  - {hold: magneto-ignition/magneto-left/shell, on: short-block/left-cylinder-bank/long-block/timing-cover}
+  - {hold: magneto-ignition/magneto-right/shell, on: short-block/right-cylinder-bank/long-block/timing-cover}
+  - {hold: mechanical-fuel-metering/crank-driven-pump/casing, on: cranktrain/crankshaft/nose}
+  - {hold: roots-blower/drive-pulley, on: roots-blower/case-left}
+  - {hold: roots-blower/driven-rotor/shaft, on: roots-blower/case-right}
 parts:
   - id: cranktrain
     explode: [0.1, -0.17, 0]
@@ -507,29 +516,20 @@ parts:
                   - {id: retainer, at: [0, 0, 0.0467995], solid: {kind: cylinder, finish: steel, radius: 0.010902156, length: 0.0042545}}
   - id: exhaust
     explode: [0.12, 0, 0]
+    # no collector: each port has its own open stack, as the engine does
     parts:
-      - {id: right-header-runner-1, at: [0.24916956, 0.23739947, -0.22708394], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.012231688, length: 0.045735875}}
-      - {id: right-header-runner-2, at: [0.24916956, 0.23739947, -0.094130813], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.012231688, length: 0.045735875}}
-      - {id: right-header-runner-3, at: [0.24916956, 0.23739947, 0.038822312], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.012231688, length: 0.045735875}}
-      - {id: right-header-runner-4, at: [0.24916956, 0.23739947, 0.17177544], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: hot, radius: 0.012231688, length: 0.045735875}}
-      - {id: left-header-runner-1, at: [-0.24916956, 0.23739947, -0.17177544], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.012231688, length: 0.045735875}}
-      - {id: left-header-runner-2, at: [-0.24916956, 0.23739947, -0.038822312], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.012231688, length: 0.045735875}}
-      - {id: left-header-runner-3, at: [-0.24916956, 0.23739947, 0.094130813], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.012231688, length: 0.045735875}}
-      - {id: left-header-runner-4, at: [-0.24916956, 0.23739947, 0.22708394], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: hot, radius: 0.012231688, length: 0.045735875}}
-      - {id: collector-1, at: [0.26721988, 0.21934915, 0], solid: {kind: cylinder, finish: hot, radius: 0.015954375, length: 0.45735875}}
-      - {id: collector-2, at: [-0.26721988, 0.21934915, 0], solid: {kind: cylinder, finish: hot, radius: 0.015954375, length: 0.45735875}}
+      - {id: left-stack-1, solid: {kind: tube, finish: hot, radius: 0.0177, path: [[-0.233, 0.2536, -0.1718], [-0.2607, 0.2259, -0.1718], [-0.2953, 0.2158, -0.1412], [-0.3126, 0.2963, -0.0862], [-0.3212, 0.3733, -0.025]]}}
+      - {id: left-stack-2, solid: {kind: tube, finish: hot, radius: 0.0177, path: [[-0.233, 0.2536, -0.0388], [-0.2607, 0.2259, -0.0388], [-0.2953, 0.2158, -0.0082], [-0.3126, 0.2963, 0.0468], [-0.3212, 0.3733, 0.108]]}}
+      - {id: left-stack-3, solid: {kind: tube, finish: hot, radius: 0.0177, path: [[-0.233, 0.2536, 0.0941], [-0.2607, 0.2259, 0.0941], [-0.2953, 0.2158, 0.1247], [-0.3126, 0.2963, 0.1798], [-0.3212, 0.3733, 0.2409]]}}
+      - {id: left-stack-4, solid: {kind: tube, finish: hot, radius: 0.0177, path: [[-0.233, 0.2536, 0.2271], [-0.2607, 0.2259, 0.2271], [-0.2953, 0.2158, 0.2577], [-0.3126, 0.2963, 0.3127], [-0.3212, 0.3733, 0.3739]]}}
+      - {id: right-stack-1, solid: {kind: tube, finish: hot, radius: 0.0177, path: [[0.233, 0.2536, -0.2271], [0.2607, 0.2259, -0.2271], [0.2953, 0.2158, -0.1965], [0.3126, 0.2963, -0.1415], [0.3212, 0.3733, -0.0803]]}}
+      - {id: right-stack-2, solid: {kind: tube, finish: hot, radius: 0.0177, path: [[0.233, 0.2536, -0.0941], [0.2607, 0.2259, -0.0941], [0.2953, 0.2158, -0.0636], [0.3126, 0.2963, -0.0085], [0.3212, 0.3733, 0.0526]]}}
+      - {id: right-stack-3, solid: {kind: tube, finish: hot, radius: 0.0177, path: [[0.233, 0.2536, 0.0388], [0.2607, 0.2259, 0.0388], [0.2953, 0.2158, 0.0694], [0.3126, 0.2963, 0.1244], [0.3212, 0.3733, 0.1856]]}}
+      - {id: right-stack-4, solid: {kind: tube, finish: hot, radius: 0.0177, path: [[0.233, 0.2536, 0.1718], [0.2607, 0.2259, 0.1718], [0.2953, 0.2158, 0.2024], [0.3126, 0.2963, 0.2574], [0.3212, 0.3733, 0.3186]]}}
   - id: intake
     explode: [-0.14, 0.05, 0]
     parts:
-      - {id: right-intake-runner-1, at: [0.15064493, 0.36224748, -0.22708394], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: fin, radius: 0.014358938, length: 0.041481375}}
-      - {id: right-intake-runner-2, at: [0.15064493, 0.36224748, -0.094130813], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: fin, radius: 0.014358938, length: 0.041481375}}
-      - {id: right-intake-runner-3, at: [0.15064493, 0.36224748, 0.038822312], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: fin, radius: 0.014358938, length: 0.041481375}}
-      - {id: right-intake-runner-4, at: [0.15064493, 0.36224748, 0.17177544], rotate-deg: [0, 90, -45], solid: {kind: cylinder, finish: fin, radius: 0.014358938, length: 0.041481375}}
-      - {id: left-intake-runner-1, at: [-0.15064493, 0.36224748, -0.17177544], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: fin, radius: 0.014358938, length: 0.041481375}}
-      - {id: left-intake-runner-2, at: [-0.15064493, 0.36224748, -0.038822312], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: fin, radius: 0.014358938, length: 0.041481375}}
-      - {id: left-intake-runner-3, at: [-0.15064493, 0.36224748, 0.094130813], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: fin, radius: 0.014358938, length: 0.041481375}}
-      - {id: left-intake-runner-4, at: [-0.15064493, 0.36224748, 0.22708394], rotate-deg: [0, 90, 45], solid: {kind: cylinder, finish: fin, radius: 0.014358938, length: 0.041481375}}
-      - {id: plenum, at: [0, 0.40290116, 0], cover: true, solid: {kind: box, finish: fin, size: [0.10529887, 0.0297815, 0.43608625]}}
+      - {id: intake-manifold, solid: {kind: manifold, finish: fin, radius: 0.0172, trunk-m: 0.0402, mouth-m: 0.0322, mirror: true, leave: [-0.7071, 0.7071, 0], ports: [[0.1653, 0.3476, -0.2271], [0.1653, 0.3476, -0.0941], [0.1653, 0.3476, 0.0388], [0.1653, 0.3476, 0.1718], [-0.1653, 0.3476, -0.1718], [-0.1653, 0.3476, -0.0388], [-0.1653, 0.3476, 0.0941], [-0.1653, 0.3476, 0.2271]], path: [[0, 0.4101, 0.2414], [0, 0.4101, -0.2558], [0, 0.4101, -0.3132]]}}
   - id: roots-blower
     at: [0, 0.40374036, 0.005318125]
     explode: [0, 0.2, 0]
@@ -542,13 +542,13 @@ parts:
         joint: {kind: spin, drive: crank, ratio: 1.4}
         parts:
           - {id: shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.029600684, length: 0.45735875}}
-          - {id: lobe, at: [0, 0.038609587, 0], repeat: {count: 3, turn-deg: 120}, solid: {kind: box, finish: steel, size: [0.034105136, 0.034105136, 0.42077005]}}
+          - {id: lobes, solid: {kind: lobe-rotor, finish: steel, radius: 0.068, length: 0.42077005, sweep-deg: 60}}
       - id: driven-rotor
         at: [0.055983902, 0, 0]
         joint: {kind: spin, drive: crank, ratio: -1.4, phase-deg: 60}
         parts:
           - {id: shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.029600684, length: 0.45735875}}
-          - {id: lobe, at: [0, 0.038609587, 0], repeat: {count: 3, turn-deg: 120}, solid: {kind: box, finish: steel, size: [0.034105136, 0.034105136, 0.42077005]}}
+          - {id: lobes, rotate-deg: [0, 0, 60], solid: {kind: lobe-rotor, finish: steel, radius: 0.068, length: 0.42077005, sweep-deg: -60}}
       - {id: drive-pulley, at: [-0.055983902, 0, -0.26984166], joint: {kind: spin, drive: crank, ratio: 1.4}, solid: {kind: cylinder, finish: dark, radius: 0.043608625, length: 0.013295312}}
       - {id: crank-pulley, at: [0, -0.30269599, -0.26984166], joint: {kind: spin, drive: crank, ratio: 1}, solid: {kind: cylinder, finish: dark, radius: 0.061158437, length: 0.013295312}}
       - {id: injector-hat, at: [0, 0.10617637, 0], cover: true, solid: {kind: box, finish: paint, size: [0.22844006, 0.039885937, 0.30643036]}}

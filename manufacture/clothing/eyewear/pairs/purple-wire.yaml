@@ -1,0 +1,15 @@
+says: a light rounded frame in thin dark purple wire, slim in the arm, on small clear pads
+lens: {wide: 48, high: 40, bridge: 19, base: 130, index: 1.53}
+outline: [[0, 1.0], [0.50, 0.93], [0.86, 0.62], [1.0, 0.12], [0.92, -0.42], [0.58, -0.86], [0.06, -1.0], [-0.48, -0.88], [-0.86, -0.50], [-1.0, 0.04], [-0.90, 0.56], [-0.52, 0.91]]
+rim: {deep: 1.5, wire: true}
+bridge: {high: 8, thick: 1.5, arch: 2.6}
+round: 0.4
+hinge: 9
+wrap: 420
+tilt: 8
+temple: {long: 126, high: 1.6, end: 1.3, thick: 1.3, tips: 44}
+made:
+  front: {colour: [0.060, 0.014, 0.095]}
+  tips: {colour: [0.060, 0.014, 0.095]}
+  hinge: {metal: steel}
+tint: {coat: [0.030, 0.018, 0.048]}

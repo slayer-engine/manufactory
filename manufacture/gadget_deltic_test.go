@@ -15,14 +15,14 @@ import (
 
 // TestGadgetMechanismNapierDelticClosesAndKeepsItsPhasing
 //
-//	tests: gadget_deltic
-//	behaviour: gadget mechanism napier deltic closes and keeps its phasing
+//	tests: mechanismProfile.load, mechanismView.MountsAndBounds
+//	behaviour: through a turn the Deltic's rods and pistons stay joined, exhaust leading inlet 20 degrees
 //	ft:id=manufacture.gadget_deltic.gadget_mechanism_napier_deltic_closes_and_keeps_its_phasing
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestGadgetMechanismNapierDelticClosesAndKeepsItsPhasing(t *testing.T) {
 	view, err := propulsionBook()["napier-deltic"].load()
 	if err != nil {

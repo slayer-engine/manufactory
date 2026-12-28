@@ -1,0 +1,18 @@
+says: washed viscose, light and slippery, that hangs and swings
+source: all picked; the weight is in the range asked for, 130 to 180 grams a square metre
+weight: 0.150
+thickness: 0.00035
+give: [0.010, 0.020]
+pull: [450, 350]
+shear: 16
+bend: [2.6e-6, 2.0e-6]
+face:
+  weave: plain
+  colour: [0.50, 0.48, 0.43]
+  back: [0.55, 0.53, 0.48]
+  pitch: 0.00035
+  depth: 0.12
+  slub: 0.12
+  worn: 0
+  sheen: 0
+  satin: 0.8

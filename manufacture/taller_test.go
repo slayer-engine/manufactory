@@ -22,14 +22,14 @@ import (
 // carry: three times the whorls, each with more branches by whorlFill,
 // each branch longer by branchGrowth.
 //
-//	tests: taller
-//	behaviour: a taller spruce is grown not magnified
+//	tests: Taller, MakeWithComplexity, good.Bounds
+//	behaviour: a 3 times taller spruce has a 3 times thicker trunk, thinner branches and more shoots unscaled
 //	ft:id=manufacture.taller.a_taller_spruce_is_grown_not_magnified
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestATallerSpruceIsGrownNotMagnified(t *testing.T) {
 	short, err := testKind("spruce")
 	if err != nil {
@@ -96,14 +96,14 @@ func TestATallerSpruceIsGrownNotMagnified(t *testing.T) {
 // trunk allows it. by the trunk's girth the stout trunk's would be twice as
 // thick.
 //
-//	tests: taller
-//	behaviour: a grown branch does not thicken with its trunk
+//	tests: inScene
+//	behaviour: branch girth follows its length, capped by the trunk, so most ignore a doubled trunk
 //	ft:id=manufacture.taller.a_grown_branch_does_not_thicken_with_its_trunk
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestAGrownBranchDoesNotThickenWithItsTrunk(t *testing.T) {
 	set := spruceHabit()
 	set.Own = grownGirth
@@ -149,14 +149,14 @@ func TestAGrownBranchDoesNotThickenWithItsTrunk(t *testing.T) {
 // own size. A side branch is foliage on its own axis, its wood the
 // shoots' twigs, as the norway's branchlets are.
 //
-//	tests: taller
-//	behaviour: a branched spruce carries side branches
+//	tests: Taller, Branched, MakeWithComplexity
+//	behaviour: branching keeps trunk length, gives 3 times the shoots unscaled, and is refused for a log
 //	ft:id=manufacture.taller.a_branched_spruce_carries_side_branches
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestABranchedSpruceCarriesSideBranches(t *testing.T) {
 	spruce, err := testKind("spruce")
 	if err != nil {
@@ -202,14 +202,14 @@ func TestABranchedSpruceCarriesSideBranches(t *testing.T) {
 // kinks, and it wanders out of the plane it set out in, which the
 // three-piece limb never leaves.
 //
-//	tests: taller
-//	behaviour: a grown limb flows
+//	tests: spaceAlong, girths, sleeved
+//	behaviour: a many-piece limb turns less at each joint than a three-piece one and wanders off its plane
 //	ft:id=manufacture.taller.a_grown_limb_flows
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestAGrownLimbFlows(t *testing.T) {
 	way := maths.V(1, 0.2, 0.3).Unit()
 	space, err := spaceAlong(maths.V(2, 5, -1), way)
@@ -273,14 +273,14 @@ func mustKind(t *testing.T, name string) kind {
 
 // only a whorled tree grows taller, by a number of times above nought.
 //
-//	tests: taller
-//	behaviour: what cannot grow taller is refused
+//	tests: Taller
+//	behaviour: taller by zero, a negative, infinity or NaN is refused, as is making a log taller
 //	ft:id=manufacture.taller.what_cannot_grow_taller_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestWhatCannotGrowTallerIsRefused(t *testing.T) {
 	spruce, err := testKind("spruce")
 	if err != nil {

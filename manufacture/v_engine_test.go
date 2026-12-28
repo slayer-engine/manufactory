@@ -11,15 +11,16 @@ import (
 
 // TestWideV12BuildsIndependentBanksAndAccessories
 //
-//	tests: v_engine
-//	behaviour: wide v12 builds independent banks and accessories
+//	tests: ReadVEngineDisplay, VEngineDisplay, MakeWithComplexity
+//	behaviour: the 6.6 litre V12 has banks 120 degrees apart and set accessory counts at every detail
 //	ft:id=manufacture.v_engine.wide_v12_builds_independent_banks_and_accessories
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestWideV12BuildsIndependentBanksAndAccessories(t *testing.T) {
+	t.Parallel()
 	spec, err := ReadVEngineDisplay("wide-v12.yaml", wideV12Raw)
 	if err != nil {
 		t.Fatal(err)
@@ -77,14 +78,14 @@ func TestWideV12BuildsIndependentBanksAndAccessories(t *testing.T) {
 
 // anti-test of TestWideV12BuildsIndependentBanksAndAccessories
 //
-//	tests: v_engine
-//	behaviour: v engine rejects asymmetric cylinder count and missing turbos
+//	tests: ReadVEngineDisplay, VEngineDisplay
+//	behaviour: a V engine with 11 cylinders, no twin turbos or a NaN bore is refused
 //	ft:id=manufacture.v_engine.v_engine_rejects_asymmetric_cylinder_count_and_missing_turbos
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestVEngineRejectsAsymmetricCylinderCountAndMissingTurbos(t *testing.T) {
 	spec, err := ReadVEngineDisplay("wide-v12.yaml", wideV12Raw)
 	if err != nil {
@@ -105,15 +106,16 @@ func TestVEngineRejectsAsymmetricCylinderCountAndMissingTurbos(t *testing.T) {
 
 // TestExplodedVEngineShowsTheBoreAndFullStroke
 //
-//	tests: v_engine
-//	behaviour: exploded v engine shows the bore and full stroke
+//	tests: VEngineDisplay, MakeWithComplexity
+//	behaviour: the open bank has 6 liners of .125 m bore, with neighbouring pistons .045 m apart in height
 //	ft:id=manufacture.v_engine.exploded_v_engine_shows_the_bore_and_full_stroke
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestExplodedVEngineShowsTheBoreAndFullStroke(t *testing.T) {
+	t.Parallel()
 	spec := wideV12Spec
 	spec.ExplodedCylinderBank = true
 	row, err := VEngineDisplay(spec)
@@ -150,14 +152,14 @@ func TestExplodedVEngineShowsTheBoreAndFullStroke(t *testing.T) {
 
 // TestJ58DisplayBypassesCanGrowAndRejectOverlap
 //
-//	tests: v_engine
-//	behaviour: j58 display bypasses can grow and reject overlap
+//	tests: J58Display, ExtentOf
+//	behaviour: J58 bypass tubes grow in a 1.58 m envelope, and do not fit the old 1.448 m one
 //	ft:id=manufacture.v_engine.j58_display_bypasses_can_grow_and_reject_overlap
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestJ58DisplayBypassesCanGrowAndRejectOverlap(t *testing.T) {
 	if j58Display.Tubes.Across <= j58Read.Tubes.Across {
 		t.Fatal("the catalogue retained the original thin tubes")

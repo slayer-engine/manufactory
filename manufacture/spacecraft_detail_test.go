@@ -15,14 +15,14 @@ import (
 // with neighbouring empty-space controls. Values are independent review
 // locations in metres, not reads of the construction's proportion table.
 //
-//	tests: spacecraft_detail
-//	behaviour: spacecraft service hardware
+//	tests: manufacture.Spacecraft, manufacture.MakeWithComplexity
+//	behaviour: rays hit Hubble's, Spitzer's and Webb's named hardware where it is and miss beside it
 //	ft:id=manufacture.spacecraft_detail.spacecraft_service_hardware
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSpacecraftServiceHardware(t *testing.T) {
 	cases := []struct {
 		design               string

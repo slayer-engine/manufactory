@@ -11,14 +11,14 @@ import (
 
 // TestExternalFishProfilesUseTheirOwnSpeciesAndOptions
 //
-//	tests: fish_profiles
-//	behaviour: external fish profiles use their own species and options
+//	tests: ReadFishProfiles, FishProfiles.NewPacificSardine, FishProfiles.NewPacificBluefinTuna, Make
+//	behaviour: a fish book makes its own species and sardine variants, and a changed length changes the tuna
 //	ft:id=manufacture.fish_profiles.external_fish_profiles_use_their_own_species_and_options
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestExternalFishProfilesUseTheirOwnSpeciesAndOptions(t *testing.T) {
 	book, err := ReadFishProfiles("fish.yaml", fishRaw)
 	if err != nil {
@@ -101,14 +101,14 @@ func TestExternalFishProfilesUseTheirOwnSpeciesAndOptions(t *testing.T) {
 
 // TestFishProfilesRejectUnsafeOrIncompleteInput
 //
-//	tests: fish_profiles
-//	behaviour: fish profiles reject unsafe or incomplete input
+//	tests: ReadFishProfiles, FishProfiles.NewPacificSardine, FishProfiles.NewPacificBluefinTuna, FishProfiles.NewFish
+//	behaviour: null, huge or impossible figures, bad options and unknown fish are refused
 //	ft:id=manufacture.fish_profiles.fish_profiles_reject_unsafe_or_incomplete_input
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFishProfilesRejectUnsafeOrIncompleteInput(t *testing.T) {
 	for _, tc := range [][2]string{
 		{"least: 1.5, most: 2.4", "least: null, most: 2.4"},
@@ -171,14 +171,14 @@ func TestFishProfilesRejectUnsafeOrIncompleteInput(t *testing.T) {
 
 // TestFishProfilesAcceptMappingAliases
 //
-//	tests: fish_profiles
-//	behaviour: fish profiles accept mapping aliases
+//	tests: ReadFishProfiles, FishProfiles.NewCaliforniaYellowtail
+//	behaviour: a yellowtail given the tuna's figures and looks by YAML alias is read and made
 //	ft:id=manufacture.fish_profiles.fish_profiles_accept_mapping_aliases
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestFishProfilesAcceptMappingAliases(t *testing.T) {
 	text := strings.Replace(string(fishRaw), "    figures:\n", "    figures: &tuna-figures\n", 1)
 	text = strings.Replace(text, "    looks:\n", "    looks: &tuna-looks\n", 1)

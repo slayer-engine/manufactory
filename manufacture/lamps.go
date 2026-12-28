@@ -160,6 +160,35 @@ type mounted struct {
 	mouth, way maths.Vec
 }
 
+// lampPost keeps the foot and upper clamp at the specified diameter.
+// The sliding shaft and the collar below its joint are inset.
+func lampPost(post tube) roundProfile {
+	r, h := inScene(post.foot), inScene(post.length)
+	return roundProfile{turnedProfile{points: [][2]float64{
+		{0, 0}, {r, 0}, {r, .04 * h}, {.87 * r, .05 * h}, {.87 * r, .53 * h},
+		{r, .532 * h}, {r, .57 * h}, {.63 * r, .573 * h}, {.63 * r, .94 * h},
+		{r, .945 * h}, {r, h}, {0, h},
+	}}}
+}
+
+// ventedHead cuts cooling grooves into the barrel and recesses the
+// aperture behind a rolled bezel. Keep the beam origin at the lip.
+func ventedHead(bell tube) roundProfile {
+	back, front, h := inScene(bell.foot), inScene(bell.tip), inScene(bell.length)
+	points := [][2]float64{{0, 0}, {back * .91, 0}, {back * .98, .03 * h}}
+	for i := range 5 {
+		u := .06 + .07*float64(i)
+		for _, step := range [][2]float64{{1, 0}, {1, .025}, {.93, .032}, {.93, .06}} {
+			t := u + step[1]
+			points = append(points, [2]float64{(back + (front-back)*t) * step[0], t * h})
+		}
+	}
+	points = append(points, [2]float64{front * .94, .88 * h}, [2]float64{front, .9 * h},
+		[2]float64{front, .98 * h}, [2]float64{front * .97, h}, [2]float64{front * .87, h},
+		[2]float64{front * .84, .97 * h}, [2]float64{front * .84, .91 * h}, [2]float64{0, .91 * h})
+	return roundProfile{turnedProfile{points: points}}
+}
+
 // headed is a stand with a head on it: a thin upright tube carrying a tube that
 // widens toward its front, tipped so far up from level, or down, less than
 // zero.
@@ -174,7 +203,7 @@ func headed(stand stalk, head horn, tilt measure.Angle, around int,
 		return mounted{}, err
 	}
 	var pieces [2]good
-	for index, shape := range []tube{post, bell} {
+	for index, shape := range []form{lampPost(post), ventedHead(bell)} {
 		made, err := shaped(shape, around, dressed)
 		if err != nil {
 			return mounted{}, err
@@ -220,8 +249,8 @@ func spotRow() spot {
 		head: horn{long: measure.Metres(0.3),
 			back:  measure.Metres(0.07),
 			front: measure.Metres(0.12)},
-		around: 12,
-		dressed: looks{body: &thing.Material{Name: "black iron",
+		around: 40,
+		dressed: looks{body: &thing.Material{Name: "black iron", Satin: .41,
 			Colour: maths.Grey(0.08), Gloss: 0.2}}}
 }
 

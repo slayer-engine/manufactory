@@ -1,0 +1,90 @@
+version: 1
+name: architeuthis-command-deck-lamps
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The deck's lamps, each with the light it gives: low, warm and shaded, so that
+# the sea and the figures in the tubes are the brightest things in here at
+# night. Nought is the deck's.
+mounts:
+  goose-p: {at: [-0.40,1.1775,-1.80]}
+  goose-s: {at: [0.30,1.1775,-1.80]}
+lamps:
+  # hung low from the gallery, over the planks the dogs run on
+  - {name: pendant/way-in, at: [-0.95,2.335,3.25], aim: [0,-1,0], arc: 150, soft: 45, kelvin: 2650, strength: 1.55, beyond: 0.05}
+  - {name: pendant/way-in-s, at: [0.95,2.335,3.25], aim: [0,-1,0], arc: 150, soft: 45, kelvin: 2650, strength: 1.55, beyond: 0.05}
+  - {name: pendant/port, at: [-2.25,2.285,0.45], aim: [0,-1,0], arc: 150, soft: 45, kelvin: 2650, strength: 1.45, beyond: 0.05}
+  - {name: pendant/stbd, at: [2.25,2.285,0.45], aim: [0,-1,0], arc: 150, soft: 45, kelvin: 2650, strength: 1.45, beyond: 0.05}
+  # on the desk, two on goose necks, turned down on the dials
+  - {name: goose/port, at: [-0.40,1.395,-1.585], aim: [0,-0.95,0.18], arc: 160, soft: 40, kelvin: 2600, strength: 0.115, beyond: 0.03}
+  - {name: goose/stbd, at: [0.30,1.395,-1.585], aim: [0,-0.95,0.18], arc: 160, soft: 40, kelvin: 2600, strength: 0.115, beyond: 0.03}
+  # over each board, a brass trough
+  - {name: trough/her-1, at: [-2.45,2.290,4.660], aim: [0,-0.90,0.32], arc: 160, soft: 50, kelvin: 2650, strength: 0.42, beyond: 0.03}
+  - {name: trough/her-2, at: [-1.55,2.290,4.660], aim: [0,-0.90,0.32], arc: 160, soft: 50, kelvin: 2650, strength: 0.42, beyond: 0.03}
+  - {name: trough/world-1, at: [1.40,2.290,4.640], aim: [0,-0.90,0.32], arc: 160, soft: 50, kelvin: 2650, strength: 0.42, beyond: 0.03}
+  - {name: trough/world-2, at: [2.30,2.290,4.640], aim: [0,-0.90,0.32], arc: 160, soft: 50, kelvin: 2650, strength: 0.42, beyond: 0.03}
+  - {name: depth, at: [0,3.400,4.440], aim: [0,-0.80,0.52], arc: 120, soft: 45, kelvin: 2650, strength: 0.85, beyond: 0.04}
+  - {name: chart, at: [-3.83,1.235,-1.72], aim: [0,-1,0], arc: 168, soft: 40, kelvin: 2650, strength: 0.42, beyond: 0.04}
+  - {name: reckoner, at: [3.62,1.750,-1.20], aim: [-0.2,-1,0], arc: 150, soft: 45, kelvin: 2650, strength: 0.60, beyond: 0.04}
+  - {name: lobby, at: [4.45,1.90,5.36], kelvin: 2650, strength: 0.42, beyond: 0.05}
+  # her breath, under the bell
+  - {name: breath, at: [-1.00,1.935,4.700], tint: [0.05,0.32,1.0], strength: 0.10, beyond: 0.03}
+  # the void under the grating: gas tubes, blue as the reactor's pool is
+  - {name: void/fore, at: [0,-0.75,1.35], aim: [0,1,0.15], arc: 150, soft: 50, tint: [0.03,0.26,0.62], strength: 0.85, beyond: 0.05}
+  - {name: void/aft, at: [0,-0.75,2.75], aim: [0,1,-0.15], arc: 150, soft: 50, tint: [0.03,0.26,0.62], strength: 0.85, beyond: 0.05}
+parts:
+  # ---- the four hung lamps: green enamel, cream inside, on a brass chain-pipe
+  - {name: pendant/shade, shape: turned, finish: lacquer, colour: &green [0.010,0.060,0.036], at: [-0.95,2.30,3.25], outline: &shade [[0.205,-0.006],[0.212,-0.006],[0.206,0.018],[0.160,0.082],[0.078,0.120],[0.034,0.134],[0.030,0.150],[0.026,0.150],[0.026,0.131],[0.074,0.116],[0.156,0.078],[0.200,0.014]], repeat: 2, step: [1.90,0,0]}
+  - {name: pendant/inside, shape: turned, finish: painted-boards, colour: &cream [0.80,0.72,0.55], at: [-0.95,2.2985,3.25], outline: &lining [[0.1985,0.0140],[0.1548,0.0775],[0.0735,0.1150],[0.0255,0.1300],[0.0255,0.1285],[0.0725,0.1135],[0.1538,0.0760],[0.1975,0.0125]], repeat: 2, step: [1.90,0,0]}
+  - {name: pendant/lip, shape: turned, finish: polished-brass, at: [-0.95,2.2945,3.25], outline: &lip [[0.202,-0.003],[0.214,-0.003],[0.216,0.002],[0.212,0.007],[0.202,0.005]], repeat: 2, step: [1.90,0,0]}
+  - {name: pendant/globe, shape: turned, finish: lamp, colour: &warm [0.80,0.42,0.16], at: [-0.95,2.318,3.25], outline: &globe [[0,0],[0.018,0.004],[0.032,0.018],[0.036,0.036],[0.030,0.056],[0.016,0.074],[0,0.078]], repeat: 2, step: [1.90,0,0]}
+  - {name: pendant/stem, shape: beam, finish: polished-brass, radius: 0.008, points: [[-0.95,2.445,3.25],[-0.95,3.53,3.25]], repeat: 2, step: [1.90,0,0]}
+  - {name: pendant/cap, shape: turned, finish: polished-brass, at: [-0.95,2.440,3.25], outline: &cap [[0.0085,0],[0.036,0],[0.038,0.006],[0.024,0.018],[0.014,0.040],[0.0085,0.042]], repeat: 2, step: [1.90,0,0]}
+  - {name: side/shade, shape: turned, finish: lacquer, colour: *green, at: [-2.25,2.25,0.45], outline: *shade, repeat: 2, step: [4.50,0,0]}
+  - {name: side/inside, shape: turned, finish: painted-boards, colour: *cream, at: [-2.25,2.2485,0.45], outline: *lining, repeat: 2, step: [4.50,0,0]}
+  - {name: side/lip, shape: turned, finish: polished-brass, at: [-2.25,2.2445,0.45], outline: *lip, repeat: 2, step: [4.50,0,0]}
+  - {name: side/globe, shape: turned, finish: lamp, colour: *warm, at: [-2.25,2.268,0.45], outline: *globe, repeat: 2, step: [4.50,0,0]}
+  - {name: side/stem, shape: beam, finish: polished-brass, radius: 0.008, points: [[-2.25,2.395,0.45],[-2.25,3.58,0.45]], repeat: 2, step: [4.50,0,0]}
+  - {name: side/cap, shape: turned, finish: polished-brass, at: [-2.25,2.390,0.45], outline: *cap, repeat: 2, step: [4.50,0,0]}
+
+  # ---- the two on goose necks
+  - {name: goose/neck, shape: limb, finish: polished-brass, limb: [[-0.40,1.178,-1.795,0.006,0.006],[-0.40,1.30,-1.800,0.005,0.005],[-0.40,1.42,-1.780,0.005,0.005],[-0.40,1.495,-1.710,0.005,0.005],[-0.40,1.500,-1.630,0.005,0.005],[-0.40,1.455,-1.587,0.005,0.005]], repeat: 2, step: [0.70,0,0]}
+  - {name: goose/foot, shape: turned, finish: polished-brass, at: [-0.40,1.1775,-1.795], outline: [[0,0],[0.026,0],[0.027,0.004],[0.014,0.010],[0.007,0.020],[0,0.020]], repeat: 2, step: [0.70,0,0]}
+  - {name: goose/shade, shape: turned, finish: lacquer, colour: *green, at: [-0.40,1.392,-1.585], turn-deg: [-10,0,0], outline: [[0.058,-0.002],[0.061,-0.002],[0.059,0.010],[0.040,0.044],[0.016,0.062],[0.008,0.074],[0.006,0.074],[0.013,0.060],[0.037,0.042],[0.056,0.009]], repeat: 2, step: [0.70,0,0]}
+  # cream inside, so that the light it throws back is the bulb's and not the
+  # green's; the bulb hangs a finger's breadth below the brass lip, to be seen
+  - {name: goose/inside, shape: turned, finish: painted-boards, colour: *cream, at: [-0.40,1.3915,-1.585], turn-deg: [-10,0,0], outline: [[0.0556,0.0010],[0.0548,0.0088],[0.0360,0.0412],[0.0125,0.0588],[0.0125,0.0576],[0.0350,0.0402],[0.0536,0.0082],[0.0544,0.0010]], repeat: 2, step: [0.70,0,0]}
+  - {name: goose/lip, shape: turned, finish: polished-brass, at: [-0.40,1.3905,-1.585], turn-deg: [-10,0,0], outline: [[0.0545,-0.0024],[0.0620,-0.0024],[0.0632,0.0004],[0.0620,0.0030],[0.0545,0.0020]], repeat: 2, step: [0.70,0,0]}
+  - {name: goose/globe, shape: turned, finish: lamp, colour: [0.80,0.38,0.12], at: [-0.40,1.374,-1.585], outline: [[0,0],[0.010,0.002],[0.018,0.010],[0.0205,0.021],[0.017,0.033],[0.010,0.044],[0.008,0.060],[0,0.060]], repeat: 2, step: [0.70,0,0]}
+
+  # ---- a brass trough over each board, on two arms
+  - {name: trough/her, shape: turned, finish: polished-brass, at: [-2.95,2.315,4.655], turn-deg: [0,0,-90], outline: [[0.030,0],[0.034,0],[0.034,2.0],[0.030,2.0]], repeat: 1}
+  - {name: trough/her-arm, shape: limb, finish: polished-brass, limb: [[-2.75,2.290,4.86,0.007,0.007],[-2.75,2.335,4.80,0.007,0.007],[-2.75,2.350,4.70,0.007,0.007],[-2.75,2.345,4.655,0.007,0.007]], repeat: 2, step: [1.60,0,0]}
+  - {name: trough/world, shape: turned, finish: polished-brass, at: [0.90,2.315,4.635], turn-deg: [0,0,-90], outline: [[0.030,0],[0.034,0],[0.034,1.9],[0.030,1.9]]}
+  - {name: trough/world-arm, shape: limb, finish: polished-brass, limb: [[1.10,2.290,4.86,0.007,0.007],[1.10,2.335,4.79,0.007,0.007],[1.10,2.350,4.69,0.007,0.007],[1.10,2.345,4.635,0.007,0.007]], repeat: 2, step: [1.50,0,0]}
+
+  # ---- the hood over the great gauge
+  - {name: depth/hood, shape: turned, finish: polished-brass, at: [0,3.385,4.43], turn-deg: [-32,0,0], outline: [[0.092,-0.004],[0.096,-0.004],[0.094,0.012],[0.062,0.060],[0.024,0.082],[0.012,0.100],[0.009,0.100],[0.020,0.079],[0.058,0.056],[0.089,0.010]]}
+  - {name: depth/globe, shape: turned, finish: lamp, colour: *warm, at: [0,3.402,4.435], outline: [[0,0],[0.014,0.004],[0.021,0.018],[0.016,0.036],[0,0.044]]}
+  - {name: depth/stem, shape: beam, finish: polished-brass, radius: 0.007, points: [[0,3.47,4.375],[0,3.56,4.32]]}
+
+  # ---- the chart table's lamp: a brass column and a wide green shade
+  - {name: chart/column, shape: turned, finish: polished-brass, at: [-3.93,0.8025,-2.02], outline: [[0,0],[0.070,0],[0.072,0.008],[0.050,0.018],[0.018,0.032],[0.010,0.060],[0.009,0.34],[0.014,0.36],[0.012,0.40],[0,0.405]]}
+  - {name: chart/arm, shape: limb, finish: polished-brass, limb: [[-3.93,1.155,-2.02,0.0065,0.0065],[-3.925,1.31,-1.99,0.006,0.006],[-3.89,1.405,-1.88,0.006,0.006],[-3.85,1.395,-1.77,0.006,0.006],[-3.83,1.335,-1.72,0.006,0.006]]}
+  - {name: chart/shade, shape: turned, finish: lacquer, colour: *green, at: [-3.83,1.215,-1.72], outline: [[0.150,-0.004],[0.155,-0.004],[0.151,0.014],[0.112,0.062],[0.054,0.092],[0.022,0.104],[0.018,0.128],[0.014,0.128],[0.018,0.101],[0.051,0.088],[0.108,0.058],[0.146,0.012]]}
+  - {name: chart/inside, shape: turned, finish: painted-boards, colour: *cream, at: [-3.83,1.2138,-1.72], outline: [[0.1445,0.0115],[0.1068,0.0572],[0.0505,0.0870],[0.0175,0.0995],[0.0175,0.0980],[0.0498,0.0856],[0.1058,0.0558],[0.1435,0.0100]]}
+  - {name: chart/globe, shape: turned, finish: lamp, colour: *warm, at: [-3.83,1.232,-1.72], outline: [[0,0],[0.016,0.004],[0.026,0.016],[0.028,0.030],[0.022,0.046],[0,0.060]]}
+
+  # ---- the reckoner's lamp, hung from the hoop
+  - {name: reckoner/shade, shape: turned, finish: lacquer, colour: *green, at: [3.62,1.725,-1.20], outline: *shade}
+  - {name: reckoner/inside, shape: turned, finish: painted-boards, colour: *cream, at: [3.62,1.7235,-1.20], outline: *lining}
+  - {name: reckoner/lip, shape: turned, finish: polished-brass, at: [3.62,1.7195,-1.20], outline: *lip}
+  - {name: reckoner/globe, shape: turned, finish: lamp, colour: *warm, at: [3.62,1.743,-1.20], outline: *globe}
+  - {name: reckoner/cap, shape: turned, finish: polished-brass, at: [3.62,1.865,-1.20], outline: *cap}
+  - {name: reckoner/arm, shape: limb, finish: polished-brass, limb: [[3.62,1.865,-1.20,0.009,0.009],[3.63,1.98,-1.20,0.009,0.009],[3.72,2.09,-1.22,0.010,0.010],[3.98,2.12,-1.26,0.011,0.011],[4.40,2.00,-1.32,0.012,0.012],[4.72,1.84,-1.38,0.013,0.013],[4.98,1.79,-1.44,0.014,0.014]]}
+
+  # ---- the lobby's, a plain globe in a cage
+  - {name: lobby/globe, shape: turned, finish: lamp, colour: *warm, at: [4.45,2.03,5.36], outline: [[0,-0.080],[0.030,-0.070],[0.048,-0.035],[0.046,0.010],[0.030,0.050],[0,0.055]]}
+  - {name: lobby/cap, shape: turned, finish: old-brass, at: [4.45,2.085,5.36], outline: [[0,0],[0.070,0],[0.072,0.012],[0.050,0.050],[0.030,0.10],[0,0.10]]}
+
+  # ---- under the grating: gas in glass, bent round the well
+  - {name: void/gas, shape: gas-tube, finish: clear-glass, at: [0,-0.42,3.02], size: [0.72,0.016,0], around: {count: 8, axis: y, centre: [0,0,2.05]}, seed: 601, glow: 0.55, gas: {edge: [0.02,0.05,0.60], heart: [0.12,0.46,1.0], ember: [0.90,0.24,0.03], band: 0.062, turns: 24}}

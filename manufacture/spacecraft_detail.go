@@ -55,8 +55,9 @@ func (row spacecraft) serviceBays(a *instrumentAssembly, size spacecraftSize, bu
 			size.radius*math.Cos(math.Pi/octagonSides))
 		a.add(boxShape(wide, tall, depth), maths.NewSubspace(
 			turn.Out(at), turn, spaceOne), spaceFoil)
-		left := turn.Out(at.Add(maths.V(-wide*spaceHalf, tall+depth, depth)))
-		right := turn.Out(at.Add(maths.V(wide*spaceHalf, tall+depth, depth)))
+		// each rail lies half sunk in its facet
+		left := turn.Out(at.Add(maths.V(-wide*spaceHalf, tall+depth, spaceZero)))
+		right := turn.Out(at.Add(maths.V(wide*spaceHalf, tall+depth, spaceZero)))
 		a.rod(left, right, depth*spaceHalf, body)
 	}
 }
@@ -92,8 +93,13 @@ func (row spacecraft) hubbleDoor(a *instrumentAssembly, size spacecraftSize, bus
 		{size.radius, relief}, {spaceZero, relief}}}
 	a.add(disc, maths.NewSubspace(centre,
 		maths.About(maths.XAxis, math.Pi*spaceHalf), spaceOne), spaceFoil)
-	a.rod(maths.V(-size.radius*spaceHalf, bus+size.length, size.radius),
-		maths.V(size.radius*spaceHalf, bus+size.length, size.radius), relief, spaceStructure)
+	// the hinge's ends stand on the rim of the tube
+	rim := size.radius * math.Sqrt(spaceOne-spaceHalf*spaceHalf)
+	a.rod(maths.V(-size.radius*spaceHalf, bus+size.length, rim),
+		maths.V(size.radius*spaceHalf, bus+size.length, rim), relief, spaceStructure)
+	// and an arm runs out from the hinge to the door's edge
+	a.rod(maths.V(spaceZero, bus+size.length, rim),
+		maths.V(spaceZero, bus+size.length, centre.Z), relief, spaceStructure)
 }
 
 // hubbleAntennas separates the two communication dishes from the solar

@@ -25,14 +25,14 @@ func (invalidSurface) skin(cut) surface { return surface{{maths.Vec{}, maths.Vec
 
 // TestTouchingPartsKeepGeometryNormalsTextureAndPlacement
 //
-//	tests: touching_parts
-//	behaviour: touching parts keep geometry normals texture and placement
+//	tests: good.skins, good.shadings, surface.shaded, good.thingsStrict, good.things
+//	behaviour: edge-touching boxes place as two meshes keeping faces, normals, texture and pose
 //	ft:id=manufacture.touching_parts.touching_parts_keep_geometry_normals_texture_and_placement
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestTouchingPartsKeepGeometryNormalsTextureAndPlacement(t *testing.T) {
 	form, err := newBox(measure.Metres(1), measure.Metres(1), measure.Metres(1))
 	if err != nil {
@@ -89,14 +89,14 @@ func faceType(a, b, c maths.Vec) face { return face{a, b, c} }
 
 // TestTouchingPartsDoNotHideInvalidConstituents
 //
-//	tests: touching_parts
-//	behaviour: touching parts do not hide invalid constituents
+//	tests: newBox, surface.meshed, good.skins, good.things
+//	behaviour: an invalid part beside a sound one still fails with its own meshing error
 //	ft:id=manufacture.touching_parts.touching_parts_do_not_hide_invalid_constituents
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestTouchingPartsDoNotHideInvalidConstituents(t *testing.T) {
 	form, err := newBox(measure.Metres(1), measure.Metres(1), measure.Metres(1))
 	if err != nil {
@@ -121,14 +121,14 @@ func (made badNormalBox) normals(skin surface) [][3]maths.Vec { return flatly(sk
 
 // TestTouchingPartsPreserveMalformedNormalError
 //
-//	tests: touching_parts
-//	behaviour: touching parts preserve malformed normal error
+//	tests: surface.shaded, good.shadings, good.things
+//	behaviour: a part with mismatched normals still fails with the shading error
 //	ft:id=manufacture.touching_parts.touching_parts_preserve_malformed_normal_error
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestTouchingPartsPreserveMalformedNormalError(t *testing.T) {
 	form, err := newBox(measure.Metres(1), measure.Metres(1), measure.Metres(1))
 	if err != nil {

@@ -12,14 +12,14 @@ import (
 
 // TestCactusProfilesConstructSaguaro
 //
-//	tests: cactus_profiles
-//	behaviour: cactus profiles construct saguaro
+//	tests: ReadCactusProfiles, CactusProfiles.NewSaguaro, CactusProfiles.NewCactus
+//	behaviour: the cactus book makes a saguaro, and refuses a missing species or a nil book
 //	ft:id=manufacture.cactus_profiles.cactus_profiles_construct_saguaro
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCactusProfilesConstructSaguaro(t *testing.T) {
 	book, err := ReadCactusProfiles("cacti.yaml", cactusProfilesRaw)
 	if err != nil {
@@ -45,14 +45,14 @@ func TestCactusProfilesConstructSaguaro(t *testing.T) {
 
 // TestCactusProfilesRejectInvalidAndExcessiveInputs
 //
-//	tests: cactus_profiles
-//	behaviour: cactus profiles reject invalid and excessive inputs
+//	tests: ReadCactusProfiles
+//	behaviour: cactus books empty, oversized, with bad values or with too many spines are refused
 //	ft:id=manufacture.cactus_profiles.cactus_profiles_reject_invalid_and_excessive_inputs
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCactusProfilesRejectInvalidAndExcessiveInputs(t *testing.T) {
 	base := string(cactusProfilesRaw)
 	for name, raw := range map[string]string{
@@ -76,14 +76,14 @@ func TestCactusProfilesRejectInvalidAndExcessiveInputs(t *testing.T) {
 
 // TestCactusProfileBooksKeepTheirOwnSpineMeshes
 //
-//	tests: cactus_profiles
-//	behaviour: cactus profile books keep their own spine meshes
+//	tests: ReadCactusProfiles, CactusProfiles.NewSaguaro, columnarCactus.spine
+//	behaviour: two books with different spine lengths give two different spine meshes
 //	ft:id=manufacture.cactus_profiles.cactus_profile_books_keep_their_own_spine_meshes
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCactusProfileBooksKeepTheirOwnSpineMeshes(t *testing.T) {
 	first, err := ReadCactusProfiles("first.yaml", cactusProfilesRaw)
 	if err != nil {
@@ -111,14 +111,14 @@ func TestCactusProfileBooksKeepTheirOwnSpineMeshes(t *testing.T) {
 
 // TestCactusProfileRequiresEveryNumericValue
 //
-//	tests: cactus_profiles
-//	behaviour: cactus profile requires every numeric value
+//	tests: ReadCactusProfiles
+//	behaviour: leaving any cactus number null or out is refused, and a colour channel of zero is not
 //	ft:id=manufacture.cactus_profiles.cactus_profile_requires_every_numeric_value
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCactusProfileRequiresEveryNumericValue(t *testing.T) {
 	base := string(cactusProfilesRaw)
 	var document struct {
@@ -167,14 +167,14 @@ func TestCactusProfileRequiresEveryNumericValue(t *testing.T) {
 
 // TestCactusProfilesRejectTrailingDocumentsAndMergeKeys
 //
-//	tests: cactus_profiles
-//	behaviour: cactus profiles reject trailing documents and merge keys
+//	tests: ReadCactusProfiles
+//	behaviour: a cactus book with a second document or a merge key is refused
 //	ft:id=manufacture.cactus_profiles.cactus_profiles_reject_trailing_documents_and_merge_keys
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCactusProfilesRejectTrailingDocumentsAndMergeKeys(t *testing.T) {
 	base := string(cactusProfilesRaw)
 	for name, raw := range map[string]string{
@@ -195,14 +195,14 @@ func TestCactusProfilesRejectTrailingDocumentsAndMergeKeys(t *testing.T) {
 
 // TestCactusProfileRejectsUnmeshableSpines
 //
-//	tests: cactus_profiles
-//	behaviour: cactus profile rejects unmeshable spines
+//	tests: ReadCactusProfiles, CactusProfiles.NewSaguaro, columnarCactus.spine
+//	behaviour: spine or stem sizes too tiny to mesh are refused, and the saguaro's spines build
 //	ft:id=manufacture.cactus_profiles.cactus_profile_rejects_unmeshable_spines
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCactusProfileRejectsUnmeshableSpines(t *testing.T) {
 	base := string(cactusProfilesRaw)
 	for _, tc := range []struct{ name, from, to string }{
@@ -236,14 +236,14 @@ func TestCactusProfileRejectsUnmeshableSpines(t *testing.T) {
 
 // TestCactusFamilySnapshotsConstructionPolicy
 //
-//	tests: cactus_profiles
-//	behaviour: cactus family snapshots construction policy
+//	tests: cactusPolicy
+//	behaviour: a cactus book keeps its own policy when the caller changes theirs, which then fails
 //	ft:id=manufacture.cactus_profiles.cactus_family_snapshots_construction_policy
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCactusFamilySnapshotsConstructionPolicy(t *testing.T) {
 	policy := cactusPolicy()
 	book, err := cacti.Read("cactus.yaml", cactusProfilesRaw, policy)

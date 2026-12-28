@@ -40,6 +40,10 @@ func spitzerPanels(aperture float64) spitzerPanelSize {
 	}
 }
 
+// spitzerStrut is how far along a leaf, from the middle, its strut from
+// the bus meets it, as a share of the leaf's width. Picked by eye.
+const spitzerStrut = 0.3
+
 // spitzerPanel builds both chevron leaves and the published 392 cells on
 // each. The seven columns, folding angle and thickness are picked scenery
 // choices, not recovered engineering drawings. See
@@ -60,6 +64,12 @@ func (row spacecraft) spitzerPanel(assembly *instrumentAssembly, size spacecraft
 		rise := spitzerLeaf(panel, side, maths.Local()).rail()
 		pose := spitzerChevron(side, size.aperture, rise)
 		spitzerLeaf(panel, side, pose).lay(assembly)
+		// a strut holds each leaf off the bus
+		seat := size.aperture * spacecraftValue("bus-height") * spaceHalf
+		assembly.rod(maths.V(spaceZero, seat, spaceZero),
+			pose.Out(maths.V(side*panel.width*spitzerStrut, seat,
+				spaceZero)),
+			size.aperture*spacecraftValue("strut-radius"), spaceStructure)
 		// the upper extension is a bare panel in line with the leaf,
 		// past the end of its cells; it is shorter by the rise, so that
 		// the leaf and it end at the published length

@@ -15,14 +15,14 @@ import (
 
 // TestExternalConiferProfilesKeepExistingSpecimens
 //
-//	tests: conifer_profiles
-//	behaviour: external conifer profiles keep existing specimens
+//	tests: ReadConiferProfiles, MakeWithComplexity
+//	behaviour: conifers from the profile file have the hull and quick geometry of the built-in rows
 //	ft:id=manufacture.conifer_profiles.external_conifer_profiles_keep_existing_specimens
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestExternalConiferProfilesKeepExistingSpecimens(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -77,14 +77,14 @@ func TestExternalConiferProfilesKeepExistingSpecimens(t *testing.T) {
 
 // TestExternalConiferProfilesRefuseBadData
 //
-//	tests: conifer_profiles
-//	behaviour: external conifer profiles refuse bad data
+//	tests: ReadConiferProfiles, ConiferProfiles.NewConifer
+//	behaviour: bad names, statuses, sources or extreme numbers are refused, as is an absent species
 //	ft:id=manufacture.conifer_profiles.external_conifer_profiles_refuse_bad_data
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestExternalConiferProfilesRefuseBadData(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -119,14 +119,14 @@ func TestExternalConiferProfilesRefuseBadData(t *testing.T) {
 
 // TestConiferProfilesDistinguishNullMissingAndZero
 //
-//	tests: conifer_profiles
-//	behaviour: conifer profiles distinguish null missing and zero
+//	tests: ReadConiferProfiles
+//	behaviour: a null or missing field or a trailing document is refused, but a zero is accepted
 //	ft:id=manufacture.conifer_profiles.conifer_profiles_distinguish_null_missing_and_zero
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferProfilesDistinguishNullMissingAndZero(t *testing.T) {
 	for _, edit := range [][2]string{
 		{"    droop: 0.22\n", "    droop: null\n"},
@@ -179,14 +179,14 @@ func TestConiferProfilesDistinguishNullMissingAndZero(t *testing.T) {
 
 // TestConiferProfileRequiresAtLeastOneWhorlAcrossRange
 //
-//	tests: conifer_profiles
-//	behaviour: conifer profile requires at least one whorl across range
+//	tests: ReadConiferProfiles, ConiferProfiles.NewSpruce, MakeWithComplexity
+//	behaviour: whorl spacing up to 8 is accepted and 8.01 is refused as over the whorl budget
 //	ft:id=manufacture.conifer_profiles.conifer_profile_requires_at_least_one_whorl_across_range
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferProfileRequiresAtLeastOneWhorlAcrossRange(t *testing.T) {
 	for _, tc := range []struct {
 		between string
@@ -223,14 +223,14 @@ func TestConiferProfileRequiresAtLeastOneWhorlAcrossRange(t *testing.T) {
 
 // TestExternalConiferFoliageUsesTheSelectedProfile
 //
-//	tests: conifer_profiles
-//	behaviour: external conifer foliage uses the selected profile
+//	tests: ReadConiferProfiles, ConiferProfiles.NewSpruce, MakeWithComplexity
+//	behaviour: a spruce profile with wider needles gives different quick geometry
 //	ft:id=manufacture.conifer_profiles.external_conifer_foliage_uses_the_selected_profile
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestExternalConiferFoliageUsesTheSelectedProfile(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -271,14 +271,14 @@ func TestExternalConiferFoliageUsesTheSelectedProfile(t *testing.T) {
 
 // TestConiferFoliageRefusesAnExcessiveAxisBeforeAllocating
 //
-//	tests: conifer_profiles
-//	behaviour: conifer foliage refuses an excessive axis before allocating
+//	tests: newTube
+//	behaviour: foliage on an axis 1e100 m long is refused as over budget
 //	ft:id=manufacture.conifer_profiles.conifer_foliage_refuses_an_excessive_axis_before_allocating
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferFoliageRefusesAnExcessiveAxisBeforeAllocating(t *testing.T) {
 	axis, err := newTube(measure.Metres(1e100), measure.Metres(1), measure.Metres(.5))
 	if err != nil {
@@ -292,14 +292,14 @@ func TestConiferFoliageRefusesAnExcessiveAxisBeforeAllocating(t *testing.T) {
 
 // TestConiferBookCacheBoundsAndRetainsExactGeometry
 //
-//	tests: conifer_profiles
-//	behaviour: conifer book cache bounds and retains exact geometry
+//	tests: ReadConiferProfiles, shootStore.prototype
+//	behaviour: a cache of one reuses its shoot and builds others afresh without growing
 //	ft:id=manufacture.conifer_profiles.conifer_book_cache_bounds_and_retains_exact_geometry
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferBookCacheBoundsAndRetainsExactGeometry(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -342,14 +342,14 @@ func TestConiferBookCacheBoundsAndRetainsExactGeometry(t *testing.T) {
 
 // TestConiferProfileMaturityNotesOnlyVerifiedSources
 //
-//	tests: conifer_profiles
-//	behaviour: conifer profile maturity notes only verified sources
+//	tests: ReadConiferProfiles, ConiferProfiles.NewCoastRedwood, MakeWithComplexity, ledger.names
+//	behaviour: a redwood's needle limits are reported as measured and its needle width as picked
 //	ft:id=manufacture.conifer_profiles.conifer_profile_maturity_notes_only_verified_sources
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferProfileMaturityNotesOnlyVerifiedSources(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -384,14 +384,14 @@ func TestConiferProfileMaturityNotesOnlyVerifiedSources(t *testing.T) {
 
 // TestConiferProfileCountsShootWhorlMinimumInBudget
 //
-//	tests: conifer_profiles
-//	behaviour: conifer profile counts shoot whorl minimum in budget
+//	tests: ReadConiferProfiles
+//	behaviour: a shoot needing at least 64 branches a whorl is refused as over the branch budget
 //	ft:id=manufacture.conifer_profiles.conifer_profile_counts_shoot_whorl_minimum_in_budget
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferProfileCountsShootWhorlMinimumInBudget(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {
@@ -408,14 +408,14 @@ func TestConiferProfileCountsShootWhorlMinimumInBudget(t *testing.T) {
 
 // TestConiferProfilesRejectUnmeshableNeedles
 //
-//	tests: conifer_profiles
-//	behaviour: conifer profiles reject unmeshable needles
+//	tests: ReadConiferProfiles
+//	behaviour: a needle width, thickness or length of 1e-300 is refused
 //	ft:id=manufacture.conifer_profiles.conifer_profiles_reject_unmeshable_needles
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConiferProfilesRejectUnmeshableNeedles(t *testing.T) {
 	raw, err := os.ReadFile("plants/conifers/conifer-profiles.yaml")
 	if err != nil {

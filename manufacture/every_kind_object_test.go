@@ -46,15 +46,16 @@ func askedBoth(row kind) error {
 // from their recipes; asking the rest makes each one whole. A new undeclared
 // recipe fails this check.
 //
-//	tests: every_kind_object
-//	behaviour: every kind is an object and the honest ones say their size
+//	tests: kindNames, kindNamed, declaredGreedy
+//	behaviour: every catalogue kind has a maker that gives an extent or is declared greedy
 //	ft:id=manufacture.every_kind_object.every_kind_is_an_object_and_the_honest_ones_say_their_size
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestEveryKindIsAnObjectAndTheHonestOnesSayTheirSize(t *testing.T) {
+	t.Parallel()
 	for _, name := range kindNames() {
 		row, err := kindNamed(name)
 		if err != nil {
@@ -101,14 +102,14 @@ func (crooked) made(seed) (good, error) { return good{}, nil }
 // kind whose box is inside out, and one with no maker, are each reported
 // by the check the walk makes.
 //
-//	tests: every_kind_object
-//	behaviour: a kind with a bad box or no maker is reported
+//	tests: extentOf, seenOf
+//	behaviour: a box turned inside out is reported, and a kind with no maker gives errKind
 //	ft:id=manufacture.every_kind_object.a_kind_with_a_bad_box_or_no_maker_is_reported
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-22
 func TestAKindWithABadBoxOrNoMakerIsReported(t *testing.T) {
 	if err := askedBoth(kind{name: "crooked", how: crooked{}}); err == nil {
 		t.Error("a box turned inside out was passed")
@@ -129,14 +130,14 @@ func (row undeclaredExtentMaker) made(seed) (good, error) {
 
 // TestUndeclaredMakerRefusesExtentWithoutBuilding
 //
-//	tests: every_kind_object
-//	behaviour: undeclared maker refuses extent without building
+//	tests: extentOf, seenOf
+//	behaviour: a maker with no declared extent is refused an extent and a sight without being built
 //	ft:id=manufacture.every_kind_object.undeclared_maker_refuses_extent_without_building
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestUndeclaredMakerRefusesExtentWithoutBuilding(t *testing.T) {
 	calls := 0
 	row := kind{name: "undeclared", how: undeclaredExtentMaker{&calls}}

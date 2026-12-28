@@ -7,7 +7,7 @@ sources:
 
   - "https://airsciences.org.uk/aircraft-on-display-rolls-royce-merlin-aero-engine/"
 geometry-notes: "Merlin XX 60-degree V12 with two spark plugs per cylinder, two magnetos and a geared propeller output. Public specifications establish configuration. Chosen display geometry, rod/seat details and rates; no service clearances, ignition events, valve timing or flow inferred. Cranktrain and service-pack packaging are dimensioned for display; this is not a service or operating model."
-libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml, libraries/long-block-vee.yaml, libraries/turbochargers.yaml]
 mounts:
   propeller-output: {on: reduction/propeller/hub, at: [0, 0, -0.05], rotate-deg: [0, 180, 0]}
   fuel-feed: {on: carburettor/feed, at: [0, 0, 0.02]}
@@ -915,37 +915,24 @@ parts:
                   - {id: retainer, at: [0, 0, 0.0603504], solid: {kind: cylinder, finish: steel, radius: 0.0140589, length: 0.0054864}}
   - id: exhaust
     explode: [0.12, 0, 0]
+    # no collector: each port has its own open stack, as the engine does
     parts:
-      - {id: right-header-runner-1, at: [0.27844783, 0.40684779, -0.4642866], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: right-header-runner-2, at: [0.27844783, 0.40684779, -0.2928366], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: right-header-runner-3, at: [0.27844783, 0.40684779, -0.1213866], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: right-header-runner-4, at: [0.27844783, 0.40684779, 0.0500634], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: right-header-runner-5, at: [0.27844783, 0.40684779, 0.2215134], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: right-header-runner-6, at: [0.27844783, 0.40684779, 0.3929634], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: left-header-runner-1, at: [-0.27844783, 0.40684779, -0.3929634], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: left-header-runner-2, at: [-0.27844783, 0.40684779, -0.2215134], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: left-header-runner-3, at: [-0.27844783, 0.40684779, -0.0500634], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: left-header-runner-4, at: [-0.27844783, 0.40684779, 0.1213866], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: left-header-runner-5, at: [-0.27844783, 0.40684779, 0.2928366], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: left-header-runner-6, at: [-0.27844783, 0.40684779, 0.4642866], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: hot, radius: 0.0157734, length: 0.0589788}}
-      - {id: collector-1, at: [0.306956, 0.39038859, 0], solid: {kind: cylinder, finish: hot, radius: 0.020574, length: 0.884682}}
-      - {id: collector-2, at: [-0.306956, 0.39038859, 0], solid: {kind: cylinder, finish: hot, radius: 0.020574, length: 0.884682}}
+      - {id: left-stack-1, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[-0.2529, 0.4216, -0.393], [-0.2966, 0.3964, -0.393], [-0.3212, 0.3585, -0.3583], [-0.3294, 0.3301, -0.2983]]}}
+      - {id: left-stack-2, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[-0.2529, 0.4216, -0.2215], [-0.2966, 0.3964, -0.2215], [-0.3212, 0.3585, -0.1868], [-0.3294, 0.3301, -0.1269]]}}
+      - {id: left-stack-3, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[-0.2529, 0.4216, -0.0501], [-0.2966, 0.3964, -0.0501], [-0.3212, 0.3585, -0.0154], [-0.3294, 0.3301, 0.0446]]}}
+      - {id: left-stack-4, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[-0.2529, 0.4216, 0.1214], [-0.2966, 0.3964, 0.1214], [-0.3212, 0.3585, 0.1561], [-0.3294, 0.3301, 0.216]]}}
+      - {id: left-stack-5, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[-0.2529, 0.4216, 0.2928], [-0.2966, 0.3964, 0.2928], [-0.3212, 0.3585, 0.3275], [-0.3294, 0.3301, 0.3875]]}}
+      - {id: left-stack-6, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[-0.2529, 0.4216, 0.4643], [-0.2966, 0.3964, 0.4643], [-0.3212, 0.3585, 0.499], [-0.3294, 0.3301, 0.5589]]}}
+      - {id: right-stack-1, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[0.2529, 0.4216, -0.4643], [0.2966, 0.3964, -0.4643], [0.3212, 0.3585, -0.4296], [0.3294, 0.3301, -0.3696]]}}
+      - {id: right-stack-2, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[0.2529, 0.4216, -0.2928], [0.2966, 0.3964, -0.2928], [0.3212, 0.3585, -0.2581], [0.3294, 0.3301, -0.1982]]}}
+      - {id: right-stack-3, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[0.2529, 0.4216, -0.1214], [0.2966, 0.3964, -0.1214], [0.3212, 0.3585, -0.0867], [0.3294, 0.3301, -0.0267]]}}
+      - {id: right-stack-4, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[0.2529, 0.4216, 0.0501], [0.2966, 0.3964, 0.0501], [0.3212, 0.3585, 0.0848], [0.3294, 0.3301, 0.1447]]}}
+      - {id: right-stack-5, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[0.2529, 0.4216, 0.2215], [0.2966, 0.3964, 0.2215], [0.3212, 0.3585, 0.2562], [0.3294, 0.3301, 0.3162]]}}
+      - {id: right-stack-6, solid: {kind: tube, finish: hot, radius: 0.0229, path: [[0.2529, 0.4216, 0.393], [0.2966, 0.3964, 0.393], [0.3212, 0.3585, 0.4277], [0.3294, 0.3301, 0.4876]]}}
   - id: intake
     explode: [-0.14, 0.05, 0]
     parts:
-      - {id: right-intake-runner-1, at: [0.11405503, 0.5294763, -0.4642866], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: right-intake-runner-2, at: [0.11405503, 0.5294763, -0.2928366], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: right-intake-runner-3, at: [0.11405503, 0.5294763, -0.1213866], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: right-intake-runner-4, at: [0.11405503, 0.5294763, 0.0500634], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: right-intake-runner-5, at: [0.11405503, 0.5294763, 0.2215134], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: right-intake-runner-6, at: [0.11405503, 0.5294763, 0.3929634], rotate-deg: [0, 90, -30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: left-intake-runner-1, at: [-0.11405503, 0.5294763, -0.3929634], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: left-intake-runner-2, at: [-0.11405503, 0.5294763, -0.2215134], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: left-intake-runner-3, at: [-0.11405503, 0.5294763, -0.0500634], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: left-intake-runner-4, at: [-0.11405503, 0.5294763, 0.1213866], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: left-intake-runner-5, at: [-0.11405503, 0.5294763, 0.2928366], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: left-intake-runner-6, at: [-0.11405503, 0.5294763, 0.4642866], rotate-deg: [0, 90, 30], solid: {kind: cylinder, finish: fin, radius: 0.0185166, length: 0.0534924}}
-      - {id: plenum, at: [0, 0.5467406, 0], cover: true, solid: {kind: box, finish: fin, size: [0.1357884, 0.0384048, 0.843534]}}
+      - {id: intake-manifold, solid: {kind: manifold, finish: fin, radius: 0.0222, trunk-m: 0.0518, mouth-m: 0.0415, mirror: true, leave: [-0.866, 0.5, 0], ports: [[0.1372, 0.5161, -0.4643], [0.1372, 0.5161, -0.2928], [0.1372, 0.5161, -0.1214], [0.1372, 0.5161, 0.0501], [0.1372, 0.5161, 0.2215], [0.1372, 0.5161, 0.393], [-0.1372, 0.5161, -0.393], [-0.1372, 0.5161, -0.2215], [-0.1372, 0.5161, -0.0501], [-0.1372, 0.5161, 0.1214], [-0.1372, 0.5161, 0.2928], [-0.1372, 0.5161, 0.4643]], path: [[0, 0.556, 0.4828], [0, 0.556, -0.5013], [0, 0.556, -0.5754]]}}
   - id: reduction
     at: [0, 0.130302, -0.595]
     parts:
@@ -976,5 +963,5 @@ parts:
     at: [0, 0.24, 0.51]
     explode: [0, 0, 0.17]
     parts:
-      - {id: impeller-and-housing, use: centrifugal-service-pump, scale: 2.2, bind-drives: {input: supercharger}}
+      - {id: impeller-and-housing, use: centrifugal-supercharger, scale: 2.2, bind-drives: {input: supercharger}}
       - {id: inlet-adapter, at: [0, 0, 0.13], solid: {kind: ring, finish: steel, radius: 0.059, bore: 0.045, length: 0.057}}

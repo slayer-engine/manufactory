@@ -1,0 +1,17 @@
+says: a sport shield, one wide curved lens over both eyes in a blue to violet mirror, a yellow bar along the top and a purple rim under it with a notch for the nose
+lens: {whole: true, wide: 134, high: 52, bridge: 18, base: 92, index: 1.59}
+outline: [[0, 0.80], [0.30, 0.90], [0.68, 0.86], [0.95, 0.60], [1.0, 0.22], [0.90, -0.24], [0.68, -0.72], [0.46, -0.97], [0.29, -0.90], [0.175, -0.56], [0.09, -0.16], [0, 0.0],
+          [-0.09, -0.16], [-0.175, -0.56], [-0.29, -0.90], [-0.46, -0.97], [-0.68, -0.72], [-0.90, -0.24], [-1.0, 0.22], [-0.95, 0.60], [-0.68, 0.86], [-0.30, 0.90]]
+rim: {top: 5.0, outer: 3.6, bottom: 2.8, nose: 2.8, deep: 4.0}
+bridge: {high: 6, thick: 3, arch: 1}
+round: 1.1
+hinge: 9
+wrap: 108
+tilt: 9
+temple: {long: 138, high: 9.5, end: 6.0, thick: 3.4}
+made:
+  front: {colour: [0.095, 0.018, 0.235]}
+  brow: {colour: [0.84, 0.60, 0.012], from: 15, to: 165}
+  temple: {colour: [0.84, 0.60, 0.012]}
+  hinge: {colour: [0.095, 0.018, 0.235]}
+tint: {through: [0.10, 0.075, 0.17], fade: 1, coat: [0.16, 0.24, 0.72]}

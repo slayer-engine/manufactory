@@ -15,14 +15,14 @@ import (
 // TestSaguaroGeometryReference checks the existing author-recorded saguaro
 // witnesses independently of the population check for the entire catalogue.
 //
-//	tests: saguaro_reference_draw
-//	behaviour: saguaro geometry reference
+//	tests: referenceSpecimen
+//	behaviour: eight recorded saguaro specimens match their arm64 references
 //	ft:id=manufacture.saguaro_reference_draw.saguaro_geometry_reference
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestSaguaroGeometryReference(t *testing.T) {
 	file, err := os.Open("testdata/vegetation-reference-arm64.txt")
 	if err != nil {

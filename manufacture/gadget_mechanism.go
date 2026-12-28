@@ -11,8 +11,8 @@ import (
 
 	"github.com/slayer-engine/manufactory/cluster"
 	reading "github.com/slayer-engine/manufactory/cluster/signal"
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 	"github.com/slayer-engine/scrith/scene/thing"
 	yaml "gopkg.in/yaml.v3"
 )
@@ -42,6 +42,14 @@ type mechanismSpec struct {
 	Libraries     []string                  `yaml:"libraries,omitempty"`
 	templates     map[string][]mechanismNode
 	Parts         []mechanismNode `yaml:"parts"`
+	// Seats fit rings to the cases that hold them, in order.
+	Seats []mechanismSeat `yaml:"seats,omitempty"`
+	// Blocks cast each bank of a piston engine into one long block.
+	Blocks []mechanismBlock `yaml:"long-blocks,omitempty"`
+	// Brackets hold accessories on what carries them.
+	Brackets []mechanismBracket `yaml:"brackets,omitempty"`
+	// Rows build named rows of blades as stages.
+	Rows []mechanismRow `yaml:"bladed-rows,omitempty"`
 }
 
 type mechanismMount struct {
@@ -66,9 +74,14 @@ type mechanismNode struct {
 	Lamp          *mechanismLamp    `yaml:"lamp,omitempty"`
 	Vary          *mechanismVary    `yaml:"vary,omitempty"`
 	Settle        *mechanismSettle  `yaml:"settle,omitempty"`
+	// Aboard keeps a part for the machine in its own ship, or, when it is
+	// false, for the machine alone. Left out, the part is there in both.
+	Aboard *bool `yaml:"aboard,omitempty"`
 	// Instrument is a whole gauge in place of a solid or parts.
 	Instrument *cluster.Instrument `yaml:"instrument,omitempty"`
 	Parts      []mechanismNode     `yaml:"parts,omitempty"`
+	// section marks a stator's part to be cut open in a cutaway.
+	section bool
 }
 
 type mechanismJoint struct {
@@ -98,20 +111,25 @@ type mechanismRepeat struct {
 }
 
 type mechanismSolid struct {
-	Kind      string     `yaml:"kind"`
-	Finish    string     `yaml:"finish"`
-	Size      [3]float64 `yaml:"size,omitempty"`
-	Radius    float64    `yaml:"radius,omitempty"`
-	Bore      float64    `yaml:"bore,omitempty"`
-	Length    float64    `yaml:"length,omitempty"`
-	SweepDeg  float64    `yaml:"sweep-deg,omitempty"`
-	Taper     float64    `yaml:"taper,omitempty"`
-	Wire      float64    `yaml:"wire,omitempty"`
-	Turns     float64    `yaml:"turns,omitempty"`
-	Teeth     int        `yaml:"teeth,omitempty"`
-	Rim       float64    `yaml:"rim,omitempty"`
-	Eccentric float64    `yaml:"eccentric-m,omitempty"`
-	Wall      float64    `yaml:"wall-m,omitempty"`
+	Kind     string     `yaml:"kind"`
+	Finish   string     `yaml:"finish"`
+	Size     [3]float64 `yaml:"size,omitempty"`
+	Radius   float64    `yaml:"radius,omitempty"`
+	Bore     float64    `yaml:"bore,omitempty"`
+	Length   float64    `yaml:"length,omitempty"`
+	SweepDeg float64    `yaml:"sweep-deg,omitempty"`
+	Taper    float64    `yaml:"taper,omitempty"`
+	// TwistDeg and Camber turn and bow a blade's section.
+	TwistDeg  float64 `yaml:"twist-deg,omitempty"`
+	Camber    float64 `yaml:"camber,omitempty"`
+	Wire      float64 `yaml:"wire,omitempty"`
+	Turns     float64 `yaml:"turns,omitempty"`
+	Teeth     int     `yaml:"teeth,omitempty"`
+	Rim       float64 `yaml:"rim,omitempty"`
+	Eccentric float64 `yaml:"eccentric-m,omitempty"`
+	Wall      float64 `yaml:"wall-m,omitempty"`
+	// Seed is which lump of ore a solid is.
+	Seed uint64 `yaml:"seed,omitempty"`
 	// Profile is a turned solid's points, each a radius and a height.
 	Profile [][2]float64 `yaml:"profile,omitempty"`
 	// Path is a tube's points, which it bends smoothly through.
@@ -121,6 +139,21 @@ type mechanismSolid struct {
 	Outline [][2]float64 `yaml:"outline,omitempty"`
 	// Holes is the holes a pierced plate is cut with.
 	Holes []mechanismHole `yaml:"holes,omitempty"`
+	// Sides, Bays and Crossed are a truss's: its longerons, its lengths,
+	// and whether two cables cross each face in place of one stiff tube.
+	Sides   int  `yaml:"sides,omitempty"`
+	Bays    int  `yaml:"bays,omitempty"`
+	Crossed bool `yaml:"crossed,omitempty"`
+	// Ports, Leave, Mirror, TrunkM, MouthM and Gather describe a
+	// manifold, whose trunk is its Path.
+	Ports  [][3]float64 `yaml:"ports,omitempty"`
+	Leave  [3]float64   `yaml:"leave,omitempty"`
+	TrunkM float64      `yaml:"trunk-m,omitempty"`
+	MouthM float64      `yaml:"mouth-m,omitempty"`
+	Gather bool         `yaml:"gather,omitempty"`
+	Mirror bool         `yaml:"mirror,omitempty"`
+	// round cuts a turned solid finely enough to show no flats.
+	round bool
 }
 
 type mechanismPart struct {
@@ -133,6 +166,8 @@ type mechanismPart struct {
 	// worn, when it is not nil, is the material the part wears in
 	// place of its finish's, as an instrument's printed parts do.
 	worn *thing.Material
+	// section marks a stator's part to be cut open in a cutaway.
+	section bool
 }
 
 type mechanismFrame struct {
@@ -196,6 +231,14 @@ var mechanismFinishes = map[string]slot{
 	"kraft-paper":     mechanismKraftPaper,
 	"wax":             mechanismWax,
 	mechanismTitanium: mechanismBareTitanium,
+	"polished-brass":  mechanismPolishedBrass,
+	"old-brass":       mechanismOldBrass,
+	"old-copper":      mechanismOldCopper,
+	"ship-iron":       mechanismShipIron,
+	"live-ore":        mechanismLiveOre,
+	"cut-brass":       mechanismCutBrass,
+	"cut-copper":      mechanismCutCopper,
+	"cut-steel":       mechanismCutSteel,
 }
 
 // ReadGadgetAssembly compiles a versioned YAML mechanism into a maker for
@@ -257,12 +300,29 @@ func readMechanism(raw []byte) (mechanismSpec, error) {
 	return spec, nil
 }
 
+// The views in which some of a machine's parts are left out.
+const (
+	viewAboard  = "aboard"  // in its own ship
+	viewCutaway = "cutaway" // with its covers off
+	viewHidden  = "hidden"  // of a part that is left out
+)
+
+// seen is the view of a node, and of what is under it: the machine's own, or
+// hidden.
+func (node mechanismNode) seen(view string) string {
+	if node.Cover && view == viewCutaway ||
+		node.Aboard != nil && *node.Aboard != (view == viewAboard) {
+		return viewHidden
+	}
+	return view
+}
+
 // mechanismSelection is the view of a profile a component asks for: a
-// mode, assembled, exploded or cutaway, and the parts under a path.
+// mode, assembled, exploded, cutaway or aboard, and the parts under a path.
 func mechanismSelection(spec mechanismSpec, component string) (mechanismView, error) {
 	viewMode, pathFilter := "assembled", component
 	switch mode, sub, _ := strings.Cut(component, "/"); mode {
-	case "", "assembled", "exploded", "cutaway":
+	case "", "assembled", "exploded", viewCutaway, viewAboard:
 		viewMode, pathFilter = mode, sub
 	}
 	build := mechanismMaker{templates: spec.templates, active: map[string]bool{}}
@@ -294,7 +354,11 @@ func mechanismSelection(spec mechanismSpec, component string) (mechanismView, er
 			build.anchors[mounted.On] = nil
 		}
 	}
-	if err := build.expand(spec.Parts, spec.Drives, "", nil, false, viewMode, 0, 0); err != nil {
+	nodes, err := dressRows(spec.Rows, spec.Parts, viewMode == "cutaway")
+	if err != nil {
+		return mechanismView{}, err
+	}
+	if err := build.expand(nodes, spec.Drives, "", nil, false, viewMode, 0, 0); err != nil {
 		return mechanismView{}, err
 	}
 	for name, mounted := range spec.Mounts {
@@ -305,6 +369,22 @@ func mechanismSelection(spec mechanismSpec, component string) (mechanismView, er
 		local := maths.NewSubspace(mechanismVec(mounted.At), mechanismRotation(mounted.Rotate), 1)
 		view.mounts[name] = thing.WithinMotion(thing.Still(local), parent)
 	}
+	whole := viewMode == "" || viewMode == "assembled" || viewMode == viewAboard
+	if viewMode != "cutaway" {
+		build.parts, err = castBlocks(spec.Blocks, build.parts)
+		if err != nil {
+			return mechanismView{}, err
+		}
+		build.parts, err = holdParts(spec.Brackets, build.parts)
+		if err != nil {
+			return mechanismView{}, err
+		}
+	}
+	if err := seatRings(spec.Seats, build.parts, whole); err != nil {
+		return mechanismView{}, err
+	}
+	halveRings(build.parts)
+	build.parts = sectionParts(build.parts)
 	if component != "" && component != "assembled" {
 		view.name += "-" + strings.ReplaceAll(component, "/", "-")
 	}
@@ -417,7 +497,7 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 				return fmt.Errorf("%s: %w", path, err)
 			}
 			if node.Instrument != nil {
-				if view != "hidden" && !(view == "cutaway" && node.Cover) {
+				if node.seen(view) != viewHidden {
 					err = build.gauge(*node.Instrument, path, chain, moves)
 				}
 				if err != nil {
@@ -426,14 +506,10 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 				continue
 			}
 			if node.Solid == nil {
-				childView := view
-				if node.Cover && view == "cutaway" {
-					childView = "hidden"
-				}
 				if node.Use != "" {
 					build.active[node.Use] = true
 				}
-				err := build.expand(parts, available, path+"/", chain, moves, childView, depth+1, nodePhase)
+				err := build.expand(parts, available, path+"/", chain, moves, node.seen(view), depth+1, nodePhase)
 				delete(build.active, node.Use)
 				if err != nil {
 					return err
@@ -444,10 +520,10 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 			if build.count > 12_000 {
 				return fmt.Errorf("assembly exceeds 12000 solid instances")
 			}
-			if view == "hidden" || view == "cutaway" && node.Cover {
+			if node.seen(view) == viewHidden {
 				continue
 			}
-			build.parts = append(build.parts, mechanismPart{path, *node.Solid, mechanismMotion(chain), chain, moves, node.Lamp, build.paints[node.Solid.Finish]})
+			build.parts = append(build.parts, mechanismPart{path, *node.Solid, mechanismMotion(chain), chain, moves, node.Lamp, build.paints[node.Solid.Finish], node.section})
 		}
 	}
 	return nil

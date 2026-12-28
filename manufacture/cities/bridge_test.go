@@ -29,14 +29,14 @@ func bridgeOf(t *testing.T, seed Seed, irregularity, span float64,
 
 // TestABridgesPylonsAreInhabitedTowersCountedFromItsSpan
 //
-//	tests: bridge
-//	behaviour: a bridges pylons are inhabited towers counted from its span
+//	tests: drawer.number
+//	behaviour: a longer bridge has more one-tower pylons, the span over their spacing and at least two
 //	ft:id=manufacture.bridge.a_bridges_pylons_are_inhabited_towers_counted_from_its_span
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestABridgesPylonsAreInhabitedTowersCountedFromItsSpan(t *testing.T) {
 	spacing := drawerOf(t, bridgeCulture, 1).number("pylon-spacing", place{})
 	for _, span := range []float64{600, 2000, 5000} {
@@ -64,14 +64,14 @@ func TestABridgesPylonsAreInhabitedTowersCountedFromItsSpan(t *testing.T) {
 
 // TestABridgeAtNoIrregularityIsPlainAndFullIrregularityReachesItsFeatures
 //
-//	tests: bridge
-//	behaviour: a bridge at no irregularity is plain and full irregularity reaches its features
+//	tests: NewBridge
+//	behaviour: a regular bridge is plain, and irregular ones sag, step, add decks or three strands
 //	ft:id=manufacture.bridge.a_bridge_at_no_irregularity_is_plain_and_full_irregularity_reaches_its_features
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestABridgeAtNoIrregularityIsPlainAndFullIrregularityReachesItsFeatures(
 	t *testing.T) {
 	for seed := range Seed(10) {
@@ -98,14 +98,14 @@ func TestABridgeAtNoIrregularityIsPlainAndFullIrregularityReachesItsFeatures(
 
 // TestAnApproachStepsDownToTheGroundAtEachEnd
 //
-//	tests: bridge
-//	behaviour: an approach steps down to the ground at each end
+//	tests: Bridge.stretches, Bridge.level
+//	behaviour: both approaches step down from the deck toward the ground in as many steps
 //	ft:id=manufacture.bridge.an_approach_steps_down_to_the_ground_at_each_end
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAnApproachStepsDownToTheGroundAtEachEnd(t *testing.T) {
 	bridge := bridgeOf(t, 3, 0, 1000, 0)
 	stretches := bridge.stretches()
@@ -137,14 +137,14 @@ func TestAnApproachStepsDownToTheGroundAtEachEnd(t *testing.T) {
 
 // TestACatenaryHangsEvenlyAndSagsByTheSagGiven
 //
-//	tests: bridge
-//	behaviour: a catenary hangs evenly and sags by the sag given
+//	tests: catenaryDrop
+//	behaviour: a catenary drops nothing at its ends, the sag at its middle, and the same either side
 //	ft:id=manufacture.bridge.a_catenary_hangs_evenly_and_sags_by_the_sag_given
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACatenaryHangsEvenlyAndSagsByTheSagGiven(t *testing.T) {
 	const length, sag = 700.0, 70.0
 	if math.Abs(catenaryDrop(length, sag, 0)) > 1e-6 ||
@@ -165,14 +165,14 @@ func TestACatenaryHangsEvenlyAndSagsByTheSagGiven(t *testing.T) {
 
 // TestABridgeHasCablesHangersAndLotsOnBothSidesOfTheStreet
 //
-//	tests: bridge
-//	behaviour: a bridge has cables hangers and lots on both sides of the street
+//	tests: Bridge.Design, Design.Rendered, drawer.fixed, Bridge.pylonOffset
+//	behaviour: a bridge has cables, hangers inside them and walls both sides of a clear street
 //	ft:id=manufacture.bridge.a_bridge_has_cables_hangers_and_lots_on_both_sides_of_the_street
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestABridgeHasCablesHangersAndLotsOnBothSidesOfTheStreet(t *testing.T) {
 	bridge := bridgeOf(t, 2, 0, shortSpan, 0)
 	design, err := bridge.Design("hull", 0)
@@ -212,14 +212,14 @@ func TestABridgeHasCablesHangersAndLotsOnBothSidesOfTheStreet(t *testing.T) {
 
 // TestABridgeIsTheSameForTheSameSeedAndTheDepthBoundsTheNesting
 //
-//	tests: bridge
-//	behaviour: a bridge is the same for the same seed and the depth bounds the nesting
+//	tests: Bridge.stretches, Bridge.lotKind
+//	behaviour: one seed gives one bridge, and only a bridge of depth two has bridges for lots
 //	ft:id=manufacture.bridge.a_bridge_is_the_same_for_the_same_seed_and_the_depth_bounds_the_nesting
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestABridgeIsTheSameForTheSameSeedAndTheDepthBoundsTheNesting(t *testing.T) {
 	firstBridge := bridgeOf(t, 4, 0.5, shortSpan, 0)
 	first := digest(designOf(t, firstBridge))
@@ -259,14 +259,14 @@ func designOf(t *testing.T, bridge *Bridge) []Rendered {
 
 // TestANestedBridgeIsOneDeeperAndIsRefusedBelowNought
 //
-//	tests: bridge
-//	behaviour: a nested bridge is one deeper and is refused below nought
+//	tests: Bridge.lot, NewBridge
+//	behaviour: a bridge lot draws, and irregularity of 2 or an unknown lot kind is refused
 //	ft:id=manufacture.bridge.a_nested_bridge_is_one_deeper_and_is_refused_below_nought
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestANestedBridgeIsOneDeeperAndIsRefusedBelowNought(t *testing.T) {
 	deep := bridgeOf(t, 5, 0.4, 300, 2)
 	design, err := deep.lot(lotBridge, 7, "hull")
@@ -324,14 +324,14 @@ func kindsAtOrigin(t *testing.T) map[string]Design {
 
 // TestEveryKindCanBeMadeAwayFromTheOriginClosedAndWithNothingDoubled
 //
-//	tests: bridge
-//	behaviour: every kind can be made away from the origin closed and with nothing doubled
+//	tests: Design.Rendered, Design.at
+//	behaviour: every design moved off the origin keeps its parts, closed and none drawn twice
 //	ft:id=manufacture.bridge.every_kind_can_be_made_away_from_the_origin_closed_and_with_nothing_doubled
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryKindCanBeMadeAwayFromTheOriginClosedAndWithNothingDoubled(
 	t *testing.T) {
 	offset := maths.V(1234.5, 56.25, -789.75)

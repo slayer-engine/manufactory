@@ -1,128 +1,329 @@
 version: 1
 name: auto-union-type-c
-paint: [0.65,0.689,0.73]
+# Aluminium silver: a paint well under white, with the gloss of a lacquer
+# on the panels. At 0.65, matt, these lights made it read as white.
+paint: [0.52,0.535,0.55]
 trim: [0.14,0.16,0.19]
+# Facts, measured on side.jpg (a real car) at 328 pixels to the metre.
+# wheelbase 2.91 m, axles at z -1.52 and 1.39; tyres 0.38 m radius; track
+#   1.42 m (scale-model-orthographic.jpg)
+# body: z -1.75 to 1.65, so 0.23 ahead of the front axle and 0.26 behind
+#   the rear; ground to sill 0.22
+# heights: nose and scuttle 0.97; tank hump behind the head 1.03, its
+#   headrest and filler cap to 1.06, the highest point (side.jpg; the
+#   model's sheet says 1.02); tail falls to 0.66
+# features:
+# - louvres, 18 a side on the engine cover (side.jpg, model top view)
+# - exhaust stubs, 8 a side in a rimmed slot (side.jpg)
+# - scuttle vent, 1 a side behind the front wheel (side.jpg)
+# - slot across the scuttle 1, radiator cap 1, filler cap 1 with its bar
+#   (model top view, side.jpg)
+# - mirrors, 1 a side in a fairing on the scuttle (front-quarter.jpg)
+# - cover strap and buckle, 1 a side; catch on the tail 1 (side.jpg)
+# - tail slots, 5 a side, and 2 tail lamps (model rear view)
+# - joints: nose, scuttle, two at the tank, one low on the cover; sill and
+#   belt lines; rivet rows along them and columns beside them (side.jpg,
+#   front-quarter.jpg)
+# - already on: meshed grille, four rings, screen, steering wheel, seat,
+#   cockpit rim, wire wheels with knock-offs, suspension (front-quarter)
+# Left out: the racing number and the small maker's badge, which differ
+#   car to car; tyre tread, which the wheel part cannot take; the clear
+#   side screen of the museum car. The louvres lean less than in side.jpg:
+#   their lean is what the cover's taper gives, as a patch takes no turn.
+# cockpit opening: z -0.82 to -0.20, its rim down to 0.70
+# widths (the model, seen from above): nose 0.60, cockpit 0.90, tail to a
+#   point; the nose is taller than it is wide
+# grille: a shield 0.34 wide and 0.49 high, narrower at the foot, meshed,
+#   four rings above (front-quarter.jpg)
+# exhaust: eight short stubs a side in a slot high on the engine cover
+# Departures: rivets, seams and louvres are drawn larger and darker than
+#   life so that they read; the wheels' spokes are fewer than life.
 mounts:
   installation/engine: {at: [0,0.42,0.83]}
-  power/front-left: {"at":[-0.24,0.4,0.34]}
-  power/front-right: {"at":[0.24,0.4,0.34]}
-  power/rear-left: {"at":[-0.24,0.4,1.39]}
-  power/rear-right: {"at":[0.24,0.4,1.39]}
-  power/input: {"at":[0,0.4,1.39],"turn-deg":[0,180,0]}
+  power/front-left: {at: [-0.24,0.4,0.34]}
+  power/front-right: {at: [0.24,0.4,0.34]}
+  power/rear-left: {at: [-0.24,0.4,1.39]}
+  power/rear-right: {at: [0.24,0.4,1.39]}
+  power/input: {at: [0,0.4,1.39], turn-deg: [0,180,0]}
 power-units:
   - {kind: auto-union-type-c-v16-display, count: 1}
 bays:
   - {name: engine, host-mount: installation/engine, guest: auto-union-type-c-v16-display, guest-mount: case-datum, min: [-0.349,-0.19,-0.58], max: [0.349,0.43,0.58], wall: 0.035, clearance: 0.012, display-scale: 0.67}
 parts:
+  # One body in four lengths that meet on the same section: nose, cockpit,
+  # tank and engine cover.
   - name: body/front-cigar
     shape: body
-    panels: {along: 2, around: 10}
+    finish: lacquer
+    count: 48
+    ends: [flat, flat]
+    cross-section:
+      - {at: 0, top: 2.4, bottom: 2.0, side: 2.6, waist: 0.62}
+      - {at: 3, top: 2.2, bottom: 2.0, side: 2.8, waist: 0.62}
+      - {at: 6, top: 2.0, bottom: 2.5, side: 3.0, waist: 0.5}
     sections:
-      - [-2.22,0.21,0.29,0.65]
-      - [-2.17,0.322,0.227,0.716]
-      - [-1.85,0.395,0.2,0.775]
-      - [-0.79,0.463,0.187,0.813]
-      - [-0.47,0.468,0.186,0.825]
+      - [-1.745,0.200,0.310,0.890]
+      - [-1.715,0.255,0.275,0.930]
+      - [-1.65,0.290,0.255,0.955]
+      - [-1.50,0.305,0.240,0.962]
+      - [-1.20,0.335,0.230,0.970]
+      - [-0.98,0.400,0.222,0.975]
+      - [-0.82,0.450,0.220,0.980]
+  # Below the cockpit the same section, cut off flat at its waist.
   - name: body/cockpit-shell
-    shape: tub
-    sections:
-      - [-0.49,0.456,0.187,0.765,0.132,0.485]
-      - [-0.25,0.45,0.184,0.748,0.14,0.49]
-      - [0.24,0.45,0.182,0.75,0.14,0.5]
-      - [0.41,0.451,0.186,0.775,0.132,0.51]
-  - name: body/engine-cover
     shape: body
-    fit-cover: true
-    panels: {along: 2, around: 10}
+    finish: lacquer
+    count: 48
+    ends: [flat, flat]
+    cross-section:
+      - {at: 0, top: 8, bottom: 2.5, side: 3.0, waist: 0.95}
     sections:
-      - [0.32,0.456,0.185,0.833]
-      - [0.75,0.44,0.185,0.901]
-      - [1.6,0.388,0.214,0.789]
-      - [2.19,0.221,0.281,0.6]
-      - [2.29,0.074,0.392,0.47]
-  - name: body/oval-grille
+      - [-0.82,0.450,0.220,0.620]
+      - [-0.20,0.450,0.220,0.620]
+  # The skin beside the driver: its upper edge is the cockpit's rim.
+  - name: body/cockpit-sides
+    shape: body
+    finish: lacquer
+    count: 32
+    mirror: true
+    at: [0.39,0,0]
+    ends: [flat, flat]
+    cross-section:
+      - {at: 0, top: 2.5, bottom: 8, side: 2.0, waist: 0.1}
+    sections:
+      - [-0.83,0.060,0.560,0.930]
+      - [-0.72,0.060,0.560,0.775]
+      - [-0.58,0.060,0.560,0.705]
+      - [-0.42,0.060,0.560,0.705]
+      - [-0.30,0.060,0.560,0.770]
+      - [-0.19,0.060,0.560,0.960]
+  - name: body/cockpit-coaming
+    shape: beam
+    radius: 0.022
+    mirror: true
+    finish: dark
+    points: [[0.355,0.925,-0.83],[0.395,0.775,-0.72],[0.395,0.708,-0.58],[0.395,0.708,-0.42],[0.395,0.772,-0.30],[0.355,0.955,-0.19]]
+  - name: body/cockpit-floor
     shape: body
     finish: dark
+    ends: [flat, flat]
+    cross-section: [{at: 0, top: 8, bottom: 8, side: 8}]
     sections:
-      - [-2.241,0.192,0.316,0.618]
-      - [-2.228,0.246,0.297,0.64]
-      - [-2.195,0.257,0.293,0.678]
-  - name: body/radiator-brightwork
-    shape: box
-    at: [0,0.481,-2.248]
-    size: [0.023,0.233,0.016]
-    finish: metal
+      - [-0.815,0.425,0.560,0.632]
+      - [-0.205,0.425,0.560,0.632]
+  # The fuel tank behind the driver's head: the highest point of the car.
+  - name: body/tank
+    shape: body
+    finish: lacquer
+    count: 48
+    ends: [flat, flat]
+    cross-section:
+      - {at: 0, top: 2.0, bottom: 2.5, side: 3.0, waist: 0.5}
+      - {at: 4, top: 2.0, bottom: 2.5, side: 3.0, waist: 0.45}
+    sections:
+      - [-0.20,0.450,0.220,1.005]
+      - [-0.13,0.450,0.220,1.030]
+      - [-0.02,0.449,0.220,1.028]
+      - [0.10,0.448,0.220,1.008]
+      - [0.24,0.440,0.220,0.985]
+  # The headrest, running back into the spine of the cover.
+  - name: body/headrest-fairing
+    shape: body
+    finish: lacquer
+    count: 32
+    sections:
+      - [-0.235,0.030,0.980,1.010]
+      - [-0.215,0.080,0.930,1.030]
+      - [-0.180,0.115,0.900,1.038]
+      - [-0.110,0.140,0.870,1.042]
+      - [0.150,0.130,0.860,1.030]
+      - [0.550,0.085,0.850,0.975]
+      - [1.050,0.035,0.800,0.890]
+  - name: body/engine-cover
+    shape: body
+    finish: lacquer
+    fit-cover: true
+    count: 48
+    ends: [flat, round]
+    cross-section:
+      - {at: 0, top: 2.0, bottom: 2.5, side: 3.0, waist: 0.45}
+      - {at: 7, top: 2.0, bottom: 2.0, side: 2.0, waist: 0.5}
+    sections:
+      - [0.24,0.440,0.220,0.985]
+      - [0.60,0.430,0.220,0.940]
+      - [0.95,0.400,0.230,0.895]
+      - [1.25,0.360,0.250,0.860]
+      - [1.42,0.290,0.285,0.825]
+      - [1.55,0.180,0.350,0.750]
+      - [1.62,0.100,0.420,0.680]
+      - [1.67,0.035,0.490,0.600]
+  - name: body/shield-grille
+    shape: body
+    finish: dark
+    ends: [flat, flat]
+    cross-section: [{at: 0, top: 2.6, bottom: 2.0, side: 2.5, waist: 0.68}]
+    sections:
+      - [-1.758,0.172,0.345,0.835]
+      - [-1.735,0.172,0.345,0.835]
+  # A small raked screen with its frame, and a mirror each side.
   - name: body/windscreen
     shape: body
     finish: glass
     sections:
-      - [-0.7,0.253,0.739,0.809]
-      - [-0.55,0.294,0.764,0.915]
-      - [-0.47,0.206,0.81,0.877]
-  - name: cockpit/seat
-    shape: box
-    at: [0,0.797,-0.206]
-    size: [0.399,0.1,0.375]
-    finish: dark
-  - name: cockpit/seat-back
-    shape: box
-    at: [0,0.888,0.019]
-    size: [0.372,0.268,0.083]
-    finish: dark
-    turn-deg: [12,0,0]
-  - name: body/cockpit-coaming
+      - [-0.885,0.205,0.935,0.975]
+      - [-0.840,0.185,0.950,1.030]
+      - [-0.800,0.140,0.985,1.042]
+  - {name: body/windscreen-frame, shape: beam, radius: 0.009, finish: chrome, points: [[-0.215,0.935,-0.885],[-0.15,1.047,-0.800],[0.15,1.047,-0.800],[0.215,0.935,-0.885]]}
+  # The mirrors in their teardrop fairings, on the sides of the scuttle.
+  - name: body/mirrors
     shape: body
-    finish: trim
+    finish: lacquer
+    mirror: true
+    on: {part: body/front-cigar, z: -0.90, up: 0.88}
+    sections: [[-0.07,0.012,-0.010,0.018],[-0.02,0.032,-0.015,0.060],[0.04,0.028,-0.015,0.050],[0.10,0.006,-0.010,0.010]]
+  # The tank's filler cap, a round lid with a bar across to turn it by.
+  - {name: body/filler-cap, shape: patch, finish: chrome, on: {part: body/headrest-fairing, z: 0.02, out: 0}, size: [0.09,0.011,0.09], radius: 0.045}
+  - {name: body/filler-cap-bar, shape: beam, radius: 0.005, finish: chrome, on: {part: body/headrest-fairing, z: 0.02, out: 0}, points: [[-0.062,0.011,0],[0.062,0.011,0]]}
+  # The radiator's cap on the nose, and the slot across the scuttle.
+  - {name: body/radiator-cap, shape: patch, finish: chrome, on: {part: body/front-cigar, z: -1.50, out: 0}, size: [0.075,0.018,0.075], radius: 0.037}
+  - {name: body/scuttle-slot, shape: patch, finish: dark, on: {part: body/front-cigar, z: -0.93, out: 0}, size: [0.34,0.008,0.035], radius: 0.015}
+  - name: cockpit/seat
+    shape: body
+    finish: rubber
     sections:
-      - [-0.46,0.304,0.715,0.804]
-      - [-0.22,0.341,0.738,0.831]
-      - [0.11,0.306,0.736,0.832]
-  - name: body/engine-cover-louvres
-    shape: box
-    fit-cover: true
-    at: [0.292,0.842,0.52]
-    size: [0.093,0.025,0.041]
-    mirror: true
-    repeat: 18
-    step: [0,0,0.049]
-    finish: dark
-  - name: power/side-exhaust
-    shape: beam
-    radius: 0.039
-    mirror: true
-    finish: exhaust
-    points:
-      - [0.36,0.422,0.22]
-      - [0.479,0.44,0.47]
-      - [0.463,0.407,1.67]
-      - [0.342,0.387,2.09]
-  - name: chassis/front-axle-traces
-    shape: beam
-    radius: 0.047
-    mirror: true
-    finish: metal
-    points:
-      - [0.22,0.345,-1.52]
-      - [0.685,0.347,-1.52]
-  - name: chassis/rear-axle-traces
-    shape: beam
-    radius: 0.053
-    mirror: true
-    finish: metal
-    points:
-      - [0.25,0.379,1.388]
-      - [0.694,0.381,1.388]
-  - name: chassis/front-wheels
-    shape: wheel
-    at: [0.685,0.347,-1.52]
-    size: [0.347,0.172,0]
-    count: 24
-    mirror: true
-    finish: body
-  - name: chassis/rear-wheels
-    shape: wheel
-    at: [0.694,0.381,1.388]
-    size: [0.381,0.224,0]
-    count: 28
-    mirror: true
-    finish: body
+      - [-0.52,0.150,0.610,0.660]
+      - [-0.42,0.190,0.610,0.685]
+      - [-0.26,0.190,0.610,0.680]
+  - name: cockpit/seat-back
+    shape: body
+    finish: rubber
+    cross-section: [{at: 0, top: 5, bottom: 6, side: 5}]
+    sections:
+      - [-0.285,0.180,0.620,0.820]
+      - [-0.215,0.220,0.620,0.880]
+  - {name: cockpit/steering-wheel, shape: beam, radius: 0.013, finish: exhaust, points: [[0.160,0.860,-0.660],[0.113,0.951,-0.705],[0,0.989,-0.724],[-0.113,0.951,-0.705],[-0.160,0.860,-0.660],[-0.113,0.769,-0.615],[0,0.731,-0.596],[0.113,0.769,-0.615],[0.160,0.860,-0.660]]}
+  - {name: cockpit/steering-spoke, shape: beam, radius: 0.009, finish: metal, points: [[-0.160,0.860,-0.660],[0.160,0.860,-0.660]]}
+  - {name: cockpit/steering-column, shape: beam, radius: 0.018, finish: metal, points: [[0,0.860,-0.660],[0,0.720,-0.840]]}
+  # Running gear, out in the air beside the nose and the tail.
+  - {name: chassis/front-axle-traces, shape: beam, radius: 0.030, mirror: true, finish: metal, points: [[0.22,0.300,-1.60],[0.65,0.305,-1.52]]}
+  - {name: chassis/front-upper-arms, shape: beam, radius: 0.026, mirror: true, finish: metal, points: [[0.22,0.500,-1.62],[0.65,0.455,-1.52]]}
+  - {name: chassis/front-steering-links, shape: beam, radius: 0.014, mirror: true, finish: chrome, points: [[0.24,0.415,-1.36],[0.64,0.385,-1.43]]}
+  - {name: chassis/front-dampers, shape: beam, radius: 0.075, mirror: true, finish: metal, points: [[0.305,0.455,-1.50],[0.350,0.455,-1.50]]}
+  - {name: chassis/front-damper-arms, shape: beam, radius: 0.016, mirror: true, finish: metal, points: [[0.350,0.455,-1.50],[0.620,0.310,-1.52]]}
+  - {name: chassis/front-drums, shape: beam, radius: 0.165, mirror: true, finish: gunmetal, points: [[0.615,0.380,-1.52],[0.665,0.380,-1.52]]}
+  - {name: chassis/rear-axle-traces, shape: beam, radius: 0.042, mirror: true, finish: metal, points: [[0.22,0.385,1.39],[0.65,0.381,1.39]]}
+  - {name: chassis/rear-radius-rods, shape: beam, radius: 0.022, mirror: true, finish: metal, points: [[0.39,0.360,0.62],[0.63,0.370,1.37]]}
+  - {name: chassis/rear-spring, shape: beam, radius: 0.025, mirror: true, finish: gunmetal, points: [[0.02,0.545,1.60],[0.30,0.500,1.57],[0.63,0.415,1.45]]}
+  - {name: chassis/rear-drums, shape: beam, radius: 0.175, mirror: true, finish: gunmetal, points: [[0.600,0.380,1.39],[0.655,0.380,1.39]]}
+  - {name: chassis/front-wheels, shape: wheel, mirror: true, at: [0.71,0.38,-1.52], size: [0.38,0.14,0], count: 48, finish: metal}
+  - {name: chassis/rear-wheels, shape: wheel, mirror: true, at: [0.71,0.38,1.39], size: [0.38,0.17,0], count: 48, finish: metal}
+  # Louvres pressed in the engine cover: 18 a side, each a dark slot with
+  # the pressed lip standing just ahead of it.
+  - {name: body/engine-cover-louvre-lips, shape: patch, finish: lacquer, fit-cover: true, mirror: true, on: {part: body/engine-cover, z: 0.344, up: 0.862}, repeat: 18, step: [0,-0.0042,0.045], size: [0.155,0.018,0.015], radius: 0.007}
+  - {name: body/engine-cover-louvres, shape: patch, fit-cover: true, mirror: true, finish: dark, on: {part: body/engine-cover, z: 0.362, up: 0.862}, repeat: 18, step: [0,-0.0042,0.045], size: [0.150,0.008,0.017], radius: 0.008}
+  # Eight short stubs a side, out of their slot and raked aft.
+  - {name: body/exhaust-opening, shape: patch, mirror: true, finish: dark, on: {part: body/engine-cover, z: 0.70, up: 0.725}, size: [0.118,0.008,0.44], radius: 0.028}
+  - &lip {name: body/exhaust-slot-upper, shape: patch, mirror: true, finish: gunmetal, on: {part: body/engine-cover, z: 0.70, up: 0.790}, size: [0.014,0.012,0.46], radius: 0.006}
+  - {<<: *lip, name: body/exhaust-slot-lower, on: {part: body/engine-cover, z: 0.70, up: 0.660}}
+  - {name: power/side-exhausts, shape: beam, radius: 0.022, mirror: true, finish: gunmetal, on: {part: body/engine-cover, z: 0.508, up: 0.725}, repeat: 8, step: [0,0,0.05], points: [[0,-0.02,0],[0,0.032,0.028]]}
+  # The opening behind each front wheel.
+  - {name: body/scuttle-vent-rim, shape: patch, mirror: true, finish: gunmetal, on: {part: body/front-cigar, z: -0.975, up: 0.595}, size: [0.43,0.006,0.21], radius: 0.035}
+  - {name: body/scuttle-vent, shape: patch, mirror: true, finish: dark, on: {part: body/front-cigar, z: -0.975, up: 0.595}, size: [0.39,0.010,0.17], radius: 0.028}
+  # Cooling slots in the tail, a lamp on each shoulder of it, and the
+  # catches that hold the engine cover down.
+  - {name: body/tail-slots, shape: patch, mirror: true, finish: dark, on: {part: body/engine-cover, z: 1.335, up: 0.53}, repeat: 5, step: [0,0,0.04], size: [0.14,0.008,0.013], radius: 0.006}
+  - {name: body/tail-lamps, shape: body, mirror: true, finish: metal, on: {part: body/engine-cover, z: 1.44, out: 0.11}, sections: [[-0.040,0.012,-0.010,0.010],[-0.022,0.022,-0.011,0.022],[0,0.026,-0.012,0.028],[0.022,0.020,-0.011,0.021],[0.045,0.006,-0.010,0.008]]}
+  - {name: body/tail-catch, shape: patch, finish: gunmetal, on: {part: body/engine-cover, z: 1.30, out: 0}, size: [0.045,0.018,0.07], radius: 0.012}
+  - {name: body/cover-strap, shape: patch, mirror: true, finish: gunmetal, on: {part: body/tank, z: 0.19, up: 0.70}, size: [0.20,0.014,0.028], radius: 0.008}
+  - {name: body/cover-buckle, shape: patch, mirror: true, finish: chrome, on: {part: body/tank, z: 0.19, up: 0.72}, size: [0.045,0.022,0.045], radius: 0.010}
+  # Panel breaks: the joints round the body, and the sill and belt lines
+  # along it, cut to the lengths they run on.
+  # A joint round the body is laid in short lengths, up each side and in
+  # from the middle of the top. One long patch goes straight over the skin,
+  # so where the body tapers it leaves its station.
+  - &side {name: body/seam-nose-side, shape: patch, mirror: true, finish: gunmetal, on: {part: body/front-cigar, z: -1.46, up: 0.34}, repeat: 7, step: [0,0.08,0], size: [0.094,0.007,0.011], radius: 0}
+  - &top {<<: *side, name: body/seam-nose-top, on: {part: body/front-cigar, z: -1.46, out: 0.04}, repeat: 4, step: [0.08,0,0]}
+  - {<<: *side, name: body/seam-scuttle-side, on: {part: body/front-cigar, z: -0.858, up: 0.34}}
+  - {<<: *top, name: body/seam-scuttle-top, on: {part: body/front-cigar, z: -0.858, out: 0.04}, repeat: 5}
+  # On the tank the headrest covers the middle, so these start outside it.
+  - {<<: *side, name: body/seam-tank-fore-side, on: {part: body/tank, z: -0.17, up: 0.34}}
+  - {<<: *top, name: body/seam-tank-fore-top, on: {part: body/tank, z: -0.17, out: 0.18}}
+  - {<<: *side, name: body/seam-tank-aft-side, on: {part: body/tank, z: 0.155, up: 0.34}}
+  - {<<: *top, name: body/seam-tank-aft-top, on: {part: body/tank, z: 0.155, out: 0.18}}
+  - &seam {name: body/seam-cover, shape: patch, mirror: true, finish: gunmetal, on: {part: body/engine-cover, z: 0.87, up: 0.45}, size: [0.42,0.007,0.011], radius: 0}
+  - &sill {<<: *seam, name: body/sill-nose, on: {part: body/front-cigar, z: -1.14, up: 0.31}, size: [0.011,0.007,0.60]}
+  - {<<: *sill, name: body/sill-cockpit, on: {part: body/cockpit-shell, z: -0.51, up: 0.31}}
+  - {<<: *sill, name: body/sill-tank, on: {part: body/tank, z: 0.02, up: 0.31}, size: [0.011,0.007,0.42]}
+  - {<<: *sill, name: body/sill-cover, on: {part: body/engine-cover, z: 0.72, up: 0.31}, size: [0.011,0.007,0.94]}
+  - {<<: *sill, name: body/belt-cockpit, on: {part: body/cockpit-sides, z: -0.51, up: 0.66}, size: [0.011,0.007,0.62]}
+  - {<<: *sill, name: body/belt-cover, on: {part: body/engine-cover, z: 0.77, up: 0.66}, size: [0.011,0.007,1.04]}
+  # Rivets, as studs on the skin, beside every joint and line.
+  - &rivet {name: body/rivet-belt-cockpit, shape: beam, radius: 0.009, mirror: true, finish: gunmetal, on: {part: body/cockpit-sides, z: -0.78, up: 0.632}, repeat: 5, step: [0,0,0.135], points: [[0,-0.006,0],[0,0.007,0]]}
+  - {<<: *rivet, name: body/rivet-belt-cover, on: {part: body/engine-cover, z: 0.29, up: 0.632}, repeat: 8}
+  - {<<: *rivet, name: body/rivet-sill-nose, on: {part: body/front-cigar, z: -1.38, up: 0.345}, repeat: 4}
+  - {<<: *rivet, name: body/rivet-sill-cockpit, on: {part: body/cockpit-shell, z: -0.77, up: 0.345}}
+  - {<<: *rivet, name: body/rivet-sill-cover, on: {part: body/engine-cover, z: 0.29, up: 0.345}, repeat: 8}
+  - &column {<<: *rivet, name: body/rivet-joint-nose, on: {part: body/front-cigar, z: -1.432, up: 0.39}, repeat: 7, step: [0,0.075,0]}
+  - {<<: *column, name: body/rivet-joint-nose-top, on: {part: body/front-cigar, z: -1.432, out: 0.035}, repeat: 4, step: [0.065,0,0]}
+  - {<<: *column, name: body/rivet-joint-scuttle, on: {part: body/front-cigar, z: -0.828, up: 0.39}, repeat: 6}
+  - {<<: *column, name: body/rivet-joint-tank-fore, on: {part: body/tank, z: -0.145, up: 0.39}, repeat: 6}
+  - {<<: *column, name: body/rivet-joint-tank-aft, on: {part: body/tank, z: 0.18, up: 0.39}, repeat: 4}
+  - {<<: *column, name: body/rivet-joint-cover, on: {part: body/engine-cover, z: 0.90, up: 0.39}, repeat: 4}
+  # The grille's surround and mesh, and the four rings over it.
+  - {name: body/grille-surround, shape: beam, radius: 0.013, finish: chrome, points: [[0.172,0.678,-1.763],[0.166,0.737,-1.763],[0.149,0.777,-1.763],[0.122,0.805,-1.763],[0.086,0.824,-1.763],[0.045,0.833,-1.763],[0.000,0.835,-1.763],[-0.045,0.833,-1.763],[-0.086,0.824,-1.763],[-0.122,0.805,-1.763],[-0.149,0.777,-1.763],[-0.166,0.737,-1.763],[-0.172,0.678,-1.763],[-0.166,0.565,-1.763],[-0.149,0.487,-1.763],[-0.122,0.426,-1.763],[-0.086,0.381,-1.763],[-0.045,0.354,-1.763],[0.000,0.345,-1.763],[0.045,0.354,-1.763],[0.086,0.381,-1.763],[0.122,0.426,-1.763],[0.149,0.487,-1.763],[0.166,0.565,-1.763],[0.172,0.678,-1.763]]}
+  - {name: body/grille-bar-1, shape: beam, radius: 0.004, finish: metal, points: [[-0.145,0.475,-1.762],[-0.145,0.782,-1.762]]}
+  - {name: body/grille-bar-2, shape: beam, radius: 0.004, finish: metal, points: [[-0.116,0.417,-1.762],[-0.116,0.809,-1.762]]}
+  - {name: body/grille-bar-3, shape: beam, radius: 0.004, finish: metal, points: [[-0.087,0.382,-1.762],[-0.087,0.824,-1.762]]}
+  - {name: body/grille-bar-4, shape: beam, radius: 0.004, finish: metal, points: [[-0.058,0.361,-1.762],[-0.058,0.831,-1.762]]}
+  - {name: body/grille-bar-5, shape: beam, radius: 0.004, finish: metal, points: [[-0.029,0.349,-1.762],[-0.029,0.834,-1.762]]}
+  - {name: body/grille-bar-6, shape: beam, radius: 0.004, finish: metal, points: [[0.000,0.345,-1.762],[0.000,0.835,-1.762]]}
+  - {name: body/grille-bar-7, shape: beam, radius: 0.004, finish: metal, points: [[0.029,0.349,-1.762],[0.029,0.834,-1.762]]}
+  - {name: body/grille-bar-8, shape: beam, radius: 0.004, finish: metal, points: [[0.058,0.361,-1.762],[0.058,0.831,-1.762]]}
+  - {name: body/grille-bar-9, shape: beam, radius: 0.004, finish: metal, points: [[0.087,0.382,-1.762],[0.087,0.824,-1.762]]}
+  - {name: body/grille-bar-10, shape: beam, radius: 0.004, finish: metal, points: [[0.116,0.417,-1.762],[0.116,0.809,-1.762]]}
+  - {name: body/grille-bar-11, shape: beam, radius: 0.004, finish: metal, points: [[0.145,0.475,-1.762],[0.145,0.782,-1.762]]}
+  - {name: body/grille-cross-1, shape: beam, radius: 0.003, finish: metal, points: [[-0.114,0.420,-1.761],[0.114,0.420,-1.761]]}
+  - {name: body/grille-cross-2, shape: beam, radius: 0.003, finish: metal, points: [[-0.145,0.488,-1.761],[0.145,0.488,-1.761]]}
+  - {name: body/grille-cross-3, shape: beam, radius: 0.003, finish: metal, points: [[-0.161,0.556,-1.761],[0.161,0.556,-1.761]]}
+  - {name: body/grille-cross-4, shape: beam, radius: 0.003, finish: metal, points: [[-0.167,0.624,-1.761],[0.167,0.624,-1.761]]}
+  - {name: body/grille-cross-5, shape: beam, radius: 0.003, finish: metal, points: [[-0.168,0.692,-1.761],[0.168,0.692,-1.761]]}
+  - {name: body/grille-cross-6, shape: beam, radius: 0.003, finish: metal, points: [[-0.154,0.760,-1.761],[0.154,0.760,-1.761]]}
+  - {name: body/ring-1, shape: beam, radius: 0.004, finish: brass, points: [[-0.027,0.878,-1.752],[-0.031,0.890,-1.752],[-0.042,0.898,-1.752],[-0.054,0.898,-1.752],[-0.065,0.890,-1.752],[-0.069,0.878,-1.752],[-0.065,0.866,-1.752],[-0.054,0.858,-1.752],[-0.042,0.858,-1.752],[-0.031,0.866,-1.752],[-0.027,0.878,-1.752]]}
+  - {name: body/ring-2, shape: beam, radius: 0.004, finish: brass, points: [[0.005,0.878,-1.752],[0.001,0.890,-1.752],[-0.010,0.898,-1.752],[-0.022,0.898,-1.752],[-0.033,0.890,-1.752],[-0.037,0.878,-1.752],[-0.033,0.866,-1.752],[-0.022,0.858,-1.752],[-0.010,0.858,-1.752],[0.001,0.866,-1.752],[0.005,0.878,-1.752]]}
+  - {name: body/ring-3, shape: beam, radius: 0.004, finish: brass, points: [[0.037,0.878,-1.752],[0.033,0.890,-1.752],[0.022,0.898,-1.752],[0.010,0.898,-1.752],[-0.001,0.890,-1.752],[-0.005,0.878,-1.752],[-0.001,0.866,-1.752],[0.010,0.858,-1.752],[0.022,0.858,-1.752],[0.033,0.866,-1.752],[0.037,0.878,-1.752]]}
+  - {name: body/ring-4, shape: beam, radius: 0.004, finish: brass, points: [[0.069,0.878,-1.752],[0.065,0.890,-1.752],[0.054,0.898,-1.752],[0.042,0.898,-1.752],[0.031,0.890,-1.752],[0.027,0.878,-1.752],[0.031,0.866,-1.752],[0.042,0.858,-1.752],[0.054,0.858,-1.752],[0.065,0.866,-1.752],[0.069,0.878,-1.752]]}
+  # Crossed spokes over the wheels' radial ones, and the knock-off hubs.
+  - {name: chassis/front-lacing-1, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.465,-1.520],[0.758,0.567,-1.346]]}
+  - {name: chassis/front-lacing-2, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.459,-1.487],[0.758,0.619,-1.609]]}
+  - {name: chassis/front-lacing-3, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.440,-1.460],[0.758,0.389,-1.265]]}
+  - {name: chassis/front-lacing-4, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.413,-1.441],[0.758,0.612,-1.414]]}
+  - {name: chassis/front-lacing-5, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.380,-1.435],[0.758,0.206,-1.333]]}
+  - {name: chassis/front-lacing-6, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.347,-1.441],[0.758,0.469,-1.281]]}
+  - {name: chassis/front-lacing-7, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.320,-1.460],[0.758,0.125,-1.511]]}
+  - {name: chassis/front-lacing-8, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.301,-1.487],[0.758,0.274,-1.288]]}
+  - {name: chassis/front-lacing-9, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.295,-1.520],[0.758,0.193,-1.694]]}
+  - {name: chassis/front-lacing-10, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.301,-1.553],[0.758,0.141,-1.431]]}
+  - {name: chassis/front-lacing-11, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.320,-1.580],[0.758,0.371,-1.775]]}
+  - {name: chassis/front-lacing-12, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.347,-1.599],[0.758,0.148,-1.626]]}
+  - {name: chassis/front-lacing-13, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.380,-1.605],[0.758,0.554,-1.707]]}
+  - {name: chassis/front-lacing-14, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.413,-1.599],[0.758,0.291,-1.759]]}
+  - {name: chassis/front-lacing-15, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.440,-1.580],[0.758,0.635,-1.529]]}
+  - {name: chassis/front-lacing-16, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.774,0.459,-1.553],[0.758,0.486,-1.752]]}
+  - {name: chassis/front-knock-off, shape: beam, radius: 0.042, mirror: true, finish: chrome, points: [[0.760,0.380,-1.520],[0.816,0.380,-1.520]]}
+  - {name: chassis/rear-lacing-1, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.465,1.390],[0.768,0.567,1.564]]}
+  - {name: chassis/rear-lacing-2, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.459,1.423],[0.768,0.619,1.301]]}
+  - {name: chassis/rear-lacing-3, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.440,1.450],[0.768,0.389,1.645]]}
+  - {name: chassis/rear-lacing-4, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.413,1.469],[0.768,0.612,1.496]]}
+  - {name: chassis/rear-lacing-5, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.380,1.475],[0.768,0.206,1.577]]}
+  - {name: chassis/rear-lacing-6, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.347,1.469],[0.768,0.469,1.629]]}
+  - {name: chassis/rear-lacing-7, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.320,1.450],[0.768,0.125,1.399]]}
+  - {name: chassis/rear-lacing-8, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.301,1.423],[0.768,0.274,1.622]]}
+  - {name: chassis/rear-lacing-9, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.295,1.390],[0.768,0.193,1.216]]}
+  - {name: chassis/rear-lacing-10, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.301,1.357],[0.768,0.141,1.479]]}
+  - {name: chassis/rear-lacing-11, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.320,1.330],[0.768,0.371,1.135]]}
+  - {name: chassis/rear-lacing-12, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.347,1.311],[0.768,0.148,1.284]]}
+  - {name: chassis/rear-lacing-13, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.380,1.305],[0.768,0.554,1.203]]}
+  - {name: chassis/rear-lacing-14, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.413,1.311],[0.768,0.291,1.151]]}
+  - {name: chassis/rear-lacing-15, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.440,1.330],[0.768,0.635,1.381]]}
+  - {name: chassis/rear-lacing-16, shape: beam, radius: 0.0042, mirror: true, finish: metal, points: [[0.788,0.459,1.357],[0.768,0.486,1.158]]}
+  - {name: chassis/rear-knock-off, shape: beam, radius: 0.042, mirror: true, finish: chrome, points: [[0.771,0.380,1.390],[0.840,0.380,1.390]]}

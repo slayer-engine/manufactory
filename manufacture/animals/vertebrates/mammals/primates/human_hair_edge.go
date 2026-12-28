@@ -12,11 +12,9 @@ type scalpEdge struct {
 	depth, stagger, ear float64
 }
 
-// edge follows the cranial chart around the hairline. Noise varies
-// along the perimeter at two scales, so follicles at different depths
-// in the same region inherit the same irregular boundary.
-func (line Hairline) edge(point maths.Vec, seed uint64) scalpEdge {
-	angle := math.Atan2(point.X, point.Z-.010)
+// boundary is how high in the chart the hairline runs, so far round from the
+// front, before anything uneven is added to it.
+func (line Hairline) boundary(angle float64) float64 {
 	fromFront := math.Abs(angle)
 	sine, forward := math.Sincos(angle)
 	forehead := maths.Smooth(0, .88, forward)
@@ -24,13 +22,46 @@ func (line Hairline) edge(point maths.Vec, seed uint64) scalpEdge {
 	recess := bell((fromFront - .80) / .39)
 	peak := bell(angle / .18)
 	temple := bell((fromFront - 1.18) / .33)
-	boundary := 1.589 + (.032+line.FrontRise)*forehead -
+	return 1.589 + (.032+line.FrontRise)*forehead -
 		(.046-line.NapeRise)*back + line.TempleRecession*recess -
 		line.Peak*peak + line.Asymmetry*sine + .006*temple
+}
+
+// steepness is how many times as far a place is above the hairline as it is away
+// from it. The line comes down steeply at the temple, and there hair that thinned
+// by height alone stopped as if it had been ruled.
+func (line Hairline) steepness(angle, round float64) float64 {
+	const step = .02 // radians to either side
+	rise := line.boundary(angle+step) - line.boundary(angle-step)
+	return math.Hypot(1, rise/(2*step*max(round, .02)))
+}
+
+// templeHair is how much a place so far round from the front is of the temple,
+// from the corner over the brow to before the ear.
+func templeHair(angle float64) float64 {
+	const middle, half = 1.10, .50 // radians
+	return bell((math.Abs(angle) - middle) / half)
+}
+
+// edge follows the cranial chart around the hairline. Noise varies
+// along the perimeter at two scales, so follicles at different depths
+// in the same region inherit the same irregular boundary.
+func (line Hairline) edge(point maths.Vec, seed uint64) scalpEdge {
+	angle := math.Atan2(point.X, point.Z-.010)
+	fromFront := math.Abs(angle)
+	sine, forward := math.Sincos(angle)
+	back := maths.Smooth(.04, .94, -forward)
 	mounds := noise.Gradient(seed+13, 11*sine, 11*forward, .43)
 	fine := noise.Gradient(seed+17, 35*sine, 35*forward, .73)
 	nape := noise.Gradient(seed+19, 19*sine, 19*forward, .51)
-	depth := point.Y - boundary + .0058*mounds + .0028*fine + .007*back*nape
+	depth := point.Y - line.boundary(angle) + .0058*mounds + .0028*fine + .007*back*nape
+	depth /= line.steepness(angle, math.Hypot(point.X, point.Z-.010))
+	// at the temple hair thins out over more skin than over the brow, and its line
+	// is broken by tufts
+	const thinner, tufts, across, up = .60, .0055, 60, 105 // metres; turns of noise
+	aside := templeHair(angle)
+	depth += tufts * aside * noise.Gradient(seed+23, across*sine, across*forward, up*point.Y)
+	depth /= 1 + thinner*aside
 	pinna := math.Hypot((fromFront-1.65)/.23, (point.Y-1.552)/.036)
 	return scalpEdge{depth: depth, stagger: .58*mounds + .28*fine + .14*back*nape,
 		ear: maths.Smooth(.80, 1.20, pinna)}
@@ -81,6 +112,11 @@ func (spec ScalpHair) strand(site hair.Site, population scalpPopulation, clumps 
 	nape := maths.Smooth(.030, .078, -point.Z) * (1 - maths.Smooth(1.565, 1.648, point.Y))
 	length := mix(mix(spec.SideLength, spec.NapeLength, nape), spec.Length, crown) *
 		(.46 + .54*inner) * (.86 + .07*grain + .07*lock)
+	// at the temple it is cut close along the line, or long hairs from higher up
+	// hang down side by side and draw the line with a ruler
+	const close, over = .75, .034 // of its length, and metres in from the line
+	length *= 1 - close*templeHair(math.Atan2(point.X, point.Z-.010))*
+		(1-maths.Smooth(0, over, edge.depth))
 	radius := spec.Radius * (.61 + .31*inner + .08*grain)
 	crest := .78 + .22*bell((point.X-spec.Part*.8)/.042)
 	volume := (.22 + .78*crown) * crest * (.22 + .78*inner)

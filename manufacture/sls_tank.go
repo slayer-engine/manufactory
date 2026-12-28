@@ -23,6 +23,9 @@ func coreTankOf(rows []stackRow) (stackRow, error) {
 		}
 		for _, section := range row.Sections {
 			if section.Part == slsCoreSection {
+				// the tank alone has had its engines and every other
+				// fitting taken off: it is the bare tank
+				section.Open, section.Fittings = spaceZero, nil
 				return stackRow{Name: slsCoreTankKind,
 					Says: "The core stage of " + row.Name + ", alone: " +
 						"its tank, as that stack makes it.",

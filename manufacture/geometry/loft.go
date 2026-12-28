@@ -100,6 +100,13 @@ func Volume[F Triangle](skin []F) float64 {
 
 // Creased smooths neighbouring faces while retaining edges over sixty degrees.
 func Creased[F Triangle](skin []F) [][3]maths.Vec {
+	const sixty = .5 // the cosine of sixty degrees
+	return CreasedAt(skin, sixty)
+}
+
+// CreasedAt smooths neighbouring faces whose normals agree to within the
+// angle with the given cosine, and keeps every sharper edge.
+func CreasedAt[F Triangle](skin []F, cosine float64) [][3]maths.Vec {
 	meeting := map[maths.Vec][]int{}
 	areas := make([]maths.Vec, len(skin))
 	for index, one := range skin {
@@ -114,7 +121,7 @@ func Creased[F Triangle](skin []F) [][3]maths.Vec {
 		for corner, point := range one {
 			sum := maths.V(0, 0, 0)
 			for _, other := range meeting[point] {
-				if areas[other].Unit().Dot(own) >= .5 {
+				if areas[other].Unit().Dot(own) >= cosine {
 					sum = sum.Add(areas[other])
 				}
 			}

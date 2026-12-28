@@ -15,14 +15,14 @@ var testBlock = glassBlock{Glass: maths.RGB(0.6, 0.8, 0.9),
 
 // TestAGlassBlockIsBrightAtItsMiddleAndSetInJoints
 //
-//	tests: towervapor
-//	behaviour: a glass block is bright at its middle and set in joints
+//	tests: glassBlock.At
+//	behaviour: a glass block is plain glass in the middle, darker at its rim, with joint colour between blocks
 //	ft:id=manufacture.towervapor.a_glass_block_is_bright_at_its_middle_and_set_in_joints
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGlassBlockIsBrightAtItsMiddleAndSetInJoints(t *testing.T) {
 	middle := testBlock.At(maths.V(0.1, 0.1, 0))
 	rim := testBlock.At(maths.V(0.03, 0.03, 0))
@@ -41,14 +41,14 @@ func TestAGlassBlockIsBrightAtItsMiddleAndSetInJoints(t *testing.T) {
 
 // TestAGlassBlockWithNoRimIsEvenAndOneOfNoSideIsGlass
 //
-//	tests: towervapor
-//	behaviour: a glass block with no rim is even and one of no side is glass
+//	tests: glassBlock.At
+//	behaviour: with no rim a block is glass to its edge, and with no side the surface is all glass
 //	ft:id=manufacture.towervapor.a_glass_block_with_no_rim_is_even_and_one_of_no_side_is_glass
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGlassBlockWithNoRimIsEvenAndOneOfNoSideIsGlass(t *testing.T) {
 	even := testBlock
 	even.Rim = 0
@@ -64,14 +64,14 @@ func TestAGlassBlockWithNoRimIsEvenAndOneOfNoSideIsGlass(t *testing.T) {
 
 // TestAFarGlassBlockFadesToItsAverage
 //
-//	tests: towervapor
-//	behaviour: a far glass block fades to its average
+//	tests: glassBlock.Within
+//	behaviour: seen ten metres to a pixel, glass block is neither its joint colour nor its glass colour
 //	ft:id=manufacture.towervapor.a_far_glass_block_fades_to_its_average
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAFarGlassBlockFadesToItsAverage(t *testing.T) {
 	far := testBlock.Within(maths.V(0.2, 0.1, 0), 10)
 	if far == testBlock.Joint || far == testBlock.Glass {
@@ -81,14 +81,14 @@ func TestAFarGlassBlockFadesToItsAverage(t *testing.T) {
 
 // TestMarbleHasVeinsAndNoneWhenTheyHaveNoWidth
 //
-//	tests: towervapor
-//	behaviour: marble has veins and none when they have no width
+//	tests: marbled.At
+//	behaviour: a line across marble meets both veins and clear stone, and only stone at vein width 0
 //	ft:id=manufacture.towervapor.marble_has_veins_and_none_when_they_have_no_width
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestMarbleHasVeinsAndNoneWhenTheyHaveNoWidth(t *testing.T) {
 	marble := marbled{Stone: maths.Grey(0.8), Vein: maths.Grey(0.3),
 		Apart: 0.7, Width: 0.12, Turbulence: 1.6, Seed: 1}
@@ -116,14 +116,14 @@ func TestMarbleHasVeinsAndNoneWhenTheyHaveNoWidth(t *testing.T) {
 
 // TestOnlyADemoVaporwaveTowerHasItsBlocksAndVeins
 //
-//	tests: towervapor
-//	behaviour: only a demo vaporwave tower has its blocks and veins
+//	tests: NewTower, Tower.Design
+//	behaviour: glass blocks and veined bands get their textures at the demo level, not at quick
 //	ft:id=manufacture.towervapor.only_a_demo_vaporwave_tower_has_its_blocks_and_veins
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestOnlyADemoVaporwaveTowerHasItsBlocksAndVeins(t *testing.T) {
 	pins := plainPins(skinVaporwave)
 	for level, want := range map[Detail]bool{"quick": false, "demo": true} {

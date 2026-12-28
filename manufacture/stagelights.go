@@ -2,6 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/celestial/measure"
+	"github.com/slayer-engine/scrith/scene/thing"
 )
 
 // the stage lights: the lasers and the strobe a forest show hides
@@ -45,6 +46,13 @@ type beamhead struct {
 	lines              []ray
 }
 
+// stageHousing is painted metal with a broad highlight on the fins.
+func stageHousing() *thing.Material {
+	housing := plain("black housing", .04, .04, .045)
+	housing.Gloss, housing.Satin = .36, .39
+	return housing
+}
+
 // laserRow is a stage laser of some lines: a slim snout about a
 // metre up, tipped level or a little skyward, its beam as narrow as
 // its opening allows.
@@ -55,8 +63,8 @@ func laserRow(lines []ray) beamhead {
 		head: horn{long: measure.Metres(0.25),
 			back:  measure.Metres(0.05),
 			front: measure.Metres(0.05)},
-		around:  10,
-		dressed: looks{body: plain("black housing", 0.04, 0.04, 0.045)},
+		around:  40,
+		dressed: looks{body: stageHousing()},
 		lines:   lines}
 }
 
@@ -111,8 +119,8 @@ func strobeRow() spot {
 		head: horn{long: measure.Metres(0.12),
 			back:  measure.Metres(0.09),
 			front: measure.Metres(0.11)},
-		around:  12,
-		dressed: looks{body: plain("black housing", 0.04, 0.04, 0.045)}}
+		around:  40,
+		dressed: looks{body: stageHousing()}}
 }
 
 // third is an even share of three lines.

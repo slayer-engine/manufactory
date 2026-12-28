@@ -1,0 +1,71 @@
+like: tee
+says: a long-sleeved running layer with a standing collar and a short zip
+cloth: interlock-280
+let:
+  ease: 0.090
+  arm: (upper-arm + 0.080) / 2
+  cuff: (wrist + 0.050) / 2
+  long: arm-length - head + 0.018
+  collar: 0.055
+pieces:
+  sleeve:
+    pair: true
+    lay: {on: arm}
+    points:
+      head: [0, head]
+      front: [arm, 0]
+      back: [-arm, 0]
+      hem-front: [cuff, -long]
+      hem-back: [-cuff, -long]
+    from: head
+    edges:
+      - {edge: head-front, to: front, by: [[arm * 0.42, head], [arm * 0.58, 0]]}
+      - {edge: under-front, to: hem-front}
+      - {edge: hem, to: hem-back}
+      - {edge: under-back, to: back}
+      - {edge: head-back, to: head, by: [[-arm * 0.58, 0], [-arm * 0.42, head]]}
+  collar-front:
+    fold: middle
+    lay: {on: trunk, side: front, at: neck-y}
+    points:
+      low: [0, 0]
+      low-side: [front.neck * 0.96, 0]
+      high-side: [front.neck * 0.92, collar]
+      high: [0, collar]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: side, to: high-side}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+  collar-back:
+    fold: middle
+    lay: {on: trunk, side: back, at: neck-y}
+    points:
+      low: [0, 0]
+      low-side: [back.neck * 0.96, 0]
+      high-side: [back.neck * 0.92, collar]
+      high: [0, collar]
+    from: low
+    edges:
+      - {edge: bottom, to: low-side}
+      - {edge: side, to: high-side}
+      - {edge: top, to: high}
+      - {edge: middle, to: low}
+seams:
+  - [front.shoulder, back.shoulder]
+  - [front.side, back.side]
+  - [front.armhole, sleeve.head-front]
+  - [back.armhole, sleeve.head-back]
+  - [sleeve.under-front, sleeve.under-back]
+  - [front.neck, collar-front.bottom]
+  - [back.neck, collar-back.bottom]
+  - [collar-front.side, collar-back.side]
+held: {front.neck: 1, back.neck: 1}
+trim:
+  - {hem: [front.hem, back.hem, sleeve.hem], wide: 0.024}
+  - {hem: [collar-front.top, collar-back.top], wide: 0.008}
+  - {topstitch: [front.hem, back.hem, sleeve.hem], rows: 2, in: 0.018, apart: 0.004, colour: [0.030, 0.040, 0.060]}
+  - {topstitch: [front.neck, back.neck, front.armhole, back.armhole], rows: 1, in: 0.003}
+  - {zip: steel, on: front, at: [[0, neck-y - 0.215]], end: [0, neck-y - 0.092], colour: [0.10, 0.10, 0.11]}
+  - {zip: steel, on: collar-front, at: [[0, 0.002]], end: [0, collar - 0.006], colour: [0.10, 0.10, 0.11]}

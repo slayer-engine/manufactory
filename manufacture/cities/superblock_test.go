@@ -122,14 +122,14 @@ func drawnSuperblock(t *testing.T, block Superblock) []Rendered {
 
 // TestNoTwoVolumesOfASuperblockMeet
 //
-//	tests: superblock
-//	behaviour: no two volumes of a superblock meet
+//	tests: Superblock.Volumes, Volume.meets
+//	behaviour: across many seeds no two volumes of a superblock overlap
 //	ft:id=manufacture.superblock.no_two_volumes_of_a_superblock_meet
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNoTwoVolumesOfASuperblockMeet(t *testing.T) {
 	for seed := range Seed(superblockSeeds) {
 		volumes := growSuperblock(t, kowloon(), seed).Volumes()
@@ -146,14 +146,14 @@ func TestNoTwoVolumesOfASuperblockMeet(t *testing.T) {
 
 // TestNothingStandsOverTheCeiling
 //
-//	tests: superblock
-//	behaviour: nothing stands over the ceiling
+//	tests: drawer.most, drawer.fixed
+//	behaviour: no plot exceeds its storeys and no drawn corner tops the ceiling plus the clutter allowance
 //	ft:id=manufacture.superblock.nothing_stands_over_the_ceiling
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNothingStandsOverTheCeiling(t *testing.T) {
 	block := growSuperblock(t, small(true), 3)
 	blocks, homes := drawerOf(t, superblockCulture, 1),
@@ -188,14 +188,14 @@ func TestNothingStandsOverTheCeiling(t *testing.T) {
 
 // TestMostBuildingsStandNearTheCeiling
 //
-//	tests: superblock
-//	behaviour: most buildings stand near the ceiling
+//	tests: NewSuperblock
+//	behaviour: at least half the court's buildings stand within one storey of the ceiling or above
 //	ft:id=manufacture.superblock.most_buildings_stand_near_the_ceiling
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestMostBuildingsStandNearTheCeiling(t *testing.T) {
 	block := growSuperblock(t, kowloon(), 1)
 	court := usedAs(block, useInfill)
@@ -275,14 +275,14 @@ func unreachedBy(parcel rect, alleys []rect) []bool {
 
 // TestAlleysAreAMinorityAndEveryOneThatIsSealedIsReported
 //
-//	tests: superblock
-//	behaviour: alleys are a minority and every one that is sealed is reported
+//	tests: drawer.fixed, rect.area, rect.inset
+//	behaviour: alleys take no more than their share of the court, and unreached ones are listed as sealed
 //	ft:id=manufacture.superblock.alleys_are_a_minority_and_every_one_that_is_sealed_is_reported
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAlleysAreAMinorityAndEveryOneThatIsSealedIsReported(t *testing.T) {
 	most := drawerOf(t, superblockCulture, 1).fixed("alley-share-most")
 	for seed := range Seed(superblockSeeds) {
@@ -353,14 +353,14 @@ func opens(first, second rect, doorway float64) bool {
 
 // TestSealedAlleysAreThoseThatReachNoEdgeByADoorway
 //
-//	tests: superblock
-//	behaviour: sealed alleys are those that reach no edge by a doorway
+//	tests: NewSuperblock
+//	behaviour: the sealed list matches an independent count of alleys with no way out by doorways
 //	ft:id=manufacture.superblock.sealed_alleys_are_those_that_reach_no_edge_by_a_doorway
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestSealedAlleysAreThoseThatReachNoEdgeByADoorway(t *testing.T) {
 	for seed := range Seed(superblockSeeds) {
 		block := growSuperblock(t, kowloon(), seed)
@@ -374,14 +374,14 @@ func TestSealedAlleysAreThoseThatReachNoEdgeByADoorway(t *testing.T) {
 
 // TestAlleysAreNarrow
 //
-//	tests: superblock
-//	behaviour: alleys are narrow
+//	tests: drawer.most, rect.width, rect.depth
+//	behaviour: no alley cut in any seed's court is wider than the culture's widest alley
 //	ft:id=manufacture.superblock.alleys_are_narrow
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAlleysAreNarrow(t *testing.T) {
 	widest := drawerOf(t, superblockCulture, 1).most("alley-width")
 	for seed := range Seed(superblockSeeds) {
@@ -398,14 +398,14 @@ func TestAlleysAreNarrow(t *testing.T) {
 
 // TestPlotsYardsAndAlleysTileTheCourtAndPlotsAreIrregular
 //
-//	tests: superblock
-//	behaviour: plots yards and alleys tile the court and plots are irregular
+//	tests: drawer.fixed, rect.area, rect.width, rect.depth
+//	behaviour: plots, yards and alleys add to the court's area, with no small plot and five widths or more
 //	ft:id=manufacture.superblock.plots_yards_and_alleys_tile_the_court_and_plots_are_irregular
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestPlotsYardsAndAlleysTileTheCourtAndPlotsAreIrregular(
 	t *testing.T) {
 	least := drawerOf(t, superblockCulture, 1).fixed("plot-least")
@@ -438,14 +438,14 @@ func TestPlotsYardsAndAlleysTileTheCourtAndPlotsAreIrregular(
 
 // TestTheSameSeedGrowsTheSameSuperblock
 //
-//	tests: superblock
-//	behaviour: the same seed grows the same superblock
+//	tests: Superblock.Volumes
+//	behaviour: one seed grows the same volumes, plots, alleys, berths and parts twice
 //	ft:id=manufacture.superblock.the_same_seed_grows_the_same_superblock
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSameSeedGrowsTheSameSuperblock(t *testing.T) {
 	first := growSuperblock(t, small(true), 9)
 	second := growSuperblock(t, small(true), 9)
@@ -460,14 +460,14 @@ func TestTheSameSeedGrowsTheSameSuperblock(t *testing.T) {
 
 // TestDifferentSeedsGrowDifferentSuperblocks
 //
-//	tests: superblock
-//	behaviour: different seeds grow different superblocks
+//	tests: NewSuperblock
+//	behaviour: the plots cut from seed 1 are not the ones cut from seed 2
 //	ft:id=manufacture.superblock.different_seeds_grow_different_superblocks
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestDifferentSeedsGrowDifferentSuperblocks(t *testing.T) {
 	first := growSuperblock(t, small(false), 1)
 	second := growSuperblock(t, small(false), 2)
@@ -478,14 +478,14 @@ func TestDifferentSeedsGrowDifferentSuperblocks(t *testing.T) {
 
 // TestBuildingsAreBuiltInAnOrderTheSeedGives
 //
-//	tests: superblock
-//	behaviour: buildings are built in an order the seed gives
+//	tests: NewSuperblock
+//	behaviour: each plot has its own build order, not the order the plots were cut in
 //	ft:id=manufacture.superblock.buildings_are_built_in_an_order_the_seed_gives
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBuildingsAreBuiltInAnOrderTheSeedGives(t *testing.T) {
 	block := growSuperblock(t, kowloon(), 4)
 	seen := make([]bool, len(block.Plots))
@@ -514,14 +514,14 @@ func kindsOf(volumes []Volume) map[string]int {
 
 // TestAccretionHangsWalkwaysCagesBoxesJetties
 //
-//	tests: superblock
-//	behaviour: accretion hangs walkways cages boxes jetties
+//	tests: NewSuperblock
+//	behaviour: across the seeds all thirteen kinds of fixture appear, from bridges and cages to ramps
 //	ft:id=manufacture.superblock.accretion_hangs_walkways_cages_boxes_jetties
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAccretionHangsWalkwaysCagesBoxesJetties(t *testing.T) {
 	counts := map[string]int{}
 	for seed := range Seed(superblockSeeds) {
@@ -543,14 +543,14 @@ func TestAccretionHangsWalkwaysCagesBoxesJetties(t *testing.T) {
 
 // TestBridgesCrossAlleys
 //
-//	tests: superblock
-//	behaviour: bridges cross alleys
+//	tests: NewSuperblock
+//	behaviour: every bridge lies within an alley's footprint and above the podium deck
 //	ft:id=manufacture.superblock.bridges_cross_alleys
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBridgesCrossAlleys(t *testing.T) {
 	block := growSuperblock(t, kowloon(), 1)
 	for _, volume := range block.Fixtures {
@@ -575,14 +575,14 @@ func TestBridgesCrossAlleys(t *testing.T) {
 
 // TestSomeWindowsAreLitAndSignsGlow
 //
-//	tests: superblock
-//	behaviour: some windows are lit and signs glow
+//	tests: NewSuperblock, Superblock.Design
+//	behaviour: lit windows are a bounded share of all windows, and there are signs, every one glowing
 //	ft:id=manufacture.superblock.some_windows_are_lit_and_signs_glow
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestSomeWindowsAreLitAndSignsGlow(t *testing.T) {
 	block := growSuperblock(t, small(false), 5)
 	drawn := drawnSuperblock(t, block)
@@ -612,14 +612,14 @@ func TestSomeWindowsAreLitAndSignsGlow(t *testing.T) {
 
 // TestWindowsAreManyAndSmall
 //
-//	tests: superblock
-//	behaviour: windows are many and small
+//	tests: NewSuperblock, Superblock.Design
+//	behaviour: a small superblock draws at least 500 windows
 //	ft:id=manufacture.superblock.windows_are_many_and_small
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestWindowsAreManyAndSmall(t *testing.T) {
 	block := growSuperblock(t, small(false), 5)
 	drawn := drawnSuperblock(t, block)
@@ -638,14 +638,14 @@ func TestWindowsAreManyAndSmall(t *testing.T) {
 
 // TestRoofsCarryClutterStrappedWithBands
 //
-//	tests: superblock
-//	behaviour: roofs carry clutter strapped with bands
+//	tests: NewSuperblock, Superblock.Design
+//	behaviour: a superblock draws some band parts, made of the cities lashing material
 //	ft:id=manufacture.superblock.roofs_carry_clutter_strapped_with_bands
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestRoofsCarryClutterStrappedWithBands(t *testing.T) {
 	block := growSuperblock(t, small(false), 5)
 	drawn := drawnSuperblock(t, block)
@@ -664,14 +664,14 @@ func TestRoofsCarryClutterStrappedWithBands(t *testing.T) {
 
 // TestRoofBerthsAreKeptOnlyWhereAPartIsAsked
 //
-//	tests: superblock
-//	behaviour: roof berths are kept only where a part is asked
+//	tests: Superblock.Volumes, Volume.meets
+//	behaviour: berths are kept only when parts are asked for, and none meets a volume
 //	ft:id=manufacture.superblock.roof_berths_are_kept_only_where_a_part_is_asked
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestRoofBerthsAreKeptOnlyWhereAPartIsAsked(t *testing.T) {
 	asked := kowloon()
 	without := growSuperblock(t, asked, 6)
@@ -694,14 +694,14 @@ func TestRoofBerthsAreKeptOnlyWhereAPartIsAsked(t *testing.T) {
 
 // TestAParcelTooSmallOrACeilingOfNoStoreysIsRefused
 //
-//	tests: superblock
-//	behaviour: a parcel too small or a ceiling of no storeys is refused
+//	tests: NewSuperblock
+//	behaviour: a small parcel, no ceiling, bad people or crowding, or accretion outside 0 to 1 is refused
 //	ft:id=manufacture.superblock.a_parcel_too_small_or_a_ceiling_of_no_storeys_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAParcelTooSmallOrACeilingOfNoStoreysIsRefused(t *testing.T) {
 	flawed := map[string]func(*SuperblockAsk){
 		"narrow":     func(ask *SuperblockAsk) { ask.Width = 5 },
@@ -729,14 +729,14 @@ func TestAParcelTooSmallOrACeilingOfNoStoreysIsRefused(t *testing.T) {
 
 // TestAnOverlapOfTwoBuildingsIsFound
 //
-//	tests: superblock
-//	behaviour: an overlap of two buildings is found
+//	tests: Volume.meets
+//	behaviour: volumes that share space meet, while ones that only touch at a side or top don't
 //	ft:id=manufacture.superblock.an_overlap_of_two_buildings_is_found
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAnOverlapOfTwoBuildingsIsFound(t *testing.T) {
 	first := Volume{Low: [3]float64{0, 0, 0}, High: [3]float64{4, 4, 4}}
 	inside := Volume{Low: [3]float64{3, 1, 3}, High: [3]float64{6, 2, 6}}
@@ -752,14 +752,14 @@ func TestAnOverlapOfTwoBuildingsIsFound(t *testing.T) {
 
 // TestACornerThatOnlyMeetsIsNotAnEdgeAlongWhichAlleysJoin
 //
-//	tests: superblock
-//	behaviour: a corner that only meets is not an edge along which alleys join
+//	tests: rect.joins
+//	behaviour: rectangles sharing a corner or half a metre don't join at width 1, a 2 m edge does
 //	ft:id=manufacture.superblock.a_corner_that_only_meets_is_not_an_edge_along_which_alleys_join
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACornerThatOnlyMeetsIsNotAnEdgeAlongWhichAlleysJoin(t *testing.T) {
 	first := rect{0, 0, 2, 10}
 	if first.joins(rect{2, 10, 12, 12}, 1) {
@@ -775,14 +775,14 @@ func TestACornerThatOnlyMeetsIsNotAnEdgeAlongWhichAlleysJoin(t *testing.T) {
 
 // TestAnAlleyThatReachesNothingIsReportedSealed
 //
-//	tests: superblock
-//	behaviour: an alley that reaches nothing is reported sealed
+//	tests: sealed
+//	behaviour: only the alley with no path through others to the parcel's edge is sealed
 //	ft:id=manufacture.superblock.an_alley_that_reaches_nothing_is_reported_sealed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAnAlleyThatReachesNothingIsReportedSealed(t *testing.T) {
 	parcel := rect{-10, -10, 10, 10}
 	open := rect{-10, -1, 0, 1}

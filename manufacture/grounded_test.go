@@ -15,14 +15,14 @@ func risingGround(x, _ float64) float64 { return 0.1 * x }
 
 // TestOnlyTheBuildingsOfPackageCitiesThatHavePlinthsKnowSlopes
 //
-//	tests: grounded
-//	behaviour: only the buildings of package cities that have plinths know slopes
+//	tests: SlopeAware
+//	behaviour: terraces and the condominium know slopes; the yurt, winnebago and unknown names don't
 //	ft:id=manufacture.grounded.only_the_buildings_of_package_cities_that_have_plinths_know_slopes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestOnlyTheBuildingsOfPackageCitiesThatHavePlinthsKnowSlopes(t *testing.T) {
 	for name, want := range map[string]bool{"terrace-groningen": true,
 		"terrace-portofino": true, "terrace-midwest": true,
@@ -36,14 +36,14 @@ func TestOnlyTheBuildingsOfPackageCitiesThatHavePlinthsKnowSlopes(t *testing.T) 
 
 // TestAKindThatCannotStandOnASlopeOrAnEmptyGroundIsRefused
 //
-//	tests: grounded
-//	behaviour: a kind that cannot stand on a slope or an empty ground is refused
+//	tests: KindNamed, Grounded
+//	behaviour: a yurt on a slope and a terrace on no ground are refused
 //	ft:id=manufacture.grounded.a_kind_that_cannot_stand_on_a_slope_or_an_empty_ground_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAKindThatCannotStandOnASlopeOrAnEmptyGroundIsRefused(t *testing.T) {
 	yurt, err := KindNamed("yurt")
 	if err != nil {
@@ -63,14 +63,14 @@ func TestAKindThatCannotStandOnASlopeOrAnEmptyGroundIsRefused(t *testing.T) {
 
 // TestAGroundedTerraceStandsHigherUpASlopeAndLevelIsAsItWas
 //
-//	tests: grounded
-//	behaviour: a grounded terrace stands higher up a slope and level is as it was
+//	tests: Grounded, MakeWithComplexity
+//	behaviour: on a slope a terrace or condominium stands over 1 higher, and on level ground as before
 //	ft:id=manufacture.grounded.a_grounded_terrace_stands_higher_up_a_slope_and_level_is_as_it_was
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGroundedTerraceStandsHigherUpASlopeAndLevelIsAsItWas(t *testing.T) {
 	for _, name := range []string{"terrace-groningen", "condominium"} {
 		row, err := KindNamed(name)

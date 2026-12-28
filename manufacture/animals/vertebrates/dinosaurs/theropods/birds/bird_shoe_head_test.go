@@ -54,8 +54,8 @@ func birdShoeRoots(t *testing.T) []maths.Vec {
 // TestAShoebillsLidFallsTowardItsBill is the test of the scowl: the upper lid's edge is
 // lower at the end nearer the bill than at the end nearer the nape.
 //
-//	tests: bird_shoe_head
-//	behaviour: a shoebills lid falls toward its bill
+//	tests: birdLid
+//	behaviour: a shoebill's upper lid is lower at the bill end than at the nape end
 //	ft:id=manufacture.bird_shoe_head.a_shoebills_lid_falls_toward_its_bill
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -82,8 +82,8 @@ func TestAShoebillsLidFallsTowardItsBill(t *testing.T) {
 // TestAShoebillsLidDoesNotShutItsEye is an anti-test: a scowl that covered
 // the pupil's middle would be a sleeping bird.
 //
-//	tests: bird_shoe_head
-//	behaviour: a shoebills lid does not shut its eye
+//	tests: birdLid
+//	behaviour: a shoebill's upper lid stays above the pupil's middle, and its lower lid below it
 //	ft:id=manufacture.bird_shoe_head.a_shoebills_lid_does_not_shut_its_eye
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -104,8 +104,8 @@ func TestAShoebillsLidDoesNotShutItsEye(t *testing.T) {
 // TestAShoebillsMouthTurnsDownAtBothEnds is the test of the frown: the line of the
 // mouth is higher in its middle than at the cheek or at the nail.
 //
-//	tests: bird_shoe_head
-//	behaviour: a shoebills mouth turns down at both ends
+//	tests: birdBillPoint
+//	behaviour: both ends of a shoebill's mouth line are at least 0.1 below its highest point
 //	ft:id=manufacture.bird_shoe_head.a_shoebills_mouth_turns_down_at_both_ends
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -130,8 +130,8 @@ func TestAShoebillsMouthTurnsDownAtBothEnds(t *testing.T) {
 // TestAShoebillsJawDoesNotReachPastTheNail is an anti-test: the jaw ends
 // behind the nail and above its tip.
 //
-//	tests: bird_shoe_head
-//	behaviour: a shoebills jaw does not reach past the nail
+//	tests: birdShoeHorn
+//	behaviour: a shoebill's lower jaw ends behind the upper bill's tip and above the nail's height
 //	ft:id=manufacture.bird_shoe_head.a_shoebills_jaw_does_not_reach_past_the_nail
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -160,8 +160,8 @@ func TestAShoebillsJawDoesNotReachPastTheNail(t *testing.T) {
 // TestAShoebillsHeadIsFeathered is the test of the coat: small feathers
 // cover the head from the nape to the bill.
 //
-//	tests: bird_shoe_head
-//	behaviour: a shoebills head is feathered
+//	tests: birdDresser.headCoat, birdBody.headPlace
+//	behaviour: every eighth of a shoebill's head, front to back, has at least 20 feathers
 //	ft:id=manufacture.bird_shoe_head.a_shoebills_head_is_feathered
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -187,8 +187,8 @@ func TestAShoebillsHeadIsFeathered(t *testing.T) {
 // TestNoFeatherIsRootedOnAShoebillsEye is an anti-test: a feather on the eye
 // would hide the stare.
 //
-//	tests: bird_shoe_head
-//	behaviour: no feather is rooted on a shoebills eye
+//	tests: birdDresser.headCoat
+//	behaviour: no feather on a shoebill's head is rooted on either eye
 //	ft:id=manufacture.bird_shoe_head.no_feather_is_rooted_on_a_shoebills_eye
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -207,8 +207,8 @@ func TestNoFeatherIsRootedOnAShoebillsEye(t *testing.T) {
 // TestAShoebillsNeckIsFeatheredToTheSkull is the test of the neck: under
 // the feathers it is down as far as the skull.
 //
-//	tests: bird_shoe_head
-//	behaviour: a shoebills neck is feathered to the skull
+//	tests: birdBody.feathered, birdNeckPaint.At, birdBody.ruffAt
+//	behaviour: a shoebill's neck is down-coloured at the skull, with feathers to its end
 //	ft:id=manufacture.bird_shoe_head.a_shoebills_neck_is_feathered_to_the_skull
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -229,8 +229,8 @@ func TestAShoebillsNeckIsFeatheredToTheSkull(t *testing.T) {
 // TestAVulturesNeckStaysNakedPastItsRuff is an anti-test: the vulture keeps its
 // ruff and the naked neck past it.
 //
-//	tests: bird_shoe_head
-//	behaviour: a vultures neck stays naked past its ruff
+//	tests: birdBody.feathered, birdBody.ruffAt
+//	behaviour: a vulture is not feathered up the neck, which is bare past the ruff
 //	ft:id=manufacture.bird_shoe_head.a_vultures_neck_stays_naked_past_its_ruff
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -247,8 +247,8 @@ func TestAVulturesNeckStaysNakedPastItsRuff(t *testing.T) {
 // TestAShoebillsFaceIsPaintedByItsParts is the test of the paints: the pupil is
 // darker than the iris, and the nail and the nostril than the bill.
 //
-//	tests: bird_shoe_head
-//	behaviour: a shoebills face is painted by its parts
+//	tests: birdBody.colour, birdShoePaint.At, birdStarePaint.At
+//	behaviour: a shoebill's pupil, eye rim, nail and nostril are darker than the iris or bill around them
 //	ft:id=manufacture.bird_shoe_head.a_shoebills_face_is_painted_by_its_parts
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -287,8 +287,8 @@ func TestAShoebillsFaceIsPaintedByItsParts(t *testing.T) {
 // TestANostrilDoesNotRunAcrossTheKeel is an anti-test: the nostril's
 // dark is on the bill's two sides and not across its keel.
 //
-//	tests: bird_shoe_head
-//	behaviour: a nostril does not run across the keel
+//	tests: birdShoePaint.At
+//	behaviour: the bill is lighter on its keel than at the same nostril place out to the side
 //	ft:id=manufacture.bird_shoe_head.a_nostril_does_not_run_across_the_keel
 //	ft:role=correctness
 //	ft:inputs=inline

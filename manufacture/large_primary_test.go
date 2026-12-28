@@ -47,14 +47,14 @@ func readLargePrimary(test *testing.T) largePrimaryCases {
 
 // TestLargePrimaryRotationVisitsEachSector
 //
-//	tests: large_primary
-//	behaviour: large primary rotation visits each sector
+//	tests: axialPanel.rotate
+//	behaviour: rotating a panel cell visits six listed cells and returns to the start
 //	ft:id=manufacture.large_primary.large_primary_rotation_visits_each_sector
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestLargePrimaryRotationVisitsEachSector(test *testing.T) {
 	data := readLargePrimary(test)
 	cell := data.Start.cell()
@@ -71,14 +71,14 @@ func TestLargePrimaryRotationVisitsEachSector(test *testing.T) {
 
 // TestLargePrimaryRefusesIncompleteOrbits
 //
-//	tests: large_primary
-//	behaviour: large primary refuses incomplete orbits
+//	tests: annularPanels
+//	behaviour: panel counts of -1, 0, 1, 5 or 7, or a hole of -1, give no panels
 //	ft:id=manufacture.large_primary.large_primary_refuses_incomplete_orbits
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestLargePrimaryRefusesIncompleteOrbits(test *testing.T) {
 	for _, row := range readLargePrimary(test).Inventories {
 		points := annularPanels(row.Count, row.Hole)
@@ -90,14 +90,14 @@ func TestLargePrimaryRefusesIncompleteOrbits(test *testing.T) {
 
 // TestLargePrimarySectorRefusesInvalidInputs
 //
-//	tests: large_primary
-//	behaviour: large primary sector refuses invalid inputs
+//	tests: annularSector
+//	behaviour: a bad count or hole gives no sector cells, and a count of 1 gives one
 //	ft:id=manufacture.large_primary.large_primary_sector_refuses_invalid_inputs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestLargePrimarySectorRefusesInvalidInputs(test *testing.T) {
 	for _, row := range readLargePrimary(test).Sectors {
 		cells := annularSector(row.Count, row.Hole)

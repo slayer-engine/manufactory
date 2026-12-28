@@ -81,14 +81,14 @@ func counts(drawn []Rendered) map[string]int {
 
 // TestEverySkinDrawsOnAPlainTowerWithoutOverlap
 //
-//	tests: towerskin
-//	behaviour: every skin draws on a plain tower without overlap
+//	tests: SkinNames
+//	behaviour: skins past the first, granite aside, draw their own parts on a plain tower with none doubled
 //	ft:id=manufacture.towerskin.every_skin_draws_on_a_plain_tower_without_overlap
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEverySkinDrawsOnAPlainTowerWithoutOverlap(t *testing.T) {
 	for _, skin := range SkinNames()[1:] {
 		wanted := skinParts[skin]
@@ -112,14 +112,14 @@ func TestEverySkinDrawsOnAPlainTowerWithoutOverlap(t *testing.T) {
 
 // TestGraniteIsPunchedOrRibbonAndEachDrawsWithoutOverlap
 //
-//	tests: towerskin
-//	behaviour: granite is punched or ribbon and each draws without overlap
+//	tests: NewTower, Tower.Design
+//	behaviour: punched granite has piers, sills and windows, ribbon has bands and no piers, none doubled
 //	ft:id=manufacture.towerskin.granite_is_punched_or_ribbon_and_each_draws_without_overlap
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestGraniteIsPunchedOrRibbonAndEachDrawsWithoutOverlap(t *testing.T) {
 	styles := map[string][]string{stylePunched: {"pier", "sill", "window"},
 		styleRibbon: {"stone band", "ribbon window"}}
@@ -149,14 +149,14 @@ func TestGraniteIsPunchedOrRibbonAndEachDrawsWithoutOverlap(t *testing.T) {
 
 // TestAMirrorPanelLeansOutOfTrueByAboutADegreeAndNoTwoAlike
 //
-//	tests: towerskin
-//	behaviour: a mirror panel leans out of true by about a degree and no two alike
+//	tests: NewTower, Tower.Design
+//	behaviour: a mirror tower's panels lean at twenty or more different angles
 //	ft:id=manufacture.towerskin.a_mirror_panel_leans_out_of_true_by_about_a_degree_and_no_two_alike
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAMirrorPanelLeansOutOfTrueByAboutADegreeAndNoTwoAlike(t *testing.T) {
 	tower := towerOf(t, 3, 0, plainPins(skinMirror))
 	drawn := drawnTower(t, tower, "quick", 0)
@@ -173,14 +173,14 @@ func TestAMirrorPanelLeansOutOfTrueByAboutADegreeAndNoTwoAlike(t *testing.T) {
 
 // TestALobedOutlineIsClosedAndInsideItsBoundingStar
 //
-//	tests: towerskin
-//	behaviour: a lobed outline is closed and inside its bounding star
+//	tests: footprintShape.parts, convex, signedArea
+//	behaviour: a lobed plan is two squares and eight convex arcs, none reaching past the star
 //	ft:id=manufacture.towerskin.a_lobed_outline_is_closed_and_inside_its_bounding_star
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestALobedOutlineIsClosedAndInsideItsBoundingStar(t *testing.T) {
 	shape := footprintShape{Plan: planLobed, Width: 40, Lobe: 6, Steps: 5}
 	parts, err := shape.parts()
@@ -209,14 +209,14 @@ func TestALobedOutlineIsClosedAndInsideItsBoundingStar(t *testing.T) {
 
 // TestALobedTowerAndAnEllipticalOneAreClosedSolids
 //
-//	tests: towerskin
-//	behaviour: a lobed tower and an elliptical one are closed solids
+//	tests: NewTower, Tower.Design
+//	behaviour: every body of a lobed or elliptical tower shares each edge between two faces
 //	ft:id=manufacture.towerskin.a_lobed_tower_and_an_elliptical_one_are_closed_solids
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestALobedTowerAndAnEllipticalOneAreClosedSolids(t *testing.T) {
 	for _, plan := range []Plan{planLobed, planEllipse} {
 		pins := plainPins(skinMirror)
@@ -259,14 +259,14 @@ func openEdges(mesh *Mesh) int {
 
 // TestALobedPlanWithNoArcAndAnEllipseWithTooFewSidesAreRefused
 //
-//	tests: towerskin
-//	behaviour: a lobed plan with no arc and an ellipse with too few sides are refused
+//	tests: footprintShape.parts
+//	behaviour: a lobed plan with no lobe or steps, or an ellipse of two sides, is an error
 //	ft:id=manufacture.towerskin.a_lobed_plan_with_no_arc_and_an_ellipse_with_too_few_sides_are_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestALobedPlanWithNoArcAndAnEllipseWithTooFewSidesAreRefused(
 	t *testing.T) {
 	for name, shape := range map[string]footprintShape{
@@ -282,14 +282,14 @@ func TestALobedPlanWithNoArcAndAnEllipseWithTooFewSidesAreRefused(
 
 // TestAnEllipseIsClosedAndWithinItsWidthAndDepth
 //
-//	tests: towerskin
-//	behaviour: an ellipse is closed and within its width and depth
+//	tests: footprintShape.parts, convex, signedArea
+//	behaviour: a 60 by 30 ellipse is one convex part of 28 corners inside that box
 //	ft:id=manufacture.towerskin.an_ellipse_is_closed_and_within_its_width_and_depth
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAnEllipseIsClosedAndWithinItsWidthAndDepth(t *testing.T) {
 	shape := footprintShape{Plan: planEllipse, Width: 60, Depth: 30, Sides: 28}
 	parts, err := shape.parts()
@@ -309,14 +309,14 @@ func TestAnEllipseIsClosedAndWithinItsWidthAndDepth(t *testing.T) {
 
 // TestTheCyberLayerAddsPartsAndNeverRemovesTheSkinsOwn
 //
-//	tests: towerskin
-//	behaviour: the cyber layer adds parts and never removes the skins own
+//	tests: SkinNames
+//	behaviour: on every skin the cyber layer keeps all parts and adds corner bands and searchlight lenses
 //	ft:id=manufacture.towerskin.the_cyber_layer_adds_parts_and_never_removes_the_skins_own
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheCyberLayerAddsPartsAndNeverRemovesTheSkinsOwn(t *testing.T) {
 	for _, skin := range SkinNames() {
 		plainPin, cyberPin := plainPins(skin), plainPins(skin)
@@ -342,14 +342,14 @@ func TestTheCyberLayerAddsPartsAndNeverRemovesTheSkinsOwn(t *testing.T) {
 
 // TestTheCyberLayerHasGreeblesAndSignsAndItsSearchlightsAreLamps
 //
-//	tests: towerskin
-//	behaviour: the cyber layer has greebles and signs and its searchlights are lamps
+//	tests: NewTower, Tower.Design
+//	behaviour: a cyber tower has sign boards and greebles, and every searchlight lens is a lamp
 //	ft:id=manufacture.towerskin.the_cyber_layer_has_greebles_and_signs_and_its_searchlights_are_lamps
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheCyberLayerHasGreeblesAndSignsAndItsSearchlightsAreLamps(t *testing.T) {
 	pins := plainPins(skinConcrete)
 	pins.Cyber = &yes
@@ -389,14 +389,14 @@ func signPattern(drawn []Rendered) string {
 
 // TestASignsPatternChangesWithTheTimeAndHoldsForTheSameTime
 //
-//	tests: towerskin
-//	behaviour: a signs pattern changes with the time and holds for the same time
+//	tests: NewTower, Tower.Design
+//	behaviour: a sign's pattern holds for half a period and is different three periods on
 //	ft:id=manufacture.towerskin.a_signs_pattern_changes_with_the_time_and_holds_for_the_same_time
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestASignsPatternChangesWithTheTimeAndHoldsForTheSameTime(t *testing.T) {
 	pins := plainPins(skinConcrete)
 	pins.Cyber = &yes
@@ -433,14 +433,14 @@ func fingerprint(drawn []Rendered) string {
 
 // TestTheSameSeedMakesTheSameTowerAndOthersMakeOthers
 //
-//	tests: towerskin
-//	behaviour: the same seed makes the same tower and others make others
+//	tests: NewTower, Tower.Design
+//	behaviour: each seed draws one tower, and eight seeds give eight towers in three or more skins
 //	ft:id=manufacture.towerskin.the_same_seed_makes_the_same_tower_and_others_make_others
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSameSeedMakesTheSameTowerAndOthersMakeOthers(t *testing.T) {
 	seen := map[Skin]bool{}
 	prints := map[string]bool{}
@@ -475,14 +475,14 @@ func litMaterials(drawn []Rendered) map[string]maths.Light {
 
 // TestNightLightingDiffersByUseOfficesCoolAndEvenHomesWarmAndCurtained
 //
-//	tests: towerskin
-//	behaviour: night lighting differs by use offices cool and even homes warm and curtained
+//	tests: NewTower, Tower.Design
+//	behaviour: offices are lit one cool way, homes two or more warm ways, and only homes have curtains
 //	ft:id=manufacture.towerskin.night_lighting_differs_by_use_offices_cool_and_even_homes_warm_and_curtained
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNightLightingDiffersByUseOfficesCoolAndEvenHomesWarmAndCurtained(
 	t *testing.T) {
 	office, home := plainPins(skinCurtain), plainPins(skinCurtain)
@@ -522,14 +522,14 @@ func TestNightLightingDiffersByUseOfficesCoolAndEvenHomesWarmAndCurtained(
 
 // TestAnOfficeFloorIsLitAcrossOrNotAtAll
 //
-//	tests: towerskin
-//	behaviour: an office floor is lit across or not at all
+//	tests: Tower.storeyHeight
+//	behaviour: every office floor that has lit panes has the same number of them
 //	ft:id=manufacture.towerskin.an_office_floor_is_lit_across_or_not_at_all
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAnOfficeFloorIsLitAcrossOrNotAtAll(t *testing.T) {
 	pins := plainPins(skinCurtain)
 	pins.Use = useOffice
@@ -554,14 +554,14 @@ func TestAnOfficeFloorIsLitAcrossOrNotAtAll(t *testing.T) {
 
 // TestAPlantFloorIsNeverLitInAnyUse
 //
-//	tests: towerskin
-//	behaviour: a plant floor is never lit in any use
+//	tests: UseNames, Tower.storeyHeight
+//	behaviour: in every use no pane sits within half a storey of a plant floor
 //	ft:id=manufacture.towerskin.a_plant_floor_is_never_lit_in_any_use
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAPlantFloorIsNeverLitInAnyUse(t *testing.T) {
 	for _, use := range UseNames() {
 		pins := plainPins(skinCurtain)
@@ -588,14 +588,14 @@ func TestAPlantFloorIsNeverLitInAnyUse(t *testing.T) {
 
 // TestATowerWhoseFloorsTurnAsItRisesTurnsMoreEachBlock
 //
-//	tests: towerskin
-//	behaviour: a tower whose floors turn as it rises turns more each block
+//	tests: NewTower
+//	behaviour: a spiral tower's 60 storeys are ten or more blocks, each turning and 24 wide
 //	ft:id=manufacture.towerskin.a_tower_whose_floors_turn_as_it_rises_turns_more_each_block
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATowerWhoseFloorsTurnAsItRisesTurnsMoreEachBlock(t *testing.T) {
 	pins := Pins{Spiral: &yes, Storeys: 60, Width: 24, Skin: skinMirror}
 	tower := towerOf(t, 3, 0, pins)
@@ -618,14 +618,14 @@ func TestATowerWhoseFloorsTurnAsItRisesTurnsMoreEachBlock(t *testing.T) {
 
 // TestGothicFiguresStandOnlyOnTheLedgesOfSetbacks
 //
-//	tests: towerskin
-//	behaviour: gothic figures stand only on the ledges of setbacks
+//	tests: NewTower, Tower.Design
+//	behaviour: a gothic tower has figures, one to a plinth, only when it has setbacks
 //	ft:id=manufacture.towerskin.gothic_figures_stand_only_on_the_ledges_of_setbacks
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestGothicFiguresStandOnlyOnTheLedgesOfSetbacks(t *testing.T) {
 	plainTower := towerOf(t, 3, 0, plainPins(skinGothic))
 	plain := counts(drawnTower(t, plainTower,
@@ -646,14 +646,14 @@ func TestGothicFiguresStandOnlyOnTheLedgesOfSetbacks(t *testing.T) {
 
 // TestAPlantedTowerHoldsTreesOfTheCataloguesKindsOnItsBalconies
 //
-//	tests: towerskin
-//	behaviour: a planted tower holds trees of the catalogues kinds on its balconies
+//	tests: Tower.Trees, namesOf, drawer.options
+//	behaviour: a planted tower holds eight or more catalogue trees above ground, and a bare one none
 //	ft:id=manufacture.towerskin.a_planted_tower_holds_trees_of_the_catalogues_kinds_on_its_balconies
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAPlantedTowerHoldsTreesOfTheCataloguesKindsOnItsBalconies(t *testing.T) {
 	pins := plainPins(skinConcrete)
 	pins.Planted = &yes
@@ -689,14 +689,14 @@ func TestAPlantedTowerHoldsTreesOfTheCataloguesKindsOnItsBalconies(t *testing.T)
 
 // TestTheLipstickStudyIsAnEllipseInThreeRedGraniteTiersOfRibbons
 //
-//	tests: towerskin
-//	behaviour: the lipstick study is an ellipse in three red granite tiers of ribbons
+//	tests: footprintShape.radius
+//	behaviour: the lipstick pins give three shrinking red elliptical tiers with ribbon windows
 //	ft:id=manufacture.towerskin.the_lipstick_study_is_an_ellipse_in_three_red_granite_tiers_of_ribbons
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheLipstickStudyIsAnEllipseInThreeRedGraniteTiersOfRibbons(
 	t *testing.T) {
 	tower := towerOf(t, 1, 0, Pins{Plan: planEllipse, Segments: 3,
@@ -722,14 +722,14 @@ func TestTheLipstickStudyIsAnEllipseInThreeRedGraniteTiersOfRibbons(
 
 // TestATowerRefusesASkinAUseAStyleOrAColourThereIsNot
 //
-//	tests: towerskin
-//	behaviour: a tower refuses a skin a use a style or a colour there is not
+//	tests: NewTower
+//	behaviour: unknown skin, use, style or colour is refused, though a one-colour skin ignores colour
 //	ft:id=manufacture.towerskin.a_tower_refuses_a_skin_a_use_a_style_or_a_colour_there_is_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestATowerRefusesASkinAUseAStyleOrAColourThereIsNot(t *testing.T) {
 	cases := map[string]Pins{
 		"no skin": {Skin: "chrome"}, "no use": {Use: "factory"},

@@ -13,14 +13,14 @@ import (
 
 // The existing spruce normal's rounding order is part of its recorded mesh.
 //
-//	tests: shoot_normal_darwin_arm64
-//	behaviour: shoot normal keeps original arm64 rounding
+//	tests: shootNormal
+//	behaviour: on arm64, shootNormal gives the recorded bits for one vector, and zero for zero
 //	ft:id=manufacture.shoot_normal_darwin_arm64.shoot_normal_keeps_original_arm64_rounding
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestShootNormalKeepsOriginalArm64Rounding(t *testing.T) {
 	from := maths.V(math.Float64frombits(0x3fde98053c4c8ba1), math.Float64frombits(0x3fe0ac681eb0061a), math.Float64frombits(0xbfe6a09e667f3bcd))
 	got := shootNormal(from)
@@ -38,14 +38,14 @@ func TestShootNormalKeepsOriginalArm64Rounding(t *testing.T) {
 // This point exercises the normal in the foliage construction context, where
 // inlining changed its evaluation order in the initial profile refactor.
 //
-//	tests: shoot_normal_darwin_arm64
-//	behaviour: shoot plan keeps original arm64 needle normal
+//	tests: Sow
+//	behaviour: on arm64, needle 63 of a spruce shoot has the recorded normal and across bits
 //	ft:id=manufacture.shoot_normal_darwin_arm64.shoot_plan_keeps_original_arm64_needle_normal
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestShootPlanKeepsOriginalArm64NeedleNormal(t *testing.T) {
 	plan := planShoot(spruceShootStyle, .025, Sow(0))
 	if len(plan.Needles) <= 63 {

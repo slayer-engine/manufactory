@@ -1,0 +1,20 @@
+says: a thick soft rib in lambswool, for a scarf
+source: >-
+  All picked, beside rib-220: about twice its weight and three times as
+  thick, and softer to pull.
+weight: 0.420
+thickness: 0.0030
+give: [0.12, 0.45]
+pull: [60, 24]
+shear: 20
+bend: [2.2e-5, 1.2e-5]
+face:
+  weave: rib
+  colour: [0.42, 0.20, 0.028]
+  back: [0.42, 0.20, 0.028]
+  pitch: 0.0060
+  depth: 0.55
+  slub: 0.35
+  worn: 0
+  sheen: 0.1
+  satin: 0.95

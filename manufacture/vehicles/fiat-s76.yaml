@@ -17,7 +17,7 @@ parts:
   - name: chassis/ladder-crossmembers
     shape: box
     at: [0,0.39,-1.43]
-    size: [0.79,0.1,0.104]
+    size: [0.84,0.1,0.104]
     finish: dark
     repeat: 5
     step: [0,0,0.69]
@@ -35,7 +35,7 @@ parts:
     shape: body
     fit-cover: true
     panels: {along: 2, around: 10}
-    count: 12
+    count: 24
     sections:
       - [-2.17,0.415,0.49,1.24]
       - [-2.06,0.455,0.51,1.34]
@@ -61,7 +61,7 @@ parts:
   - name: body/bonnet-side-louvres
     shape: box
     fit-cover: true
-    at: [0.405,1.036,-1.45]
+    at: [0.425,1.036,-1.45]
     size: [0.043,0.248,0.021]
     mirror: true
     repeat: 15
@@ -77,7 +77,7 @@ parts:
   - name: body/tail
     shape: body
     panels: {along: 2, around: 10}
-    count: 12
+    count: 36
     sections:
       - [1.52,0.37,0.55,1.03]
       - [1.89,0.327,0.56,0.947]

@@ -20,6 +20,7 @@ import (
 //	ft:constraints=deterministic;short-gated
 //	ft:objective=none
 func TestTidalBasinFactorySpecimensStage(t *testing.T) {
+	t.Parallel()
 	for _, row := range []struct {
 		name, detail         string
 		minHeight, maxHeight float64
@@ -59,14 +60,14 @@ func TestTidalBasinFactorySpecimensStage(t *testing.T) {
 
 // TestFloweringStudySpecimensStage
 //
-//	tests: basin
-//	behaviour: flowering study specimens stage
+//	tests: KindNamed, MakeWithComplexity, good.Things
+//	behaviour: seven flowering plants each build at quick detail into two meshes or more
 //	ft:id=manufacture.basin.flowering_study_specimens_stage
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestFloweringStudySpecimensStage(t *testing.T) {
 	for _, name := range []string{"yoshino-blossom", "fallen-cherry-petals", "jacaranda",
 		"japanese-wisteria", "southern-indian-azalea", "brugmansia", "star-magnolia"} {
@@ -89,14 +90,14 @@ func TestFloweringStudySpecimensStage(t *testing.T) {
 
 // TestYoshinoCrownQuadruplesBlossoms
 //
-//	tests: basin
-//	behaviour: yoshino crown quadruples blossoms
+//	tests: cherrySurfaces.umbel, cherrySurfaces.crownUmbels
+//	behaviour: a crown umbel has four times one umbel's petal faces, and three stems when wooded
 //	ft:id=manufacture.basin.yoshino_crown_quadruples_blossoms
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestYoshinoCrownQuadruplesBlossoms(t *testing.T) {
 	for _, wood := range []bool{false, true} {
 		for _, number := range []uint64{8, 9, 30} {
@@ -123,14 +124,14 @@ func TestYoshinoCrownQuadruplesBlossoms(t *testing.T) {
 
 // TestYoshinoWoodPathRoundsTheKnot
 //
-//	tests: basin
-//	behaviour: yoshino wood path rounds the knot
+//	tests: woodPath.at, curvedCherryBough, woodPath.samples
+//	behaviour: a curved bough passes through its joint without a kink, round and never widening
 //	ft:id=manufacture.basin.yoshino_wood_path_rounds_the_knot
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestYoshinoWoodPathRoundsTheKnot(t *testing.T) {
 	path := woodPath{
 		{maths.V(0, 0, 0), .2},
@@ -160,14 +161,14 @@ func TestYoshinoWoodPathRoundsTheKnot(t *testing.T) {
 
 // TestAmericanElmCrownSpreadsAndPassedLeafSizeIsPhysical
 //
-//	tests: basin
-//	behaviour: american elm crown spreads and passed leaf size is physical
+//	tests: americanElm.made, good.Bounds, elmLeaf
+//	behaviour: an elm is at least 11 tall and nearly as wide, and a leaf is as long as asked
 //	ft:id=manufacture.basin.american_elm_crown_spreads_and_passed_leaf_size_is_physical
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestAmericanElmCrownSpreadsAndPassedLeafSizeIsPhysical(t *testing.T) {
 	elm, err := americanElm{}.made(sow(62))
 	if err != nil {
@@ -193,14 +194,14 @@ func TestAmericanElmCrownSpreadsAndPassedLeafSizeIsPhysical(t *testing.T) {
 
 // TestFineBasinTurfPutsTwoFineBladesInEveryCell
 //
-//	tests: basin
-//	behaviour: fine basin turf puts two fine blades in every cell
+//	tests: fineBasinTurf, part.skin
+//	behaviour: fine turf has 13,824 triangles, three for each of two blades in 48 by 48 cells
 //	ft:id=manufacture.basin.fine_basin_turf_puts_two_fine_blades_in_every_cell
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestFineBasinTurfPutsTwoFineBladesInEveryCell(t *testing.T) {
 	fine := fineBasinTurf(good{}, sow(83))
 	faces := 0

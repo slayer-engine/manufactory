@@ -1,0 +1,198 @@
+# What a vessel can be and what can be in it. A form is its outside, [radius,
+# height] in metres from the foot up. All of these were picked by eye.
+forms:
+  swing-top:  {wall: 0.0032, foot: 0.007, glass: clear, closure: swing, full: 0.76, outside: [[0.040,0],[0.0435,0.004],[0.0440,0.02],[0.0440,0.165],[0.0415,0.195],[0.0300,0.235],[0.0205,0.265],[0.0165,0.285],[0.0165,0.292],[0.0190,0.297],[0.0190,0.303],[0.0160,0.309],[0.0145,0.322],[0.0150,0.328]]}
+  claret:     {wall: 0.0030, foot: 0.010, glass: clear, closure: cork, full: 0.82, outside: [[0.034,0],[0.0370,0.004],[0.0375,0.02],[0.0375,0.180],[0.0350,0.200],[0.0240,0.222],[0.0160,0.236],[0.0143,0.250],[0.0143,0.288],[0.0155,0.290],[0.0155,0.298],[0.0145,0.300]]}
+  burgundy:   {wall: 0.0030, foot: 0.010, glass: leaf, closure: cork, full: 0.80, outside: [[0.037,0],[0.0405,0.004],[0.0410,0.02],[0.0410,0.150],[0.0370,0.180],[0.0260,0.212],[0.0180,0.238],[0.0148,0.262],[0.0145,0.284],[0.0158,0.286],[0.0158,0.294],[0.0146,0.296]]}
+  champagne:  {wall: 0.0055, foot: 0.028, glass: green, closure: foil, full: 0.82, outside: [[0.040,0],[0.0440,0.005],[0.0445,0.02],[0.0445,0.145],[0.0410,0.175],[0.0290,0.212],[0.0200,0.244],[0.0158,0.275],[0.0150,0.300],[0.0172,0.303],[0.0172,0.311],[0.0155,0.314]]}
+  half-litre: {wall: 0.0028, foot: 0.009, glass: clear, closure: cork, full: 0.70, outside: [[0.029,0],[0.0320,0.004],[0.0325,0.015],[0.0325,0.118],[0.0290,0.134],[0.0170,0.152],[0.0130,0.168],[0.0125,0.234],[0.0140,0.236],[0.0140,0.243],[0.0130,0.245]]}
+  jar:        {wall: 0.0026, foot: 0.005, glass: clear, closure: lid, full: 0.86, outside: [[0.032,0],[0.0355,0.003],[0.0365,0.010],[0.0365,0.074],[0.0350,0.081],[0.0315,0.086],[0.0310,0.098]]}
+  tall-jar:   {wall: 0.0028, foot: 0.005, glass: clear, closure: lid, full: 0.90, outside: [[0.028,0],[0.0310,0.003],[0.0320,0.010],[0.0320,0.122],[0.0310,0.128],[0.0290,0.132],[0.0288,0.144]]}
+  squat-jar:  {wall: 0.0028, foot: 0.005, glass: clear, closure: lid, full: 0.88, outside: [[0.040,0],[0.0440,0.003],[0.0452,0.010],[0.0452,0.078],[0.0436,0.086],[0.0400,0.091],[0.0395,0.104]]}
+  crock-jar:  {wall: 0.0040, foot: 0.008, glass: clear, closure: clip, full: 0.88, outside: [[0.050,0],[0.0550,0.005],[0.0560,0.018],[0.0560,0.128],[0.0540,0.142],[0.0475,0.152],[0.0470,0.158],[0.0505,0.160],[0.0505,0.166]]}
+  clip-jar:   {wall: 0.0034, foot: 0.007, glass: clear, closure: clip, full: 0.86, outside: [[0.040,0],[0.0440,0.004],[0.0450,0.014],[0.0450,0.092],[0.0434,0.102],[0.0385,0.110],[0.0380,0.115],[0.0410,0.117],[0.0410,0.122]]}
+# What the glass takes of red, green and blue in a metre of it.
+glasses:
+  clear: {index: 1.520, takes: [6, 3.5, 5]}
+  green: {index: 1.523, takes: [260, 70, 330]}
+  leaf:  {index: 1.526, takes: [130, 85, 420]}
+# What is inside. takes is the same for the liquid; milk is how cloudy it is, from
+# nought to one, and shade its colour where it is cloudy. A jam with none is black
+# between its fruit: about a third sends the light back.
+# index is how far it bends light: about 1.34 for wine and brine, 1.45 for jam, 1.47
+# for olive oil. No two may be the same, or slayer takes them for one liquid. Nought
+# is dry. bits are its pieces; the preserve guide says what each word does.
+contents:
+  mead-rose:      {index: 1.349, takes: [2.5, 46, 40]}
+  mead-gold:      {index: 1.350, takes: [1.5, 9, 48], lees: 0.004, shade: [0.62,0.40,0.14]}
+  mead-cloudy:    {index: 1.351, takes: [6, 26, 90], milk: 0.94, shade: [0.74,0.36,0.075]}
+  mead-orange:    {index: 1.352, takes: [5, 40, 90], milk: 0.90, shade: [0.78,0.155,0.030]}
+  mead-brown:     {index: 1.353, takes: [9, 60, 160], milk: 0.45, shade: [0.30,0.060,0.012], lees: 0.003}
+  tokaji:         {index: 1.372, takes: [2, 14, 85]}
+  rye:            {index: 1.357, takes: [3, 26, 150]}
+  red-wine:       {index: 1.344, takes: [28, 190, 170]}
+  white-wine:     {index: 1.343, takes: [1.2, 2.2, 14]}
+  brut:           {index: 1.342, takes: [1.0, 2.4, 13]}
+  # marmalades
+  seville-marmalade:
+    index: 1.451
+    takes: [2.2, 17, 95]
+    milk: 0.42
+    shade: [0.72,0.27,0.018]
+    bits:
+      - {kind: shred, count: 80, size: [0.0050,0.026,0.0022], bend: 1.1, rough: 0.05, colour: [0.62,0.19,0.012], second: [0.80,0.46,0.11], lets: [0.62,0.26,0.02]}
+      - {kind: shred, count: 34, size: [0.0042,0.015,0.0020], bend: 0.7, rough: 0.06, colour: [0.70,0.27,0.020], second: [0.82,0.52,0.15], lets: [0.62,0.30,0.03]}
+  yuzu-marmalade:
+    index: 1.455
+    takes: [1.4, 6, 48]
+    milk: 0.40
+    shade: [0.84,0.62,0.11]
+    bits:
+      - {kind: shred, count: 130, size: [0.0022,0.022,0.0013], bend: 1.5, rough: 0.04, colour: [0.80,0.56,0.040], second: [0.86,0.78,0.34], lets: [0.72,0.58,0.12]}
+  blood-orange-marmalade:
+    index: 1.452
+    takes: [3, 85, 62]
+    milk: 0.44
+    shade: [0.60,0.062,0.018]
+    bits:
+      - {kind: wheel, lay: glass, count: 5, size: [0.046,0.046,0.0040], rough: 0.6, colour: [0.72,0.16,0.012], second: [0.80,0.60,0.38], third: [0.44,0.014,0.014], lets: [0.60,0.10,0.04]}
+      - {kind: shred, count: 34, size: [0.0034,0.022,0.0016], bend: 1.2, rough: 0.05, colour: [0.70,0.12,0.012], second: [0.80,0.44,0.16], lets: [0.60,0.14,0.03]}
+  # fruit whole, halved and in pieces
+  blackberry-jam:
+    index: 1.453
+    takes: [60, 300, 240]
+    milk: 0.90
+    shade: [0.040,0.004,0.013]
+    bits:
+      - {kind: berry, lay: settled, count: 40, size: [0.018,0.020,0.018], rough: 0.17, colour: [0.030,0.004,0.016], second: [0.085,0.008,0.030], gloss: 0.85}
+      - {kind: ball, count: 40, size: [0.0024,0.0030,0.0022], colour: [0.24,0.090,0.050]}
+  apricots:
+    index: 1.441
+    takes: [2, 14, 80]
+    bits:
+      - {kind: half, lay: settled, count: 9, size: [0.038,0.038,0.024], bend: 0.42, rough: 0.10, colour: [0.82,0.33,0.035], second: [0.74,0.14,0.030], third: [0.42,0.090,0.020], lets: [0.58,0.24,0.03]}
+  damsons:
+    index: 1.442
+    takes: [14, 120, 90]
+    bits:
+      - {kind: ball, lay: settled, count: 17, size: [0.024,0.029,0.024], bend: 0.20, rough: 0.03, colour: [0.060,0.010,0.042], second: [0.110,0.016,0.055], lets: [0.24,0.02,0.05], gloss: 0.8}
+  quince:
+    index: 1.443
+    takes: [2.5, 22, 45]
+    bits:
+      - {kind: wedge, lay: settled, count: 16, size: [0.015,0.042,0.022], rough: 0.04, colour: [0.66,0.33,0.10], second: [0.76,0.24,0.11], third: [0.82,0.42,0.20], lets: [0.62,0.30,0.16]}
+  cherries:
+    index: 1.444
+    takes: [8, 110, 90]
+    bits:
+      - {kind: ball, lay: settled, count: 33, size: [0.021,0.019,0.021], bend: 0.34, rough: 0.02, colour: [0.40,0.010,0.012], second: [0.20,0.006,0.010], lets: [0.58,0.03,0.03], gloss: 0.95}
+  gooseberries:
+    index: 1.445
+    takes: [7, 5, 28]
+    bits:
+      - {kind: ball, lay: settled, count: 32, size: [0.019,0.022,0.019], rough: 0.02, colour: [0.44,0.50,0.12], second: [0.60,0.50,0.19], third: [0.70,0.70,0.36], lets: [0.55,0.56,0.22], gloss: 0.8}
+  greengages:
+    index: 1.446
+    takes: [5, 6, 40]
+    bits:
+      - {kind: ball, lay: settled, count: 13, size: [0.028,0.028,0.028], bend: 0.18, rough: 0.02, colour: [0.34,0.36,0.060], second: [0.56,0.42,0.090], lets: [0.42,0.42,0.10]}
+  redcurrant-jelly:
+    index: 1.454
+    takes: [5, 120, 80]
+    milk: 0.25
+    shade: [0.56,0.020,0.020]
+    bits:
+      - {kind: ball, count: 42, size: [0.0080,0.0080,0.0080], bend: 0.10, colour: [0.60,0.020,0.016], second: [0.42,0.010,0.012], lets: [0.70,0.05,0.04], gloss: 0.95}
+  rhubarb-ginger:
+    index: 1.447
+    takes: [3, 34, 26]
+    milk: 0.30
+    shade: [0.66,0.16,0.11]
+    bits:
+      - {kind: shred, lay: settled, count: 26, size: [0.013,0.034,0.010], bend: 0.18, rough: 0.09, colour: [0.60,0.075,0.070], second: [0.68,0.40,0.22], lets: [0.55,0.22,0.14]}
+      - {kind: lump, count: 14, size: [0.008,0.007,0.004], rough: 0.10, colour: [0.74,0.52,0.18], lets: [0.6,0.4,0.1]}
+  figs:
+    index: 1.448
+    takes: [20, 90, 90]
+    milk: 0.78
+    shade: [0.20,0.040,0.030]
+    bits:
+      - {kind: wheel, lay: glass, count: 7, size: [0.034,0.036,0.0050], rough: 0.3, colour: [0.10,0.018,0.065], second: [0.72,0.52,0.34], third: [0.48,0.080,0.060], lets: [0.40,0.12,0.08]}
+      - {kind: flake, lay: glass, count: 90, size: [0.0017,0.0015,0.0009], colour: [0.70,0.48,0.18]}
+  preserved-lemons:
+    index: 1.339
+    takes: [2, 4, 16]
+    milk: 0.20
+    shade: [0.78,0.70,0.40]
+    bits:
+      - {kind: wedge, lay: settled, count: 11, size: [0.020,0.050,0.028], rough: 0.03, colour: [0.82,0.60,0.040], second: [0.84,0.72,0.26], third: [0.86,0.78,0.44], lets: [0.68,0.60,0.22]}
+      - {kind: ball, lay: foot, count: 16, size: [0.0044,0.0044,0.0044], rough: 0.14, colour: [0.045,0.030,0.022]}
+  # small onions in turmeric and vinegar, as amsterdam has them
+  amsterdam-onions:
+    index: 1.337
+    takes: [1.0, 4.5, 70]
+    bits:
+      - {kind: ball, lay: settled, count: 25, size: [0.022,0.024,0.022], rough: 0.025, colour: [0.82,0.62,0.090], second: [0.86,0.72,0.24], third: [0.88,0.78,0.38], lets: [0.76,0.62,0.22], gloss: 0.85}
+      - {kind: ball, lay: foot, count: 90, size: [0.0021,0.0021,0.0021], colour: [0.62,0.40,0.11]}
+  # napa leaves folded over, packed and slumped, in red paste
+  kimchi:
+    index: 1.341
+    takes: [9, 60, 150]
+    milk: 0.62
+    shade: [0.30,0.022,0.006]
+    lees: 0.012
+    bits:
+      - {kind: leaf, lay: folded, count: 7, size: [0.084,0.150,0.0060], bend: 0.46, rough: 0.16, colour: [0.80,0.71,0.50], second: [0.68,0.57,0.17], third: [0.21,0.31,0.055], stain: [0.47,0.030,0.007], stained: 0.58, lets: [0.56,0.32,0.11], gloss: 0.8}
+      - {kind: tube, lay: glass, count: 5, size: [0.0080,0.020,0.0013], bend: 0.6, rough: 0.10, colour: [0.10,0.21,0.028], second: [0.52,0.55,0.22], stain: [0.44,0.030,0.007], stained: 0.22}
+      - {kind: shred, lay: glass, count: 7, size: [0.0042,0.036,0.0030], bend: 0.6, rough: 0.05, colour: [0.80,0.56,0.42], second: [0.76,0.46,0.32], stain: [0.50,0.045,0.010], stained: 0.42, lets: [0.6,0.3,0.2]}
+      - {kind: flake, lay: glass, count: 46, size: [0.0032,0.0026,0.0007], rough: 0.35, colour: [0.42,0.016,0.006], second: [0.30,0.010,0.004]}
+      - {kind: flake, lay: glass, count: 14, size: [0.0019,0.0023,0.0006], colour: [0.76,0.56,0.26]}
+      - {kind: bubble, lay: glass, count: 7, size: [0.0024,0.0026,0.0022], colour: [1,1,1], clear: 1.001}
+      - {kind: bubble, lay: top, count: 8, size: [0.0032,0.0032,0.0026], colour: [1,1,1], clear: 1.001}
+  # fish in glass
+  ventresca:
+    index: 1.468
+    takes: [2, 5, 46]
+    bits:
+      - {kind: belly, lay: standing, count: 6, size: [0.036,0.116,0.015], bend: 0.18, rough: 0.34, colour: [0.68,0.42,0.29], second: [0.44,0.46,0.47], third: [0.84,0.74,0.58], lets: [0.34,0.15,0.09]}
+      - {kind: ball, lay: foot, count: 9, size: [0.0044,0.0044,0.0044], rough: 0.14, colour: [0.045,0.030,0.022]}
+  sardines:
+    index: 1.467
+    takes: [2.2, 5.5, 50]
+    bits:
+      - {kind: fish, lay: standing, count: 10, size: [0.024,0.119,0.016], bend: 0.10, colour: [0.54,0.58,0.60], second: [0.050,0.090,0.145], third: [0.78,0.77,0.72], gloss: 0.95}
+      - {kind: shred, count: 2, size: [0.0080,0.034,0.0060], bend: 0.7, colour: [0.52,0.022,0.010], gloss: 0.9}
+      - {kind: ball, lay: foot, count: 10, size: [0.0044,0.0044,0.0044], rough: 0.14, colour: [0.045,0.030,0.022]}
+  salmon:
+    index: 1.465
+    takes: [2, 6, 40]
+    bits:
+      - {kind: fillet, lay: standing, count: 5, size: [0.042,0.115,0.015], bend: 0.14, rough: 0.30, colour: [0.74,0.20,0.075], second: [0.42,0.44,0.45], third: [0.84,0.50,0.33], lets: [0.46,0.12,0.05]}
+      - {kind: shred, count: 80, size: [0.0009,0.015,0.0007], bend: 1.0, colour: [0.080,0.170,0.022]}
+      - {kind: wheel, lay: glass, count: 2, size: [0.034,0.034,0.0032], rough: 0.5, colour: [0.80,0.62,0.05], second: [0.86,0.80,0.52], third: [0.82,0.72,0.26], lets: [0.7,0.6,0.2]}
+  rollmops:
+    index: 1.336
+    takes: [2, 3, 9]
+    bits:
+      - {kind: roll, lay: settled, count: 5, size: [0.040,0.042,0.0060], bend: 1.9, rough: 0.05, colour: [0.70,0.60,0.52], second: [0.36,0.41,0.46], third: [0.80,0.75,0.66], lets: [0.30,0.22,0.17], gloss: 0.95}
+      - {kind: ring, count: 8, size: [0.036,0.0044,0.0024], rough: 0.10, colour: [0.80,0.76,0.66], second: [0.78,0.66,0.70], lets: [0.70,0.66,0.55]}
+      - {kind: shred, count: 4, size: [0.0024,0.056,0.0024], colour: [0.62,0.44,0.22]}
+      - {kind: ball, lay: foot, count: 12, size: [0.0046,0.0046,0.0046], rough: 0.14, colour: [0.045,0.030,0.022]}
+      - {kind: ball, lay: foot, count: 60, size: [0.0021,0.0021,0.0021], colour: [0.64,0.42,0.12]}
+  # smoked eel in lengths, in its own jelly
+  paling:
+    index: 1.356
+    takes: [4, 11, 36]
+    bits:
+      - {kind: chunk, lay: settled, count: 11, size: [0.027,0.042,0.024], bend: 0.12, rough: 0.05, colour: [0.72,0.58,0.41], second: [0.055,0.036,0.020], third: [0.44,0.27,0.080], gloss: 1}
+      - {kind: shred, count: 24, size: [0.0030,0.0070,0.0005], bend: 0.8, rough: 0.2, colour: [0.070,0.160,0.022]}
+  # what is seen in an open tin or box
+  sardines-laid:
+    index: 1.466
+    takes: [2.2, 5.5, 50]
+    bits:
+      - {kind: fish, lay: laid, count: 4, size: [0.0235,0.106,0.018], bend: 0.05, colour: [0.54,0.58,0.60], second: [0.050,0.090,0.145], third: [0.78,0.77,0.72], gloss: 0.95}
+  unagi:
+    bits:
+      - {kind: ball, lay: foot, count: 170, size: [0.0027,0.0064,0.0027], colour: [0.80,0.77,0.68], lets: [0.6,0.58,0.5]}
+      - {kind: fillet, lay: laid, count: 2, size: [0.058,0.176,0.011], bend: 0.05, rough: 0.30, colour: [0.21,0.055,0.012], second: [0.36,0.110,0.020], third: [0.070,0.014,0.005], gloss: 1}

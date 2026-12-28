@@ -1,0 +1,19 @@
+says: mirror-silver loafers with a gathered seam round a raised apron, a strap with a small buckle at the outer side, and a thick white lugged sole
+top: 50
+rise: 12
+wall: 3.4
+room: 17
+toe: 36
+throat: 22
+upper: &silver {colour: [0.30, 0.30, 0.31], gloss: 1, satin: 0.16, lustre: [0.66, 0.655, 0.65]}
+apron: {<<: *silver, wide: 46, to: 0.90, seam: 3.0}
+strap:
+  <<: *silver
+  at: 0.625
+  wide: 15
+  buckle: {metal: steel, colour: [0.60, 0.59, 0.57], gloss: 0.96, satin: 0.10, long: 13, high: 19}
+lining: {colour: [0.58, 0.50, 0.40], gloss: 0.12, satin: 0.7}
+insole: {colour: [0.52, 0.42, 0.31], gloss: 0.12, satin: 0.7}
+sole: {colour: [0.74, 0.735, 0.71], gloss: 0.15, satin: 0.65, high: 33, edge: 5, lip: 4, waist: 5, arch: 5, lugs: 6,
+       welt: {colour: [0.010, 0.010, 0.011], gloss: 0.35, satin: 0.4}}
+laces: {rows: 0}

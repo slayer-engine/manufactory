@@ -16,14 +16,14 @@ import (
 // other order of the turns, or a shift not carried by the parent, puts
 // it elsewhere.
 //
-//	tests: compose_order
-//	behaviour: turns at parent and child compose
+//	tests: NewTurn, Pose.With, Frame.Apply, Skeleton.Frames
+//	behaviour: quarter turns at parent and child together take the child's tip to (0, 1, -1)
 //	ft:id=bioforms.skeleton.compose_order.turns_at_parent_and_child_compose
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTurnsAtParentAndChildCompose(test *testing.T) {
 	bones := testArm(test)
 	upperTurn := NewTurn(maths.V(0, 0, 1), math.Pi/2)
@@ -37,14 +37,14 @@ func TestTurnsAtParentAndChildCompose(test *testing.T) {
 
 // TestANewFrameTurnsThenShifts
 //
-//	tests: compose_order
-//	behaviour: a new frame turns then shifts
+//	tests: NewFrame, Frame.Apply, Frame.Direction
+//	behaviour: a new frame turns a point and then shifts it, but only turns a direction
 //	ft:id=bioforms.skeleton.compose_order.a_new_frame_turns_then_shifts
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestANewFrameTurnsThenShifts(test *testing.T) {
 	quarter := maths.Rotation(maths.V(0, 0, 1), math.Pi/2)
 	frame := NewFrame(quarter, maths.V(5, 0, 0))
@@ -60,14 +60,14 @@ func TestANewFrameTurnsThenShifts(test *testing.T) {
 
 // TestAPoseOfKnownJointsHasNoUnknown
 //
-//	tests: compose_order
-//	behaviour: a pose of known joints has no unknown
+//	tests: NewTurn, Pose.With, Skeleton.Unknown
+//	behaviour: a pose naming only the arm's own joint has no unknown joints
 //	ft:id=bioforms.skeleton.compose_order.a_pose_of_known_joints_has_no_unknown
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAPoseOfKnownJointsHasNoUnknown(test *testing.T) {
 	bones := testArm(test)
 	turn := NewTurn(maths.V(0, 0, 1), 1)
@@ -81,14 +81,14 @@ func TestAPoseOfKnownJointsHasNoUnknown(test *testing.T) {
 
 // TestAPoseOfAMistypedJointIsNamed
 //
-//	tests: compose_order
-//	behaviour: a pose of a mistyped joint is named
+//	tests: NewTurn, Pose.With, Skeleton.Unknown
+//	behaviour: a pose turning the mistyped joint lowre reports it as the one unknown
 //	ft:id=bioforms.skeleton.compose_order.a_pose_of_a_mistyped_joint_is_named
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAPoseOfAMistypedJointIsNamed(test *testing.T) {
 	bones := testArm(test)
 	turn := NewTurn(maths.V(0, 0, 1), 1)

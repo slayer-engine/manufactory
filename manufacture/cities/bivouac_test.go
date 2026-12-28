@@ -28,14 +28,14 @@ func drawnBivouac(t *testing.T, level Detail, seed Seed) []Rendered {
 
 // TestADemoBivouacIsDrawnInMorePartsThanAQuickOne
 //
-//	tests: bivouac
-//	behaviour: a demo bivouac is drawn in more parts than a quick one
+//	tests: BivouacAt, Design.Rendered
+//	behaviour: over eight seeds a demo bivouac has more parts than a quick one
 //	ft:id=manufacture.bivouac.a_demo_bivouac_is_drawn_in_more_parts_than_a_quick_one
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestADemoBivouacIsDrawnInMorePartsThanAQuickOne(t *testing.T) {
 	for seed := range Seed(8) {
 		quick := len(drawnBivouac(t, "quick", seed))
@@ -49,14 +49,14 @@ func TestADemoBivouacIsDrawnInMorePartsThanAQuickOne(t *testing.T) {
 
 // TestEveryPartOfABivouacIsInsideItsEnvelope
 //
-//	tests: bivouac
-//	behaviour: every part of a bivouac is inside its envelope
+//	tests: BivouacAt, Design.Rendered
+//	behaviour: every bivouac part is inside its set reach and height, stakes no deeper than one width
 //	ft:id=manufacture.bivouac.every_part_of_a_bivouac_is_inside_its_envelope
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryPartOfABivouacIsInsideItsEnvelope(t *testing.T) {
 	out := mustChoose(t, "bivouac-reach")
 	top := mustChoose(t, "bivouac-reach-top")
@@ -79,14 +79,14 @@ func TestEveryPartOfABivouacIsInsideItsEnvelope(t *testing.T) {
 
 // TestTheSameSeedMakesTheSameBivouac
 //
-//	tests: bivouac
-//	behaviour: the same seed makes the same bivouac
+//	tests: BivouacAt, Design.Rendered
+//	behaviour: a demo bivouac drawn twice from one seed is the same, over eight seeds
 //	ft:id=manufacture.bivouac.the_same_seed_makes_the_same_bivouac
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSameSeedMakesTheSameBivouac(t *testing.T) {
 	for seed := range Seed(8) {
 		first := digest(drawnBivouac(t, "demo", seed))
@@ -98,14 +98,14 @@ func TestTheSameSeedMakesTheSameBivouac(t *testing.T) {
 
 // TestEveryPartOfABivouacIsAClosedSolidWoundOutward
 //
-//	tests: bivouac
-//	behaviour: every part of a bivouac is a closed solid wound outward
+//	tests: BivouacAt, Design.Rendered
+//	behaviour: every bivouac part at every detail is closed with positive volume
 //	ft:id=manufacture.bivouac.every_part_of_a_bivouac_is_a_closed_solid_wound_outward
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryPartOfABivouacIsAClosedSolidWoundOutward(t *testing.T) {
 	for _, level := range []Detail{"hull", "quick", "demo"} {
 		for index, one := range drawnBivouac(t, level, 1) {
@@ -119,14 +119,14 @@ func TestEveryPartOfABivouacIsAClosedSolidWoundOutward(t *testing.T) {
 
 // TestABivouacIsASackWithAHoopGuyLinesStakesAPackAndBoots
 //
-//	tests: bivouac
-//	behaviour: a bivouac is a sack with a hoop guy lines stakes a pack and boots
+//	tests: BivouacAt, Design.Rendered
+//	behaviour: a quick bivouac has its sack, hoop, four guys and stakes, one pack and two boots
 //	ft:id=manufacture.bivouac.a_bivouac_is_a_sack_with_a_hoop_guy_lines_stakes_a_pack_and_boots
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestABivouacIsASackWithAHoopGuyLinesStakesAPackAndBoots(t *testing.T) {
 	drawn := drawnBivouac(t, "quick", 1)
 	for part, want := range map[string]int{"foot": 1, "shoulder": 1,
@@ -140,14 +140,14 @@ func TestABivouacIsASackWithAHoopGuyLinesStakesAPackAndBoots(t *testing.T) {
 
 // TestTheSackIsTheLengthAndWidthDataGivesAndTheHoodIsTheHighest
 //
-//	tests: bivouac
-//	behaviour: the sack is the length and width data gives and the hood is the highest
+//	tests: BivouacAt, Design.Rendered
+//	behaviour: the sack is as long and wide as the data says, and rises to the hood's height
 //	ft:id=manufacture.bivouac.the_sack_is_the_length_and_width_data_gives_and_the_hood_is_the_highest
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheSackIsTheLengthAndWidthDataGivesAndTheHoodIsTheHighest(
 	t *testing.T) {
 	drawn := drawnBivouac(t, "quick", 1)
@@ -171,14 +171,14 @@ func TestTheSackIsTheLengthAndWidthDataGivesAndTheHoodIsTheHighest(
 
 // TestSomeBivouacsHaveAStoveAndItsFlameIsALamp
 //
-//	tests: bivouac
-//	behaviour: some bivouacs have a stove and its flame is a lamp
+//	tests: BivouacAt, Design.Rendered
+//	behaviour: some bivouacs, not all, have a stove, whose one burner is a lamp at the flame's heat
 //	ft:id=manufacture.bivouac.some_bivouacs_have_a_stove_and_its_flame_is_a_lamp
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestSomeBivouacsHaveAStoveAndItsFlameIsALamp(t *testing.T) {
 	with := 0
 	for seed := range Seed(bivouacSeeds) {
@@ -201,14 +201,14 @@ func TestSomeBivouacsHaveAStoveAndItsFlameIsALamp(t *testing.T) {
 
 // TestTheDemoBivouacHasTapedSeamsAndAPackLidAndRipstop
 //
-//	tests: bivouac
-//	behaviour: the demo bivouac has taped seams and a pack lid and ripstop
+//	tests: BivouacAt, Design.Rendered
+//	behaviour: only the demo bivouac has seams, a pack lid and textured nylon
 //	ft:id=manufacture.bivouac.the_demo_bivouac_has_taped_seams_and_a_pack_lid_and_ripstop
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheDemoBivouacHasTapedSeamsAndAPackLidAndRipstop(t *testing.T) {
 	demo, quick := drawnBivouac(t, "demo", 1), drawnBivouac(t, "quick", 1)
 	if len(named(demo, "seam")) == 0 || len(named(demo, "lid")) != 1 ||
@@ -230,14 +230,14 @@ func TestTheDemoBivouacHasTapedSeamsAndAPackLidAndRipstop(t *testing.T) {
 
 // TestABivouacSleepsOneAndAPitchHoldsItWithRoomAround
 //
-//	tests: bivouac
-//	behaviour: a bivouac sleeps one and a pitch holds it with room around
+//	tests: BivouacFacts
+//	behaviour: a bivouac sleeps one on 1.6 of floor, within a pitch larger than the sack
 //	ft:id=manufacture.bivouac.a_bivouac_sleeps_one_and_a_pitch_holds_it_with_room_around
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestABivouacSleepsOneAndAPitchHoldsItWithRoomAround(t *testing.T) {
 	facts, err := BivouacFacts()
 	if err != nil {

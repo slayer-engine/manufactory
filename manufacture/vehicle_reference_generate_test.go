@@ -18,14 +18,13 @@ import (
 // only when a truck's authored geometry deliberately changes, and say
 // so in the change.
 //
-//	tests: vehicle_reference_generate
-//	behaviour: write vehicle reference
+//	tests: truckRows, MakeWithComplexity, referenceDigest
+//	behaviour: when VEHICLE_REFERENCE_OUT names a file, truck digests and refusals are written to it
 //	ft:id=manufacture.vehicle_reference_generate.write_vehicle_reference
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;env-gated
-//	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestWriteVehicleReference(t *testing.T) {
 	path := os.Getenv("VEHICLE_REFERENCE_OUT")
 	if path == "" {

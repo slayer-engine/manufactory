@@ -5,7 +5,7 @@ title: "GE F110 rotating display"
 sources:
   - "https://www.geaerospace.com/sites/default/files/datasheet-F110-Service-Life-Extension.pdf"
 geometry-notes: "Nonfunctional exhibit showing the rotor groups and stationary cases. Blade silhouettes, dimensions, drive rates, bearings, accessory routing and mount positions are display choices."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/augmentor-seats.yaml]
 mounts:
   mount-1: {on: mount-lugs/lug-1, at: [0, 0, 0]}
   mount-2: {on: mount-lugs/lug-2, at: [0, 0, 0]}
@@ -108,6 +108,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.30225], solid: {kind: ring, finish: hot, radius: 0.5632, bore: 0.544, length: 0.59055, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.30225], solid: {kind: ring, finish: hot, radius: 0.2624, bore: 0.2432, length: 0.59055, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.4608, 0.07905], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.02432, length: 0.15345}}
+      - {id: dome, at: [0, 0, 0.0247], solid: {kind: ring, finish: hot, radius: 0.5632, bore: 0.2432, length: 0.0354}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -1.4279375], solid: {kind: ring, finish: steel, radius: 0.616192, bore: 0.57922048, length: 0.1302, sweep-deg: 265}}
@@ -219,7 +220,7 @@ parts:
       - {id: filter, use: sealed-filter, at: [0.6976, -0.256, -0.651], scale: 2.3466667, rotate-deg: [-90, 0, 0]}
   - id: mount-lugs
     parts:
-      - {id: lug-1, at: [-0.5568, -0.2816, -1.0695], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.0672, bore: 0.04288, length: 0.05824}}
-      - {id: lug-2, at: [-0.5568, -0.2816, 1.116], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.0672, bore: 0.04288, length: 0.05824}}
-      - {id: lug-3, at: [0.5568, -0.2816, -1.0695], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.0672, bore: 0.04288, length: 0.05824}}
-      - {id: lug-4, at: [0.5568, -0.2816, 1.116], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.0672, bore: 0.04288, length: 0.05824}}
+      - {id: lug-1, at: [-0.5568, -0.2816, -1.0695], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.085, bore: 0.04288, length: 0.05824}}
+      - {id: lug-2, at: [-0.5568, -0.2816, 1.116], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.085, bore: 0.04288, length: 0.05824}}
+      - {id: lug-3, at: [0.5568, -0.2816, -1.0695], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.085, bore: 0.04288, length: 0.05824}}
+      - {id: lug-4, at: [0.5568, -0.2816, 1.116], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.085, bore: 0.04288, length: 0.05824}}

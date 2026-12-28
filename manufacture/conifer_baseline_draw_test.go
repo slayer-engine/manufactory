@@ -15,14 +15,14 @@ import (
 // TestConifersKeepPreProfileOutput checks the actual 6ac6dc56 output. This
 // witness does not replace the independently maintained catalogue records.
 //
-//	tests: conifer_baseline_draw
-//	behaviour: conifers keep pre profile output
+//	tests: MakeWithComplexity, referenceDigest
+//	behaviour: four conifers with their original finish match their output recorded before profiles, in eight cases each
 //	ft:id=manufacture.conifer_baseline_draw.conifers_keep_pre_profile_output
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestConifersKeepPreProfileOutput(t *testing.T) {
 	file, err := os.Open("testdata/conifer-pre-profile-6ac6dc56-arm64.txt")
 	if err != nil {
@@ -48,7 +48,31 @@ func TestConifersKeepPreProfileOutput(t *testing.T) {
 		}
 		names[fields[0]]++
 		t.Run(fields[0]+"_"+fields[1]+"_"+fields[2], func(t *testing.T) {
-			referenceSpecimen(t, fields[0], number, fields[2], fields[3], "")
+			kind, err := defaultConiferProfiles.NewConifer(fields[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Compare the original finish against the historical witness. Each
+			// selection owns its materials. Current finishes have separate records.
+			var materials looks
+			switch row := kind.how.(type) {
+			case conifer:
+				materials = row.dressed
+			case physicalSpruce:
+				materials = row.legacy.dressed
+			default:
+				t.Fatalf("unexpected conifer maker %T", row)
+			}
+			for _, slot := range []slot{body, leaf} {
+				materials[slot].Gloss, materials[slot].Satin = 0, 0
+			}
+			made, err := MakeWithComplexity(kind, Sow(number), fields[2])
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := referenceDigest(t, made); got != fields[3] {
+				t.Errorf("historical finish digest %s, want %s", got, fields[3])
+			}
 		})
 	}
 	if err := scan.Err(); err != nil {

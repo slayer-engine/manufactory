@@ -9,13 +9,13 @@ import "testing"
 // keep in step.
 //
 //	tests: seed
-//	behaviour: a seed draws what unit draws
+//	behaviour: a seed's draw and swing give the same numbers as unit and across
 //	ft:id=manufacture.seed.a_seed_draws_what_unit_draws
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestASeedDrawsWhatUnitDraws(t *testing.T) {
 	number := uint64(20261006)
 	from := sow(number)
@@ -38,13 +38,13 @@ func TestASeedDrawsWhatUnitDraws(t *testing.T) {
 // TestADrawIsAShareAndASwingIsEitherSideOfNought
 //
 //	tests: seed
-//	behaviour: a draw is a share and a swing is either side of nought
+//	behaviour: draws are in 0 to 1, swings are twice the draw less one, and fall near evenly either side
 //	ft:id=manufacture.seed.a_draw_is_a_share_and_a_swing_is_either_side_of_nought
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestADrawIsAShareAndASwingIsEitherSideOfNought(t *testing.T) {
 	from := sow(3)
 	var low, high int
@@ -78,13 +78,13 @@ func TestADrawIsAShareAndASwingIsEitherSideOfNought(t *testing.T) {
 // TestTheSameSeedIsTheSameAndAnotherIsNot
 //
 //	tests: seed
-//	behaviour: the same seed is the same and another is not
+//	behaviour: one seed repeats its 64 draws, and another seed matches none of them
 //	ft:id=manufacture.seed.the_same_seed_is_the_same_and_another_is_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestTheSameSeedIsTheSameAndAnotherIsNot(t *testing.T) {
 	one, same, other := sow(11), sow(11), sow(12)
 	alike := 0
@@ -103,14 +103,14 @@ func TestTheSameSeedIsTheSameAndAnotherIsNot(t *testing.T) {
 
 // TestUnitIsADeterministicShare
 //
-//	tests: seed
-//	behaviour: unit is a deterministic share
+//	tests: unit
+//	behaviour: unit gives the same number twice, from 0 to 1
 //	ft:id=manufacture.seed.unit_is_a_deterministic_share
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestUnitIsADeterministicShare(t *testing.T) {
 	number := uint64(42)
 	first := unit(number, 0, 0, 0)
@@ -128,13 +128,13 @@ func TestUnitIsADeterministicShare(t *testing.T) {
 // TestASeedNeverSownIsNotMade
 //
 //	tests: seed
-//	behaviour: a seed never sown is not made
+//	behaviour: an empty seed counts as unsown, while one sown from zero is made
 //	ft:id=manufacture.seed.a_seed_never_sown_is_not_made
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestASeedNeverSownIsNotMade(t *testing.T) {
 	if (seed{}).made() {
 		t.Error("an empty seed says it was sown")

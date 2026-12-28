@@ -45,14 +45,14 @@ func hedgeFault(profile Profile) error {
 // TestHedgeShrubsAreThinStemmedAndLeafy holds the hedge shrubs to thin
 // stems at the foot and dense leaves along their shoots.
 //
-//	tests: hedge_shrubs
-//	behaviour: hedge shrubs are thin stemmed and leafy
+//	tests: hedgeFault
+//	behaviour: the fuchsia and rose have stems thin at the foot and enough leaves to a metre of shoot
 //	ft:id=manufacture.hedge_shrubs.hedge_shrubs_are_thin_stemmed_and_leafy
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestHedgeShrubsAreThinStemmedAndLeafy(t *testing.T) {
 	for _, name := range hedgeShrubs {
 		profile, found := plantProfiles[name]
@@ -69,14 +69,14 @@ func TestHedgeShrubsAreThinStemmedAndLeafy(t *testing.T) {
 // numbers, stems eight centimetres across at its most scale and 727
 // leaves a metre: it is refused.
 //
-//	tests: hedge_shrubs
-//	behaviour: the first fuchsia is refused as a hedge
+//	tests: hedgeFault
+//	behaviour: the fuchsia with its first stem and leaf numbers is faulted as a hedge
 //	ft:id=manufacture.hedge_shrubs.the_first_fuchsia_is_refused_as_a_hedge
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-03
 func TestTheFirstFuchsiaIsRefusedAsAHedge(t *testing.T) {
 	profile := plantProfiles["fuchsia-magellanica"]
 	profile.Slenderness, profile.TwigCount = 0.016, 8

@@ -1,0 +1,1033 @@
+version: 1
+name: architeuthis-ornithopter
+# The ornithopter of the Architeuthis: half scarab, half wasp, with leaded wings.
+# It never was, so every length here is chosen. It stands on the garage roof,
+# seats four, and carries a car as a spider wasp carries its spider.
+# Minus z is forward, x starboard, the ground y nought, metres.
+paint: [0.007,0.007,0.010]
+trim: [0.058,0.007,0.018]
+
+# Every moving part is written in its hinge's own frame, the hinge at nought.
+root: craft
+mounts:
+  # the whole of it, to bank and to lift, turning about its own middle. The
+  # thorax on it pitches, and is at the file's own nought again.
+  craft: {at: [0,2.9,0], joint: {axis: [0,0,1], least: -60, most: 60, slide: {axis: [0,1,0], least: 0, most: 200}}}
+  thorax: {at: [0,-2.9,0], joint: {axis: [1,0,0], least: -25, most: 50}}
+  # the same place, for what is on both sides of it and does not move
+  side: {on: thorax, mirror: true}
+  # an eye is a door: it swings up about its top edge, z out of the ship. At rest
+  # it leans in at the top, as the head does.
+  door: {on: thorax, at: [1.23,3.84,-3.10], turn-deg: [0,90,0], mirror: true, joint: {axis: [1,0,0], least: -85, most: 10, rest: 3}}
+  # the pilot's things, and a ladder that lies along the belly till it is let down
+  board: {on: thorax, at: [0,2.93,-3.95], turn-deg: [-14,0,0]}
+  # each hand of the board turns clockwise, from -135 at the least its dial can say
+  # to 135 at the most, and rests where the dial does. Height and homeward hang
+  # their hands on a second joint, so that they may drift and tremble at once
+  hand/temper: {on: board, at: [0,0.050,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: 37.8}}
+  hand/wind: {on: board, at: [0.19,0.055,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: -30.4}}
+  hand/nerve: {on: board, at: [0.330,0.065,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: 86.4}}
+  drift/height: {on: board, at: [0.470,0.055,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: -81}}
+  hand/height: {on: drift/height, joint: {axis: [0,0,-1], least: -4, most: 4}}
+  hand/burden: {on: board, at: [0.625,0.065,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: 20.3}}
+  hand/appetite: {on: board, at: [-0.19,0.055,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: 78.8}}
+  hand/manners: {on: board, at: [-0.330,0.065,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: -70.2}}
+  hand/weather: {on: board, at: [-0.470,0.055,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: 27}}
+  drift/homeward: {on: board, at: [-0.625,0.065,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: -81}}
+  hand/homeward: {on: drift/homeward, joint: {axis: [0,0,-1], least: -4, most: 4}}
+  hand/patience: {on: board, at: [-0.180,-0.100,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: -87.8}}
+  hand/luck: {on: board, at: [-0.060,-0.100,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: 81}}
+  hand/whim: {on: board, at: [0.060,-0.100,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: 33.8}}
+  hand/tea: {on: board, at: [0.180,-0.100,0.0044], joint: {axis: [0,0,-1], least: -135, most: 135, rest: -27}}
+  # where a camera may stand to see what they see: between the eyes of whoever is
+  # in the front chairs. Standing, look from [0.41,3.56,-3.40] to [0.30,3.00,-3.95]
+  # for the dials and to [0.30,3.40,-8] for the way ahead. In flight she is nine
+  # degrees nose up, and the pilot's place is [0.41,4.084,-3.255]; coming down she
+  # is level, and it is as standing
+  eye/pilot: {on: thorax, at: [0.41,3.56,-3.40]}
+  eye/passenger: {on: thorax, at: [-0.41,3.56,-3.40]}
+  helm: {on: thorax, at: [0.41,3.01,-3.69], turn-deg: [-32,0,0]}
+  treadle: {on: thorax, at: [0.41,2.44,-3.86], turn-deg: [20,0,0]}
+  levers: {on: thorax, at: [0,2.82,-3.52]}
+  ladder: {on: thorax, at: [1.16,1.99,-3.27], joint: {axis: [0,0,1], least: 0, most: 112}}
+  # the back pair are armchairs: each leans, and has a rest that folds out for
+  # the feet. Between them stands a console, whose lid folds down before it
+  armchair: {on: thorax, at: [0.53,2.36,-1.62], mirror: true}
+  armchair/back: {on: armchair, at: [0,0.38,0.17], joint: {axis: [1,0,0], least: 8, most: 40, rest: 24}}
+  armchair/rest: {on: armchair, at: [0,0.30,-0.60], joint: {axis: [1,0,0], least: 0, most: 95}}
+  console: {on: thorax, at: [0,2.36,-1.78]}
+  console/tray: {on: console, joint: {slide: {axis: [0,1,0], least: -0.21, most: 0.075, rest: 0.075}}}
+  console/lid: {on: console, at: [0,0.45,-0.42], joint: {axis: [1,0,0], least: -275, most: 0, rest: -264}}
+  # a case turns about one slant axis at its shoulder, up, out and forward
+  case: {on: thorax, at: [1.00,4.10,0.05], mirror: true, joint: {axis: [-0.655,0.655,0.378], least: 0, most: 86}}
+  # a wing beats at its root, sweeps back at its fold, and feathers in its blade
+  wing/fore/root: {on: thorax, at: [0.62,3.62,0.35], turn-deg: [5,0,0], mirror: true, joint: {axis: [0,0,1], least: -45, most: 45, slide: {axis: [0,1,0], least: 0, most: 0.12}}}
+  wing/fore/fold: {on: wing/fore/root, joint: {axis: [0,1,0], least: -88, most: 20}}
+  wing/fore/blade: {on: wing/fore/fold, joint: {axis: [1,0,0], least: -50, most: 50}}
+  wing/hind/root: {on: thorax, at: [0.50,3.42,0.95], turn-deg: [5,0,0], mirror: true, joint: {axis: [0,0,1], least: -45, most: 45, slide: {axis: [0,1,0], least: 0, most: 0.12}}}
+  wing/hind/fold: {on: wing/hind/root, joint: {axis: [0,1,0], least: -88, most: 20}}
+  wing/hind/blade: {on: wing/hind/fold, joint: {axis: [1,0,0], least: -50, most: 50}}
+  # a leg runs out along its own z; its coxa swings it fore and aft
+  leg/fore/coxa: {on: thorax, at: [0.85,2.35,-1.25], turn-deg: [0,130.8,0], mirror: true, joint: {axis: [0,1,0], least: -60, most: 60}}
+  leg/fore/thigh: {on: leg/fore/coxa, at: [0,-0.05,0.36], joint: {axis: [1,0,0], least: -80, most: 95}}
+  leg/fore/shin: {on: leg/fore/thigh, at: [0,0,1.65], joint: {axis: [1,0,0], least: 0, most: 165}}
+  leg/fore/foot: {on: leg/fore/shin, at: [0,0,2.65], joint: {axis: [1,0,0], least: -140, most: 80}}
+  leg/middle/coxa: {on: thorax, at: [0.92,2.35,-0.25], turn-deg: [0,86,0], mirror: true, joint: {axis: [0,1,0], least: -60, most: 60}}
+  leg/middle/thigh: {on: leg/middle/coxa, at: [0,-0.05,0.36], joint: {axis: [1,0,0], least: -80, most: 95}}
+  leg/middle/shin: {on: leg/middle/thigh, at: [0,0,1.65], joint: {axis: [1,0,0], least: 0, most: 165}}
+  leg/middle/foot: {on: leg/middle/shin, at: [0,0,2.65], joint: {axis: [1,0,0], least: -140, most: 80}}
+  leg/hind/coxa: {on: thorax, at: [0.80,2.35,0.55], turn-deg: [0,34.3,0], mirror: true, joint: {axis: [0,1,0], least: -60, most: 60}}
+  leg/hind/thigh: {on: leg/hind/coxa, at: [0,-0.05,0.36], joint: {axis: [1,0,0], least: -80, most: 95}}
+  leg/hind/shin: {on: leg/hind/thigh, at: [0,0,1.95], joint: {axis: [1,0,0], least: 0, most: 165}}
+  leg/hind/foot: {on: leg/hind/shin, at: [0,0,2.90], joint: {axis: [1,0,0], least: -140, most: 80}}
+  # each ring of the abdomen hinges at its front edge on the one before
+  abdomen/ring-1: {on: thorax, at: [0,2.88,1.62], joint: {axis: [1,0,0], least: -30, most: 40}}
+  abdomen/ring-2: {on: abdomen/ring-1, at: [0,0,0.58], joint: {axis: [1,0,0], least: -12, most: 12}}
+  abdomen/ring-3: {on: abdomen/ring-2, at: [0,0,0.70], joint: {axis: [1,0,0], least: -12, most: 12}}
+  abdomen/ring-4: {on: abdomen/ring-3, at: [0,0,0.74], joint: {axis: [1,0,0], least: -12, most: 12}}
+  abdomen/ring-5: {on: abdomen/ring-4, at: [0,0,0.70], joint: {axis: [1,0,0], least: -12, most: 12}}
+  abdomen/ring-6: {on: abdomen/ring-5, at: [0,0,0.62], joint: {axis: [1,0,0], least: -16, most: 16}}
+  # where the spiracles are, both sides of a ring
+  abdomen/ring-2/side: {on: abdomen/ring-2, mirror: true}
+  abdomen/ring-3/side: {on: abdomen/ring-3, mirror: true}
+  abdomen/ring-4/side: {on: abdomen/ring-4, mirror: true}
+  abdomen/ring-5/side: {on: abdomen/ring-5, mirror: true}
+
+base-pose: parked
+turns:
+  port/armchair/rest: 80
+  wing/fore/root: 0
+  wing/fore/fold: -88
+  wing/hind/root: 0
+  wing/hind/fold: -86
+  leg/fore/thigh: -22.4
+  leg/fore/shin: 112.4
+  leg/fore/foot: -90
+  leg/middle/thigh: -20.8
+  leg/middle/shin: 121.4
+  leg/middle/foot: -100.6
+  leg/hind/thigh: -26.3
+  leg/hind/shin: 117.5
+  leg/hind/foot: -91.2
+  # low enough that the folded hind wings lie just clear of her back
+  abdomen/ring-1: 17.5
+  abdomen/ring-2: 3
+  abdomen/ring-3: 3
+  abdomen/ring-4: 4
+  abdomen/ring-5: 5
+  abdomen/ring-6: 6
+# the port wings lie over the starboard ones, and the hind pair off her back
+slides: {wing/fore/root: 0.03, port/wing/fore/root: 0.12, wing/hind/root: 0.02, port/wing/hind/root: 0.10}
+
+poses:
+  flight:
+    # legs drawn up, the hind pair trailing; the abdomen nearly level
+    clip: beat
+    turns: &flying
+      thorax: 9
+      case: 82.8
+      wing/fore/fold: 4
+      wing/hind/fold: -14
+      # the fore thighs stay as they stand, or they go in through the shield, and
+      # the middle knees are low, for the fore wings come down over them
+      leg/fore/coxa: 0
+      leg/fore/thigh: -22.4
+      leg/fore/shin: 140
+      leg/fore/foot: 10
+      leg/middle/coxa: -10
+      leg/middle/thigh: 14
+      leg/middle/shin: 118
+      leg/middle/foot: 28
+      leg/hind/coxa: -10
+      leg/hind/thigh: 14
+      leg/hind/shin: 38
+      leg/hind/foot: 26
+      abdomen/ring-1: 5
+      abdomen/ring-2: 2
+      abdomen/ring-3: 2
+      abdomen/ring-4: 3
+      abdomen/ring-5: 5
+      abdomen/ring-6: 7
+    slides: {wing/fore/root: 0, port/wing/fore/root: 0, wing/hind/root: 0, port/wing/hind/root: 0}
+  # flying level and coming down, for whoever is watching the dials. The places
+  # for a camera are where they are standing
+  descent:
+    clip: going-down
+    turns: {<<: *flying, thorax: 0}
+    slides: {wing/fore/root: 0, port/wing/fore/root: 0, wing/hind/root: 0, port/wing/hind/root: 0}
+  carrying:
+    # knees out and feet turned in under the sills of a car 1.6 wide, its tyres
+    # 0.30 over this file's nought: the way a spider wasp holds a spider
+    clip: beat-high
+    turns:
+      case: 82.8
+      wing/fore/fold: 4
+      wing/hind/fold: -14
+      leg/fore/coxa: -5.8
+      leg/fore/thigh: -20
+      leg/fore/shin: 147.2
+      leg/fore/foot: 63
+      leg/middle/thigh: -14.8
+      leg/middle/shin: 148.3
+      leg/middle/foot: 56.5
+      leg/hind/coxa: 5.7
+      leg/hind/thigh: -21.9
+      leg/hind/shin: 151.8
+      leg/hind/foot: 60
+      abdomen/ring-1: 5
+      abdomen/ring-2: 2
+      abdomen/ring-3: 2
+      abdomen/ring-4: 3
+      abdomen/ring-5: 5
+      abdomen/ring-6: 7
+    slides: {wing/fore/root: 0, port/wing/fore/root: 0, wing/hind/root: 0, port/wing/hind/root: 0}
+
+  # standing, the starboard eye up and the ladder down, for whoever is coming
+  boarding:
+    turns: {door: -78, port/door: 3, ladder: 104}
+
+  # standing, then away: it shows how the thing unfolds, and flies at the end
+  take-off:
+    clip: take-off
+
+clips:
+  # The fore wings lead and the hind wings follow a sixth of a beat behind, as a
+  # dragonfly's do. A wasp's are hooked together; this is for the look of it.
+  beat:
+    beats: &beating
+      wing/fore/root: {rate-hz: 1.6, sweep: [-30,22]}
+      wing/fore/blade: {follows: wing/fore/root, twist: [-8,30]}
+      wing/hind/root: {follows: wing/fore/root, lead-deg: -60, sweep: [-28,16]}
+      wing/hind/blade: {follows: wing/fore/root, lead-deg: -60, twist: [-8,28]}
+      # every hand trembles with the wings, some once a beat and some twice, for a
+      # beat has two strokes. Patience and tea hardly do
+      hand/temper: {follows: wing/fore/root, lead-deg: -20, sweep: [36.6,39.0]}
+      hand/wind: {rate-hz: 3.2, lead-deg: 70, sweep: [-33.2,-27.6]}
+      hand/nerve: {rate-hz: 3.2, lead-deg: 10, sweep: [85.1,87.7]}
+      hand/height: {follows: wing/fore/root, lead-deg: 40, sweep: [-1.6,1.6]}
+      hand/burden: {rate-hz: 3.2, lead-deg: -45, sweep: [18.6,22.0]}
+      hand/appetite: {follows: wing/fore/root, lead-deg: 110, sweep: [77.7,79.9]}
+      hand/manners: {rate-hz: 3.2, lead-deg: 160, sweep: [-71.8,-68.6]}
+      hand/weather: {follows: wing/fore/root, lead-deg: -80, sweep: [26.2,27.8]}
+      hand/homeward: {rate-hz: 3.2, lead-deg: 25, sweep: [-0.9,0.9]}
+      hand/patience: {follows: wing/fore/root, lead-deg: 15, sweep: [-88.2,-87.4]}
+      hand/luck: {rate-hz: 3.2, lead-deg: 100, sweep: [78.8,83.2]}
+      hand/whim: {rate-hz: 1.1, sweep: [27,40]}
+      hand/tea: {follows: wing/fore/root, lead-deg: 60, sweep: [-27.4,-26.6]}
+  # The same beat, and coming down: in 24 seconds height falls from 44 to 6, and
+  # homeward creeps up from 18 to 32.
+  going-down:
+    timing: smooth
+    keys:
+      - at: {value: 0, unit: s}
+        turns: {drift/height: 63, drift/homeward: -81}
+      - at: {value: 24, unit: s}
+        turns: {drift/height: -108, drift/homeward: -39}
+    beats: *beating
+  # With a load her knees stand higher than her back, so she beats over them.
+  beat-high:
+    beats:
+      <<: *beating
+      wing/fore/root: {rate-hz: 1.6, sweep: [-12,32]}
+      wing/fore/blade: {follows: wing/fore/root, twist: [-8,30]}
+      wing/hind/root: {follows: wing/fore/root, lead-deg: -60, sweep: [8,40]}
+      # it feathers less, too, or its back edge comes down on a knee
+      wing/hind/blade: {follows: wing/fore/root, lead-deg: -60, twist: [-6,14]}
+  take-off:
+    timing: smooth
+    keys:
+      - at: {value: 0, unit: s}
+      # the cases go up first, the wings still folded, and her tail goes down out
+      # of the wings' way
+      - at: {value: 1.4, unit: s}
+        turns: {case: 82.8, wing/fore/fold: -88, wing/hind/fold: -86, abdomen/ring-1: 21, abdomen/ring-2: 4}
+        slides: {wing/fore/root: 0.03, wing/hind/root: 0.02, port/wing/fore/root: 0.12, port/wing/hind/root: 0.10}
+      # then the wings come round, flat till they are clear of each other
+      - at: {value: 1.75, unit: s}
+        turns: {case: 82.8, wing/fore/fold: -62, wing/hind/fold: -66, wing/fore/root: 0, wing/hind/root: 0, abdomen/ring-1: 21, abdomen/ring-2: 4}
+        slides: {wing/fore/root: 0.03, wing/hind/root: 0.02, port/wing/fore/root: 0.12, port/wing/hind/root: 0.10}
+      # and then up over her knees, the fore pair first, for it lies on the hind
+      - at: {value: 2.1, unit: s}
+        turns: {case: 82.8, wing/fore/fold: -28, wing/hind/fold: -40, wing/fore/root: 14, wing/hind/root: 12, abdomen/ring-1: 21, abdomen/ring-2: 4}
+        slides: {wing/fore/root: 0.02, wing/hind/root: 0.02, port/wing/fore/root: 0.06, port/wing/hind/root: 0.05}
+      - at: {value: 2.6, unit: s}
+        turns: {case: 82.8, wing/fore/fold: 4, wing/hind/fold: -14, wing/fore/root: 14, wing/hind/root: 26, abdomen/ring-1: 19, abdomen/ring-2: 4}
+        slides: {wing/fore/root: 0, port/wing/fore/root: 0, wing/hind/root: 0, port/wing/hind/root: 0}
+      # and once they beat, the legs come up
+      - at: {value: 4.2, unit: s}
+        turns: {case: 82.8, wing/fore/fold: 4, wing/hind/fold: -14, wing/fore/root: 14, wing/hind/root: 26}
+        slides: {wing/fore/root: 0, port/wing/fore/root: 0, wing/hind/root: 0, port/wing/hind/root: 0}
+      - at: {value: 6.0, unit: s}
+        turns:
+          case: 82.8
+          wing/fore/fold: 4
+          wing/hind/fold: -14
+          wing/fore/root: 14
+          wing/hind/root: 26
+          leg/fore/coxa: 0
+          leg/fore/thigh: -22.4
+          leg/fore/shin: 140
+          leg/fore/foot: 10
+          leg/middle/coxa: -10
+          leg/middle/thigh: 14
+          leg/middle/shin: 118
+          leg/middle/foot: 28
+          leg/hind/coxa: -10
+          leg/hind/thigh: 14
+          leg/hind/shin: 38
+          leg/hind/foot: 26
+          abdomen/ring-1: 5
+          abdomen/ring-2: 2
+          abdomen/ring-3: 2
+          abdomen/ring-4: 3
+          abdomen/ring-5: 5
+          abdomen/ring-6: 7
+        slides: {wing/fore/root: 0, port/wing/fore/root: 0, wing/hind/root: 0, port/wing/hind/root: 0}
+    # a high beat, for till her legs come up her knees stand under it
+    beats:
+      wing/fore/root: {rate-hz: 1.6, sweep: [-6,34], begins: {value: 2.6, unit: s}, grows: {value: 1.2, unit: s}}
+      wing/fore/blade: {follows: wing/fore/root, twist: [-8,26]}
+      wing/hind/root: {follows: wing/fore/root, lead-deg: -60, sweep: [12,40]}
+      wing/hind/blade: {follows: wing/fore/root, lead-deg: -60, twist: [-6,12]}
+
+# What each seam of the abdomen throws: a lamp a hand below it and one to each
+# side, on the ring before the seam. They bend with her, and are strongest low.
+lamps:
+  - {name: ember-1-under, mount: abdomen/ring-1, at: [0,-0.80,0.53], tint: [1.0,0.28,0.04], strength: 1.8, beyond: 0.02}
+  - {name: ember-2-under, mount: abdomen/ring-2, at: [0,-1.02,0.65], tint: [1.0,0.28,0.04], strength: 3.0, beyond: 0.02}
+  - {name: ember-2-starboard, mount: abdomen/ring-2, at: [1.00,-0.14,0.65], tint: [1.0,0.28,0.04], strength: 1.5, beyond: 0.02}
+  - {name: ember-2-port, mount: abdomen/ring-2, at: [-1.00,-0.14,0.65], tint: [1.0,0.28,0.04], strength: 1.5, beyond: 0.02}
+  - {name: ember-3-under, mount: abdomen/ring-3, at: [0,-1.05,0.69], tint: [1.0,0.28,0.04], strength: 3.0, beyond: 0.02}
+  - {name: ember-3-starboard, mount: abdomen/ring-3, at: [1.03,-0.14,0.69], tint: [1.0,0.28,0.04], strength: 1.5, beyond: 0.02}
+  - {name: ember-3-port, mount: abdomen/ring-3, at: [-1.03,-0.14,0.69], tint: [1.0,0.28,0.04], strength: 1.5, beyond: 0.02}
+  - {name: ember-4-under, mount: abdomen/ring-4, at: [0,-0.90,0.65], tint: [1.0,0.28,0.04], strength: 2.2, beyond: 0.02}
+  - {name: ember-4-starboard, mount: abdomen/ring-4, at: [0.88,-0.14,0.65], tint: [1.0,0.28,0.04], strength: 1.2, beyond: 0.02}
+  - {name: ember-4-port, mount: abdomen/ring-4, at: [-0.88,-0.14,0.65], tint: [1.0,0.28,0.04], strength: 1.2, beyond: 0.02}
+  - {name: ember-5-under, mount: abdomen/ring-5, at: [0,-0.68,0.57], tint: [1.0,0.28,0.04], strength: 1.3, beyond: 0.02}
+  # and what goes up through the slots in the top, onto the wings
+  - {name: ember-2-over, mount: abdomen/ring-2, at: [0,1.02,0.65], tint: [1.0,0.28,0.04], strength: 1.6, beyond: 0.02}
+  - {name: ember-3-over, mount: abdomen/ring-3, at: [0,1.05,0.69], tint: [1.0,0.28,0.04], strength: 1.2, beyond: 0.02}
+  # the bulbs at the ends of the antennae, which light her own face
+  - {name: feeler-starboard, mount: thorax, at: [0.866,3.143,-6.435], kelvin: 2200, strength: 1.6, beyond: 0.07}
+  - {name: feeler-port, mount: thorax, at: [-0.866,3.143,-6.435], kelvin: 2200, strength: 1.6, beyond: 0.07}
+  # and one under the belly, over whoever is climbing in
+  - {name: belly, mount: thorax, at: [0,1.86,-1.55], aim: [0,-1,0], arc: 150, soft: 30, kelvin: 2300, strength: 5, beyond: 0.04}
+  # the cabin's two lamps, over each pair of seats
+  - {name: cabin-fore, mount: thorax, at: [0,3.72,-3.30], aim: [0,-1,0], arc: 170, soft: 30, kelvin: 3400, strength: 0.6, beyond: 0.05}
+  - {name: cabin-aft, mount: thorax, at: [0,3.80,-2.45], aim: [0,-1,0], arc: 170, soft: 30, kelvin: 3400, strength: 0.6, beyond: 0.05}
+  # one under each leaded shade, at each knee, and along the board. They are
+  # whiter than a flame, or varnish and burgundy both go to one orange.
+  - {name: shoulder-starboard, mount: thorax, at: [1.03,3.43,-2.42], kelvin: 3000, strength: 0.45, beyond: 0.03}
+  - {name: shoulder-port, mount: thorax, at: [-1.03,3.43,-2.42], kelvin: 3000, strength: 0.45, beyond: 0.03}
+  - {name: knee-starboard, mount: thorax, at: [0.88,2.72,-3.90], aim: [0,-1,0.3], arc: 140, soft: 40, kelvin: 2800, strength: 0.30, beyond: 0.03}
+  - {name: knee-port, mount: thorax, at: [-0.88,2.72,-3.90], aim: [0,-1,0.3], arc: 140, soft: 40, kelvin: 2800, strength: 0.30, beyond: 0.03}
+  # The board's have a narrow arc, or they shine over it and out onto the snout.
+  - {name: board-starboard, mount: thorax, at: [0.40,3.09,-3.79], aim: [0,-1,-0.6], arc: 112, soft: 30, kelvin: 3200, strength: 0.15, beyond: 0.03}
+  - {name: board-port, mount: thorax, at: [-0.40,3.09,-3.79], aim: [0,-1,-0.6], arc: 112, soft: 30, kelvin: 3200, strength: 0.15, beyond: 0.03}
+  # low ones for the back pair, and what comes through the window behind them
+  - {name: locker-starboard, mount: thorax, at: [0.985,2.862,-1.45], kelvin: 2700, strength: 0.32, beyond: 0.02}
+  - {name: locker-port, mount: thorax, at: [-0.985,2.862,-1.45], kelvin: 2700, strength: 0.32, beyond: 0.02}
+  - {name: heart, mount: thorax, at: [0,3.18,-0.905], aim: [0,-0.35,-1], arc: 160, soft: 40, tint: [1.0,0.40,0.09], strength: 1.6, beyond: 0.01}
+  # Narrow, and level: the brass tips of the mandibles are 17 degrees off the aim,
+  # and a beam that so much as grazes them lights them white in the pilot's eyes.
+  - {name: headlamp-starboard, mount: thorax, at: [0.47,2.80,-4.74], aim: [0,-0.02,-1], arc: 20, soft: 4, kelvin: 2800, strength: 80, beyond: 0.05}
+  - {name: headlamp-port, mount: thorax, at: [-0.47,2.80,-4.74], aim: [0,-0.02,-1], arc: 20, soft: 4, kelvin: 2800, strength: 80, beyond: 0.05}
+
+parts:
+  # ---- the head, which is the cabin: a scarab's shovel of a snout, and a brow
+  - name: head/shell
+    shape: body
+    finish: lacquer
+    mount: thorax
+    rails: &head-rails
+      - {name: top, points: [[-4.75,0,2.66],[-4.52,0,2.90],[-4.20,0,3.14],[-3.75,0,3.62],[-3.40,0,3.92],[-3.00,0,4.06],[-2.40,0,4.10],[-1.85,0,4.04]]}
+      - {name: half, points: [[-4.75,0.30,2.655],[-4.52,0.38,2.89],[-4.20,0.44,3.125],[-3.75,0.48,3.595],[-3.40,0.50,3.89],[-3.00,0.52,4.025],[-2.40,0.54,4.065],[-1.85,0.55,4.005]]}
+      # flat where the eyes are, so that their rings sit down all round
+      - {name: brow, points: [[-4.75,0.58,2.63],[-4.52,0.74,2.85],[-4.20,0.88,3.06],[-3.75,0.98,3.48],[-3.40,1.03,3.75],[-3.00,1.06,3.88],[-2.40,1.08,3.92],[-1.85,1.08,3.86]]}
+      - {name: temple, points: [[-4.75,0.72,2.58],[-4.52,0.93,2.74],[-4.20,1.08,2.90],[-3.75,1.21,3.24],[-3.40,1.26,3.47],[-3.00,1.28,3.60],[-2.40,1.29,3.62],[-1.85,1.28,3.58]]}
+      - {name: cheek, points: [[-4.75,0.78,2.49],[-4.52,1.01,2.56],[-4.20,1.15,2.68],[-3.75,1.26,2.92],[-3.40,1.295,3.06],[-3.00,1.31,3.14],[-2.40,1.32,3.18],[-1.85,1.31,3.18]]}
+      - {name: jaw, points: [[-4.75,0.74,2.41],[-4.52,0.96,2.37],[-4.20,1.11,2.36],[-3.75,1.23,2.42],[-3.40,1.28,2.48],[-3.00,1.30,2.52],[-2.40,1.30,2.56],[-1.85,1.27,2.58]]}
+      - {name: under, points: [[-4.75,0.50,2.36],[-4.52,0.66,2.25],[-4.20,0.76,2.18],[-3.75,0.84,2.14],[-3.40,0.88,2.12],[-3.00,0.90,2.12],[-2.40,0.90,2.14],[-1.85,0.88,2.16]]}
+      # this holds the floor from sagging between its corner and its middle
+      - {name: under-hold, points: [[-4.75,0.46,2.359],[-4.52,0.62,2.248],[-4.20,0.721,2.177],[-3.75,0.801,2.137],[-3.40,0.841,2.117],[-3.00,0.861,2.117],[-2.40,0.861,2.137],[-1.85,0.841,2.157]]}
+      - {name: belly, points: [[-4.75,0,2.35],[-4.52,0,2.21],[-4.20,0,2.12],[-3.75,0,2.08],[-3.40,0,2.06],[-3.00,0,2.06],[-2.40,0,2.08],[-1.85,0,2.10]]}
+    openings:
+      - {view: side, oval: [-3.10,3.12,0.62,0.62], beyond: 0.6, mirror: true, lip: 0.04}
+      # its back is open too, or there would be a wall before the back seats
+      - &head-back {view: rear, outline: [[-1.00,2.31],[1.00,2.31],[1.10,2.75],[1.11,3.20],[1.02,3.55],[0.76,3.79],[0.40,3.89],[0,3.92],[-0.40,3.89],[-0.76,3.79],[-1.02,3.55],[-1.11,3.20],[-1.10,2.75]], curve: true, reach: 0.03, lip: 0.02}
+      - &deadlight-hole {view: under, oval: [0.28,-2.845,0.158,0.158], reach: 0.5, mirror: true, lip: 0.03}
+      - &screen-hole {view: front, outline: [[-0.60,3.16],[0,3.12],[0.60,3.16],[0.80,3.40],[0.68,3.70],[0,3.80],[-0.68,3.70],[-0.80,3.40]], curve: true, round: 0.05, reach: 0.9, lip: 0.010}
+  # the lip is shallow and the frame deep, so that from a chair the frame covers it
+  - {name: head/screen, shape: trace, finish: screen-glass, trace: {part: head/shell, view: front, outline: [[-0.61,3.15],[0,3.11],[0.61,3.15],[0.81,3.40],[0.69,3.71],[0,3.81],[-0.69,3.71],[-0.81,3.40]], curve: true, round: 0.05, reach: 0.9, out: -0.004, deep: 0.008}}
+  # a rod and not a strip, for the skin turns edge on at the screen's lower corners
+  - {name: head/screen-frame, shape: trace, finish: worn-brass, trace: {part: head/shell, view: front, line: [[-0.605,3.155],[0,3.115],[0.605,3.155],[0.805,3.40],[0.685,3.705],[0,3.805],[-0.685,3.705],[-0.805,3.40]], loop: true, curve: true, round: 0.05, reach: 0.9, rod: 0.026}}
+  # gold lines over the brow and along the snout, laid as veins are on a scarab.
+  # None lies where the front chairs look over the snout: at night it would glare
+  - {name: head/brow-line, shape: trace, finish: old-brass, mirror: true, trace: {part: head/shell, view: top, line: [[0.90,-4.10],[1.00,-3.92],[0.98,-3.62],[0.84,-3.34],[0.62,-3.16],[0.40,-3.12]], curve: true, wide: 0.022, reach: 0.9, out: 0.008, deep: 0.02}}
+  - {name: head/lip, shape: trace, finish: old-brass, mirror: true, trace: {part: head/shell, view: top, line: [[0.02,-4.70],[0.34,-4.68],[0.64,-4.60],[0.86,-4.40]], curve: true, wide: 0.030, reach: 0.9, out: 0.010, deep: 0.02}}
+  # three small skylights, where a wasp has its ocelli
+  - {name: head/ocellus/ring, shape: turned, finish: old-brass, mount: thorax, at: [0,4.035,-3.02], outline: [[0.075,-0.05],[0.115,-0.05],[0.120,0.02],[0.105,0.045],[0.085,0.045],[0.075,0.03]]}
+  - {name: head/ocellus/glass, shape: stud, finish: amber, mount: thorax, at: [0,4.055,-3.02], turn-deg: [-90,0,0], radius: 0.085}
+  - {name: head/ocelli/ring, shape: turned, finish: old-brass, mount: side, mirror: true, at: [0.27,4.045,-2.72], outline: [[0.075,-0.05],[0.115,-0.05],[0.120,0.02],[0.105,0.045],[0.085,0.045],[0.075,0.03]]}
+  - {name: head/ocelli/glass, shape: stud, finish: amber, mount: side, mirror: true, at: [0.27,4.065,-2.72], turn-deg: [-90,0,0], radius: 0.085}
+  # the horn: a rhinoceros beetle's, from the snout up and back over the screen
+  - {name: horn/shaft, shape: limb, finish: lacquer, mount: thorax, up: [1,0,0], limb: [[0,2.72,-4.42,0.20,0.26],[0,3.06,-4.66,0.155,0.21],[0,3.52,-4.80,0.125,0.165],[0,4.00,-4.72,0.10,0.135],[0,4.42,-4.46,0.075,0.10],[0,4.68,-4.08,0.045,0.055],[0,4.76,-3.72,0.012,0.012]]}
+  - {name: horn/collar, shape: turned, finish: old-brass, mount: thorax, at: [0,3.02,-4.64], turn-deg: [-28,0,0], outline: [[0.12,-0.03],[0.20,-0.045],[0.225,-0.02],[0.225,0.02],[0.20,0.045],[0.12,0.03]]}
+  - {name: horn/ring, shape: turned, finish: old-brass, mount: thorax, at: [0,3.50,-4.797], turn-deg: [-4,0,0], outline: [[0.11,-0.02],[0.170,-0.03],[0.185,-0.012],[0.185,0.012],[0.170,0.03],[0.11,0.02]]}
+  - {name: horn/ring-high, shape: turned, finish: old-brass, mount: thorax, at: [0,3.98,-4.73], turn-deg: [20,0,0], outline: [[0.09,-0.016],[0.138,-0.024],[0.150,-0.010],[0.150,0.010],[0.138,0.024],[0.09,0.016]]}
+  # mandibles, a stag beetle's, to steady a load by
+  - {name: mandible/arm, shape: limb, finish: lacquer, mount: side, mirror: true, at: [0,2.34,0], turn-deg: [0,0,-80], up: [1,0,0], limb: [[0,0.52,-4.36,0.15,0.18],[0,0.88,-4.74,0.14,0.18],[0,1.06,-5.20,0.12,0.15],[0,0.94,-5.66,0.095,0.115],[0,0.58,-5.98,0.06,0.075],[0,0.16,-6.08,0.012,0.016]]}
+  - {name: mandible/tooth, shape: limb, finish: old-brass, mount: side, mirror: true, at: [0,2.34,0], turn-deg: [0,0,-80], up: [1,0,0], limb: [[0,0.98,-5.30,0.07,0.09],[0,0.76,-5.40,0.05,0.06],[0,0.54,-5.36,0.008,0.010]]}
+  - {name: mandible/tip, shape: limb, finish: old-brass, mount: side, mirror: true, at: [0,2.34,0], turn-deg: [0,0,-80], up: [1,0,0], limb: [[0,0.70,-5.90,0.076,0.092],[0,0.58,-5.985,0.066,0.081],[0,0.40,-6.05,0.044,0.054],[0,0.13,-6.09,0.012,0.014]]}
+  - {name: mandible/collar, shape: turned, finish: old-brass, mount: side, mirror: true, at: [0.79,2.475,-4.64], turn-deg: [-90,-40,0], outline: [[0.12,-0.03],[0.195,-0.04],[0.210,-0.015],[0.210,0.015],[0.195,0.04],[0.12,0.03]]}
+  - {name: antenna/shaft, shape: limb, finish: old-brass, mount: side, mirror: true, at: [0.60,2.92,-4.40], turn-deg: [0,0,-50], up: [1,0,0], limb: [[0,-0.06,0.03,0.05,0.05],[0,0.40,-0.24,0.038,0.038],[0,0.74,-0.60,0.031,0.031],[0,0.84,-1.10,0.027,0.027],[0,0.70,-1.58,0.022,0.022],[0,0.42,-1.94,0.015,0.015]]}
+  # each antenna ends in a small bulb in a brass cup
+  - {name: antenna/cup, shape: turned, finish: old-brass, mount: side, mirror: true, at: [0.922,3.190,-6.335], turn-deg: [-116,0,28], outline: [[0,0],[0.020,0],[0.024,0.03],[0.046,0.075],[0.050,0.095],[0.042,0.095],[0.02,0.04],[0,0.04]]}
+  - {name: antenna/bulb, shape: turned, finish: lamp, colour: [0.60,0.24,0.045], mount: side, mirror: true, at: [0.922,3.190,-6.335], turn-deg: [-116,0,28], outline: [[0,0.045],[0.022,0.05],[0.040,0.085],[0.044,0.115],[0.036,0.145],[0.019,0.163],[0,0.168]]}
+  - {name: belly/lamp, shape: turned, finish: old-brass, mount: thorax, at: [0,1.93,-1.55], turn-deg: [180,0,0], outline: [[0,-0.05],[0.13,-0.05],[0.14,0],[0.13,0.03],[0.105,0.035],[0.10,0.01],[0,0.01]]}
+  - {name: belly/glass, shape: turned, finish: lamp, colour: [0.40,0.20,0.05], mount: thorax, at: [0,1.93,-1.55], turn-deg: [180,0,0], outline: [[0,0.005],[0.10,0.005],[0.09,0.028],[0.05,0.042],[0,0.046]]}
+  - {name: headlamp/bowl, shape: turned, finish: old-brass, mount: side, mirror: true, at: [0.47,2.80,-4.52], turn-deg: [-90,0,0], outline: [[0,0],[0.10,0],[0.140,0.05],[0.150,0.13],[0.158,0.16],[0.150,0.175],[0.138,0.170],[0.125,0.12],[0.06,0.05],[0,0.045]]}
+  - {name: headlamp/glass, shape: turned, finish: lamp, colour: [0.36,0.21,0.07], mount: side, mirror: true, at: [0.47,2.80,-4.52], turn-deg: [-90,0,0], outline: [[0,0.135],[0.130,0.128],[0.130,0.140],[0.09,0.158],[0,0.168]]}
+
+  # ---- the eyes, which are the doors: a dome of glass in a brass ring each
+  - &door-ring {name: door/ring, shape: turned, finish: old-brass, mount: door, mirror: true, at: [0,-0.72,0.02], turn-deg: [90,0,0], outline: [[0.60,-0.20],[0.70,-0.20],[0.735,0.02],[0.745,0.060],[0.725,0.100],[0.68,0.115],[0.64,0.105],[0.62,0.08],[0.60,0.075]]}
+  - &door-glass {name: door/glass, shape: turned, finish: screen-glass, mount: door, mirror: true, at: [0,-0.72,0.10], turn-deg: [90,0,0], outline: [[0,0.300],[0.137,0.288],[0.270,0.252],[0.395,0.194],[0.508,0.115],[0.620,0],[0.6105,-0.008],[0.500,0.106],[0.389,0.184],[0.266,0.241],[0.135,0.276],[0,0.288]]}
+  - &door-rib {name: door/rib, shape: beam, finish: old-brass, mount: door, mirror: true, at: [0,-0.72,0.10], radius: 0.011, points: [[0,0.137,0.292],[0,0.270,0.256],[0,0.395,0.198],[0,0.508,0.119],[0,0.620,0.004]], around: {count: 12, axis: z, centre: [0,-0.72,0]}}
+  - &door-boss {name: door/boss, shape: turned, finish: old-brass, mount: door, mirror: true, at: [0,-0.72,0.10], turn-deg: [90,0,0], outline: [[0.125,0.285],[0.150,0.280],[0.152,0.296],[0.140,0.302],[0.127,0.300]]}
+  - &door-hoop {name: door/hoop, shape: turned, finish: old-brass, mount: door, mirror: true, at: [0,-0.72,0.10], turn-deg: [90,0,0], outline: [[0.383,0.196],[0.403,0.186],[0.411,0.196],[0.399,0.208],[0.387,0.210]]}
+  - &door-bolt {name: door/bolt, shape: stud, finish: old-brass, mount: door, mirror: true, at: [0,-0.04,0.128], radius: 0.018, around: {count: 24, axis: z, centre: [0,-0.72,0]}}
+  - &door-hinge {name: door/hinge, shape: turned, finish: old-brass, mount: door, mirror: true, at: [-0.16,0.02,-0.01], turn-deg: [0,0,-90], outline: [[0,0],[0.040,0],[0.048,0.01],[0.048,0.09],[0.036,0.10],[0.036,0.22],[0.048,0.23],[0.048,0.31],[0.040,0.32],[0,0.32]]}
+
+  # ---- the cabin: four chairs, two by two, in quilted burgundy alcantara
+  # the sole, in boards, laid round two deadlights at the back pair's feet: they
+  # look down on whatever she is carrying
+  - {name: cabin/sole-fore, shape: box, finish: sole, mount: thorax, at: [0,2.34,-3.475], size: [2.10,0.04,0.95], seed: 41}
+  - {name: cabin/sole-aft, shape: box, finish: sole, mount: thorax, at: [0,2.34,-1.840], size: [2.10,0.04,1.70], seed: 53}
+  - {name: cabin/sole-between, shape: box, finish: sole, mount: thorax, at: [0,2.34,-2.845], size: [0.26,0.04,0.31], seed: 54}
+  - {name: cabin/sole-side, shape: box, finish: sole, mount: side, mirror: true, at: [0.74,2.34,-2.845], size: [0.62,0.04,0.31], seed: 55}
+  - {name: deadlight/ring, shape: turned, finish: old-brass, mount: side, mirror: true, at: [0.28,2.02,-2.845], outline: [[0.140,0],[0.175,0],[0.180,0.02],[0.155,0.04],[0.155,0.335],[0.222,0.340],[0.224,0.350],[0.205,0.358],[0.150,0.358],[0.140,0.350]]}
+  - {name: deadlight/glass, shape: turned, finish: clear-glass, mount: side, mirror: true, at: [0.28,2.335,-2.845], outline: [[0,0],[0.141,0],[0.141,0.018],[0,0.018]]}
+  - {name: deadlight/screw, shape: stud, finish: old-brass, mount: side, mirror: true, at: [0.467,2.376,-2.845], turn-deg: [-90,0,0], radius: 0.009, around: {count: 8, axis: y, centre: [0.28,0,-2.845]}}
+  # ribs of varnished mahogany that hold the roof up, and a quilted headliner aft
+  # carved, each one piece along its whole bend
+  - {name: cabin/rib-fore, shape: limb, finish: varnish, mount: thorax, seed: 56, limb: [[-1.00,3.66,-3.42,0.024,0.024],[-0.86,3.74,-3.42,0.024,0.024],[-0.68,3.79,-3.42,0.024,0.024],[-0.48,3.83,-3.42,0.024,0.024],[-0.24,3.853,-3.42,0.024,0.024],[0,3.86,-3.42,0.024,0.024],[0.24,3.853,-3.42,0.024,0.024],[0.48,3.83,-3.42,0.024,0.024],[0.68,3.79,-3.42,0.024,0.024],[0.86,3.74,-3.42,0.024,0.024],[1.00,3.66,-3.42,0.024,0.024]]}
+  - {name: cabin/rib-aft, shape: limb, finish: varnish, mount: thorax, seed: 57, limb: [[-1.16,3.56,-2.62,0.026,0.026],[-1.11,3.67,-2.62,0.026,0.026],[-1.03,3.77,-2.62,0.026,0.026],[-0.92,3.85,-2.62,0.026,0.026],[-0.72,3.92,-2.62,0.026,0.026],[-0.50,3.96,-2.62,0.026,0.026],[-0.25,3.99,-2.62,0.026,0.026],[0,4.00,-2.62,0.026,0.026],[0.25,3.99,-2.62,0.026,0.026],[0.50,3.96,-2.62,0.026,0.026],[0.72,3.92,-2.62,0.026,0.026],[0.92,3.85,-2.62,0.026,0.026],[1.03,3.77,-2.62,0.026,0.026],[1.11,3.67,-2.62,0.026,0.026],[1.16,3.56,-2.62,0.026,0.026]]}
+  - {name: cabin/headliner, shape: cushion, finish: alcantara, mount: thorax, at: [0,3.95,-2.26], turn-deg: [90,0,0], size: [1.30,0.66,0.06], seed: 58, upholstery: {plush: 0.5, welt: 0.006, buttons: [7,3], button: 0.018}}
+  - &lining {name: cabin/lining, shape: cushion, finish: alcantara, mount: side, mirror: true, at: [1.215,3.02,-2.13], turn-deg: [0,-90,0], size: [0.40,0.90,0.07], seed: 59, upholstery: {plush: 0.5, welt: 0.006, buttons: [2,5], button: 0.018}}
+  - &lining-low {name: cabin/lining-low, shape: cushion, finish: alcantara, mount: side, mirror: true, at: [1.17,2.42,-3.10], turn-deg: [0,-90,0], size: [1.10,0.16,0.05], seed: 60, upholstery: {plush: 0.35, welt: 0.005, quilt: {pattern: diamond, size: 0.075, thread: [0.42,0.27,0.07]}}}
+  # brass to hold on by
+  - {name: rail/over, shape: beam, finish: polished-brass, mount: side, mirror: true, radius: 0.013, points: [[0.90,3.80,-3.42],[0.84,3.74,-3.36],[0.84,3.76,-2.70],[0.92,3.85,-2.62]]}
+  - {name: rail/chairs, shape: beam, finish: polished-brass, mount: thorax, radius: 0.011, points: [[-0.68,3.29,-2.99],[-0.68,3.34,-2.90],[-0.14,3.34,-2.90],[-0.14,3.29,-2.99]], repeat: 2, step: [0.82,0,0]}
+  # an oilskin on its hook to port, and flasks in their hoops to starboard
+  - {name: coat/hook, shape: beam, finish: old-brass, mount: thorax, radius: 0.007, points: [[-1.15,3.50,-2.17],[-1.07,3.47,-2.17],[-1.05,3.50,-2.17]]}
+  - {name: coat/body, shape: limb, finish: leather, colour: [0.46,0.27,0.015], mount: thorax, limb: [[-1.075,3.49,-2.17,0.030,0.020],[-1.065,3.42,-2.17,0.085,0.035],[-1.05,3.28,-2.17,0.150,0.055],[-1.05,3.02,-2.17,0.140,0.060],[-1.055,2.80,-2.17,0.165,0.062],[-1.06,2.64,-2.17,0.175,0.055]]}
+  - {name: coat/sleeve, shape: limb, finish: leather, colour: [0.42,0.24,0.013], mount: thorax, limb: [[-1.045,3.35,-2.30,0.042,0.040],[-1.035,3.15,-2.335,0.046,0.040],[-1.03,2.95,-2.335,0.042,0.036],[-1.035,2.83,-2.325,0.044,0.034]]}
+  - {name: flask/body, shape: turned, finish: lacquer, colour: [0.012,0.060,0.040], mount: thorax, at: [1.075,2.72,-2.24], outline: [[0,0],[0.043,0],[0.046,0.006],[0.046,0.215],[0.036,0.245],[0,0.245]], repeat: 2, step: [0,0,0.13]}
+  - {name: flask/cup, shape: turned, finish: plate, mount: thorax, at: [1.075,2.965,-2.24], outline: [[0,0],[0.034,0],[0.036,0.004],[0.033,0.055],[0.028,0.060],[0,0.060]], repeat: 2, step: [0,0,0.13]}
+  - {name: flask/hoop, shape: turned, finish: old-brass, mount: thorax, at: [1.075,2.84,-2.24], outline: [[0.046,0],[0.052,0],[0.052,0.018],[0.046,0.018]], repeat: 2, step: [0,0,0.13]}
+  - {name: flask/shelf, shape: box, finish: varnish, mount: thorax, at: [1.09,2.708,-2.175], size: [0.15,0.022,0.30], seed: 61}
+  # lamps at the shoulder, their shades leaded like the wings, and low at the knee
+  - name: lamp/shoulder/shade
+    shape: leaded-shade
+    finish: old-brass
+    mount: side
+    mirror: true
+    at: [1.03,3.44,-2.42]
+    size: [0.085,0.075,0.020]
+    seed: 12
+    glow: 0.55
+    leaded: {flowers: 6, petal: [[0.80,0.10,0.03],[0.75,0.05,0.12]], heart: [0.95,0.62,0.10], leaf: [0.05,0.32,0.10], ground: [[0.90,0.62,0.26],[0.80,0.42,0.12]]}
+  - {name: lamp/shoulder/arm, shape: beam, finish: old-brass, mount: side, mirror: true, radius: 0.008, points: [[1.19,3.44,-2.42],[1.13,3.56,-2.42],[1.05,3.575,-2.42],[1.03,3.515,-2.42]]}
+  - {name: lamp/shoulder/bulb, shape: stud, finish: lamp, colour: [0.55,0.30,0.08], mount: side, mirror: true, at: [1.03,3.475,-2.42], turn-deg: [90,0,0], radius: 0.020}
+  - {name: lamp/knee/shade, shape: turned, finish: old-brass, mount: side, mirror: true, at: [0.88,2.74,-3.90], outline: [[0.052,0],[0.056,0],[0.030,0.050],[0.014,0.060],[0,0.060],[0,0.055],[0.026,0.047]]}
+  - {name: lamp/knee/bulb, shape: stud, finish: lamp, colour: [0.50,0.27,0.07], mount: side, mirror: true, at: [0.88,2.765,-3.90], turn-deg: [90,0,0], radius: 0.017}
+  - {name: coat/button, shape: stud, finish: polished-brass, mount: thorax, at: [-0.990,3.24,-2.17], turn-deg: [0,90,0], radius: 0.011, repeat: 4, step: [0,-0.13,0]}
+  # An arch of burr walnut covers the join of head and thorax. Behind the chairs is
+  # a bulkhead of the same, with a window in it that looks into her. An opening
+  # cuts the faces toward who looks, so a board is cut from both its sides
+  - {name: cabin/arch, shape: body, finish: burr-walnut, mount: thorax, seed: 71, ends: [flat, flat], sections: [[-1.915,1.27,2.10,3.99],[-1.868,1.27,2.10,3.99]], cross-section: [{at: 0, top: 2.3, bottom: 2.6, side: 2.3}], openings: [{view: front, outline: &arch-line [[-0.98,2.33],[0.98,2.33],[1.07,2.75],[1.08,3.20],[0.99,3.53],[0.74,3.77],[0.40,3.875],[0,3.905],[-0.40,3.875],[-0.74,3.77],[-0.99,3.53],[-1.08,3.20],[-1.07,2.75]], curve: true, reach: 0.01, lip: 0.024}, {view: rear, outline: *arch-line, curve: true, reach: 0.01, lip: 0.024}]}
+  - {name: cabin/bulkhead, shape: body, finish: burr-walnut, mount: thorax, seed: 42, ends: [flat, flat], sections: [[-1.000,1.29,1.98,3.86],[-0.962,1.29,1.98,3.86]], cross-section: [{at: 0, top: 2.2, bottom: 2.6, side: 2.2}], openings: [{view: front, outline: &window-line [[-0.10,2.62],[0.10,2.62],[0.13,2.80],[0.18,3.00],[0.27,3.28],[0.31,3.45],[0.26,3.60],[0.14,3.69],[0,3.72],[-0.14,3.69],[-0.26,3.60],[-0.31,3.45],[-0.27,3.28],[-0.18,3.00],[-0.13,2.80]], curve: true, reach: 0.01, lip: 0.020}, {view: rear, outline: *window-line, curve: true, reach: 0.01, lip: 0.020}]}
+  - {name: window/frame, shape: beam, finish: worn-brass, mount: thorax, radius: 0.013, points: [[0,2.597,-1.003],[0.100,2.620,-1.003],[0.124,2.698,-1.003],[0.130,2.800,-1.003],[0.151,2.894,-1.003],[0.180,3.000,-1.003],[0.226,3.142,-1.003],[0.270,3.280,-1.003],[0.299,3.373,-1.003],[0.310,3.450,-1.003],[0.295,3.530,-1.003],[0.260,3.600,-1.003],[0.206,3.653,-1.003],[0.140,3.690,-1.003],[0.071,3.713,-1.003],[0,3.720,-1.003],[-0.071,3.713,-1.003],[-0.140,3.690,-1.003],[-0.206,3.653,-1.003],[-0.260,3.600,-1.003],[-0.295,3.530,-1.003],[-0.310,3.450,-1.003],[-0.299,3.373,-1.003],[-0.270,3.280,-1.003],[-0.226,3.142,-1.003],[-0.180,3.000,-1.003],[-0.151,2.894,-1.003],[-0.130,2.800,-1.003],[-0.124,2.698,-1.003],[-0.100,2.620,-1.003],[0.002,2.597,-1.003]]}
+  # its leads part like a wing's, from low down, and its glass is all fire colours:
+  # blue would be black, for there is no blue in what is behind it
+  - name: window/glass
+    shape: leaded-wing
+    finish: old-brass
+    mount: thorax
+    at: [0,2.54,-0.978]
+    turn-deg: [90,0,90]
+    seed: 9
+    leaded-wing:
+      thick: 0.006
+      lead: 0.008
+      milk: 0.10
+      glow: 0.10
+      vary: 0.6
+      margin: [0.62,0.05,0.02]
+      front: [[0.95,0.62,0.16],[0.90,0.32,0.04],[0.95,0.72,0.30]]
+      back: [[0.95,0.70,0.24],[0.80,0.10,0.03],[0.92,0.55,0.12]]
+      cuts: [{along: 7, rows: 1},{along: 8, rows: 1},{along: 9, rows: 1},{along: 9, rows: 1},{along: 8, rows: 1},{along: 7, rows: 1}]
+      veins:
+        - {name: a, wide: 0.012, points: [[0,0,-0.13],[0.18,0,-0.17],[0.58,0,-0.28],[0.93,0,-0.37],[1.20,0,-0.36]]}
+        - {name: b, wide: 0.009, points: [[0,0,-0.07],[0.18,0,-0.10],[0.58,0,-0.17],[0.93,0,-0.23],[1.25,0,-0.24]]}
+        - {name: c, wide: 0.009, points: [[0,0,-0.035],[0.18,0,-0.05],[0.58,0,-0.08],[0.93,0,-0.11],[1.28,0,-0.12]]}
+        - {name: d, wide: 0.012, points: [[0,0,0],[0.18,0,0],[0.58,0,0],[0.93,0,0],[1.29,0,0]]}
+        - {name: e, wide: 0.009, points: [[0,0,0.035],[0.18,0,0.05],[0.58,0,0.08],[0.93,0,0.11],[1.28,0,0.12]]}
+        - {name: f, wide: 0.009, points: [[0,0,0.07],[0.18,0,0.10],[0.58,0,0.17],[0.93,0,0.23],[1.25,0,0.24]]}
+        - {name: g, wide: 0.012, points: [[0,0,0.13],[0.18,0,0.17],[0.58,0,0.28],[0.93,0,0.37],[1.20,0,0.36]]}
+  # what shines through it, forward of her waist, as it does between her rings
+  - {name: heart/core, shape: body, finish: lamp, mount: thorax, seed: 8, ember: {hot: [1.20,0.32,0.014], low: [0.55,0.065,0.003], at: [-0.80], wide: 0.35, grain: 0.34}, sections: [[-0.84,0.40,2.54,3.72],[-0.78,0.50,2.50,3.76],[-0.55,0.56,2.60,3.70],[-0.40,0.40,2.70,3.60]]}
+  - {name: chair/pan, shape: box, finish: varnish, mount: thorax, at: [-0.41,2.50,-3.34], size: [0.56,0.28,0.50], repeat: 2, step: [0.82,0,0], seed: 43}
+  - {name: chair/seat, shape: cushion, finish: alcantara, mount: thorax, at: [-0.41,2.64,-3.34], turn-deg: [-90,0,0], size: [0.60,0.58,0.15], repeat: 2, step: [0.82,0,0], seed: 44, upholstery: {plush: 0.35, welt: 0.006, seats: 1, sat: 0.02, wear: 0.3, quilt: {pattern: diamond, size: 0.075, thread: [0.42,0.27,0.07]}, topstitch: {edge: 0.02}}}
+  # turned about first and leaned after, so the lean of a cushion's face is minus
+  - {name: chair/back, shape: cushion, finish: alcantara, mount: thorax, at: [-0.41,3.062,-3.100], turn-deg: [-11,180,0], size: [0.60,0.66,0.13], repeat: 2, step: [0.82,0,0], seed: 45, upholstery: {plush: 0.35, welt: 0.006, wear: 0.3, quilt: {pattern: diamond, size: 0.075, thread: [0.42,0.27,0.07]}, topstitch: {edge: 0.02}, straps: [
+      {line: [[-0.295,-0.190],[-0.180,-0.248],[0,-0.268],[0.180,-0.248],[0.295,-0.190]], wide: 0.045, colour: &web [0.21,0.115,0.040], tuck: [0.05,0.05]},
+      {line: [[-0.140,0.322],[-0.143,0.150],[-0.130,-0.050],[-0.105,-0.180],[-0.090,-0.290]], wide: 0.045, colour: *web, over: 1, tuck: [0.06,0], sewn: 0.052},
+      {line: [[0.140,0.322],[0.143,0.150],[0.130,-0.050],[0.105,-0.180],[0.090,-0.290]], wide: 0.045, colour: *web, over: 1, tuck: [0.06,0], sewn: 0.052}]}}
+  - {name: chair/shell, shape: box, finish: varnish, mount: thorax, at: [-0.41,3.05,-3.0386], turn-deg: [11,0,0], size: [0.63,0.68,0.035], repeat: 2, step: [0.82,0,0], seed: 46}
+  - {name: chair/pad, shape: cushion, finish: alcantara, mount: thorax, at: [-0.41,3.044,-3.006], turn-deg: [11,0,0], size: [0.48,0.44,0.035], repeat: 2, step: [0.82,0,0], seed: 66, upholstery: {plush: 0.5, welt: 0.005, buttons: [5,4], button: 0.014}}
+  - {name: chair/post, shape: beam, finish: polished-brass, mount: thorax, radius: 0.007, points: [[-0.48,3.35,-2.980],[-0.48,3.50,-2.951]], repeat: 2, step: [0.82,0,0]}
+  - {name: chair/post-inner, shape: beam, finish: polished-brass, mount: thorax, radius: 0.007, points: [[-0.34,3.35,-2.980],[-0.34,3.50,-2.951]], repeat: 2, step: [0.82,0,0]}
+  - {name: chair/head, shape: cushion, finish: alcantara, mount: thorax, at: [-0.41,3.505,-2.953], turn-deg: [-11,180,0], size: [0.32,0.15,0.09], repeat: 2, step: [0.82,0,0], seed: 47, upholstery: {plush: 0.4, welt: 0.005, wear: 0.3}}
+  # ---- the back pair: armchairs in buttoned hide, set far enough back that a
+  # sitter 1.93 tall has 0.6 of floor before the knee. Origin: the floor under
+  # the seat's back edge
+  - {name: armchair/plinth, shape: box, finish: burr-walnut, mount: armchair, mirror: true, at: [0,0.115,-0.26], size: [0.56,0.21,0.62], seed: 72}
+  - {name: armchair/plinth-line, shape: beam, finish: polished-brass, mount: armchair, mirror: true, radius: 0.005, points: [[-0.281,0.205,0.04],[-0.281,0.205,-0.571],[0.281,0.205,-0.571],[0.281,0.205,0.04]]}
+  - {name: armchair/foot, shape: turned, finish: polished-brass, mount: armchair, mirror: true, at: [-0.23,0,-0.52], outline: [[0,0],[0.026,0],[0.028,0.004],[0.020,0.012],[0,0.012]], repeat: 2, step: [0.46,0,0]}
+  - {name: armchair/seat, shape: cushion, finish: hide, colour: &hide [0.060,0.008,0.014], mount: armchair, mirror: true, at: [0,0.215,-0.27], turn-deg: [-86,0,0], size: [0.52,0.64,0.19], seed: 48, upholstery: {plush: 0.85, welt: 0.008, piping: [0.50,0.36,0.18], seats: 1, sat: 0.03, wear: 0.3, topstitch: {edge: 0.030, seams: [[-0.36,-0.88,-0.36,0.88],[0.36,-0.88,0.36,0.88]], thread: [0.42,0.30,0.15]}}}
+  - {name: armchair/shell, shape: box, finish: burr-walnut, mount: armchair/back, mirror: true, at: [0,0.42,0.017], size: [0.56,0.88,0.030], seed: 73}
+  - {name: armchair/cushion, shape: cushion, finish: hide, colour: *hide, mount: armchair/back, mirror: true, at: [0,0.42,0], turn-deg: [0,180,0], size: [0.53,0.84,0.17], seed: 50, upholstery: {plush: 0.75, welt: 0.007, piping: [0.50,0.36,0.18], buttons: [5,7], button: 0.016, wear: 0.2, straps: [
+      # over both shoulders, from under the pillow, and round the lap. They lie on
+      # the hide as webbing does, and their ends are turned back and stitched
+      {line: [[-0.262,-0.250],[-0.170,-0.312],[0,-0.335],[0.170,-0.312],[0.262,-0.250]], wide: 0.045, colour: *web, tuck: [0.07,0.07]},
+      {line: [[-0.138,0.300],[-0.142,0.120],[-0.130,-0.080],[-0.105,-0.240],[-0.090,-0.356]], wide: 0.045, colour: *web, over: 1, sewn: 0.052},
+      {line: [[0.138,0.300],[0.142,0.120],[0.130,-0.080],[0.105,-0.240],[0.090,-0.356]], wide: 0.045, colour: *web, over: 1, sewn: 0.052}]}}
+  - {name: armchair/pillow, shape: cushion, finish: hide, colour: *hide, mount: armchair/back, mirror: true, at: [0,0.755,-0.175], turn-deg: [0,180,0], size: [0.36,0.18,0.07], seed: 74, upholstery: {plush: 1, welt: 0.006, piping: [0.50,0.36,0.18]}}
+  # wings to the back, to lean a head on
+  - {name: armchair/ear, shape: cushion, finish: hide, colour: *hide, mount: armchair/back, mirror: true, at: [0.305,0.68,-0.14], turn-deg: [0,-90,0], size: [0.24,0.36,0.055], seed: 75, upholstery: {plush: 0.6, welt: 0.006, piping: [0.50,0.36,0.18]}}
+  - {name: armchair/ear-far, shape: cushion, finish: hide, colour: *hide, mount: armchair/back, mirror: true, at: [-0.305,0.68,-0.14], turn-deg: [0,90,0], size: [0.24,0.36,0.055], seed: 76, upholstery: {plush: 0.6, welt: 0.006, piping: [0.50,0.36,0.18]}}
+  - {name: armchair/arm, shape: limb, finish: hide, colour: *hide, mount: armchair, mirror: true, up: [1,0,0], at: [0.300,0.615,0], limb: [[0,-0.004,-0.53,0.030,0.020],[0,0,-0.47,0.054,0.038],[0,0.003,-0.24,0.056,0.042],[0,0,0.04,0.052,0.040],[0,-0.004,0.12,0.030,0.026]]}
+  - {name: armchair/arm-far, shape: limb, finish: hide, colour: *hide, mount: armchair, mirror: true, up: [1,0,0], at: [-0.300,0.615,0], limb: [[0,-0.004,-0.53,0.030,0.020],[0,0,-0.47,0.054,0.038],[0,0.003,-0.24,0.056,0.042],[0,0,0.04,0.052,0.040],[0,-0.004,0.12,0.030,0.026]]}
+  - {name: armchair/cheek, shape: box, finish: burr-walnut, mount: armchair, mirror: true, at: [-0.300,0.395,-0.20], size: [0.040,0.37,0.56], repeat: 2, step: [0.600,0,0], seed: 77}
+  # the rest for the feet: a leaf hung before the seat, padded on its face
+  - {name: armchair/leaf, shape: box, finish: burr-walnut, mount: armchair/rest, mirror: true, at: [0,-0.135,0.004], size: [0.46,0.27,0.020], seed: 78}
+  - {name: armchair/leaf-pad, shape: cushion, finish: hide, colour: *hide, mount: armchair/rest, mirror: true, at: [0,-0.140,-0.006], turn-deg: [0,180,0], size: [0.44,0.25,0.045], seed: 79, upholstery: {plush: 0.7, welt: 0.006, piping: [0.50,0.36,0.18], buttons: [5,3], button: 0.014}}
+  - {name: armchair/buckle, shape: beam, finish: old-brass, mount: armchair/back, mirror: true, radius: 0.0045, points: [[-0.032,0.058,-0.214],[0.032,0.058,-0.214],[0.032,0.112,-0.214],[-0.032,0.112,-0.214],[-0.032,0.060,-0.214]]}
+  - {name: armchair/buckle-tongue, shape: beam, finish: old-brass, mount: armchair/back, mirror: true, radius: 0.0035, points: [[-0.036,0.085,-0.2165],[0.036,0.085,-0.2165]]}
+  # lambswool, to put bare feet on
+  - {name: armchair/fleece, shape: rug, finish: paper, mount: armchair, mirror: true, at: [0,0.001,-0.795], size: [0.52,0,0.42], seed: 80, rug: {knot: 0.0085, pile: 0.036, border: 0, step: 0.5, diamonds: 1, ruck: 0.014, fringe: 0, colours: [[0.70,0.62,0.48],[0.74,0.67,0.53],[0.66,0.58,0.44],[0.72,0.64,0.50]]}}
+  # and a blanket somebody folded over the starboard arm
+  - {name: blanket/wool, shape: throw, finish: alcantara, colour: [0.34,0.22,0.105], mount: armchair, at: [0,0,-0.24], seed: 81, throw: &blanket {over: [[0.232,0.430],[0.234,0.540],[0.242,0.622],[0.266,0.664],[0.300,0.672],[0.334,0.664],[0.358,0.622],[0.366,0.530],[0.368,0.400],[0.367,0.310]], wide: 0.32, thick: 0.013, folds: 0.030}}
+  - {name: blanket/stripe, shape: throw, finish: alcantara, colour: [0.020,0.060,0.040], mount: armchair, at: [0,0,-0.24], seed: 81, throw: {<<: *blanket, band: [-0.110,-0.075]}}
+  - {name: blanket/stripe-more, shape: throw, finish: alcantara, colour: [0.020,0.060,0.040], mount: armchair, at: [0,0,-0.24], seed: 81, throw: {<<: *blanket, band: [-0.055,-0.020]}}
+  # lockers beside them, each with a small leaded lamp on it
+  - &locker-box {name: locker/box, shape: box, finish: burr-walnut, mount: side, mirror: true, at: [0.985,2.53,-1.31], size: [0.17,0.34,0.62], seed: 86}
+  - &locker-top {name: locker/top, shape: box, finish: varnish, mount: side, mirror: true, at: [0.985,2.709,-1.31], size: [0.186,0.018,0.64], seed: 87}
+  - {name: locker/knob, shape: stud, finish: polished-brass, mount: side, mirror: true, at: [0.985,2.60,-1.622], turn-deg: [0,180,0], radius: 0.014}
+  - &locker-stem {name: locker/lamp-stem, shape: turned, finish: polished-brass, mount: side, mirror: true, at: [0.985,2.718,-1.45], outline: [[0,0],[0.046,0],[0.048,0.004],[0.040,0.010],[0.014,0.018],[0.008,0.035],[0.012,0.070],[0.007,0.100],[0.006,0.190],[0.012,0.200],[0,0.206]]}
+  - &locker-shade
+    name: locker/lamp-shade
+    shape: leaded-shade
+    finish: old-brass
+    mount: side
+    mirror: true
+    at: [0.985,2.850,-1.45]
+    size: [0.088,0.075,0.018]
+    seed: 21
+    glow: 0.45
+    leaded: {flowers: 6, petal: [[0.85,0.20,0.04],[0.80,0.08,0.05]], heart: [0.95,0.62,0.10], leaf: [0.20,0.30,0.06], ground: [[0.90,0.60,0.22],[0.85,0.42,0.10]]}
+  # the walls and the roof over them
+  - &lining-aft {name: cabin/lining-aft, shape: cushion, finish: alcantara, mount: side, mirror: true, at: [1.150,3.07,-1.43], turn-deg: [0,-90,0], size: [0.74,0.66,0.06], seed: 88, upholstery: {plush: 0.5, welt: 0.006, buttons: [6,5], button: 0.018}}
+  - {name: cabin/headliner-aft, shape: cushion, finish: alcantara, mount: thorax, at: [0,3.90,-1.43], turn-deg: [90,0,0], size: [1.05,0.78,0.05], seed: 89, upholstery: {plush: 0.5, welt: 0.006, buttons: [7,5], button: 0.018}}
+
+  # ---- the console between them, in burr walnut and brass. It stands open: its
+  # lid is folded double and hangs before it
+  - {name: console/side, shape: box, finish: burr-walnut, mount: console, at: [-0.141,0.220,0], size: [0.018,0.440,0.84], repeat: 2, step: [0.282,0,0], seed: 90}
+  - {name: console/end, shape: box, finish: burr-walnut, mount: console, at: [0,0.220,-0.411], size: [0.264,0.440,0.018], repeat: 2, step: [0,0,0.822], seed: 91}
+  # the tray is a lift: it comes up level with the rim as the lid folds back, and
+  # goes down far enough for the lid to shut over the decanter's stopper
+  - {name: console/tray, shape: box, finish: alcantara, colour: [0.030,0.006,0.010], mount: console/tray, at: [0,0.365,0], size: [0.262,0.012,0.802]}
+  - {name: console/rim, shape: beam, finish: polished-brass, mount: console, radius: 0.0055, points: [[-0.141,0.443,-0.411],[-0.141,0.443,0.411],[0.141,0.443,0.411],[0.141,0.443,-0.411],[-0.136,0.443,-0.411]]}
+  - {name: console/lid, shape: box, finish: burr-walnut, mount: console/lid, at: [0,0.010,0.205], size: [0.298,0.018,0.405], repeat: 2, step: [0,0.021,0], seed: 92}
+  - {name: console/hinge, shape: turned, finish: polished-brass, mount: console/lid, at: [-0.145,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.007,0],[0.0075,0.001],[0.0075,0.289],[0.007,0.290],[0,0.290]]}
+  # every glass has a well of its own, with a brass rim, for she banks hard
+  # The decanter stands alone before the window behind the chairs, which lights it,
+  # and nothing that is not clear stands in front of it
+  - {name: well/decanter, shape: turned, finish: worn-brass, mount: console/tray, at: [0,0.3712,0.240], outline: [[0.0800,0],[0.0870,0],[0.0880,0.002],[0.0865,0.010],[0.0840,0.012],[0.0800,0.010]]}
+  - {name: well/bucket, shape: turned, finish: worn-brass, mount: console/tray, at: [-0.056,0.3712,-0.110], outline: [[0.0650,0],[0.0710,0],[0.0720,0.003],[0.0700,0.022],[0.0680,0.025],[0.0650,0.022]]}
+  - {name: well/tumbler, shape: turned, finish: worn-brass, mount: console/tray, at: [0.078,0.3712,-0.045], outline: [[0.0432,0],[0.0490,0],[0.0500,0.002],[0.0485,0.010],[0.0465,0.012],[0.0432,0.010]], repeat: 2, step: [0,0,-0.112]}
+  - {name: well/collar, shape: turned, finish: worn-brass, mount: console/tray, at: [0,0.4900,0.240], outline: [[0.0318,0],[0.0365,0],[0.0372,0.004],[0.0355,0.008],[0.0305,0.008]]}
+  - {name: well/strap, shape: beam, finish: worn-brass, mount: console/tray, radius: 0.0030, points: [[-0.118,0.371,0.240],[-0.117,0.430,0.240],[-0.108,0.466,0.240],[-0.086,0.485,0.240],[-0.034,0.494,0.240]]}
+  - {name: well/strap-far, shape: beam, finish: worn-brass, mount: console/tray, radius: 0.0030, points: [[0.118,0.371,0.240],[0.117,0.430,0.240],[0.108,0.466,0.240],[0.086,0.485,0.240],[0.034,0.494,0.240]]}
+  # a ship's decanter, broad in the foot so that it will not go over, and rye
+  - name: decanter/glass
+    shape: cut-glass
+    finish: clear-glass
+    mount: console/tray
+    at: [0,0.3714,0.240]
+    cut:
+      count: 28
+      star: 0.004
+      outside: [[0.066,0],[0.074,0.006],[0.0775,0.014],[0.078,0.034],[0.072,0.052],[0.058,0.074],[0.044,0.094],[0.033,0.114],[0.0245,0.136],[0.0190,0.158],[0.0172,0.180],[0.0178,0.194],[0.0240,0.204],[0.0265,0.2075]]
+      inside: [[0.0235,0.2085],[0.0150,0.202],[0.0125,0.192],[0.0122,0.178],[0.0140,0.156],[0.0190,0.134],[0.0270,0.112],[0.0375,0.092],[0.0515,0.071],[0.0650,0.050],[0.0705,0.034],[0.0700,0.022],[0.0670,0.0175],[0.0600,0.0150],[0.0450,0.0145],[0,0.0145]]
+      bands: [{from: 0.008, to: 0.046, rows: 3, deep: 0.0032},{from: 0.060, to: 0.150}]
+      pour: {to: 0.082, takes: [1.6,7.5,34]}
+  - name: decanter/stopper
+    shape: cut-glass
+    finish: clear-glass
+    mount: console/tray
+    at: [0,0.3714,0.240]
+    cut: {count: 12, outside: [[0.0100,0.182],[0.0112,0.198],[0.0120,0.210],[0.0140,0.213],[0.0225,0.222],[0.0270,0.235],[0.0240,0.249],[0.0140,0.259],[0.0040,0.262]], bands: [{from: 0.216, to: 0.254, rows: 3, deep: 0.0024}]}
+  - name: tumbler/poured
+    shape: cut-glass
+    finish: clear-glass
+    mount: console/tray
+    at: [0.078,0.3714,-0.157]
+    cut: &tumbler-cut
+      count: 20
+      star: 0.004
+      outside: [[0.0360,0],[0.0395,0.003],[0.0407,0.010],[0.0415,0.060],[0.0425,0.092]]
+      inside: [[0.0400,0.0925],[0.0383,0.060],[0.0355,0.024],[0.0340,0.0185],[0.0300,0.0155],[0.0220,0.0150],[0,0.0150]]
+      bands: [{from: 0.006, to: 0.054, rows: 3, deep: 0.0024}]
+      pour: {to: 0.036, takes: [1.6,7.5,34]}
+  - name: tumbler/empty
+    shape: cut-glass
+    finish: clear-glass
+    mount: console/tray
+    at: [0.078,0.3714,-0.045]
+    cut: {<<: *tumbler-cut, pour: null}
+  - {name: tumbler/ice, shape: ice, finish: clear-glass, mount: console/tray, at: [0.075,0.3885,-0.160], seed: 14, ice: {count: 1, edge: 0.026, melt: 0.35, cracks: 2}}
+  # the ice, in a small hammered bucket, its lid off and its tongs across it
+  - {name: bucket/copper, shape: turned, finish: copper, mount: console/tray, at: [-0.056,0.3714,-0.110], outline: [[0,0],[0.052,0],[0.058,0.004],[0.0615,0.020],[0.0635,0.060],[0.0640,0.100],[0.0660,0.104],[0.0645,0.108],[0.0620,0.106],[0.0612,0.060],[0.0590,0.020],[0.0540,0.007],[0,0.007]]}
+  - {name: bucket/ice, shape: ice, finish: clear-glass, mount: console/tray, at: [-0.056,0.3800,-0.110], seed: 5, ice: {count: 18, radius: 0.058, edge: 0.027, melt: 0.22, cracks: 2}}
+  - {name: bucket/ring, shape: beam, finish: worn-brass, mount: console/tray, radius: 0.0025, points: [[-0.056,0.470,-0.176],[-0.056,0.462,-0.184],[-0.056,0.448,-0.187],[-0.056,0.436,-0.182],[-0.056,0.442,-0.175]]}
+  - {name: bucket/lid, shape: turned, finish: copper, mount: console/tray, at: [0,0.3714,-0.325], outline: [[0,0],[0.060,0],[0.0655,0.003],[0.0650,0.007],[0.050,0.015],[0.020,0.022],[0.007,0.025],[0.006,0.031],[0.011,0.036],[0.0125,0.042],[0.009,0.048],[0,0.050]]}
+  - {name: tongs/leg, shape: beam, finish: nickel, mount: console/tray, radius: 0.0022, points: [[-0.128,0.4810,-0.080],[-0.086,0.4860,-0.092],[-0.026,0.4870,-0.104],[0.010,0.4830,-0.096],[0.022,0.4790,-0.088]]}
+  - {name: tongs/leg-far, shape: beam, finish: nickel, mount: console/tray, radius: 0.0022, points: [[-0.128,0.4810,-0.080],[-0.091,0.4870,-0.078],[-0.031,0.4880,-0.074],[0.008,0.4840,-0.076],[0.022,0.4790,-0.082]]}
+  # the board: dials that nobody will explain, and a wheel for the starboard chair
+  - {name: board/wood, shape: box, finish: varnish, mount: board, at: [0,0,-0.03], size: [1.50,0.36,0.06], seed: 51}
+  - {name: board/edge, shape: beam, finish: worn-brass, mount: board, radius: 0.011, points: [[-0.75,-0.18,0],[-0.75,0.18,0],[0.75,0.18,0],[0.75,-0.18,0]]}
+  - {name: board/edge-low, shape: beam, finish: worn-brass, mount: board, radius: 0.011, points: [[0.75,-0.18,0],[-0.75,-0.18,0]]}
+  # what each one says is a word a passenger can worry about; none says what
+  # makes her go
+  - {name: dial/temper, shape: dial, mount: board, at: [0,0.050,0.002], radius: 0.085, dial: {word: TEMPER, least: 0, most: 10, reads: 6.4, major: 1, minor: 5, calm: [2,5], red: [8,10], shines: 1.0, bare: true}}
+  - {name: dial/wind, shape: dial, mount: board, at: [0.19,0.055,0.002], radius: 0.062, dial: {word: WIND, least: 0, most: 80, reads: 31, major: 10, minor: 2, calm: [10,40], red: [60,80], shines: 1.0, bare: true}}
+  - {name: dial/nerve, shape: dial, mount: board, at: [0.330,0.065,0.002], radius: 0.050, dial: {word: NERVE, least: 0, most: 5, reads: 4.1, major: 1, minor: 4, calm: [3,5], red: [0,1], shines: 1.0, bare: true}}
+  - {name: dial/height, shape: dial, mount: board, at: [0.470,0.055,0.002], radius: 0.062, dial: {word: HEIGHT, least: 0, most: 60, reads: 12, major: 10, minor: 5, calm: [5,45], red: [0,2], shines: 1.0, bare: true}}
+  - {name: dial/burden, shape: dial, mount: board, at: [0.625,0.065,0.002], radius: 0.050, dial: {word: BURDEN, least: 0, most: 4, reads: 2.3, major: 1, minor: 4, calm: [0,3], red: [3.5,4], shines: 1.0, bare: true}}
+  - {name: dial/appetite, shape: dial, mount: board, at: [-0.19,0.055,0.002], radius: 0.062, dial: {word: APPETITE, least: 0, most: 12, reads: 9.5, major: 2, minor: 4, calm: [0,6], red: [10,12], shines: 1.0, bare: true}}
+  - {name: dial/manners, shape: dial, mount: board, at: [-0.330,0.065,0.002], radius: 0.050, dial: {word: MANNERS, least: 0, most: 5, reads: 1.2, major: 1, minor: 4, calm: [3,5], red: [0,1], shines: 1.0, bare: true}}
+  - {name: dial/weather, shape: dial, mount: board, at: [-0.470,0.055,0.002], radius: 0.062, dial: {word: WEATHER, least: 27, most: 31, reads: 29.4, major: 1, minor: 5, calm: [29,31], red: [27,28], shines: 1.0, bare: true}}
+  - {name: dial/homeward, shape: dial, mount: board, at: [-0.625,0.065,0.002], radius: 0.050, dial: {word: HOMEWARD, least: 0, most: 90, reads: 18, major: 30, minor: 3, calm: [0,60], red: [80,90], shines: 1.0, bare: true}}
+  - {name: dial/patience, shape: dial, mount: board, at: [-0.180,-0.100,0.002], radius: 0.034, dial: {word: PATIENCE, least: 0, most: 4, reads: 0.7, major: 1, minor: 2, calm: [2,4], red: [0,1], shines: 1.0, bare: true}}
+  - {name: dial/luck, shape: dial, mount: board, at: [-0.060,-0.100,0.002], radius: 0.034, dial: {word: LUCK, least: 0, most: 4, reads: 3.2, major: 1, minor: 2, calm: [2,4], red: [0,1], shines: 1.0, bare: true}}
+  - {name: dial/whim, shape: dial, mount: board, at: [0.060,-0.100,0.002], radius: 0.034, dial: {word: WHIM, least: 0, most: 4, reads: 2.5, major: 1, minor: 2, calm: [1,3], red: [3,4], shines: 1.0, bare: true}}
+  - {name: dial/tea, shape: dial, mount: board, at: [0.180,-0.100,0.002], radius: 0.034, dial: {word: TEA, least: 0, most: 4, reads: 1.6, major: 1, minor: 2, calm: [2,4], red: [0,1], shines: 1.0, bare: true}}
+  # their hands, each a blade with a tail and a brass boss, all pointing up here:
+  # a joint turns each to what its dial says
+  - &hand-85 {name: hand/temper/blade, shape: limb, finish: lamp, colour: &hand-light [0.34,0.066,0.007], mount: hand/temper, up: [0,0,1], limb: [[0,-0.0170,0,0.0032,0.0005],[0,0,0,0.0034,0.0006],[0,0.050,0,0.0022,0.0005],[0,0.0700,0,0.0007,0.0004]]}
+  - &hand-62 {name: hand/wind/blade, shape: limb, finish: lamp, colour: *hand-light, mount: hand/wind, up: [0,0,1], limb: [[0,-0.0120,0,0.0023,0.0005],[0,0,0,0.0025,0.0006],[0,0.036,0,0.0016,0.0005],[0,0.0505,0,0.0006,0.0004]]}
+  - &hand-50 {name: hand/nerve/blade, shape: limb, finish: lamp, colour: *hand-light, mount: hand/nerve, up: [0,0,1], limb: [[0,-0.0095,0,0.0019,0.0005],[0,0,0,0.0021,0.0006],[0,0.028,0,0.0013,0.0005],[0,0.0400,0,0.0005,0.0004]]}
+  - {<<: *hand-62, name: hand/height/blade, mount: hand/height}
+  - {<<: *hand-50, name: hand/burden/blade, mount: hand/burden}
+  - {<<: *hand-62, name: hand/appetite/blade, mount: hand/appetite}
+  - {<<: *hand-50, name: hand/manners/blade, mount: hand/manners}
+  - {<<: *hand-62, name: hand/weather/blade, mount: hand/weather}
+  - {<<: *hand-50, name: hand/homeward/blade, mount: hand/homeward}
+  - &hand-34 {name: hand/patience/blade, shape: limb, finish: lamp, colour: *hand-light, mount: hand/patience, up: [0,0,1], limb: [[0,-0.0065,0,0.0014,0.0004],[0,0,0,0.0015,0.0005],[0,0.018,0,0.0010,0.0004],[0,0.0258,0,0.0004,0.0003]]}
+  - {<<: *hand-34, name: hand/luck/blade, mount: hand/luck}
+  - {<<: *hand-34, name: hand/whim/blade, mount: hand/whim}
+  - {<<: *hand-34, name: hand/tea/blade, mount: hand/tea}
+  - {name: boss/temper, shape: turned, finish: worn-brass, mount: board, at: [0,0.050,0.0030], turn-deg: [90,0,0], outline: &boss-large [[0,0],[0.0058,0],[0.0058,0.0020],[0.0046,0.0030],[0,0.0034]]}
+  - {name: boss/two, shape: turned, finish: worn-brass, mount: board, at: [-0.470,0.055,0.0030], turn-deg: [90,0,0], outline: &boss [[0,0],[0.0043,0],[0.0043,0.0019],[0.0034,0.0027],[0,0.0030]], repeat: 2, step: [0.660,0,0]}
+  - {name: boss/two-more, shape: turned, finish: worn-brass, mount: board, at: [-0.190,0.055,0.0030], turn-deg: [90,0,0], outline: *boss, repeat: 2, step: [0.660,0,0]}
+  - {name: boss/high, shape: turned, finish: worn-brass, mount: board, at: [-0.625,0.065,0.0030], turn-deg: [90,0,0], outline: *boss, repeat: 2, step: [0.955,0,0]}
+  - {name: boss/high-more, shape: turned, finish: worn-brass, mount: board, at: [-0.330,0.065,0.0030], turn-deg: [90,0,0], outline: *boss, repeat: 2, step: [0.955,0,0]}
+  - {name: boss/small, shape: turned, finish: worn-brass, mount: board, at: [-0.180,-0.100,0.0030], turn-deg: [90,0,0], outline: [[0,0],[0.0026,0],[0.0026,0.0018],[0.0020,0.0024],[0,0.0026]], repeat: 4, step: [0.120,0,0]}
+  # a brass ring round each, rubbed bright, and a low dome of glass in the ring
+  - {name: ring/temper, shape: turned, finish: worn-brass, mount: board, at: [0,0.050,0], turn-deg: [90,0,0], outline: [[0.0815,0],[0.0895,0],[0.0915,0.0015],[0.0915,0.0050],[0.0895,0.0085],[0.0860,0.0100],[0.0825,0.0085],[0.0815,0.0060]]}
+  - {name: ring/two, shape: turned, finish: worn-brass, mount: board, at: [-0.470,0.055,0], turn-deg: [90,0,0], outline: &ring-62 [[0.0585,0],[0.0660,0],[0.0675,0.0015],[0.0675,0.0050],[0.0660,0.0080],[0.0628,0.0095],[0.0595,0.0085],[0.0585,0.0060]], repeat: 2, step: [0.660,0,0]}
+  - {name: ring/two-more, shape: turned, finish: worn-brass, mount: board, at: [-0.190,0.055,0], turn-deg: [90,0,0], outline: *ring-62, repeat: 2, step: [0.660,0,0]}
+  - {name: ring/high, shape: turned, finish: worn-brass, mount: board, at: [-0.625,0.065,0], turn-deg: [90,0,0], outline: &ring-50 [[0.0465,0],[0.0535,0],[0.0550,0.0015],[0.0550,0.0050],[0.0535,0.0080],[0.0505,0.0095],[0.0475,0.0085],[0.0465,0.0060]], repeat: 2, step: [0.955,0,0]}
+  - {name: ring/high-more, shape: turned, finish: worn-brass, mount: board, at: [-0.330,0.065,0], turn-deg: [90,0,0], outline: *ring-50, repeat: 2, step: [0.955,0,0]}
+  - {name: ring/small, shape: turned, finish: worn-brass, mount: board, at: [-0.180,-0.100,0], turn-deg: [90,0,0], outline: [[0.0305,0],[0.0365,0],[0.0380,0.0015],[0.0380,0.0050],[0.0365,0.0078],[0.0340,0.0092],[0.0313,0.0085],[0.0305,0.0060]], repeat: 4, step: [0.120,0,0]}
+  - {name: dome/temper, shape: turned, finish: watch-glass, mount: board, at: [0,0.050,0.0075], turn-deg: [90,0,0], outline: [[0,0.0083],[0.0164,0.00792],[0.0329,0.00678],[0.0493,0.00488],[0.0658,0.00222],[0.0756,0.00026],[0.0822,-0.0012],[0.0822,0],[0.0756,0.00146],[0.0658,0.00342],[0.0493,0.00608],[0.0329,0.00798],[0.0164,0.00912],[0,0.0095]]}
+  - {name: dome/two, shape: turned, finish: watch-glass, mount: board, at: [-0.470,0.055,0.0075], turn-deg: [90,0,0], outline: &dome-62 [[0,0.0058],[0.0118,0.00552],[0.0237,0.00468],[0.0355,0.00328],[0.0474,0.00132],[0.0545,-0.00012],[0.0592,-0.0012],[0.0592,0],[0.0545,0.00108],[0.0474,0.00252],[0.0355,0.00448],[0.0237,0.00588],[0.0118,0.00672],[0,0.0070]], repeat: 2, step: [0.660,0,0]}
+  - {name: dome/two-more, shape: turned, finish: watch-glass, mount: board, at: [-0.190,0.055,0.0075], turn-deg: [90,0,0], outline: *dome-62, repeat: 2, step: [0.660,0,0]}
+  - {name: dome/high, shape: turned, finish: watch-glass, mount: board, at: [-0.625,0.065,0.0075], turn-deg: [90,0,0], outline: &dome-50 [[0,0.0044],[0.0094,0.00418],[0.0189,0.0035],[0.0283,0.00238],[0.0378,0.00082],[0.0434,-0.00034],[0.0472,-0.0012],[0.0472,0],[0.0434,0.00086],[0.0378,0.00202],[0.0283,0.00358],[0.0189,0.0047],[0.0094,0.00538],[0,0.0056]], repeat: 2, step: [0.955,0,0]}
+  - {name: dome/high-more, shape: turned, finish: watch-glass, mount: board, at: [-0.330,0.065,0.0075], turn-deg: [90,0,0], outline: *dome-50, repeat: 2, step: [0.955,0,0]}
+  - {name: dome/small, shape: turned, finish: watch-glass, mount: board, at: [-0.180,-0.100,0.0075], turn-deg: [90,0,0], outline: [[0,0.0028],[0.0062,0.00264],[0.0125,0.00216],[0.0187,0.00136],[0.0250,0.00024],[0.0287,-0.00058],[0.0312,-0.0012],[0.0312,0],[0.0287,0.00062],[0.0250,0.00144],[0.0187,0.00256],[0.0125,0.00336],[0.0062,0.00384],[0,0.0040]], repeat: 4, step: [0.120,0,0]}
+  # pulls, along the bottom of the board on both sides, each plate rubbed bright
+  # round its stem by a thumb
+  - {name: pull/thumbed, shape: turned, finish: worn-brass, mount: board, at: [-0.68,-0.095,0.0006], turn-deg: [90,0,0], outline: [[0.0062,0.0104],[0.0084,0.0102],[0.0205,0.0080],[0.0235,0.0064],[0.0200,0.0074],[0.0062,0.0094]], repeat: 5, step: [0.085,0,0]}
+  - {name: pull/thumbed-starboard, shape: turned, finish: worn-brass, mount: board, at: [0.34,-0.095,0.0006], turn-deg: [90,0,0], outline: [[0.0062,0.0104],[0.0084,0.0102],[0.0205,0.0080],[0.0235,0.0064],[0.0200,0.0074],[0.0062,0.0094]], repeat: 5, step: [0.085,0,0]}
+  - {name: pull/plate, shape: turned, finish: old-brass, mount: board, at: [-0.68,-0.095,0], turn-deg: [90,0,0], outline: [[0,0],[0.026,0],[0.026,0.005],[0.020,0.008],[0.008,0.010],[0.006,0.030],[0,0.030]], repeat: 5, step: [0.085,0,0]}
+  - {name: pull/knob, shape: turned, finish: lacquer, colour: [0.62,0.52,0.34], mount: board, at: [-0.68,-0.095,0.030], turn-deg: [90,0,0], outline: [[0,0],[0.007,0],[0.013,0.002],[0.017,0.006],[0.0188,0.011],[0.0180,0.016],[0.0150,0.020],[0.0105,0.023],[0.0050,0.0245],[0,0.025]], repeat: 5, step: [0.085,0,0]}
+  - {name: pull/plate-starboard, shape: turned, finish: old-brass, mount: board, at: [0.34,-0.095,0], turn-deg: [90,0,0], outline: [[0,0],[0.026,0],[0.026,0.005],[0.020,0.008],[0.008,0.010],[0.006,0.030],[0,0.030]], repeat: 5, step: [0.085,0,0]}
+  - {name: pull/knob-starboard, shape: turned, finish: lacquer, colour: [0.30,0.008,0.012], mount: board, at: [0.34,-0.095,0.030], turn-deg: [90,0,0], outline: [[0,0],[0.007,0],[0.013,0.002],[0.017,0.006],[0.0188,0.011],[0.0180,0.016],[0.0150,0.020],[0.0105,0.023],[0.0050,0.0245],[0,0.025]], repeat: 5, step: [0.085,0,0]}
+  # a long brass lamp over the dials, as over a painting
+  - {name: board/lamp-arm, shape: beam, finish: polished-brass, mount: board, radius: 0.007, points: [[-0.50,0.17,-0.02],[-0.50,0.225,0.02],[-0.50,0.215,0.075]], repeat: 3, step: [0.50,0,0]}
+  - {name: board/lamp-hood, shape: beam, finish: worn-brass, mount: board, radius: 0.017, points: [[-0.60,0.215,0.078],[0.60,0.215,0.078]]}
+  - {name: board/lamp-light, shape: beam, finish: lamp, colour: [0.55,0.30,0.08], mount: board, radius: 0.008, points: [[-0.57,0.203,0.069],[0.57,0.203,0.069]]}
+
+  # ---- the pilot's place, to starboard: a yoke like a pair of antlers
+  # the end of the cabin, before the board: a panel, a shelf over it, and quilted
+  # sides, so that no eye finds the inside of the snout
+  - {name: cabin/fore-panel, shape: box, finish: varnish, mount: thorax, at: [0,2.70,-4.12], size: [2.04,0.70,0.03], seed: 67}
+  - {name: cabin/fore-shelf, shape: box, finish: varnish, mount: thorax, at: [0,3.075,-4.09], size: [1.72,0.022,0.19], seed: 68}
+  - &kick {name: cabin/kick, shape: cushion, finish: alcantara, mount: side, mirror: true, at: [1.13,2.68,-3.90], turn-deg: [0,-84,0], size: [0.38,0.46,0.05], seed: 69, upholstery: {plush: 0.35, welt: 0.005, quilt: {pattern: diamond, size: 0.075, thread: [0.42,0.27,0.07]}}}
+  - {name: helm/column, shape: beam, finish: polished-brass, mount: thorax, radius: 0.026, points: [[0.41,2.40,-3.86],[0.41,2.86,-3.80],[0.41,3.00,-3.70]]}
+  - {name: helm/horn-starboard, shape: limb, finish: varnish, mount: helm, seed: 52, up: [0,0,1], limb: [[0.018,0,0,0.020,0.020],[0.080,-0.018,0,0.017,0.017],[0.140,-0.006,0.006,0.016,0.016],[0.176,0.024,0.012,0.018,0.018],[0.182,0.060,0.016,0.019,0.019],[0.166,0.092,0.012,0.014,0.014]]}
+  - {name: helm/horn-port, shape: limb, finish: varnish, mount: helm, seed: 62, up: [0,0,1], limb: [[-0.018,0,0,0.020,0.020],[-0.080,-0.018,0,0.017,0.017],[-0.140,-0.006,0.006,0.016,0.016],[-0.176,0.024,0.012,0.018,0.018],[-0.182,0.060,0.016,0.019,0.019],[-0.166,0.092,0.012,0.014,0.014]]}
+  - {name: helm/hub, shape: turned, finish: worn-brass, mount: helm, at: [0,0,-0.035], turn-deg: [90,0,0], outline: [[0,0],[0.034,0],[0.040,0.012],[0.040,0.052],[0.032,0.062],[0.024,0.064],[0.021,0.060],[0,0.060]]}
+  - {name: helm/badge, shape: stud, finish: ruby, mount: helm, at: [0,0,0.024], radius: 0.020}
+  # its horns stop short of the dials, which are read over them
+  - {name: helm/tip, shape: turned, finish: worn-brass, mount: helm, at: [0.168,0.086,0.013], turn-deg: [0,0,20], outline: [[0,0],[0.0175,0],[0.0195,0.003],[0.0195,0.007],[0.0180,0.013],[0.0145,0.018],[0.0095,0.022],[0.0045,0.0235],[0,0.024]]}
+  - {name: helm/tip-port, shape: turned, finish: worn-brass, mount: helm, at: [-0.168,0.086,0.013], turn-deg: [0,0,-20], outline: [[0,0],[0.0175,0],[0.0195,0.003],[0.0195,0.007],[0.0180,0.013],[0.0145,0.018],[0.0095,0.022],[0.0045,0.0235],[0,0.024]]}
+  # and a treadle, as a sewing machine has, that sets the beat
+  - {name: treadle/wood, shape: box, finish: varnish, mount: treadle, size: [0.34,0.025,0.26], seed: 63}
+  - {name: treadle/grip, shape: box, finish: rubber, mount: treadle, at: [0,0.015,-0.09], size: [0.29,0.008,0.022], repeat: 5, step: [0,0,0.045]}
+  - {name: treadle/frame, shape: beam, finish: polished-brass, mount: treadle, radius: 0.009, points: [[-0.178,0,-0.135],[0.178,0,-0.135],[0.178,0,0.135],[-0.178,0,0.135],[-0.178,0,-0.13]]}
+  # between the chairs a pedestal with three levers: wings, cases, legs. No knob
+  # stands high enough to hide a dial from either front chair
+  - {name: levers/case, shape: box, finish: varnish, mount: thorax, at: [0,2.59,-3.52], size: [0.17,0.46,0.56], seed: 64}
+  - {name: levers/top, shape: box, finish: worn-brass, mount: levers, at: [0,0.004,0], size: [0.182,0.008,0.572]}
+  - {name: levers/slot, shape: box, finish: dark, mount: levers, at: [-0.052,0.009,-0.13], size: [0.016,0.003,0.20], repeat: 3, step: [0.052,0,0]}
+  - {name: levers/wings, shape: beam, finish: worn-brass, mount: levers, radius: 0.0075, points: [[-0.052,0,-0.12],[-0.052,0.180,-0.168]]}
+  - {name: levers/cases, shape: beam, finish: worn-brass, mount: levers, radius: 0.0075, points: [[0,0,-0.12],[0,0.200,-0.1325]]}
+  - {name: levers/legs, shape: beam, finish: worn-brass, mount: levers, radius: 0.0075, points: [[0.052,0,-0.12],[0.052,0.172,-0.0845]]}
+  - {name: levers/knob-wings, shape: turned, finish: ruby, mount: levers, at: [-0.052,0.165,-0.165], turn-deg: [-15,0,0], outline: [[0,0],[0.008,0],[0.010,0.005],[0.016,0.009],[0.0205,0.014],[0.0235,0.021],[0.0240,0.028],[0.0225,0.035],[0.0190,0.041],[0.0135,0.046],[0.0070,0.049],[0,0.050]]}
+  - {name: levers/knob-cases, shape: turned, finish: amber, mount: levers, at: [0,0.185,-0.1316], outline: [[0,0],[0.008,0],[0.010,0.005],[0.016,0.009],[0.0205,0.014],[0.0235,0.021],[0.0240,0.028],[0.0225,0.035],[0.0190,0.041],[0.0135,0.046],[0.0070,0.049],[0,0.050]]}
+  - {name: levers/knob-legs, shape: turned, finish: lacquer, colour: [0.62,0.52,0.34], mount: levers, at: [0.052,0.157,-0.0876], turn-deg: [12,0,0], outline: [[0,0],[0.008,0],[0.010,0.005],[0.016,0.009],[0.0205,0.014],[0.0235,0.021],[0.0240,0.028],[0.0225,0.035],[0.0190,0.041],[0.0135,0.046],[0.0070,0.049],[0,0.050]]}
+  - {name: dial/wings, shape: dial, mount: levers, at: [-0.055,0.009,0.035], turn-deg: [-90,0,0], radius: 0.025, dial: {word: WINGS, least: 0, most: 4, reads: 3, major: 1, minor: 2, calm: [0,3], red: [3.5,4], shines: 1.0}}
+  - {name: dial/cases, shape: dial, mount: levers, at: [0,0.009,0.035], turn-deg: [-90,0,0], radius: 0.025, dial: {word: CASES, least: 0, most: 4, reads: 4, major: 1, minor: 2, calm: [1,4], red: [0,0.4], shines: 1.0}}
+  - {name: dial/legs, shape: dial, mount: levers, at: [0.055,0.009,0.035], turn-deg: [-90,0,0], radius: 0.025, dial: {word: LEGS, least: 0, most: 6, reads: 6, major: 1, minor: 2, calm: [5,6], red: [0,3], shines: 1.0}}
+  # six little ones, a leg to each, for when she will not put a foot down
+  - {name: levers/toe-port, shape: turned, finish: plate, mount: levers, at: [-0.045,0.008,0.105], turn-deg: [-18,0,0], outline: [[0,0],[0.012,0],[0.012,0.004],[0.005,0.006],[0.004,0.030],[0.008,0.040],[0.006,0.048],[0,0.050]], repeat: 3, step: [0,0,0.055]}
+  - {name: levers/toe-starboard, shape: turned, finish: plate, mount: levers, at: [0.045,0.008,0.105], turn-deg: [-18,0,0], outline: [[0,0],[0.012,0],[0.012,0.004],[0.005,0.006],[0.004,0.030],[0.008,0.040],[0.006,0.048],[0,0.050]], repeat: 3, step: [0,0,0.055]}
+
+  # ---- the buckles of the front belts, whose webbing is on the chairs' own backs
+  - {name: belt/buckle, shape: beam, finish: old-brass, mount: thorax, at: [-0.41,2.80,-3.294], turn-deg: [11,0,0], radius: 0.0045, points: [[-0.032,-0.027,0],[0.032,-0.027,0],[0.032,0.027,0],[-0.032,0.027,0],[-0.032,-0.025,0]], repeat: 2, step: [0.82,0,0]}
+  - {name: belt/buckle-tongue, shape: beam, finish: old-brass, mount: thorax, at: [-0.41,2.80,-3.2965], turn-deg: [11,0,0], radius: 0.0035, points: [[-0.036,0,0],[0.036,0,0]], repeat: 2, step: [0.82,0,0]}
+
+  # ---- the way in: an eye swings up, and this lets down from under the belly
+  - {name: ladder/rail, shape: beam, finish: old-brass, mount: ladder, radius: 0.014, points: [[0,0,-0.14],[-2.06,0,-0.14]], repeat: 2, step: [0,0,0.28]}
+  # and one step that stays, from the ladder's head to the sill
+  - {name: step/wood, shape: box, finish: varnish, mount: thorax, at: [1.21,2.25,-3.27], size: [0.24,0.022,0.28], seed: 70}
+  - {name: step/bracket, shape: beam, finish: old-brass, mount: thorax, radius: 0.010, points: [[1.00,2.14,-3.38],[1.30,2.232,-3.38],[1.10,2.232,-3.38]], repeat: 2, step: [0,0,0.22]}
+  # two straps that the ladder's hinge hangs by, down from the step's brackets
+  - {name: ladder/hanger, shape: beam, finish: old-brass, mount: thorax, radius: 0.012, points: [[1.16,2.192,-3.38],[1.16,1.985,-3.38]], repeat: 2, step: [0,0,0.22]}
+  - {name: ladder/tread, shape: box, finish: varnish, mount: ladder, at: [-0.26,0,0], size: [0.022,0.085,0.27], repeat: 7, step: [-0.27,0,0], seed: 65}
+  - {name: ladder/hinge, shape: turned, finish: old-brass, mount: ladder, at: [0,0,-0.17], turn-deg: [90,0,0], outline: [[0,0],[0.022,0],[0.026,0.006],[0.026,0.334],[0.022,0.34],[0,0.34]]}
+  - {name: ladder/shoe, shape: stud, finish: rubber, mount: ladder, at: [-2.055,0,-0.14], turn-deg: [0,-90,0], radius: 0.022, repeat: 2, step: [0,0,0.28]}
+
+  # ---- the shield behind the head
+  - name: shield/half
+    shape: carapace
+    finish: lacquer
+    mount: side
+    mirror: true
+    carapace: &shield-shape
+      full: 2.3
+      thick: 0.05
+      lining: copper
+      metal: old-brass
+      bead: 0.022
+      stations: [[-2.38,0,1.38,4.16,3.24],[-2.26,0,1.48,4.28,3.06],[-1.95,0,1.62,4.47,2.86],[-1.45,0,1.73,4.62,2.72],[-0.95,0,1.75,4.63,2.76],[-0.60,0,1.69,4.56,2.92],[-0.44,0,1.60,4.50,3.08]]
+      inlay:
+        - {points: [[0.05,0.03],[0.05,0.50],[0.05,0.95]], wide: 0.012}
+        - {points: [[0.945,0.03],[0.945,0.50],[0.945,0.95]], wide: 0.012}
+        - {points: [[0.14,0.12],[0.36,0.26],[0.62,0.17],[0.86,0.24]], wide: 0.034, curl: [1.4,-1.6], round: 0.12}
+        - {points: [[0.36,0.26],[0.46,0.40],[0.60,0.44]], wide: 0.024, curl: [0,-1.5], round: 0.10}
+        - {points: [[0.13,0.46],[0.34,0.54],[0.58,0.64],[0.84,0.52]], wide: 0.030, curl: [-1.5,-1.5], round: 0.12}
+        - {points: [[0.34,0.54],[0.42,0.70],[0.55,0.80]], wide: 0.022, curl: [0,-1.5], round: 0.09}
+        - {points: [[0.14,0.74],[0.24,0.84],[0.40,0.88]], wide: 0.022, curl: [1.3,-1.4], round: 0.08}
+        - {points: [[0.72,0.82],[0.82,0.74],[0.88,0.66]], wide: 0.020, curl: [1.4,0], round: 0.08}
+  - {name: shield/horn, shape: limb, finish: lacquer, mount: side, mirror: true, at: [0.62,0,0], up: [1,0,0], limb: [[0,4.34,-1.72,0.17,0.17],[0,4.64,-2.02,0.12,0.11],[0,4.78,-2.36,0.07,0.065],[0,4.82,-2.66,0.012,0.012]]}
+  - {name: shield/horn-ring, shape: turned, finish: old-brass, mount: side, mirror: true, at: [0.62,4.52,-1.88], turn-deg: [-44,0,0], outline: [[0.10,-0.025],[0.165,-0.035],[0.180,-0.012],[0.180,0.012],[0.165,0.035],[0.10,0.025]]}
+  # the scutellum, the small gold triangle a beetle has where its cases meet
+  - {name: shield/scutellum, shape: body, finish: old-brass, mount: thorax, sections: [[-0.46,0.22,4.46,4.525],[-0.34,0.20,4.50,4.565],[-0.14,0.13,4.56,4.615],[0.06,0.055,4.62,4.655],[0.16,0.012,4.645,4.665]]}
+
+  # ---- the thorax, under the cases: wings above, legs beneath
+  - name: thorax/shell
+    shape: body
+    finish: lacquer
+    mount: thorax
+    ends: [flat, flat]
+    # The back of the cabin is in it, as far as z -0.98: it rises under the shield
+    # there to give a tall sitter room, and narrows to a wasp's waist behind.
+    sections: &thorax-line [[-1.875,1.25,2.06,4.02],[-1.60,1.29,1.98,4.04],[-1.15,1.32,1.94,3.98],[-0.70,1.32,1.92,3.76],[-0.10,1.26,1.95,3.44],[0.50,1.02,2.10,3.30],[0.95,0.70,2.36,3.22],[1.25,0.42,2.58,3.14],[1.48,0.27,2.70,3.05]]
+    cross-section: &thorax-round [{at: 0, top: 2.2, bottom: 2.6, side: 2.2},{at: 8, top: 2, bottom: 2, side: 2}]
+    openings:
+      - &thorax-mouth {view: front, outline: [[-1.00,2.31],[1.00,2.31],[1.10,2.75],[1.11,3.20],[1.02,3.55],[0.76,3.80],[0.40,3.91],[0,3.94],[-0.40,3.91],[-0.76,3.80],[-1.02,3.55],[-1.11,3.20],[-1.10,2.75]], curve: true, reach: 0.12, lip: 0.02}
+  - {name: thorax/seam, shape: trace, finish: old-brass, trace: {part: thorax/shell, view: under, line: [[-1.10,-0.72],[0,-0.80],[1.10,-0.72]], curve: true, wide: 0.026, reach: 2, out: 0.008, deep: 0.02}}
+  - {name: thorax/seam-aft, shape: trace, finish: old-brass, trace: {part: thorax/shell, view: under, line: [[-0.98,0.24],[0,0.16],[0.98,0.24]], curve: true, wide: 0.026, reach: 2, out: 0.008, deep: 0.02}}
+  # rivets along the plates beneath, where someone walking under will look
+  - {name: thorax/seam-middle, shape: trace, finish: old-brass, trace: {part: thorax/shell, view: under, line: [[0,-1.84],[0,-1.20],[0,-0.40],[0,0.40],[0,1.05]], wide: 0.030, reach: 2, out: 0.008, deep: 0.02}}
+  - {name: thorax/rivet, shape: stud, finish: old-brass, mirror: true, radius: 0.020, turn-deg: [-90,0,0], on: {part: thorax/shell, out: 0.10, under: true, z: -1.80}, repeat: 14, step: [0,0,0.20]}
+  - {name: waist/spindle, shape: turned, finish: old-brass, mount: thorax, at: [0,2.88,1.40], turn-deg: [90,0,0], outline: [[0,0],[0.29,0],[0.30,0.03],[0.27,0.06],[0.17,0.10],[0.145,0.16],[0.17,0.22],[0.20,0.24],[0.20,0.28],[0,0.28]]}
+
+  # ---- the cases
+  - name: case/shell
+    shape: carapace
+    finish: lacquer
+    mount: case
+    mirror: true
+    carapace:
+      full: 2.4
+      thick: 0.055
+      ribs: 7
+      deep: 0.014
+      lining: copper
+      metal: old-brass
+      bead: 0.022
+      stud: 0.012
+      apart: 0.14
+      stations: [[-0.42,-0.99,-0.10,0.36,-0.20],[-0.28,-0.99,0.34,0.42,-0.50],[0,-0.99,0.58,0.48,-0.64],[0.6,-0.99,0.72,0.55,-0.76],[1.5,-0.99,0.74,0.52,-0.80],[2.5,-0.99,0.64,0.34,-0.82],[3.3,-0.99,0.38,0.06,-0.82],[3.85,-0.99,0.04,-0.26,-0.82],[4.17,-0.98,-0.36,-0.54,-0.82],[4.30,-0.96,-0.68,-0.70,-0.82]]
+      inlay:
+        # a vine from the shoulder, its shoots curling either way
+        - {points: [[0.07,0.52],[0.16,0.36],[0.29,0.44],[0.43,0.57],[0.56,0.50],[0.68,0.40]], wide: 0.036, curl: [1.6,-1.6], round: 0.16}
+        - {points: [[0.16,0.36],[0.21,0.24],[0.28,0.18]], wide: 0.026, curl: [0,1.6], round: 0.12}
+        - {points: [[0.29,0.44],[0.35,0.30],[0.44,0.26]], wide: 0.026, curl: [0,1.6], round: 0.13}
+        - {points: [[0.29,0.44],[0.33,0.62],[0.41,0.73]], wide: 0.026, curl: [0,-1.6], round: 0.13}
+        - {points: [[0.43,0.57],[0.51,0.70],[0.59,0.73]], wide: 0.024, curl: [0,-1.5], round: 0.11}
+        - {points: [[0.56,0.50],[0.60,0.35],[0.67,0.28]], wide: 0.022, curl: [0,1.5], round: 0.10}
+        - {points: [[0.07,0.52],[0.11,0.70],[0.19,0.80]], wide: 0.026, curl: [0,-1.6], round: 0.12}
+        - {points: [[0.68,0.40],[0.78,0.52],[0.86,0.56]], wide: 0.020, curl: [0,-1.4], round: 0.08}
+        # a line inside the rim, all the way round
+        - {points: [[0.04,0.045],[0.35,0.045],[0.65,0.045],[0.90,0.060]], wide: 0.012}
+        - {points: [[0.06,0.95],[0.35,0.95],[0.65,0.95],[0.90,0.94]], wide: 0.012}
+  # what a case turns on: an arm back from under the shield, a ball at its end,
+  # and a lug that goes up from the ball into the case and turns with it
+  - {name: case/arm, shape: limb, finish: old-brass, mount: side, mirror: true, at: [1.00,0,0], up: [1,0,0], limb: [[0,4.205,-0.49,0.035,0.035],[0,4.175,-0.30,0.040,0.036],[0,4.120,-0.11,0.036,0.032],[0,4.100,0.04,0.032,0.030]]}
+  - {name: case/ball, shape: turned, finish: old-brass, mount: side, mirror: true, at: [1.00,4.10,0.05], outline: [[0,-0.075],[0.029,-0.069],[0.053,-0.053],[0.069,-0.029],[0.075,0],[0.069,0.029],[0.053,0.053],[0.029,0.069],[0,0.075]]}
+  - {name: case/lug, shape: limb, finish: old-brass, mount: case, mirror: true, up: [0,0,1], limb: [[0,0.02,0,0.050,0.030],[0,0.12,0.01,0.040,0.026],[0,0.21,0.02,0.060,0.028],[0,0.30,0.03,0.100,0.032]]}
+
+  # ---- the wings
+  - name: wing/fore/glass
+    shape: leaded-wing
+    finish: old-brass
+    mount: wing/fore/blade
+    mirror: true
+    seed: 3
+    leaded-wing:
+      thick: 0.008
+      lead: 0.014
+      # enchanted: the glass keeps a little of the light that goes through it, so
+      # that it is not black at night
+      milk: 0.05
+      glow: 0.07
+      vary: 0.55
+      margin: [0.008,0.03,0.34]
+      mark: [0.60,0.004,0.015]
+      mark-at: 0.80
+      front: [[0.92,0.34,0.012],[0.78,0.045,0.020],[0.30,0.012,0.22],[0.010,0.060,0.52],[0.006,0.28,0.46]]
+      back: [[0.95,0.58,0.06],[0.86,0.20,0.050],[0.42,0.070,0.40],[0.030,0.34,0.56],[0.060,0.62,0.42]]
+      cuts: [{along: 9, rows: 1},{along: 10, rows: 1},{along: 9, rows: 1},{along: 9, rows: 2},{along: 9, rows: 2},{along: 9, rows: 3},{along: 8, rows: 2}]
+      veins:
+        - {name: costa, wide: 0.060, points: [[0,0,-0.10],[1.3,0.01,-0.24],[2.7,0.02,-0.36],[3.9,0.02,-0.36],[4.6,0.01,-0.25],[5.05,0,-0.04]]}
+        - {name: radius, wide: 0.050, points: [[0,0.02,-0.04],[1.3,0.03,-0.13],[2.7,0.04,-0.20],[3.7,0.03,-0.17],[4.6,0.02,-0.04],[5.25,0,0.17]]}
+        - {name: sector, wide: 0.038, points: [[0,0,0.02],[1.2,0,0.13],[2.6,0.01,0.10],[3.6,0.01,0.17],[4.6,0,0.24],[5.36,0,0.44]]}
+        - {name: media, wide: 0.036, points: [[0,0.02,0.07],[1.1,0.03,0.22],[2.4,0.04,0.36],[3.5,0.03,0.46],[4.5,0.02,0.58],[5.30,0,0.78]]}
+        - {name: cubitus, wide: 0.036, points: [[0,0,0.12],[1.0,0,0.30],[2.2,0.01,0.60],[3.3,0.01,0.80],[4.3,0,0.96],[5.0,0,1.14]]}
+        - {name: plical, wide: 0.030, points: [[0,0.02,0.17],[0.9,0.02,0.37],[2.0,0.03,0.80],[3.1,0.02,1.12],[4.0,0.01,1.32],[4.5,0,1.42]]}
+        - {name: anal, wide: 0.030, points: [[0,0,0.22],[0.8,0,0.43],[1.8,0,0.94],[2.8,0,1.36],[3.4,0,1.54],[3.75,0,1.60]]}
+        - {name: back-edge, wide: 0.028, points: [[0,0,0.28],[0.7,0,0.48],[1.5,0,0.86],[2.2,0,1.22],[2.75,0,1.46],[3.05,0,1.55]]}
+  - name: wing/hind/glass
+    shape: leaded-wing
+    finish: old-brass
+    mount: wing/hind/blade
+    mirror: true
+    seed: 11
+    leaded-wing:
+      thick: 0.008
+      lead: 0.013
+      milk: 0.05
+      glow: 0.07
+      vary: 0.55
+      margin: [0.10,0.008,0.28]
+      front: [[0.92,0.40,0.015],[0.60,0.42,0.015],[0.020,0.36,0.070],[0.008,0.30,0.28],[0.008,0.12,0.46]]
+      back: [[0.96,0.66,0.12],[0.66,0.66,0.09],[0.10,0.58,0.14],[0.030,0.48,0.42],[0.030,0.24,0.60]]
+      cuts: [{along: 9, rows: 1},{along: 8, rows: 1},{along: 7, rows: 2},{along: 6, rows: 2},{along: 5, rows: 2}]
+      veins:
+        - {name: costa, wide: 0.050, points: [[0,0,-0.06],[1.0,0.01,-0.10],[2.2,0.01,-0.02],[3.2,0.01,0.16],[3.75,0,0.42]]}
+        - {name: radius, wide: 0.040, points: [[0,0.02,0],[1.0,0.03,0.10],[2.1,0.03,0.25],[3.1,0.02,0.48],[3.72,0,0.78]]}
+        - {name: media, wide: 0.034, points: [[0,0,0.06],[0.9,0,0.25],[1.9,0.01,0.55],[2.8,0,0.88],[3.35,0,1.15]]}
+        - {name: cubitus, wide: 0.032, points: [[0,0.02,0.12],[0.8,0.02,0.38],[1.6,0.02,0.82],[2.2,0.01,1.20],[2.6,0,1.42]]}
+        - {name: anal, wide: 0.030, points: [[0,0,0.18],[0.6,0,0.48],[1.1,0,0.92],[1.45,0,1.28],[1.65,0,1.46]]}
+        - {name: back-edge, wide: 0.028, points: [[0,0,0.24],[0.35,0,0.50],[0.6,0,0.90],[0.72,0,1.20],[0.80,0,1.34]]}
+  - {name: wing/fore/hinge, shape: turned, finish: old-brass, mount: wing/fore/fold, mirror: true, at: [0,-0.05,0.08], outline: [[0,0],[0.20,0],[0.22,0.02],[0.22,0.10],[0.19,0.125],[0.100,0.132],[0.090,0.155],[0.060,0.170],[0,0.175]]}
+  - {name: wing/hind/hinge, shape: turned, finish: old-brass, mount: wing/hind/fold, mirror: true, at: [0,-0.05,0.08], outline: [[0,0],[0.17,0],[0.19,0.02],[0.19,0.09],[0.16,0.11],[0.095,0.116],[0.088,0.135],[0.060,0.150],[0,0.155]]}
+  # the post each hinge rides on, up out of the thorax. Its top is a small dome
+  # inside the hinge, so that nothing of it shows as the wing beats
+  - {name: wing/fore/post, shape: turned, finish: old-brass, mount: side, mirror: true, at: [0.62,2.98,0.35], outline: [[0,0],[0.160,0],[0.155,0.20],[0.135,0.32],[0.150,0.335],[0.150,0.355],[0.120,0.37],[0.090,0.46],[0.085,0.54],[0.100,0.60],[0.085,0.65],[0.050,0.715],[0,0.72]]}
+  - {name: wing/hind/post, shape: turned, finish: old-brass, mount: side, mirror: true, at: [0.50,2.88,0.95], outline: [[0,0],[0.125,0],[0.120,0.18],[0.105,0.29],[0.118,0.303],[0.118,0.321],[0.095,0.335],[0.072,0.42],[0.082,0.49],[0.070,0.55],[0.045,0.595],[0,0.60]]}
+
+  # ---- the legs, each segment along its own z from its own hinge
+  - {name: leg/fore/coxa/shell, shape: body, finish: lacquer, mount: leg/fore/coxa, mirror: true, sections: [[-0.20,0.16,-0.18,0.18],[0,0.23,-0.24,0.22],[0.20,0.21,-0.22,0.17],[0.36,0.16,-0.18,0.10]]}
+  - {name: leg/middle/coxa/shell, shape: body, finish: lacquer, mount: leg/middle/coxa, mirror: true, sections: [[-0.20,0.16,-0.18,0.18],[0,0.23,-0.24,0.22],[0.20,0.21,-0.22,0.17],[0.36,0.16,-0.18,0.10]]}
+  - {name: leg/hind/coxa/shell, shape: body, finish: lacquer, mount: leg/hind/coxa, mirror: true, sections: [[-0.20,0.18,-0.20,0.20],[0,0.26,-0.27,0.25],[0.20,0.24,-0.25,0.19],[0.36,0.18,-0.20,0.12]]}
+  # thighs: a beetle's, swollen toward the hip
+  - {name: leg/fore/thigh/shell, shape: body, finish: lacquer, mount: leg/fore/thigh, mirror: true, sections: [[0.02,0.12,-0.13,0.13],[0.18,0.165,-0.20,0.21],[0.55,0.17,-0.21,0.29],[1.05,0.135,-0.14,0.22],[1.45,0.10,-0.10,0.14],[1.62,0.095,-0.10,0.11]]}
+  - {name: leg/middle/thigh/shell, shape: body, finish: lacquer, mount: leg/middle/thigh, mirror: true, sections: [[0.02,0.12,-0.13,0.13],[0.18,0.165,-0.20,0.21],[0.55,0.17,-0.21,0.29],[1.05,0.135,-0.14,0.22],[1.45,0.10,-0.10,0.14],[1.62,0.095,-0.10,0.11]]}
+  - {name: leg/hind/thigh/shell, shape: body, finish: lacquer, mount: leg/hind/thigh, mirror: true, sections: [[0.02,0.13,-0.14,0.14],[0.20,0.185,-0.22,0.24],[0.65,0.195,-0.23,0.34],[1.25,0.15,-0.15,0.25],[1.72,0.11,-0.11,0.15],[1.92,0.105,-0.11,0.12]]}
+  # shins: bowed out, as a leg is that takes a load
+  - {name: leg/fore/shin/shell, shape: body, finish: lacquer, mount: leg/fore/shin, mirror: true, sections: [[0.02,0.095,-0.11,0.12],[0.25,0.115,-0.10,0.19],[0.70,0.105,-0.02,0.24],[1.30,0.082,0.01,0.21],[2.00,0.062,-0.02,0.125],[2.45,0.058,-0.06,0.07],[2.62,0.072,-0.075,0.075]]}
+  - {name: leg/middle/shin/shell, shape: body, finish: lacquer, mount: leg/middle/shin, mirror: true, sections: [[0.02,0.095,-0.11,0.12],[0.25,0.115,-0.10,0.19],[0.70,0.105,-0.02,0.24],[1.30,0.082,0.01,0.21],[2.00,0.062,-0.02,0.125],[2.45,0.058,-0.06,0.07],[2.62,0.072,-0.075,0.075]]}
+  - {name: leg/hind/shin/shell, shape: body, finish: lacquer, mount: leg/hind/shin, mirror: true, sections: [[0.02,0.105,-0.12,0.13],[0.28,0.125,-0.11,0.21],[0.78,0.115,-0.02,0.27],[1.45,0.090,0.02,0.24],[2.20,0.066,-0.02,0.135],[2.70,0.062,-0.065,0.075],[2.87,0.076,-0.08,0.08]]}
+  # spurs down the front of each shin, brass, as a scarab digs with
+  - {name: leg/fore/shin/spur, shape: turned, finish: old-brass, mount: leg/fore/shin, mirror: true, at: [0,0.215,0.62], turn-deg: [42,0,0], outline: [[0,0],[0.036,0],[0.030,0.03],[0.014,0.12],[0,0.19]], repeat: 5, step: [0,-0.026,0.32]}
+  - {name: leg/middle/shin/spur, shape: turned, finish: old-brass, mount: leg/middle/shin, mirror: true, at: [0,0.215,0.62], turn-deg: [42,0,0], outline: [[0,0],[0.036,0],[0.030,0.03],[0.014,0.12],[0,0.19]], repeat: 5, step: [0,-0.026,0.32]}
+  - {name: leg/hind/shin/spur, shape: turned, finish: old-brass, mount: leg/hind/shin, mirror: true, at: [0,0.232,0.70], turn-deg: [42,0,0], outline: [[0,0],[0.040,0],[0.033,0.03],[0.016,0.13],[0,0.21]], repeat: 5, step: [0,-0.029,0.36]}
+  # sinews: a copper pipe down each side of each shin
+  - {name: leg/fore/shin/sinew, shape: beam, finish: copper, mount: leg/fore/shin, mirror: true, radius: 0.016, points: [[-0.128,0.02,0.10],[-0.128,0.09,0.45],[-0.115,0.12,0.95],[-0.090,0.10,1.50],[-0.070,0.05,2.10]]}
+  - {name: leg/fore/shin/sinew-far, shape: beam, finish: copper, mount: leg/fore/shin, mirror: true, radius: 0.016, points: [[0.128,0.02,0.10],[0.128,0.09,0.45],[0.115,0.12,0.95],[0.090,0.10,1.50],[0.070,0.05,2.10]]}
+  - {name: leg/middle/shin/sinew, shape: beam, finish: copper, mount: leg/middle/shin, mirror: true, radius: 0.016, points: [[-0.128,0.02,0.10],[-0.128,0.09,0.45],[-0.115,0.12,0.95],[-0.090,0.10,1.50],[-0.070,0.05,2.10]]}
+  - {name: leg/middle/shin/sinew-far, shape: beam, finish: copper, mount: leg/middle/shin, mirror: true, radius: 0.016, points: [[0.128,0.02,0.10],[0.128,0.09,0.45],[0.115,0.12,0.95],[0.090,0.10,1.50],[0.070,0.05,2.10]]}
+  - {name: leg/hind/shin/sinew, shape: beam, finish: copper, mount: leg/hind/shin, mirror: true, radius: 0.018, points: [[-0.140,0.02,0.10],[-0.140,0.10,0.50],[-0.126,0.13,1.05],[-0.098,0.11,1.65],[-0.074,0.05,2.30]]}
+  - {name: leg/hind/shin/sinew-far, shape: beam, finish: copper, mount: leg/hind/shin, mirror: true, radius: 0.018, points: [[0.140,0.02,0.10],[0.140,0.10,0.50],[0.126,0.13,1.05],[0.098,0.11,1.65],[0.074,0.05,2.30]]}
+  # brass pins across every joint, x being the hinge
+  - {name: leg/fore/thigh/pin, shape: turned, finish: old-brass, mount: leg/fore/thigh, mirror: true, at: [-0.21,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.10,0],[0.145,0.03],[0.155,0.06],[0.155,0.36],[0.145,0.39],[0.10,0.42],[0,0.42]]}
+  - {name: leg/middle/thigh/pin, shape: turned, finish: old-brass, mount: leg/middle/thigh, mirror: true, at: [-0.21,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.10,0],[0.145,0.03],[0.155,0.06],[0.155,0.36],[0.145,0.39],[0.10,0.42],[0,0.42]]}
+  - {name: leg/hind/thigh/pin, shape: turned, finish: old-brass, mount: leg/hind/thigh, mirror: true, at: [-0.23,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.11,0],[0.155,0.03],[0.170,0.06],[0.170,0.40],[0.155,0.43],[0.11,0.46],[0,0.46]]}
+  - {name: leg/fore/shin/pin, shape: turned, finish: old-brass, mount: leg/fore/shin, mirror: true, at: [-0.16,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.05,0],[0.055,0.012],[0.105,0.018],[0.135,0.045],[0.140,0.08],[0.125,0.10],[0.125,0.22],[0.140,0.24],[0.135,0.275],[0.105,0.302],[0.055,0.308],[0.05,0.32],[0,0.32]]}
+  - {name: leg/middle/shin/pin, shape: turned, finish: old-brass, mount: leg/middle/shin, mirror: true, at: [-0.16,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.05,0],[0.055,0.012],[0.105,0.018],[0.135,0.045],[0.140,0.08],[0.125,0.10],[0.125,0.22],[0.140,0.24],[0.135,0.275],[0.105,0.302],[0.055,0.308],[0.05,0.32],[0,0.32]]}
+  - {name: leg/hind/shin/pin, shape: turned, finish: old-brass, mount: leg/hind/shin, mirror: true, at: [-0.18,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.055,0],[0.06,0.014],[0.115,0.020],[0.148,0.050],[0.154,0.09],[0.137,0.11],[0.137,0.25],[0.154,0.27],[0.148,0.31],[0.115,0.340],[0.06,0.346],[0.055,0.36],[0,0.36]]}
+  - {name: leg/fore/foot/pin, shape: turned, finish: old-brass, mount: leg/fore/foot, mirror: true, at: [-0.105,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.06,0],[0.085,0.02],[0.09,0.04],[0.09,0.17],[0.085,0.19],[0.06,0.21],[0,0.21]]}
+  - {name: leg/middle/foot/pin, shape: turned, finish: old-brass, mount: leg/middle/foot, mirror: true, at: [-0.105,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.06,0],[0.085,0.02],[0.09,0.04],[0.09,0.17],[0.085,0.19],[0.06,0.21],[0,0.21]]}
+  - {name: leg/hind/foot/pin, shape: turned, finish: old-brass, mount: leg/hind/foot, mirror: true, at: [-0.105,0,0], turn-deg: [0,0,-90], outline: [[0,0],[0.06,0],[0.085,0.02],[0.09,0.04],[0.09,0.17],[0.085,0.19],[0.06,0.21],[0,0.21]]}
+  # a foot: a turned ankle, a rubber sole under it, and three claws
+  - {name: leg/fore/foot/ankle, shape: turned, finish: lacquer, mount: leg/fore/foot, mirror: true, at: [0,-0.28,0], outline: [[0,0.03],[0.165,0.03],[0.170,0.05],[0.150,0.075],[0.095,0.10],[0.062,0.15],[0.058,0.24],[0,0.24]]}
+  - {name: leg/middle/foot/ankle, shape: turned, finish: lacquer, mount: leg/middle/foot, mirror: true, at: [0,-0.28,0], outline: [[0,0.03],[0.165,0.03],[0.170,0.05],[0.150,0.075],[0.095,0.10],[0.062,0.15],[0.058,0.24],[0,0.24]]}
+  - {name: leg/hind/foot/ankle, shape: turned, finish: lacquer, mount: leg/hind/foot, mirror: true, at: [0,-0.28,0], outline: [[0,0.03],[0.165,0.03],[0.170,0.05],[0.150,0.075],[0.095,0.10],[0.062,0.15],[0.058,0.24],[0,0.24]]}
+  - {name: leg/fore/foot/sole, shape: turned, finish: rubber, mount: leg/fore/foot, mirror: true, at: [0,-0.28,0], outline: [[0,0],[0.150,0],[0.158,0.008],[0.158,0.035],[0,0.035]]}
+  - {name: leg/middle/foot/sole, shape: turned, finish: rubber, mount: leg/middle/foot, mirror: true, at: [0,-0.28,0], outline: [[0,0],[0.150,0],[0.158,0.008],[0.158,0.035],[0,0.035]]}
+  - {name: leg/hind/foot/sole, shape: turned, finish: rubber, mount: leg/hind/foot, mirror: true, at: [0,-0.28,0], outline: [[0,0],[0.150,0],[0.158,0.008],[0.158,0.035],[0,0.035]]}
+  - {name: leg/fore/foot/claw, shape: limb, finish: old-brass, mount: leg/fore/foot, mirror: true, up: [1,0,0], limb: [[0,-0.17,0.06,0.038,0.040],[0,-0.10,0.22,0.036,0.038],[0,-0.13,0.38,0.028,0.030],[0,-0.272,0.48,0.006,0.008]], around: {count: 3, axis: y}}
+  - {name: leg/middle/foot/claw, shape: limb, finish: old-brass, mount: leg/middle/foot, mirror: true, up: [1,0,0], limb: [[0,-0.17,0.06,0.038,0.040],[0,-0.10,0.22,0.036,0.038],[0,-0.13,0.38,0.028,0.030],[0,-0.272,0.48,0.006,0.008]], around: {count: 3, axis: y}}
+  - {name: leg/hind/foot/claw, shape: limb, finish: old-brass, mount: leg/hind/foot, mirror: true, up: [1,0,0], limb: [[0,-0.17,0.06,0.038,0.040],[0,-0.10,0.22,0.036,0.038],[0,-0.13,0.38,0.028,0.030],[0,-0.272,0.48,0.006,0.008]], around: {count: 3, axis: y}}
+
+  # ---- the abdomen: black rings pierced like a lantern, and what is in them.
+  # Nobody says what burns there.
+  # Between the plates it swells out nearly to their edges, as a wasp's does when
+  # she has fed, so that each seam is seen from anywhere, and is brightest low.
+  - {name: abdomen/ring-1/core, shape: body, finish: lamp, mount: abdomen/ring-1, seed: 1, ember: {hot: [0.92,0.20,0.007], low: [0.34,0.026,0.001], at: [0.53], wide: 0.16, grain: 0.35, sinks: 0.7}, sections: [[0.05,0.13,-0.13,0.13],[0.25,0.28,-0.28,0.28],[0.43,0.47,-0.47,0.47],[0.53,0.535,-0.535,0.535],[0.60,0.52,-0.52,0.52]]}
+  - {name: abdomen/ring-1/shell, shape: body, finish: lacquer, mount: abdomen/ring-1, ends: [flat, flat], sections: [[0,0.17,-0.17,0.17],[0.14,0.25,-0.25,0.25],[0.30,0.42,-0.42,0.42],[0.39,0.505,-0.505,0.505],[0.43,0.525,-0.525,0.525]]}
+  - {name: abdomen/ring-1/bead, shape: turned, finish: old-brass, mount: abdomen/ring-1, at: [0,0,0.43], turn-deg: [90,0,0], outline: [[0.475,-0.02],[0.531,-0.022],[0.547,-0.004],[0.539,0.016],[0.475,0.012]]}
+  - {name: abdomen/ring-2/core, shape: body, finish: lamp, mount: abdomen/ring-2, seed: 2, ember: {hot: [0.92,0.20,0.007], low: [0.34,0.026,0.001], at: [-0.055,0.645], wide: 0.17, grain: 0.35, sinks: 0.7}, sections: [[-0.10,0.50,-0.50,0.50],[0.05,0.55,-0.55,0.55],[0.30,0.62,-0.62,0.62],[0.54,0.68,-0.68,0.68],[0.645,0.72,-0.72,0.72],[0.72,0.705,-0.705,0.705]]}
+  - name: abdomen/ring-2/shell
+    shape: body
+    finish: lacquer
+    mount: abdomen/ring-2
+    ends: [flat, flat]
+    sections: [[0.04,0.605,-0.605,0.605],[0.10,0.64,-0.64,0.64],[0.30,0.71,-0.71,0.71],[0.50,0.748,-0.748,0.748],[0.55,0.75,-0.75,0.75]]
+    openings:   # drops of light, blunt at both ends; rings 3 and 4 have the same
+      - {view: side, outline: &slot-high [[0.09,0.30],[0.105,0.332],[0.14,0.352],[0.24,0.360],[0.37,0.348],[0.47,0.332],[0.503,0.318],[0.515,0.30],[0.503,0.282],[0.47,0.268],[0.37,0.252],[0.24,0.240],[0.14,0.248],[0.105,0.268]], curve: true, reach: 0.4, mirror: true, lip: 0.03}
+      - {view: side, outline: &slot-low [[0.09,-0.02],[0.105,0.012],[0.14,0.032],[0.24,0.040],[0.37,0.028],[0.47,0.012],[0.503,-0.002],[0.515,-0.02],[0.503,-0.038],[0.47,-0.052],[0.37,-0.068],[0.24,-0.080],[0.14,-0.072],[0.105,-0.052]], curve: true, reach: 0.4, mirror: true, lip: 0.03}
+      - {view: top, outline: &slot-top [[0.20,0.09],[0.232,0.105],[0.252,0.14],[0.260,0.24],[0.248,0.37],[0.232,0.47],[0.218,0.503],[0.20,0.515],[0.182,0.503],[0.168,0.47],[0.152,0.37],[0.140,0.24],[0.148,0.14],[0.168,0.105]], curve: true, reach: 0.4, mirror: true, lip: 0.03}
+      - {view: under, outline: *slot-top, curve: true, reach: 0.4, mirror: true, lip: 0.03}
+  - {name: abdomen/ring-2/rim-under, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-2/shell, view: under, line: *slot-top, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-2/rim, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-2/shell, view: side, line: *slot-high, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-2/rim-low, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-2/shell, view: side, line: *slot-low, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-2/rim-top, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-2/shell, view: top, line: *slot-top, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-2/bead, shape: turned, finish: old-brass, mount: abdomen/ring-2, at: [0,0,0.55], turn-deg: [90,0,0], outline: [[0.70,-0.02],[0.756,-0.022],[0.772,-0.004],[0.764,0.016],[0.70,0.012]]}
+  - {name: abdomen/ring-2/spiracle, shape: turned, finish: old-brass, mount: abdomen/ring-2/side, mirror: true, at: [0.560,-0.400,0.30], turn-deg: [0,0,-125], outline: [[0,0],[0.070,0],[0.058,0.05],[0.060,0.10],[0.092,0.160],[0.100,0.166],[0.088,0.172],[0.044,0.11],[0.036,0.02],[0,0.02]]}
+  - {name: abdomen/ring-3/core, shape: body, finish: lamp, mount: abdomen/ring-3, seed: 3, ember: {hot: [0.92,0.20,0.007], low: [0.34,0.026,0.001], at: [-0.055,0.685], wide: 0.18, grain: 0.35, sinks: 0.7}, sections: [[-0.10,0.66,-0.66,0.66],[0.30,0.72,-0.72,0.72],[0.58,0.735,-0.735,0.735],[0.685,0.755,-0.755,0.755],[0.76,0.74,-0.74,0.74]]}
+  - name: abdomen/ring-3/shell
+    shape: body
+    finish: lacquer
+    mount: abdomen/ring-3
+    ends: [flat, flat]
+    sections: [[0.04,0.757,-0.757,0.757],[0.10,0.78,-0.78,0.78],[0.32,0.805,-0.805,0.805],[0.53,0.802,-0.802,0.802],[0.59,0.79,-0.79,0.79]]
+    openings:
+      - {view: under, outline: *slot-top, curve: true, reach: 0.4, mirror: true, lip: 0.03}
+      - {view: side, outline: *slot-high, curve: true, reach: 0.4, mirror: true, lip: 0.03}
+      - {view: side, outline: *slot-low, curve: true, reach: 0.4, mirror: true, lip: 0.03}
+      - {view: top, outline: *slot-top, curve: true, reach: 0.4, mirror: true, lip: 0.03}
+  - {name: abdomen/ring-3/rim, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-3/shell, view: side, line: *slot-high, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-3/rim-low, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-3/shell, view: side, line: *slot-low, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-3/rim-top, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-3/shell, view: top, line: *slot-top, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-3/rim-under, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-3/shell, view: under, line: *slot-top, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-3/bead, shape: turned, finish: old-brass, mount: abdomen/ring-3, at: [0,0,0.59], turn-deg: [90,0,0], outline: [[0.735,-0.02],[0.791,-0.022],[0.807,-0.004],[0.799,0.016],[0.735,0.012]]}
+  - {name: abdomen/ring-3/spiracle, shape: turned, finish: old-brass, mount: abdomen/ring-3/side, mirror: true, at: [0.635,-0.445,0.32], turn-deg: [0,0,-125], outline: [[0,0],[0.070,0],[0.058,0.05],[0.060,0.10],[0.092,0.160],[0.100,0.166],[0.088,0.172],[0.044,0.11],[0.036,0.02],[0,0.02]]}
+  - {name: abdomen/ring-4/core, shape: body, finish: lamp, mount: abdomen/ring-4, seed: 4, ember: {hot: [0.92,0.20,0.007], low: [0.34,0.026,0.001], at: [-0.055,0.645], wide: 0.17, grain: 0.35, sinks: 0.7}, sections: [[-0.10,0.70,-0.70,0.70],[0.30,0.66,-0.66,0.66],[0.54,0.62,-0.62,0.62],[0.645,0.635,-0.635,0.635],[0.72,0.60,-0.60,0.60]]}
+  - name: abdomen/ring-4/shell
+    shape: body
+    finish: lacquer
+    mount: abdomen/ring-4
+    ends: [flat, flat]
+    sections: [[0.04,0.765,-0.765,0.765],[0.10,0.77,-0.77,0.77],[0.32,0.745,-0.745,0.745],[0.50,0.70,-0.70,0.70],[0.55,0.68,-0.68,0.68]]
+    openings:
+      - {view: under, outline: *slot-top, curve: true, reach: 0.4, mirror: true, lip: 0.03}
+      - {view: side, outline: *slot-high, curve: true, reach: 0.4, mirror: true, lip: 0.03}
+      - {view: side, outline: *slot-low, curve: true, reach: 0.4, mirror: true, lip: 0.03}
+      - {view: top, outline: *slot-top, curve: true, reach: 0.4, mirror: true, lip: 0.03}
+  - {name: abdomen/ring-4/rim, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-4/shell, view: side, line: *slot-high, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-4/rim-low, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-4/shell, view: side, line: *slot-low, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-4/rim-top, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-4/shell, view: top, line: *slot-top, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-4/rim-under, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-4/shell, view: under, line: *slot-top, loop: true, curve: true, wide: 0.018, reach: 0.4, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-4/bead, shape: turned, finish: old-brass, mount: abdomen/ring-4, at: [0,0,0.55], turn-deg: [90,0,0], outline: [[0.630,-0.02],[0.686,-0.022],[0.702,-0.004],[0.694,0.016],[0.630,0.012]]}
+  - {name: abdomen/ring-4/spiracle, shape: turned, finish: old-brass, mount: abdomen/ring-4/side, mirror: true, at: [0.585,-0.410,0.30], turn-deg: [0,0,-125], outline: [[0,0],[0.070,0],[0.058,0.05],[0.060,0.10],[0.092,0.160],[0.100,0.166],[0.088,0.172],[0.044,0.11],[0.036,0.02],[0,0.02]]}
+  - {name: abdomen/ring-5/core, shape: body, finish: lamp, mount: abdomen/ring-5, seed: 5, ember: {hot: [0.92,0.20,0.007], low: [0.34,0.026,0.001], at: [-0.055,0.565], wide: 0.15, grain: 0.30, sinks: 0.7}, sections: [[-0.10,0.56,-0.56,0.56],[0.25,0.48,-0.48,0.48],[0.46,0.42,-0.42,0.42],[0.565,0.425,-0.425,0.425],[0.64,0.38,-0.38,0.38]]}
+  - name: abdomen/ring-5/shell
+    shape: body
+    finish: lacquer
+    mount: abdomen/ring-5
+    ends: [flat, flat]
+    sections: [[0.04,0.62,-0.62,0.62],[0.10,0.612,-0.612,0.612],[0.26,0.565,-0.565,0.565],[0.42,0.503,-0.503,0.503],[0.47,0.477,-0.477,0.477]]
+    openings:
+      - {view: side, outline: &slot-small [[0.08,0.10],[0.092,0.128],[0.12,0.144],[0.20,0.150],[0.30,0.140],[0.385,0.126],[0.412,0.114],[0.42,0.10],[0.412,0.086],[0.385,0.074],[0.30,0.060],[0.20,0.050],[0.12,0.056],[0.092,0.072]], curve: true, reach: 0.35, mirror: true, lip: 0.03}
+      - {view: top, outline: &slot-small-top [[0.17,0.08],[0.198,0.092],[0.214,0.12],[0.220,0.20],[0.210,0.30],[0.196,0.385],[0.184,0.412],[0.17,0.42],[0.156,0.412],[0.144,0.385],[0.130,0.30],[0.120,0.20],[0.126,0.12],[0.142,0.092]], curve: true, reach: 0.35, mirror: true, lip: 0.03}
+  - {name: abdomen/ring-5/rim, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-5/shell, view: side, line: *slot-small, loop: true, curve: true, wide: 0.018, reach: 0.35, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-5/rim-top, shape: trace, finish: old-brass, mirror: true, trace: {part: abdomen/ring-5/shell, view: top, line: *slot-small-top, loop: true, curve: true, wide: 0.018, reach: 0.35, out: 0.006, deep: 0.014}}
+  - {name: abdomen/ring-5/bead, shape: turned, finish: old-brass, mount: abdomen/ring-5, at: [0,0,0.47], turn-deg: [90,0,0], outline: [[0.427,-0.02],[0.483,-0.022],[0.499,-0.004],[0.491,0.016],[0.427,0.012]]}
+  - {name: abdomen/ring-5/spiracle, shape: turned, finish: old-brass, mount: abdomen/ring-5/side, mirror: true, at: [0.440,-0.308,0.24], turn-deg: [0,0,-125], outline: [[0,0],[0.062,0],[0.050,0.05],[0.052,0.09],[0.080,0.140],[0.088,0.146],[0.076,0.152],[0.038,0.10],[0.030,0.02],[0,0.02]]}
+  - {name: abdomen/ring-6/core, shape: body, finish: lamp, mount: abdomen/ring-6, seed: 6, ember: {hot: [0.92,0.20,0.007], low: [0.34,0.026,0.001], at: [-0.055], wide: 0.15, grain: 0.30, sinks: 0.7}, sections: [[-0.10,0.35,-0.35,0.35],[0.10,0.31,-0.31,0.31]]}
+  - {name: abdomen/ring-6/shell, shape: body, finish: lacquer, mount: abdomen/ring-6, ends: [flat, round], sections: [[0.04,0.41,-0.41,0.41],[0.10,0.395,-0.395,0.395],[0.30,0.31,-0.33,0.29],[0.55,0.175,-0.22,0.13],[0.74,0.075,-0.14,0.01]]}
+  - {name: abdomen/ring-6/sting, shape: turned, finish: old-brass, mount: abdomen/ring-6, at: [0,-0.075,0.68], turn-deg: [96,0,0], outline: [[0,0],[0.085,0],[0.095,0.03],[0.080,0.06],[0.045,0.12],[0.028,0.30],[0.004,0.62],[0,0.62]]}
+
+# The cutaway takes away her starboard side by the cabin: the eye, the shield, the
+# lining and the lockers. What is left is there to be looked at.
+base-variant: whole
+variants:
+  cutaway:
+    parts:
+      - {<<: *door-ring, mount: port/door, mirror: false}
+      - {<<: *door-glass, mount: port/door, mirror: false}
+      - {<<: *door-rib, mount: port/door, mirror: false}
+      - {<<: *door-boss, mount: port/door, mirror: false}
+      - {<<: *door-hoop, mount: port/door, mirror: false}
+      - {<<: *door-bolt, mount: port/door, mirror: false}
+      - {<<: *door-hinge, mount: port/door, mirror: false}
+      # a part that is not mirrored stays on the side its own at says, so each is
+      # put to port here by hand
+      - {<<: *lining, mount: thorax, mirror: false, at: [-1.215,3.02,-2.13], turn-deg: [0,90,0]}
+      - {<<: *lining-low, mount: thorax, mirror: false, at: [-1.17,2.42,-3.10], turn-deg: [0,90,0]}
+      - {<<: *lining-aft, mount: thorax, mirror: false, at: [-1.150,3.07,-1.43], turn-deg: [0,90,0]}
+      - {<<: *kick, mount: thorax, mirror: false, at: [-1.13,2.68,-3.90], turn-deg: [0,84,0]}
+      - {<<: *locker-box, mount: thorax, mirror: false, at: [-0.985,2.53,-1.31]}
+      - {<<: *locker-top, mount: thorax, mirror: false, at: [-0.985,2.709,-1.31]}
+      - {<<: *locker-stem, mount: thorax, mirror: false, at: [-0.985,2.718,-1.45]}
+      - {<<: *locker-shade, mount: thorax, mirror: false, at: [-0.985,2.850,-1.45]}
+      - {name: shield/half, shape: carapace, finish: lacquer, mount: thorax, carapace: {<<: *shield-shape, port: true}}
+      - name: head/shell
+        shape: body
+        finish: lacquer
+        mount: thorax
+        rails: *head-rails
+        openings:
+          - {view: side, outline: [[-4.02,2.46],[-4.02,2.95],[-3.66,3.42],[-3.36,3.66],[-3.00,3.80],[-1.95,3.84],[-1.95,2.46]], beyond: 0.6, reach: 1.0, lip: 0.03}
+          - *head-back
+          - *deadlight-hole
+          - *screen-hole
+      - name: thorax/shell
+        shape: body
+        finish: lacquer
+        mount: thorax
+        ends: [flat, flat]
+        sections: *thorax-line
+        cross-section: *thorax-round
+        openings:
+          - *thorax-mouth
+          - {view: side, outline: [[-1.80,2.40],[-1.80,3.80],[-1.08,3.76],[-1.08,2.40]], beyond: 0.6, reach: 1.0, lip: 0.03}

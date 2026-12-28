@@ -19,14 +19,14 @@ var otherFamilyOptions = map[string]Options{
 
 // TestTheOtherFamiliesAreBuiltWithTheirOptions
 //
-//	tests: others
-//	behaviour: the other families are built with their options
+//	tests: Registry.Named, Entry.New
+//	behaviour: each entry of the other families builds with its listed options
 //	ft:id=registry.others.the_other_families_are_built_with_their_options
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestTheOtherFamiliesAreBuiltWithTheirOptions(t *testing.T) {
 	found := defaultRegistry(t)
 	for name, options := range otherFamilyOptions {
@@ -42,14 +42,14 @@ func TestTheOtherFamiliesAreBuiltWithTheirOptions(t *testing.T) {
 
 // TestAFamilyIsOnlyItsOwnNotTheOneAboveIt
 //
-//	tests: others
-//	behaviour: a family is only its own not the one above it
+//	tests: Registry.Find
+//	behaviour: a heron is no theropod, nor a python a reptile, nor a spruce a fern
 //	ft:id=registry.others.a_family_is_only_its_own_not_the_one_above_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAFamilyIsOnlyItsOwnNotTheOneAboveIt(t *testing.T) {
 	found := defaultRegistry(t)
 	refused := [][2]string{{"theropod", "grey-heron"},
@@ -64,14 +64,14 @@ func TestAFamilyIsOnlyItsOwnNotTheOneAboveIt(t *testing.T) {
 
 // TestAFossilsEraIsNotClaimedAndALivingOnesIs
 //
-//	tests: others
-//	behaviour: a fossils era is not claimed and a living ones is
+//	tests: Registry.Named, Entry.Era, Answer.Get
+//	behaviour: a diplodocus's era is unknown and an orca's is the present
 //	ft:id=registry.others.a_fossils_era_is_not_claimed_and_a_living_ones_is
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAFossilsEraIsNotClaimedAndALivingOnesIs(t *testing.T) {
 	found := defaultRegistry(t)
 	sauropod, _ := found.Named("diplodocus-carnegii")
@@ -86,14 +86,14 @@ func TestAFossilsEraIsNotClaimedAndALivingOnesIs(t *testing.T) {
 
 // TestASnakeSaysItsLengthAndAWhaleDoesNot
 //
-//	tests: others
-//	behaviour: a snake says its length and a whale does not
+//	tests: Registry.Named, Answer.Get, Entry.Size
+//	behaviour: titanoboa gives a length and the orca's size is unknown
 //	ft:id=registry.others.a_snake_says_its_length_and_a_whale_does_not
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestASnakeSaysItsLengthAndAWhaleDoesNot(t *testing.T) {
 	found := defaultRegistry(t)
 	snake, _ := found.Named("titanoboa-cerrejonensis")
@@ -108,14 +108,14 @@ func TestASnakeSaysItsLengthAndAWhaleDoesNot(t *testing.T) {
 
 // TestAnAssemblyIsBuiltByNameAndSaysWhatItReadFrom
 //
-//	tests: others
-//	behaviour: an assembly is built by name and says what it read from
+//	tests: Registry.FindAssembly, Entry.New, Entry.Source
+//	behaviour: the garrett-t76 assembly builds and names its profile and library files
 //	ft:id=registry.others.an_assembly_is_built_by_name_and_says_what_it_read_from
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAnAssemblyIsBuiltByNameAndSaysWhatItReadFrom(t *testing.T) {
 	found := defaultRegistry(t)
 	entry, err := found.FindAssembly("garrett-t76")
@@ -145,14 +145,14 @@ func TestAnAssemblyIsBuiltByNameAndSaysWhatItReadFrom(t *testing.T) {
 
 // TestTheGearboxStudyIsAnAssemblyOfTheLibrary
 //
-//	tests: others
-//	behaviour: the gearbox study is an assembly of the library
+//	tests: Registry.FindAssembly, Entry.New
+//	behaviour: planetary-stage-study is found as an assembly and builds exploded
 //	ft:id=registry.others.the_gearbox_study_is_an_assembly_of_the_library
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestTheGearboxStudyIsAnAssemblyOfTheLibrary(t *testing.T) {
 	found := defaultRegistry(t)
 	entry, err := found.FindAssembly("planetary-stage-study")
@@ -166,14 +166,14 @@ func TestTheGearboxStudyIsAnAssemblyOfTheLibrary(t *testing.T) {
 
 // TestEveryAssemblyOfTheCatalogueIsBuiltByName
 //
-//	tests: others
-//	behaviour: every assembly of the catalogue is built by name
+//	tests: Registry.Under, Entry.Source, Entry.Names
+//	behaviour: there are at least minimumAssemblies assemblies, and each gives its source
 //	ft:id=registry.others.every_assembly_of_the_catalogue_is_built_by_name
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestEveryAssemblyOfTheCatalogueIsBuiltByName(t *testing.T) {
 	found := defaultRegistry(t)
 	count := 0
@@ -197,14 +197,14 @@ const minimumAssemblies = 87
 
 // TestTheV12IsAnEngineWithComponentsAndNotAnAssembly
 //
-//	tests: others
-//	behaviour: the v12 is an engine with components and not an assembly
+//	tests: Registry.FindEngine, Entry.New, Entry.Source, Registry.FindAssembly
+//	behaviour: v12 builds whole or by component as an engine, and is not found as an assembly
 //	ft:id=registry.others.the_v12_is_an_engine_with_components_and_not_an_assembly
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestTheV12IsAnEngineWithComponentsAndNotAnAssembly(t *testing.T) {
 	found := defaultRegistry(t)
 	engine, err := found.FindEngine("v12")
@@ -235,14 +235,14 @@ func TestTheV12IsAnEngineWithComponentsAndNotAnAssembly(t *testing.T) {
 
 // TestAThingMadeFromNoProfileHasNoSource
 //
-//	tests: others
-//	behaviour: a thing made from no profile has no source
+//	tests: Registry.Named, Entry.Source, Registry.FindAssembly
+//	behaviour: a spruce has no source and is not an assembly
 //	ft:id=registry.others.a_thing_made_from_no_profile_has_no_source
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAThingMadeFromNoProfileHasNoSource(t *testing.T) {
 	found := defaultRegistry(t)
 	spruce, _ := found.Named("spruce")
@@ -256,32 +256,33 @@ func TestAThingMadeFromNoProfileHasNoSource(t *testing.T) {
 
 // TestNoEngineSaysWhatItPowersWhereNoFileDoes
 //
-//	tests: others
-//	behaviour: no engine says what it powers where no file does
+//	tests: Registry.Named, Entry.Powers
+//	behaviour: what the j58-power-unit powers is unknown
 //	ft:id=registry.others.no_engine_says_what_it_powers_where_no_file_does
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestNoEngineSaysWhatItPowersWhereNoFileDoes(t *testing.T) {
 	found := defaultRegistry(t)
-	power, _ := found.Named("j58-power-unit")
+	// No vehicle file names the F135; several name the J58's unit now.
+	power, _ := found.Named("f135-power-unit")
 	if power.Powers().State != Unknown {
-		t.Fatalf("j58-power-unit powers = %+v, want unknown", power.Powers())
+		t.Fatalf("f135-power-unit powers = %+v, want unknown", power.Powers())
 	}
 }
 
 // TestEveryFilePathIsRefusedAsABook
 //
-//	tests: others
-//	behaviour: every file path is refused as a book
+//	tests: IsBookPath
+//	behaviour: builtin and relative paths into manufactory are known as book paths
 //	ft:id=registry.others.every_file_path_is_refused_as_a_book
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestEveryFilePathIsRefusedAsABook(t *testing.T) {
 	for _, file := range []string{"@builtin/propulsion/mutsu.yaml",
 		"../../../manufactory/manufacture/propulsion/mutsu.yaml"} {

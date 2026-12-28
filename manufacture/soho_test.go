@@ -6,14 +6,14 @@ import "testing"
 
 // TestSOHORegisteredDetailedAndBounded
 //
-//	tests: soho
-//	behaviour: soho registered detailed and bounded
+//	tests: kindNamed, makeOf, part.skin
+//	behaviour: soho has 100 parts, 1000 faces and a 9.5 m span, with every corner inside its bounds
 //	ft:id=manufacture.soho.soho_registered_detailed_and_bounded
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestSOHORegisteredDetailedAndBounded(t *testing.T) {
 	row, err := kindNamed("soho")
 	if err != nil {

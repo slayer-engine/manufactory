@@ -8,14 +8,18 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 )
 
 // GadgetAssemblyKind is the set recipe type for YAML-authored assemblies.
 const GadgetAssemblyKind = "gadget-assembly"
 
-//go:embed propulsion/*.yaml propulsion/libraries/*.yaml
+// propulsionProfiles are the engines, in interiors what is fitted in a room, and
+// under machines a ship's own engine, which stands in one.
+//
+//go:embed propulsion/*.yaml propulsion/libraries/*.yaml interiors/*.yaml
+//go:embed machines/propulsion-plants/nuclear/*.yaml
 var propulsionProfiles embed.FS
 
 // GadgetAssemblyAssets supplies the packaged native profiles and their relative libraries.

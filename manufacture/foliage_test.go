@@ -8,14 +8,14 @@ import "testing"
 // gives: the valley oak is Quercus lobata and drops its leaves, the holm
 // oak is Quercus ilex and keeps them, and the alder names no species.
 //
-//	tests: foliage
-//	behaviour: foliage of says the profiles species and habit
+//	tests: PlantProfiles.NewPlant, FoliageOf
+//	behaviour: valley oak and alder are deciduous and holm oak is not, with species names on the oaks
 //	ft:id=manufacture.foliage.foliage_of_says_the_profiles_species_and_habit
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestFoliageOfSaysTheProfilesSpeciesAndHabit(t *testing.T) {
 	for _, tc := range []struct {
 		kind string
@@ -38,14 +38,14 @@ func TestFoliageOfSaysTheProfilesSpeciesAndHabit(t *testing.T) {
 // the anti-test: a kind with no seasons has no foliage to say, and
 // WithSeason still refuses it.
 //
-//	tests: foliage
-//	behaviour: a kind with no seasons has no foliage
+//	tests: FoliageOf, WithSeason
+//	behaviour: a coast redwood reports empty foliage and refuses a winter season
 //	ft:id=manufacture.foliage.a_kind_with_no_seasons_has_no_foliage
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestAKindWithNoSeasonsHasNoFoliage(t *testing.T) {
 	name, raw, err := EmbeddedPlantBook("conifer")
 	if err != nil {

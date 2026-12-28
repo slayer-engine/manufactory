@@ -21,13 +21,13 @@ func someProgramme(place int) signal {
 // whose turn it is not is low, and not lit.
 //
 //	tests: signal
-//	behaviour: a light keeps its part in a programme
+//	behaviour: a light is full in the steady part, then full or a quarter as the chase passes its place
 //	ft:id=manufacture.signal.a_light_keeps_its_part_in_a_programme
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestALightKeepsItsPartInAProgramme(t *testing.T) {
 	ms := time.Millisecond
 	moments := []struct {
@@ -63,13 +63,13 @@ func TestALightKeepsItsPartInAProgramme(t *testing.T) {
 // programme never drops a light and never lights a third.
 //
 //	tests: signal
-//	behaviour: the chase keeps its count
+//	behaviour: at every sampled moment of the chase exactly 2 of 12 lights are fully lit
 //	ft:id=manufacture.signal.the_chase_keeps_its_count
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestTheChaseKeepsItsCount(t *testing.T) {
 	for at := time.Second; at < 6*time.Second; at += 37 * time.Millisecond {
 		lit := 0
@@ -89,13 +89,13 @@ func TestTheChaseKeepsItsCount(t *testing.T) {
 // belly lamp is.
 //
 //	tests: signal
-//	behaviour: a light outside the chase
+//	behaviour: a light with no programme stays full, and the belly lamp stays low through the chase
 //	ft:id=manufacture.signal.a_light_outside_the_chase
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestALightOutsideTheChase(t *testing.T) {
 	for _, at := range []time.Duration{0, time.Second, 4 * time.Second, time.Hour} {
 		if got := (signal{}).share(at); got != 1 {
@@ -116,14 +116,14 @@ func TestALightOutsideTheChase(t *testing.T) {
 
 // A programme that cannot be kept is refused, and a sound one is taken.
 //
-//	tests: signal
-//	behaviour: a programme that cannot be kept is refused
+//	tests: rimLight, light.signalling, light.share
+//	behaviour: an unworkable programme is refused, and a sound one dims only the light given it
 //	ft:id=manufacture.signal.a_programme_that_cannot_be_kept_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestAProgrammeThatCannotBeKeptIsRefused(t *testing.T) {
 	sound := someProgramme(3)
 	bent := map[string]func(*signal){
@@ -163,14 +163,14 @@ func TestAProgrammeThatCannotBeKeptIsRefused(t *testing.T) {
 // the belly lamp and the other nine are low. The anti-test: the cabin's
 // light is in no chase, and is as lit in it as at the start.
 //
-//	tests: signal
-//	behaviour: the larsons lights keep their programme
+//	tests: good.Descriptions, light.Share, lit.Light
+//	behaviour: the saucer has 13 rim lights lit at the start and 3 in the chase, its cabin light steady
 //	ft:id=manufacture.signal.the_larsons_lights_keep_their_programme
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestTheLarsonsLightsKeepTheirProgramme(t *testing.T) {
 	made := mustMake(t, "mcrn-larson", 5)
 	shares := func(at time.Duration) (lit, low int, cabin float64) {

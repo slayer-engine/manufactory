@@ -6,8 +6,8 @@ import "testing"
 
 // TestWhaleControlDiscovery
 //
-//	tests: whale_controls
-//	behaviour: whale control discovery
+//	tests: Default, Registry.Named, Entry.WhaleControls
+//	behaviour: the orca entry offers whale poses and says other controls are not known
 //	ft:id=registry.whale_controls.whale_control_discovery
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -31,8 +31,8 @@ func TestWhaleControlDiscovery(t *testing.T) {
 
 // TestOtherKindsHaveNoWhaleControls
 //
-//	tests: whale_controls
-//	behaviour: other kinds have no whale controls
+//	tests: Default, Registry.Named, Entry.WhaleControls
+//	behaviour: the j58 engine offers no whale controls
 //	ft:id=registry.whale_controls.other_kinds_have_no_whale_controls
 //	ft:role=correctness
 //	ft:inputs=inline
@@ -55,8 +55,8 @@ func TestOtherKindsHaveNoWhaleControls(t *testing.T) {
 
 // TestWhalePathAloneDoesNotDeclareCapability
 //
-//	tests: whale_controls
-//	behaviour: whale path alone does not declare capability
+//	tests: newEntry, Entry.WhaleControls
+//	behaviour: an entry under the whales path with no constructor offers no whale controls
 //	ft:id=registry.whale_controls.whale_path_alone_does_not_declare_capability
 //	ft:role=correctness
 //	ft:inputs=inline

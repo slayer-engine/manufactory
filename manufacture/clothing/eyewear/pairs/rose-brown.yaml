@@ -1,0 +1,16 @@
+says: a cat's eye in dusty rose-brown you can see through, sharp at its upswept corners, with a small gold block at each hinge
+lens: {wide: 49, high: 35, bridge: 17, base: 130, index: 1.53}
+outline: [[-0.02, 0.86], [0.45, 0.96], [0.90, 1.0], [1.0, 0.66], [0.92, 0.02], [0.62, -0.66], [0.10, -1.0], [-0.50, -0.87], [-0.89, -0.36], [-1.0, 0.16], [-0.88, 0.60], [-0.48, 0.79]]
+rim: {top: 4.2, outer: 3.6, bottom: 3.0, nose: 3.2, deep: 3.8}
+tip: {at: 38, more: 8.0, over: 15}
+bridge: {high: 6, thick: 4.8, arch: 2.0}
+round: 0.8
+hinge: 11
+wrap: 420
+tilt: 8
+temple: {long: 142, high: 4.0, end: 3.2, thick: 2.4}
+made:
+  front: {colour: [0.50, 0.215, 0.185], clear: true}
+  hinge: {metal: gold}
+  block: {metal: gold}
+tint: {coat: [0.030, 0.018, 0.048]}

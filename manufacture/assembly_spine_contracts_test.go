@@ -11,14 +11,14 @@ import (
 
 // TestLegacySpinesKeepTheirAuthoredSlenderRadiusAndCap
 //
-//	tests: assembly_spine_contracts
-//	behaviour: legacy spines keep their authored slender radius and cap
+//	tests: newTube, individualFoliage
+//	behaviour: leaf spines from a thin and a thick axis have their set root and tip radii
 //	ft:id=manufacture.assembly_spine_contracts.legacy_spines_keep_their_authored_slender_radius_and_cap
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestLegacySpinesKeepTheirAuthoredSlenderRadiusAndCap(t *testing.T) {
 	for _, test := range []struct{ foot, root, tip float64 }{{.008, .001, .0003}, {.1, .006, .0018}} {
 		axis, err := newTube(measure.Metres(1), measure.Metres(test.foot), measure.Metres(test.foot/5))
@@ -43,14 +43,14 @@ func TestLegacySpinesKeepTheirAuthoredSlenderRadiusAndCap(t *testing.T) {
 
 // TestLegacyBladesReserveTheActualScaffoldFaceCost
 //
-//	tests: assembly_spine_contracts
-//	behaviour: legacy blades reserve the actual scaffold face cost
+//	tests: newTube, individualFoliage
+//	behaviour: a scaffold of 99,376 faces leaves foliage exactly 100 blades
 //	ft:id=manufacture.assembly_spine_contracts.legacy_blades_reserve_the_actual_scaffold_face_cost
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestLegacyBladesReserveTheActualScaffoldFaceCost(t *testing.T) {
 	axis, err := newTube(measure.Metres(1), measure.Metres(.1), measure.Metres(.02))
 	if err != nil {

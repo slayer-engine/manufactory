@@ -54,14 +54,14 @@ func laid(array solarArray) *instrumentAssembly {
 // TestSolarArrayHasEveryPartOfIt checks a count of each part of a small
 // array: substrates, frames, cells, covers, bars, hinges and yoke.
 //
-//	tests: solar_array
-//	behaviour: solar array has every part of it
+//	tests: solarArray.lay
+//	behaviour: a small solar array has set counts of parts in each of six materials
 //	ft:id=manufacture.solar_array.solar_array_has_every_part_of_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSolarArrayHasEveryPartOfIt(t *testing.T) {
 	assembly := laid(smallSolarArray())
 	if assembly.trouble != nil {
@@ -91,14 +91,14 @@ func mapsEqual(left, right map[slot]int) bool {
 // pitch apart, so the gap between them is the pitch less the width, and
 // that the first sits one margin inside the first hinge line.
 //
-//	tests: solar_array
-//	behaviour: solar cells are separated by the gap
+//	tests: solarArray.margins
+//	behaviour: the first cell sits a margin in from the reach, and cells are a pitch less a width apart
 //	ft:id=manufacture.solar_array.solar_cells_are_separated_by_the_gap
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSolarCellsAreSeparatedByTheGap(t *testing.T) {
 	array := smallSolarArray()
 	assembly := laid(array)
@@ -125,14 +125,14 @@ func TestSolarCellsAreSeparatedByTheGap(t *testing.T) {
 // sitting up: the same array turned to face down has its cells below the
 // mid-plane.
 //
-//	tests: solar_array
-//	behaviour: solar cells sit on the face the frame chooses
+//	tests: solarFrame
+//	behaviour: with a frame facing down, every cell is below the array's plane
 //	ft:id=manufacture.solar_array.solar_cells_sit_on_the_face_the_frame_chooses
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSolarCellsSitOnTheFaceTheFrameChooses(t *testing.T) {
 	array := smallSolarArray()
 	array.frame = solarFrame(maths.V(0, 0, 0), maths.XAxis,
@@ -147,14 +147,14 @@ func TestSolarCellsSitOnTheFaceTheFrameChooses(t *testing.T) {
 // TestSolarPanelsFoldAboutTheirHingeLine checks the second panel turns by
 // the fold about the hinge line, and a flat array does not turn.
 //
-//	tests: solar_array
-//	behaviour: solar panels fold about their hinge line
+//	tests: solarArray.hinge
+//	behaviour: a fold of 0.1 tilts the second panel's hinge by it, and leaves the first flat
 //	ft:id=manufacture.solar_array.solar_panels_fold_about_their_hinge_line
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSolarPanelsFoldAboutTheirHingeLine(t *testing.T) {
 	array := smallSolarArray()
 	level := array.hinge(1).Orientation.Out(maths.XAxis)
@@ -175,14 +175,14 @@ func TestSolarPanelsFoldAboutTheirHingeLine(t *testing.T) {
 // TestRolledSolarArrayHasSpreadersAndBoomsNotAFrame checks a rolled
 // wing has a bar at each end and four booms, and no side rails.
 //
-//	tests: solar_array
-//	behaviour: rolled solar array has spreaders and booms not a frame
+//	tests: solarArray.lay
+//	behaviour: a rolled array has 4 spreader bars and 17 hardware parts
 //	ft:id=manufacture.solar_array.rolled_solar_array_has_spreaders_and_booms_not_a_frame
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestRolledSolarArrayHasSpreadersAndBoomsNotAFrame(t *testing.T) {
 	array := smallSolarArray()
 	array.rolled = true
@@ -198,14 +198,14 @@ func TestRolledSolarArrayHasSpreadersAndBoomsNotAFrame(t *testing.T) {
 // TestSolarArrayLeavesOutWhatItIsNotGiven is the anti-test of the parts
 // that are optional: no yoke, no cover, no bars and no second string.
 //
-//	tests: solar_array
-//	behaviour: solar array leaves out what it is not given
+//	tests: solarArray.lay
+//	behaviour: with no yoke, cover, bars or second string, only the six hinge fittings remain as hardware
 //	ft:id=manufacture.solar_array.solar_array_leaves_out_what_it_is_not_given
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSolarArrayLeavesOutWhatItIsNotGiven(t *testing.T) {
 	array := smallSolarArray()
 	array.yoke.length = 0
@@ -224,14 +224,14 @@ func TestSolarArrayLeavesOutWhatItIsNotGiven(t *testing.T) {
 // TestSolarArrayDealsRowsToTheSecondString checks the rows from the
 // second string on are of its matter, and no others.
 //
-//	tests: solar_array
-//	behaviour: solar array deals rows to the second string
+//	tests: solarArray.lay
+//	behaviour: from row 2 a second string takes a third of the cells
 //	ft:id=manufacture.solar_array.solar_array_deals_rows_to_the_second_string
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSolarArrayDealsRowsToTheSecondString(t *testing.T) {
 	array := smallSolarArray()
 	array.cells.second = spacePanel
@@ -245,14 +245,14 @@ func TestSolarArrayDealsRowsToTheSecondString(t *testing.T) {
 // TestSolarArrayRefusesWhatCannotBeBuilt is the anti-test of the layout:
 // each of these leaves the first error and no part.
 //
-//	tests: solar_array
-//	behaviour: solar array refuses what cannot be built
+//	tests: solarArray.lay
+//	behaviour: an array with a zero or oversized dimension fails with errSolarArray and makes no parts
 //	ft:id=manufacture.solar_array.solar_array_refuses_what_cannot_be_built
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSolarArrayRefusesWhatCannotBeBuilt(t *testing.T) {
 	spoilers := map[string]func(*solarArray){
 		"no width":   func(array *solarArray) { array.panels.width = 0 },
@@ -277,14 +277,14 @@ func TestSolarArrayRefusesWhatCannotBeBuilt(t *testing.T) {
 // TestSolarArrayKeepsAnEarlierError checks an assembly that has already
 // failed is left as it is.
 //
-//	tests: solar_array
-//	behaviour: solar array keeps an earlier error
+//	tests: solarArray.lay
+//	behaviour: an assembly already in trouble keeps that error and gains no parts
 //	ft:id=manufacture.solar_array.solar_array_keeps_an_earlier_error
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSolarArrayKeepsAnEarlierError(t *testing.T) {
 	assembly := &instrumentAssembly{trouble: errGood}
 	smallSolarArray().lay(assembly)
@@ -297,14 +297,14 @@ func TestSolarArrayKeepsAnEarlierError(t *testing.T) {
 // TestTenThousandSolarCellsAreStoredOnce lays ten thousand cells and
 // checks the group holds them all as placements of one mesh.
 //
-//	tests: solar_array
-//	behaviour: ten thousand solar cells are stored once
+//	tests: instrumentAssembly.shareSolar, good.PartCount
+//	behaviour: 10,000 shared cells form one group on one mesh and still count as parts
 //	ft:id=manufacture.solar_array.ten_thousand_solar_cells_are_stored_once
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestTenThousandSolarCellsAreStoredOnce(t *testing.T) {
 	const side = 100
 	array := smallSolarArray()
@@ -338,14 +338,14 @@ func TestTenThousandSolarCellsAreStoredOnce(t *testing.T) {
 // TestSharingLeavesOtherMattersAlone is the anti-test of sharing: the
 // substrate and the hardware stay parts when only the cells are shared.
 //
-//	tests: solar_array
-//	behaviour: sharing leaves other matters alone
+//	tests: instrumentAssembly.shareSolar
+//	behaviour: sharing cells and covers leaves the foil and hardware parts as they were
 //	ft:id=manufacture.solar_array.sharing_leaves_other_matters_alone
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestSharingLeavesOtherMattersAlone(t *testing.T) {
 	assembly := laid(smallSolarArray())
 	if err := assembly.shareSolar(leaf, solarCover); err != nil {
@@ -375,14 +375,14 @@ var solarCraftCells = []struct {
 // TestEachCraftHoldsItsCellsOnceEach checks that every craft that has an
 // array stores its cells as placements, in as many as it has.
 //
-//	tests: solar_array
-//	behaviour: each craft holds its cells once each
+//	tests: kindNamed, makeOf
+//	behaviour: each craft's cell groups hold the set number of cells
 //	ft:id=manufacture.solar_array.each_craft_holds_its_cells_once_each
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEachCraftHoldsItsCellsOnceEach(t *testing.T) {
 	for _, craft := range solarCraftCells {
 		row, err := kindNamed(craft.name)
@@ -409,14 +409,14 @@ func TestEachCraftHoldsItsCellsOnceEach(t *testing.T) {
 // has the number of the gold hardware, which Prima builds as parts, so
 // only the matters that Prima never builds are held to have no part.
 //
-//	tests: solar_array
-//	behaviour: prima has no array
+//	tests: kindNamed, makeOf
+//	behaviour: prima has no solar cells or covers, as parts or groups
 //	ft:id=manufacture.solar_array.prima_has_no_array
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestPrimaHasNoArray(t *testing.T) {
 	row, err := kindNamed("prima")
 	if err != nil {

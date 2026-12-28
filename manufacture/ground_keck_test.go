@@ -12,14 +12,14 @@ import (
 // TestKeckFrameLeavesThePrimaryClear checks actual pale-frame vertices
 // around the primary, plus the depth that distinguishes the secondary cage.
 //
-//	tests: ground_keck
-//	behaviour: keck frame leaves the primary clear
+//	tests: groundRows, groundLooks, groundObservatory.keckTube, part.skin
+//	behaviour: the tube's frame stays off the mirror, with diagonal struts and two secondary cage levels
 //	ft:id=manufacture.ground_keck.keck_frame_leaves_the_primary_clear
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestKeckFrameLeavesThePrimaryClear(t *testing.T) {
 	row := groundRows()["keck-i"].(groundObservatory)
 	assembly := &instrumentAssembly{fine: cut{around: 48}, object: good{dressed: groundLooks()}}
@@ -55,14 +55,14 @@ func TestKeckFrameLeavesThePrimaryClear(t *testing.T) {
 // TestKeckOpticsFitInsideTheDome checks the curved clearance, not just the
 // rectangular envelope. An upper ring can pass a box check and pierce the dome.
 //
-//	tests: ground_keck
-//	behaviour: keck optics fit inside the dome
+//	tests: groundObservatory.opticalFrame, groundObservatory.optics, groundObservatory.opticsDetails
+//	behaviour: at every level no optics point is 14.625 or more from the dome's centre
 //	ft:id=manufacture.ground_keck.keck_optics_fit_inside_the_dome
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestKeckOpticsFitInsideTheDome(t *testing.T) {
 	row := groundRows()["keck-i"].(groundObservatory)
 	for _, detail := range Complexities() {
@@ -94,14 +94,14 @@ func TestKeckOpticsFitInsideTheDome(t *testing.T) {
 // TestKeckExteriorLeavesTheSlitClear checks the visible exterior vertices,
 // including the tracks near the crown where angular clearance is narrowest.
 //
-//	tests: ground_keck
-//	behaviour: keck exterior leaves the slit clear
+//	tests: groundRows, groundLooks, groundObservatory.keckExterior, part.skin
+//	behaviour: both Kecks' exteriors have 40 or more members, in bounds and clear of the slit
 //	ft:id=manufacture.ground_keck.keck_exterior_leaves_the_slit_clear
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestKeckExteriorLeavesTheSlitClear(t *testing.T) {
 	for _, name := range []string{"keck-i", "keck-ii"} {
 		row := groundRows()[name].(groundObservatory)
@@ -132,14 +132,14 @@ func TestKeckExteriorLeavesTheSlitClear(t *testing.T) {
 // TestKeckPairRetainsMatchingGeometry keeps both named recipes identical
 // before placement. Their shared pointing must not conceal a model mismatch.
 //
-//	tests: ground_keck
-//	behaviour: keck pair retains matching geometry
+//	tests: groundObservatory.madeAt, groundRows, good.Bounds
+//	behaviour: keck-i and keck-ii are made with identical geometry, from the same corner
 //	ft:id=manufacture.ground_keck.keck_pair_retains_matching_geometry
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestKeckPairRetainsMatchingGeometry(t *testing.T) {
 	var digests []string
 	for _, name := range []string{"keck-i", "keck-ii"} {
@@ -160,14 +160,14 @@ func TestKeckPairRetainsMatchingGeometry(t *testing.T) {
 // TestKeckOpeningStaysParallel checks the actual cut wall over its useful
 // height, and distinguishes the curved lower body from a tall straight drum.
 //
-//	tests: ground_keck
-//	behaviour: keck opening stays parallel
+//	tests: keckShell.skin
+//	behaviour: the dome's opening keeps straight sides 4.5 either way, above a bulging lower body
 //	ft:id=manufacture.ground_keck.keck_opening_stays_parallel
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestKeckOpeningStaysParallel(t *testing.T) {
 	shell := keckShell{radius: 15, thick: 0.375, centre: 13, bottom: 3, top: 28, halfWidth: 4.5}
 	count := 0
@@ -195,14 +195,14 @@ func TestKeckOpeningStaysParallel(t *testing.T) {
 // TestKeckGeneratedEnvelope reports the complete vertex envelope at each
 // representation, so an early offending face cannot hide the true maximum.
 //
-//	tests: ground_keck
-//	behaviour: keck generated envelope
+//	tests: groundObservatory.madeAt
+//	behaviour: at no level does any point of keck-i stand higher than 28
 //	ft:id=manufacture.ground_keck.keck_generated_envelope
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestKeckGeneratedEnvelope(t *testing.T) {
 	row := groundRows()["keck-i"].(groundObservatory)
 	for _, detail := range Complexities() {

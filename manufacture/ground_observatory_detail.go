@@ -23,7 +23,7 @@ func (row groundObservatory) enclosureDetails(assembly *instrumentAssembly) {
 	}
 	wall := radius * groundValue("wall-share")
 	girth := row.aperture * groundValue("enclosure-rib-radius")
-	seat := radius - wall - girth*groundValue("detail-clearance")
+	seat := radius - wall - girth*groundValue("rib-seat")
 	opening := groundValue("opening-deg") * maths.Degree
 	count := int(groundValue("enclosure-rib-count"))
 	for index := range count {
@@ -34,7 +34,7 @@ func (row groundObservatory) enclosureDetails(assembly *instrumentAssembly) {
 		row.shellMember(assembly, seat, angle, girth)
 	}
 	track := row.aperture * groundValue("slit-track-radius")
-	seat = radius - wall - track*groundValue("detail-clearance")
+	seat = radius - wall - track*groundValue("rib-seat")
 	angle := opening*spaceHalf + row.slitMargin(seat, track)*groundValue("detail-clearance")
 	for _, sign := range []float64{-spaceOne, spaceOne} {
 		row.shellMember(assembly, seat, sign*angle, track)
@@ -106,12 +106,11 @@ func (row groundObservatory) gallery(assembly *instrumentAssembly,
 	girth := groundValue("gallery-post-metres")
 	for index := range count {
 		angle := fullTurn * float64(index) / float64(count)
-		for _, radius := range []float64{inner + girth, outer - girth} {
-			from := maths.V(radius*math.Sin(angle), y+thickness,
-				-radius*math.Cos(angle))
-			assembly.rod(from, from.Add(maths.YAxis.Scale(
-				groundValue("gallery-rail-metres"))), girth, spaceStructure)
-		}
+		// Only the open inner edge wants a guard; the wall guards the other.
+		from := maths.V((inner+girth)*math.Sin(angle), y+thickness,
+			-(inner+girth)*math.Cos(angle))
+		assembly.rod(from, from.Add(maths.YAxis.Scale(
+			groundValue("gallery-rail-metres"))), girth, spaceStructure)
 	}
 }
 
@@ -130,17 +129,35 @@ func (survey surveyOptics) facilityDetails(assembly *instrumentAssembly) {
 		width, depth := facilityValue(tier+"-width")-facilityValue("wing-inset"), facilityValue(tier+"-depth")-2*facilityValue("wing-inset")
 		start, base := facilityValue(tier+"-east"), facilityValue(tier+"-floor")
 		top := base + facilityValue(tier+"-height")
+		// Beams lie on the roof sheet, half proud of it.
+		roof := top + facilityValue("joint-gap") + facilityValue("roof-sheet")
+		// Only the roof the tier above leaves bare is seen.
+		from := max(start, tierAbove(tier))
+		bare := start + width - from
 		for index := range count {
-			x := start + girth + (width-2*girth)*float64(index)/float64(count-1)
-			assembly.rod(maths.V(x, top, -depth*spaceHalf+girth),
-				maths.V(x, top, depth*spaceHalf-girth), girth, spaceStructure)
+			x := from + girth + (bare-2*girth)*float64(index)/float64(count-1)
+			assembly.rod(maths.V(x, roof, -depth*spaceHalf+girth),
+				maths.V(x, roof, depth*spaceHalf-girth), girth, spaceStructure)
 		}
-		for _, x := range []float64{start + girth, start + width - girth} {
-			postTop := top - girth - groundValue("rib-joint-metres")
-			assembly.rod(maths.V(x, base+girth, -depth*spaceHalf+girth),
-				maths.V(x, postTop, -depth*spaceHalf+girth), girth, spaceStructure)
+		// Posts trim the two sloped edges of the south face.
+		south := facilityValue(tier+"-depth") * spaceHalf
+		inset := facilityValue("wing-inset")
+		west, end := start+girth, start+facilityValue(tier+"-width")-girth
+		for _, edge := range [][2]float64{{west, west}, {end, end - inset}} {
+			assembly.rod(maths.V(edge[0], base+girth, -south),
+				maths.V(edge[1], top-girth, inset-south), girth, spaceStructure)
 		}
 	}
+}
+
+// tierAbove is how far east the tier standing on this one reaches: its
+// roof is covered that far. The top tier has nothing on it.
+func tierAbove(tier string) float64 {
+	above := map[string]string{"lower": "middle", "middle": "upper"}[tier]
+	if above == "" {
+		return spaceZero
+	}
+	return facilityValue(above+"-east") + facilityValue(above+"-width")
 }
 
 // opticsDetails adds support behind the primary without crossing its pupil.
@@ -148,12 +165,21 @@ func (survey surveyOptics) facilityDetails(assembly *instrumentAssembly) {
 func (row groundObservatory) opticsDetails(assembly *instrumentAssembly,
 	pose maths.Subspace,
 ) {
+	if row.survey != nil {
+		// Rubin's mirror has a solid backing that would hide all of it.
+		return
+	}
 	defer assembly.detailSince(len(assembly.object.parts))
 	radius := row.aperture * groundValue("truss-rim")
 	outer := radius * groundValue("cell-outer-share")
 	inner := outer * groundValue("cell-inner-share")
 	width := row.aperture * groundValue("cell-beam-radius")
 	height := -row.aperture*groundValue("mirror-thickness") - 2*width
+	if !row.keck && row.large == nil {
+		// Under a solid cell the lattice hangs just below it.
+		height = -row.aperture*groundValue("mirror-thickness") -
+			width*spaceHalf*(groundValue("cell-depth")+spaceOne)
+	}
 	for _, radius := range []float64{inner, outer} {
 		ring := groundDrum(radius, radius-width, width)
 		at := maths.NewSubspace(maths.YAxis.Scale(height),
@@ -163,13 +189,12 @@ func (row groundObservatory) opticsDetails(assembly *instrumentAssembly,
 	count := int(groundValue("mirror-cell-spokes"))
 	for index := range count {
 		angle := fullTurn * float64(index) / float64(count)
+		// A fork's bearing shaft already runs where the east-west pair would.
+		if !row.equatorial && index%(count/2) == count/4 {
+			continue
+		}
 		from := maths.V(inner*math.Sin(angle), height, -inner*math.Cos(angle))
 		to := maths.V(outer*math.Sin(angle), height, -outer*math.Cos(angle))
-		if row.survey != nil {
-			// Separate the spoke caps from the closed ring edges after placement.
-			gap := to.Sub(from).Unit().Scale(groundValue("rib-joint-metres"))
-			from, to = from.Add(gap), to.Sub(gap)
-		}
 		assembly.rod(pose.Out(from), pose.Out(to), width, spaceStructure)
 	}
 }

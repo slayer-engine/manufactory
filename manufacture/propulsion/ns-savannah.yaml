@@ -8,7 +8,7 @@ sources:
   - "https://www.maritime.dot.gov/sites/marad.dot.gov/files/2023-11/MR-007%20Technical%20Description%20Post%20Decommissioning.pdf"
   - "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1242_prn.pdf"
 geometry-notes: "US nuclear cargo and passenger demonstrator, steam-turbine mechanical drive. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only. Secondary-side condenser and circulator cutaways are schematic machinery studies."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/steam-plant.yaml]
 mounts:
   sea-water-inlet: {at: [0, 0, 0.0634588], on: condensate-and-seawater/sea-water-inlet}
   sea-water-return: {at: [0, 0, 0.0729412], on: condensate-and-seawater/sea-water-return}
@@ -22,6 +22,7 @@ parts:
     at: [0, 0.53, -2.2]
     explode: [0, 0.5, -0.27]
     parts:
+      - {id: plinth, use: reactor-plinth, scale: 1.1765}
       - {id: shield-envelope, at: [0, 0, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: casting, radius: 0.55, length: 1.36}}
       - {id: upper-cover, at: [0, 0.7, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: dark, radius: 0.58, length: 0.13}}
       - {id: lower-mount-ring, at: [0, -0.61, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.62, bore: 0.49, length: 0.12}}
@@ -142,6 +143,7 @@ parts:
             parts:
               - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.2592, length: 0.0787968}}
               - {id: blade, at: [0, 0.257904, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.021888, 0.318096, 0.10944], taper: 0.8}}
+  - {id: supports, use: turbine-supports, scale: 1.1765}
   - id: feedwater-system
     at: [0.79, 0.11, -0.31]
     explode: [0.25, 0, 0]
@@ -173,6 +175,7 @@ parts:
     parts:
       - {id: reduction-housing, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.38, bore: 0.31, length: 0.74, sweep-deg: 322}}
       - {id: output-shaft, at: [0, 0, 0.43], joint: {kind: spin, drive: steam-shaft, ratio: 0.33333333}, solid: {kind: cylinder, finish: steel, radius: 0.077, length: 1.62}}
+      - {id: saddle, use: drive-saddle, scale: 1.1765}
       - {id: bearing-carrier, at: [0, 0, 0.62], solid: {kind: ring, finish: steel, radius: 0.16, bore: 0.078, length: 0.13}}
       - id: screw
         at: [0, 0, 1.18]

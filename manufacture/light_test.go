@@ -73,14 +73,14 @@ func gathered(made light) float64 {
 // or made: added up over every way it goes, it is the power it was
 // given, however it is spread.
 //
-//	tests: light
-//	behaviour: a lights strength adds up to its power
+//	tests: newAperture
+//	behaviour: for every spread, strength summed over directions gives the light's watts
 //	ft:id=manufacture.light.a_lights_strength_adds_up_to_its_power
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestALightsStrengthAddsUpToItsPower(t *testing.T) {
 	warm := mustThermal(t, 3200)
 	wide, err := newAperture(measure.Metres(3))
@@ -109,13 +109,13 @@ func TestALightsStrengthAddsUpToItsPower(t *testing.T) {
 // much.
 //
 //	tests: light
-//	behaviour: a spot is brighter than a bare lamp of its power
+//	behaviour: a 15 degree spot is brighter by the cap's share, and a soft edge is half at its middle
 //	ft:id=manufacture.light.a_spot_is_brighter_than_a_bare_lamp_of_its_power
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestASpotIsBrighterThanABareLampOfItsPower(t *testing.T) {
 	warm := mustThermal(t, 3200)
 	bare := mustLight(t, warm, 100, everyway{})
@@ -152,13 +152,13 @@ func TestASpotIsBrighterThanABareLampOfItsPower(t *testing.T) {
 // one width, and is refused.
 //
 //	tests: light
-//	behaviour: a beam through an opening is as narrow as it allows
+//	behaviour: a line through a dish spreads 1.22 wave over width, and a glow through one is refused
 //	ft:id=manufacture.light.a_beam_through_an_opening_is_as_narrow_as_it_allows
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestABeamThroughAnOpeningIsAsNarrowAsItAllows(t *testing.T) {
 	const wave, dish = 0.21, 3.0
 	through, err := newAperture(measure.Metres(dish))
@@ -191,13 +191,13 @@ func TestABeamThroughAnOpeningIsAsNarrowAsItAllows(t *testing.T) {
 // millionth of a radian came out endlessly strong.
 //
 //	tests: light
-//	behaviour: a very narrow beam keeps its strength
+//	behaviour: cones down to 1e-12 radians keep a finite strength of one over pi times half squared
 //	ft:id=manufacture.light.a_very_narrow_beam_keeps_its_strength
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAVeryNarrowBeamKeepsItsStrength(t *testing.T) {
 	warm := mustThermal(t, 3200)
 	for _, half := range []float64{1e-3, 1e-7, 1e-9, 1e-12} {
@@ -219,13 +219,13 @@ func TestAVeryNarrowBeamKeepsItsStrength(t *testing.T) {
 // way. 21 cm through a hand's width is the case.
 //
 //	tests: light
-//	behaviour: a wave longer than its opening shines every way
+//	behaviour: a 21 cm wave through a 5 cm opening spreads half a turn with no soft edge
 //	ft:id=manufacture.light.a_wave_longer_than_its_opening_shines_every_way
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAWaveLongerThanItsOpeningShinesEveryWay(t *testing.T) {
 	small, err := newAperture(measure.Metres(0.05))
 	if err != nil {
@@ -243,14 +243,14 @@ func TestAWaveLongerThanItsOpeningShinesEveryWay(t *testing.T) {
 // the band its wavelength falls in and nowhere else, and one far
 // outside what an eye sees is dark to it.
 //
-//	tests: light
-//	behaviour: a lights colour is its heats or its lines
+//	tests: spectrum.bands
+//	behaviour: 1300 K is redder, 12000 K bluer, a green line is green and a 21 cm line unseen
 //	ft:id=manufacture.light.a_lights_colour_is_its_heats_or_its_lines
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestALightsColourIsItsHeatsOrItsLines(t *testing.T) {
 	const red, blue = 650.0, 450.0
 	fire := mustThermal(t, 1300).bands()
@@ -281,13 +281,13 @@ func TestALightsColourIsItsHeatsOrItsLines(t *testing.T) {
 // steady.
 //
 //	tests: light
-//	behaviour: a flickering light stays within its depth
+//	behaviour: a flicker of depth 0.4 stays from 0.6 to 1, repeats by seed and differs by seed
 //	ft:id=manufacture.light.a_flickering_light_stays_within_its_depth
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAFlickeringLightStaysWithinItsDepth(t *testing.T) {
 	steady := mustLight(t, mustThermal(t, 1300), 4000, everyway{})
 	const depth = 0.4
@@ -332,13 +332,13 @@ func refusedLight(t *testing.T, err error, what string, of any) {
 // TestALightThatCannotBeIsRefused
 //
 //	tests: light
-//	behaviour: a light that cannot be is refused
+//	behaviour: bad heats, lines, openings, cones, powers, depths, spreads or seeds are refused
 //	ft:id=manufacture.light.a_light_that_cannot_be_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestALightThatCannotBeIsRefused(t *testing.T) {
 	nan, warm := math.NaN(), mustThermal(t, 3000)
 	for _, kelvin := range []float64{0, -5, nan, math.Inf(1)} {
@@ -384,14 +384,14 @@ func TestALightThatCannotBeIsRefused(t *testing.T) {
 // here is a description, and emit is who reads it. this reads the
 // package's own imports.
 //
-//	tests: light
-//	behaviour: the manufactory imports no emit
+//	tests: parser.ParseFile
+//	behaviour: no go file in this package imports slayer's emit
 //	ft:id=manufacture.light.the_manufactory_imports_no_emit
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestTheManufactoryImportsNoEmit(t *testing.T) {
 	entries, err := os.ReadDir(".")
 	if err != nil {

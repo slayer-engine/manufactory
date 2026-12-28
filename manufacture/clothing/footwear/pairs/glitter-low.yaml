@@ -1,0 +1,27 @@
+# The flowered low-top's own last.
+says: a low-top in charcoal glitter with black piping, its toe paved in small grey crystals with black cones and pyramids of mixed heights standing out of them, and a red lacquered underside
+top: 50
+rise: 13
+wall: 3.4
+room: 11
+toe: 36
+upper: &glitter {colour: [0.030, 0.030, 0.034], gloss: 1, satin: 0.34, lustre: [0.20, 0.20, 0.215], glitter: 0.62}
+cap:
+  colour: [0.040, 0.040, 0.044]
+  gloss: 0.3
+  satin: 0.5
+  at: 0.80
+  wing: 5
+  paved: {colour: [0.10, 0.10, 0.11], gloss: 1, satin: 0.06, lustre: [0.42, 0.43, 0.46], apart: 3.35, wide: 3.0, low: 1}
+  studs: {kind: spikes, colour: [0.012, 0.012, 0.013], gloss: 0.85, satin: 0.16, index: 1.7, apart: 16, wide: 7.6, high: 12, low: 1}
+counter: {<<: *glitter, to: 0.27}
+stay: *glitter
+tongue: {<<: *glitter, pad: 3, high: 13}
+piping: {colour: [0.010, 0.010, 0.011], gloss: 0.25, satin: 0.5, thick: 2.2}
+loop: {colour: [0.010, 0.010, 0.011], gloss: 0.25, satin: 0.5, thick: 2.4, wide: 7, high: 8}
+lining: {colour: [0.030, 0.029, 0.029], gloss: 0.14, satin: 0.6}
+insole: {colour: [0.045, 0.043, 0.042], gloss: 0.14, satin: 0.6}
+sole: {colour: [0.014, 0.014, 0.015], gloss: 0.22, satin: 0.55, high: 17, edge: 3.2, lip: 6, waist: 8, arch: 0, lugs: 0, ridges: 5.4,
+       under: {colour: [0.44, 0.0015, 0.004], gloss: 0.55, satin: 0.10, index: 1.5}, thin: 2.6}
+laces: {rows: 6, to: 0.95, thick: 1.1, flat: 5, colour: [0.012, 0.012, 0.013], satin: 0.95,
+        eyes: {metal: steel, colour: [0.20, 0.20, 0.21], gloss: 0.9, satin: 0.15}}

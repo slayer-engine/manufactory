@@ -92,23 +92,33 @@ func (a *engineModuleBuild) displayElbow(at maths.Vec, radius float64, material 
 	a.turned(gadgetAt(at.X, at.Y, at.Z), material, profile...)
 }
 
-// displayTurbo shares the same readable compressor, centre bearing
-// housing and hot side between the four road-engine displays.
+// The road engines' turbo, shares of its given radius: both wheels, where
+// they stand along the shaft, and where the two pipes reach.
+const (
+	roadColdWheel = .74
+	roadHotWheel  = .70
+	roadColdAft   = -.40
+	roadHotAft    = .55
+	roadOutletX   = .75  // the compressor's outlet, out
+	roadOutletY   = 1.05 // and up, to the charge pipe
+	roadInletX    = -.32 // the turbine's inlet, inboard
+	roadInletY    = .70  // and up, to the manifold's elbow
+)
+
+// displayTurbo is the whole turbocharger the four road-engine displays
+// share, about a point on its shaft.
 func (a *engineModuleBuild) displayTurbo(at maths.Vec, radius float64) {
-	frame := engineAxial(at)
-	a.turned(frame, gadgetHardware, [2]float64{.45 * radius, -.62 * radius},
-		[2]float64{.73 * radius, -.62 * radius}, [2]float64{radius, -.28 * radius},
-		[2]float64{.96 * radius, .005}, [2]float64{.57 * radius, .16 * radius},
-		[2]float64{.44 * radius, .16 * radius})
-	a.turned(frame, gadgetFin, j58Ring(0, .42*radius, -.28*radius, .52*radius)...)
-	a.turned(frame, gadgetExhaust, j58Ring(.40*radius, .87*radius, .27*radius, .84*radius)...)
-	for blade := range 9 {
-		angle := float64(blade) * fullTurn / 9
-		a.add(boxShape(.075*radius, .32*radius, .12*radius),
-			j58Blading(angle, .11*radius, -.32*radius, .35).Within(frame), gadgetBlade)
-	}
-	a.rod(at.Add(maths.V(0, .70*radius, -.30*radius)), at.Add(maths.V(.70*radius, 1.10*radius, -.30*radius)),
-		.24*radius, gadgetHardware)
+	r := radius
+	set := turboDisplay{cold: at.Add(maths.V(0, 0, roadColdAft*r)),
+		hot:        at.Add(maths.V(0, 0, roadHotAft*r)),
+		compressor: roadColdWheel * r, turbine: roadHotWheel * r,
+		hotMouth: at.Add(maths.V(roadInletX*r, roadInletY*r, roadHotAft*r)),
+		// the wastegate is outboard and below, clear of the manifold
+		gate: maths.V(1, -1, 0)}
+	set.coldMouth = set.cold.Add(maths.V(roadOutletX*r, roadOutletY*r, 0))
+	a.turboHousings(set, gadgetCasting)
+	a.compressorWheelAt(set.cold, set.compressor, gadgetHardware)
+	a.turbineWheelAt(set.hot, set.turbine, gadgetFin)
 }
 
 type roadInline struct {
@@ -210,22 +220,27 @@ func (spec roadInline) build(a *engineModuleBuild) {
 	a.axial(.232, gadgetFin, j58Ring(.123, .143, rear+.039, rear+.057)...)
 
 	a.module("intake", "", gadgetAt(-.159, .52, 0), maths.V(-.28, .015, .11))
-	a.casing(gadgetAt(-.246, .482, 0), gadgetHardware, .132, .104, span*.86, .030)
+	var inlets []maths.Vec
 	for c := range spec.cylinders {
 		z := front + (float64(c)+.5)*spec.pitch
-		a.rod(maths.V(-.145, .507, z), maths.V(-.218, .533, z), .022, gadgetHardware)
+		inlets = append(inlets, maths.V(-.145, .507, z))
 	}
-	a.rod(maths.V(-.244, .536, front-.012), maths.V(-.244, .536, front+.11), .039, gadgetHardware)
+	a.manifold(gadgetHardware, manifoldShape{ports: inlets,
+		leave: maths.V(-1, 0, 0), runner: .023, body: .048, mouth: .04,
+		trunk: []maths.Vec{maths.V(-.25, .515, front+span-.03),
+			maths.V(-.25, .515, front), maths.V(-.25, .515, front-.075)}})
 
 	a.module("exhaust", "", gadgetAt(.158, .497, 0), maths.V(.24, -.01, -.03))
-	for c := range spec.cylinders {
-		z := front + (float64(c)+.5)*spec.pitch
-		turbo := c * spec.turbos / spec.cylinders
+	for turbo := range spec.turbos {
 		station := front + span*(float64(turbo)+.5)/float64(spec.turbos)
-		elbow := maths.V(.210, .448, z)
-		a.rod(maths.V(.15, .496, z), elbow, .019, gadgetExhaust)
-		a.rod(elbow, maths.V(.228, .387, station), .023, gadgetExhaust)
-		a.displayElbow(elbow, .023, gadgetExhaust)
+		var ports []maths.Vec
+		for c := range spec.cylinders {
+			if c*spec.turbos/spec.cylinders == turbo {
+				z := front + (float64(c)+.5)*spec.pitch
+				ports = append(ports, maths.V(.15, .496, z))
+			}
+		}
+		a.gathered(ports, maths.V(.252, .343, station), .075)
 	}
 	for turbo := range spec.turbos {
 		z := front + span*(float64(turbo)+.5)/float64(spec.turbos)
@@ -233,4 +248,23 @@ func (spec roadInline) build(a *engineModuleBuild) {
 		a.module(fmt.Sprintf("turbo-%d", turbo+1), "exhaust", engineAxial(at), maths.V(.18, -.03, 0))
 		a.displayTurbo(at, .075)
 	}
+}
+
+// gathered is the exhaust manifold from a road engine's ports down into a
+// turbocharger of a radius at a place. A single port takes a plain pipe.
+func (a *engineModuleBuild) gathered(ports []maths.Vec, turbo maths.Vec,
+	radius float64) {
+	mouth := turbo.Add(maths.V(roadInletX*radius, roadInletY*radius,
+		roadHotAft*radius))
+	above := mouth.Add(maths.V(0, .05, 0))
+	if len(ports) == 1 {
+		a.displayPipe(.019, gadgetExhaust, ports[0],
+			ports[0].Add(maths.V(.035, -.028, 0)),
+			mouth.Add(maths.V(0, .025, 0)), mouth)
+		return
+	}
+	a.manifold(gadgetExhaust, manifoldShape{ports: ports,
+		leave: maths.V(1, 0, 0), runner: .019, body: .031,
+		mouth: hotPipe * roadHotWheel * radius * 1.2, gather: true,
+		trunk: []maths.Vec{above, mouth}})
 }

@@ -31,6 +31,21 @@ func (book *BirdProfiles) NewBird(species, stance string) (Kind, error) {
 	return Kind{name: "bird-" + species + "-" + stance, how: birdKind{species: species, profile: &bird}}, nil
 }
 
+// NewFarBird is the same bird made light, to be seen from across a room.
+func (book *BirdProfiles) NewFarBird(species, stance string) (Kind, error) {
+	if book == nil {
+		return Kind{}, fmt.Errorf("no bird book")
+	}
+	bird, err := book.book.New(species, stance)
+	if err != nil {
+		return Kind{}, err
+	}
+	if bird, err = bird.Far(); err != nil {
+		return Kind{}, err
+	}
+	return Kind{name: "bird-" + species + "-" + stance + "-far", how: birdKind{species: species, profile: &bird}}, nil
+}
+
 // NewBlackFacedSpoonbill builds a black-faced spoonbill recipe for the requested stance.
 func (book *BirdProfiles) NewBlackFacedSpoonbill(stance string) (Kind, error) {
 	return book.NewBird("black-faced-spoonbill", stance)

@@ -27,27 +27,26 @@ numbers:
   - {name: dish-hub-radius, value: 0.12, unit: metre, says: the radius of the ring of rib inner ends around the feed hub, kind: picked, by: chosen to stagger the inner ends so twelve rods do not meet at one point}
   - {name: dish-hub-back, value: 0.3, unit: metre, says: how far behind the dish centre the inner ends of the ribs sit, kind: picked, by: chosen to give the ribs a visible slope}
   - {name: dish-rib-radius, value: 0.025, unit: metre, says: the radius of a rib behind the reflector, kind: picked, by: chosen to read as a rib beside the reflector shell}
-  - {name: dish-arms, value: 3, unit: count, says: the number of arms of the support tower under the dish, kind: picked, by: follows the three-point support of the published craft}
-  - {name: dish-arm-start-radius, value: 0.7, unit: metre, says: how far from the axis the lower end of a support arm sits, kind: picked, by: chosen to meet the top of the bus}
-  - {name: dish-arm-start-height, value: 0.95, unit: offset, says: the height of the lower end of a support arm, kind: picked, by: chosen to meet the top of the bus}
-  - {name: dish-arm-end-radius, value: 0.72, unit: metre, says: how far from the axis the upper end of a support arm sits, kind: picked, by: chosen to lean the arm slightly outward}
-  - {name: dish-arm-end-drop, value: 0.12, unit: metre, says: how far below the dish centre the upper end of a support arm sits, kind: picked, by: chosen so the arms meet the back of the dish}
-  - {name: dish-arm-end-back, value: 0.18, unit: metre, says: how far behind the dish centre the upper end of a support arm sits, kind: picked, by: chosen so the arms meet the back of the dish}
-  - {name: dish-arm-radius, value: 0.045, unit: metre, says: the radius of a support arm, kind: picked, by: chosen to read as a strut beside the bus}
+  - {name: dish-arms, value: 3, unit: count, says: the number of corners of the truss under the dish where two struts meet, kind: picked, by: follows the three-point support of the published craft}
+  - {name: dish-arm-start-radius, value: 0.7, unit: metre, says: how far from the axis the lower end of a support strut sits, kind: picked, by: chosen to stand on the top of the bus}
+  - {name: dish-arm-start-height, value: 0.72, unit: offset, says: the height of the lower end of a support strut, kind: picked, by: chosen just inside the top of the bus}
+  - {name: dish-arm-end-radius, value: 0.72, unit: metre, says: how far from the dish axis the upper end of a support strut meets the back of the reflector, kind: picked, by: chosen to spread the load over the dish}
+  - {name: dish-arm-radius, value: 0.045, unit: metre, says: the radius of a support strut, kind: picked, by: chosen to read as a strut beside the bus}
   - {name: dish-feed-back, value: 0.18, unit: metre, says: how far behind the dish centre the feed rod starts, kind: picked, by: chosen so the feed rod passes through the vertex}
   - {name: dish-feed-front, value: 0.55, unit: metre, says: how far in front of the dish centre the feed rod ends, kind: picked, by: chosen to carry the subreflector in front of the lip}
   - {name: dish-feed-radius, value: 0.035, unit: metre, says: the radius of the feed rod, kind: picked, by: chosen thinner than the support arms}
   - {name: dish-sub-near, value: 0.48, unit: metre, says: how far in front of the dish centre the subreflector begins, kind: picked, by: chosen to sit on the end of the feed rod}
   - {name: dish-sub-far, value: 0.68, unit: metre, says: how far in front of the dish centre the subreflector ends, kind: picked, by: chosen to give a short thick cap on the feed rod}
   - {name: dish-sub-radius, value: 0.085, unit: metre, says: the radius of the circular subreflector, kind: picked, by: chosen to read as a circular subreflector}
-  - {name: boom-half-width, value: 0.19, unit: metre, says: half the width of the magnetometer boom lattice, kind: picked, by: chosen to read as a square lattice}
-  - {name: boom-half-height, value: 0.19, unit: metre, says: half the height of the magnetometer boom lattice, kind: picked, by: chosen to read as a square lattice}
-  - {name: boom-rail-radius, value: 0.018, unit: metre, says: the radius of a long rail of the magnetometer boom, kind: picked, by: chosen to read as a thin lattice rail}
-  - {name: boom-bays, value: 10, unit: count, says: the number of bays of diagonals along the magnetometer boom, kind: picked, by: chosen to show a lattice along the published length}
-  - {name: boom-diagonal-inset, value: 0.04, unit: metre, says: how far each diagonal stops short of the end of its bay, kind: picked, by: chosen to leave a small gap so capped struts do not share an edge}
-  - {name: boom-diagonal-radius, value: 0.014, unit: metre, says: the radius of a diagonal of the magnetometer boom, kind: picked, by: chosen thinner than the rails}
-  - {name: boom-head-inboard, value: 0.45, unit: metre, says: how far inboard of the tip the first instrument head sits, kind: picked, by: chosen to place a package near the tip}
-  - {name: boom-head-outboard-share, value: 0.02, unit: share, says: the share of the boom length from the tip at which the second instrument head sits, kind: picked, by: chosen to place a package nearly at the tip}
+  - {name: boom-radius, value: 0.19, unit: metre, says: how far each of the three longerons of the magnetometer mast stands from its axis, kind: picked, by: chosen wider than the flown mast so that it reads at the size of the craft}
+  - {name: boom-rail-radius, value: 0.024, unit: metre, says: the radius of a longeron of the magnetometer mast, kind: picked, by: chosen to read as a rod beside the cables}
+  - {name: boom-batten-radius, value: 0.018, unit: metre, says: the radius of a batten of the magnetometer mast, kind: picked, by: chosen between the longerons and the cables}
+  - {name: boom-bays, value: 28, unit: count, says: the number of bays of the magnetometer mast, kind: picked, by: chosen to make each bay about as long as the mast is wide}
+  - {name: boom-diagonal-radius, value: 0.012, unit: metre, says: the radius of a diagonal cable of the magnetometer mast, kind: picked, by: chosen thinner than the battens}
+  - {name: boom-can-radius, value: 0.25, unit: metre, says: the radius of the canister at the root of the magnetometer mast, kind: picked, by: chosen to take in the mast that stowed in it}
+  - {name: boom-can-length, value: 0.55, unit: metre, says: how far the canister of the magnetometer mast stands out from the bus, kind: picked, by: chosen to read as the housing the mast came out of}
+  - {name: boom-head-inboard, value: 0.2, unit: metre, says: how far inboard of the tip the first instrument head sits, kind: picked, by: chosen to place a package at the tip}
+  - {name: boom-head-outboard-share, value: 0.45, unit: share, says: the share of the boom length from the tip at which the second instrument head sits, kind: picked, by: chosen to set the second magnetometer part way along as flown}
   - {name: boom-head-drop, value: -0.12, unit: offset, says: the height of the lower face of an instrument head against the boom axis, kind: picked, by: chosen to centre the package on the lattice}
   - {name: boom-head-side, value: -0.16, unit: offset, says: the side offset of the near face of an instrument head against the boom axis, kind: picked, by: chosen to centre the package on the lattice}
   - {name: boom-head-stem-base, value: 0.12, unit: metre, says: the height at which a stem leaves the top of an instrument head, kind: picked, by: chosen to start on the top face of the package}
@@ -65,9 +64,11 @@ numbers:
   - {name: radio-stay-side, value: 0.025, unit: offset, says: how far to either side of the axis the root of a hinge stay sits, kind: picked, by: chosen to sit near the middle between the two antennas}
   - {name: radio-stay-reach, value: 0.42, unit: metre, says: how far a hinge stay runs up and out at forty-five degrees, kind: picked, by: chosen to make the V root look deployed}
   - {name: radio-stay-radius, value: 0.025, unit: metre, says: the radius of a hinge stay, kind: picked, by: chosen to read as a stay beside the antenna}
-  - {name: rtg-rod-radius, value: 0.035, unit: metre, says: the radius of the central rod of the generator boom, kind: picked, by: chosen to read as a boom beside the bus}
-  - {name: rtg-outrigger-offset, value: 0.22, unit: metre, says: how far to either side of the generator boom its two outer rods run, kind: picked, by: chosen to leave the three generator cans between them}
-  - {name: rtg-outrigger-radius, value: 0.02, unit: metre, says: the radius of an outer rod of the generator boom, kind: picked, by: chosen thinner than the central rod}
+  - {name: rtg-rod-radius, value: 0.09, unit: metre, says: the radius of the coupling between one generator and the next, kind: picked, by: chosen to read as a flanged joint}
+  - {name: rtg-truss-length, value: 0.55, unit: metre, says: how far the open truss of the generator boom stands the first generator off, kind: picked, by: chosen to show the truss that carries the generators}
+  - {name: rtg-radius, value: 0.2, unit: metre, says: how far each of the three longerons of the generator truss stands from its axis, kind: picked, by: chosen a little inside the generator cans}
+  - {name: rtg-rail-radius, value: 0.022, unit: metre, says: the radius of each tube of the generator truss, kind: picked, by: chosen to read as a tube}
+  - {name: rtg-bays, value: 2, unit: count, says: the number of bays of the generator truss, kind: picked, by: chosen to make each bay about as long as half the truss is wide}
   - {name: rtg-count, value: 3, unit: count, says: the number of generator cans along the generator boom, kind: picked, by: follows the three generators of the published craft}
   - {name: rtg-can-inset, value: 0.07, unit: metre, says: how far each generator can stops short of the end of its share of the boom, kind: picked, by: chosen to leave a gap between cans}
   - {name: rtg-can-radius, value: 0.25, unit: metre, says: the radius of a generator can, kind: picked, by: the sources give no size so it is chosen to read as a can beside the bus}
@@ -79,7 +80,10 @@ numbers:
   - {name: rtg-end-spokes, value: 12, unit: count, says: the number of fins in an end ring of a generator can, kind: picked, by: the sources give no sizes so the count is chosen}
   - {name: rtg-end-length, value: 0.025, unit: metre, says: the length of a fin of an end ring along the boom, kind: picked, by: chosen to read as an end fin}
   - {name: rtg-end-radius, value: 0.018, unit: metre, says: the radius of a fin of an end ring, kind: picked, by: chosen thinner than a cooling fin}
-  - {name: science-rod-radius, value: 0.055, unit: metre, says: the radius of the science boom, kind: picked, by: chosen to read as a boom beside the bus}
+  - {name: science-radius, value: 0.1, unit: metre, says: how far each of the three longerons of the science boom stands from its axis, kind: picked, by: chosen to read as an open truss beside the bus}
+  - {name: science-rail-radius, value: 0.024, unit: metre, says: the radius of a longeron and batten of the science boom, kind: picked, by: chosen to read as a tube}
+  - {name: science-brace-radius, value: 0.015, unit: metre, says: the radius of a diagonal of the science boom, kind: picked, by: chosen thinner than the longerons}
+  - {name: science-bays, value: 8, unit: count, says: the number of bays of the science boom, kind: picked, by: chosen to make each bay a little longer than the boom is wide}
   - {name: platform-rise, value: 0.12, unit: metre, says: how far above the end of the science boom the scan platform sits, kind: picked, by: chosen so the platform rests on the boom end}
   - {name: scan-head-length, value: 0.34, unit: metre, says: the length of the barrel of a camera or spectrometer head on the scan platform, kind: picked, by: chosen to read as a barrel}
   - {name: scan-head-reach, value: 0.43, unit: metre, says: how far from its mount the lens of a scan head ends, kind: picked, by: chosen to extend the barrel by a short lens}
@@ -87,8 +91,8 @@ numbers:
   - {name: scan-lens-radius, value: 0.04, unit: metre, says: the radius of the lens of a scan head, kind: picked, by: chosen narrower than the barrel}
   - {name: bracket-radius, value: 0.025, unit: metre, says: the radius of the bracket that carries the calibration target, kind: picked, by: chosen to read as a small bracket}
   - {name: thruster-count, value: 16, unit: count, says: the number of attitude control thrusters, kind: picked, by: follows the sixteen thrusters named in the published flight report; the nozzle placements are chosen}
-  - {name: thruster-ring-radius, value: 0.92, unit: metre, says: how far from the axis a thruster nozzle sits, kind: picked, by: chosen to ring the bus}
-  - {name: thruster-height, value: -0.22, unit: offset, says: the height of a thruster nozzle from the middle of the bus, kind: picked, by: chosen to sit below the bus shell}
+  - {name: thruster-ring-radius, value: 0.87, unit: metre, says: how far from the axis a thruster nozzle sits, kind: picked, by: chosen to ring the bus}
+  - {name: thruster-height, value: -0.72, unit: offset, says: the height of a thruster nozzle from the middle of the bus, kind: picked, by: chosen to sit below the bus shell}
   - {name: thruster-run-radius, value: 0.18, unit: metre, says: how far outward a thruster nozzle runs, kind: picked, by: chosen to read as a nozzle}
   - {name: thruster-run-drop, value: -0.1, unit: offset, says: how far down a thruster nozzle runs, kind: picked, by: chosen to point the nozzle slightly down}
   - {name: thruster-radius, value: 0.055, unit: metre, says: the radius of a thruster nozzle, kind: picked, by: chosen to read as a nozzle beside the bus}

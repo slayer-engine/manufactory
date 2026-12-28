@@ -27,14 +27,14 @@ func (maker movingPartMaker) madeAtTime(_ seed, _ string, _ time.Duration) (good
 
 // TestDeformingPartMotionSurvivesPlacementAndReplays
 //
-//	tests: deformation
-//	behaviour: deforming part motion survives placement and replays
+//	tests: MakeAtTime, good.things
+//	behaviour: a placed part's motion follows the time asked, also going back, and the source is unchanged
 //	ft:id=manufacture.deformation.deforming_part_motion_survives_placement_and_replays
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestDeformingPartMotionSurvivesPlacementAndReplays(t *testing.T) {
 	source := []thing.Thing{{Shape: shape.Sphere{Radius: 1}, Motion: testPartMotion{}}}
 	row := kind{name: "moving part", how: movingPartMaker{source: source}}
@@ -69,14 +69,14 @@ func (maker timedTestMaker) madeAtTime(_ seed, _ string, at time.Duration) (good
 
 // TestDeformingKindIsOptInAndReceivesAbsoluteTime
 //
-//	tests: deformation
-//	behaviour: deforming kind is opt in and receives absolute time
+//	tests: Deforms, MakeAtTime, KindNamed
+//	behaviour: a timed kind gets each time asked as is, while the can and an unknown level are refused
 //	ft:id=manufacture.deformation.deforming_kind_is_opt_in_and_receives_absolute_time
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestDeformingKindIsOptInAndReceivesAbsoluteTime(t *testing.T) {
 	var calls []time.Duration
 	row := kind{name: "timed test", how: timedTestMaker{calls: &calls}}

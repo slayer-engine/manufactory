@@ -40,14 +40,14 @@ func alongOf(lashings *Lashings) []float64 {
 
 // TestRowsAreOneEveryPitchAndAllAtOneHeight
 //
-//	tests: lashings_lanternrows
-//	behaviour: rows are one every pitch and all at one height
+//	tests: Lashings.Design
+//	behaviour: lantern rows are one row pitch apart, each anchored at the row height
 //	ft:id=manufacture.lashings_lanternrows.rows_are_one_every_pitch_and_all_at_one_height
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestRowsAreOneEveryPitchAndAllAtOneHeight(t *testing.T) {
 	lashings := rowsHung(t, 1)
 	along := alongOf(lashings)
@@ -75,14 +75,14 @@ func TestRowsAreOneEveryPitchAndAllAtOneHeight(t *testing.T) {
 
 // TestEachRowSagsSlightlyAndNoMoreThanItsSag
 //
-//	tests: lashings_lanternrows
-//	behaviour: each row sags slightly and no more than its sag
+//	tests: Lashings.Design
+//	behaviour: every lantern row sags, by less than half a metre
 //	ft:id=manufacture.lashings_lanternrows.each_row_sags_slightly_and_no_more_than_its_sag
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEachRowSagsSlightlyAndNoMoreThanItsSag(t *testing.T) {
 	for _, cable := range solidsNamed(rowsHung(t, 1).Design(),
 		"lashing cable") {
@@ -98,14 +98,14 @@ func TestEachRowSagsSlightlyAndNoMoreThanItsSag(t *testing.T) {
 
 // TestEveryLanternOfRowsIsRedAndOneSize
 //
-//	tests: lashings_lanternrows
-//	behaviour: every lantern of rows is red and one size
+//	tests: Lashings.Design
+//	behaviour: every lantern in the rows has one material and one shape
 //	ft:id=manufacture.lashings_lanternrows.every_lantern_of_rows_is_red_and_one_size
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEveryLanternOfRowsIsRedAndOneSize(t *testing.T) {
 	lashings := rowsHung(t, 1)
 	lanterns := solidsNamed(lashings.Design(), "lantern")
@@ -124,14 +124,14 @@ func TestEveryLanternOfRowsIsRedAndOneSize(t *testing.T) {
 
 // TestOneBulbHangsBetweenEachPairOfLanternsOfARow
 //
-//	tests: lashings_lanternrows
-//	behaviour: one bulb hangs between each pair of lanterns of a row
+//	tests: Lashings.Design
+//	behaviour: there is one bulb for each neighbouring pair of lanterns in every row, in total
 //	ft:id=manufacture.lashings_lanternrows.one_bulb_hangs_between_each_pair_of_lanterns_of_a_row
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestOneBulbHangsBetweenEachPairOfLanternsOfARow(t *testing.T) {
 	lashings := rowsHung(t, 1)
 	design := lashings.Design()
@@ -145,14 +145,14 @@ func TestOneBulbHangsBetweenEachPairOfLanternsOfARow(t *testing.T) {
 
 // TestLanternsOfARowAreEvenlySpacedAlongIt
 //
-//	tests: lashings_lanternrows
-//	behaviour: lanterns of a row are evenly spaced along it
+//	tests: Lashings.Design
+//	behaviour: neighbouring gaps between a row's lanterns differ by no more than 5 cm
 //	ft:id=manufacture.lashings_lanternrows.lanterns_of_a_row_are_evenly_spaced_along_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestLanternsOfARowAreEvenlySpacedAlongIt(t *testing.T) {
 	var across []float64
 	row := math.NaN()
@@ -180,14 +180,14 @@ func TestLanternsOfARowAreEvenlySpacedAlongIt(t *testing.T) {
 
 // TestRowsDoNotReadDensityAndAFestivalIsTheDefault
 //
-//	tests: lashings_lanternrows
-//	behaviour: rows do not read density and a festival is the default
+//	tests: NewLashings
+//	behaviour: rows hang the same at density 0 or 1, and naming the festival style changes nothing
 //	ft:id=manufacture.lashings_lanternrows.rows_do_not_read_density_and_a_festival_is_the_default
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestRowsDoNotReadDensityAndAFestivalIsTheDefault(t *testing.T) {
 	if few, many := rowsHung(t, 0), rowsHung(t, 1); few.Cables != many.Cables ||
 		few.Lanterns != many.Lanterns {
@@ -209,14 +209,14 @@ func TestRowsDoNotReadDensityAndAFestivalIsTheDefault(t *testing.T) {
 
 // Anti: a style that is none of the styles is refused.
 //
-//	tests: lashings_lanternrows
-//	behaviour: a style that is no style is refused
+//	tests: NewLashings
+//	behaviour: a lashing style of bunting is refused
 //	ft:id=manufacture.lashings_lanternrows.a_style_that_is_no_style_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestAStyleThatIsNoStyleIsRefused(t *testing.T) {
 	_, err := NewLashings(LashingsAsk{Density: 1, Style: "bunting"},
 		facingBlocks(streetGap), loneSeed)
@@ -227,14 +227,14 @@ func TestAStyleThatIsNoStyleIsRefused(t *testing.T) {
 
 // TestARibbedLanternIsSquatRibbedAndClosed
 //
-//	tests: lashings_lanternrows
-//	behaviour: a ribbed lantern is squat ribbed and closed
+//	tests: ribbedLantern.Mesh
+//	behaviour: a ribbed lantern is closed, wider than high, with its ridge and height as set
 //	ft:id=manufacture.lashings_lanternrows.a_ribbed_lantern_is_squat_ribbed_and_closed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestARibbedLanternIsSquatRibbedAndClosed(t *testing.T) {
 	const ribs = 5
 	mesh, err := ribbedLantern{Radius: 0.38, Stretch: 0.8, Ribs: ribs,
@@ -270,14 +270,14 @@ func TestARibbedLanternIsSquatRibbedAndClosed(t *testing.T) {
 // Anti: a ribbed lantern with no rib, no depth in range, or no size is
 // refused.
 //
-//	tests: lashings_lanternrows
-//	behaviour: a ribbed lantern that cannot be made is refused
+//	tests: ribbedLantern.Mesh
+//	behaviour: a lantern with no ribs, radius or stretch, or a bad rib depth, is refused
 //	ft:id=manufacture.lashings_lanternrows.a_ribbed_lantern_that_cannot_be_made_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestARibbedLanternThatCannotBeMadeIsRefused(t *testing.T) {
 	for _, lantern := range []ribbedLantern{
 		{Radius: 0.3, Stretch: 0.8, Ribs: 0, Depth: 0.05},
@@ -293,14 +293,14 @@ func TestARibbedLanternThatCannotBeMadeIsRefused(t *testing.T) {
 
 // TestEachLanternOfRowsHoldsALampThatStartsPastItsPaper
 //
-//	tests: lashings_lanternrows
-//	behaviour: each lantern of rows holds a lamp that starts past its paper
+//	tests: Lashings.Design
+//	behaviour: every lantern holds a lamp whose light starts beyond the lantern's radius
 //	ft:id=manufacture.lashings_lanternrows.each_lantern_of_rows_holds_a_lamp_that_starts_past_its_paper
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestEachLanternOfRowsHoldsALampThatStartsPastItsPaper(t *testing.T) {
 	lashings := rowsHung(t, 1)
 	lanterns := solidsNamed(lashings.Design(), "lantern")

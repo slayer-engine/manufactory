@@ -1,0 +1,10 @@
+version: 1
+name: architeuthis-porcupine
+paint: [0.42,0.45,0.49]
+trim: [0.44,0.31,0.14]
+# The outside of the porcupine. A quill is the back of a light: every panel of the
+# sensor bay has a pair, standing exactly behind it, so size, count, crowding and
+# seed must be the bay's own. The bay is as big as its lights need it to be, and
+# the hull follows it.
+parts:
+  - {name: porcupine/quills, shape: porcupine-quills, size: [10.0,2.6,0.2], count: 172, crowding: 244, seed: 19001, finish: dark}

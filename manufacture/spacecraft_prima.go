@@ -161,6 +161,12 @@ func (row spacecraft) primaCanopy(assembly *instrumentAssembly, size spacecraftS
 				maths.V(side*1.18*a, upper-float64(layers-1)*gap,
 					z-0.10*a), primaValue("canopy-stanchion-radius")*a,
 				spaceStructure)
+			// the same post runs on up, holding each layer off the next
+			foot := maths.V(side*1.18*a, upper-float64(layers-1)*gap,
+				z-0.10*a)
+			row.primaFrameRod(assembly, foot,
+				maths.V(foot.X, upper+thickness, foot.Z),
+				primaValue("canopy-stanchion-radius")*a, spaceStructure)
 		}
 	}
 }
@@ -299,30 +305,32 @@ func (row spacecraft) primaOptics(assembly *instrumentAssembly, size spacecraftS
 		maths.NewSubspace(maths.V(spaceZero, centreY, secondaryZ),
 			secondaryAxis, spaceOne), spaceSecondary)
 
-	// Heavy four-sided frame holds the baffle and mirror spider. The first and
-	// last rectangular rings are braced into a truss, not free antenna rods.
+	// Heavy four-sided truss holds the baffle and mirror spider, braced on
+	// every face, not free antenna rods.
 	backZ, frontZ := startZ+0.14*a, startZ+length*0.96
 	frameX := primaValue("truss-frame-x") * a
 	frameY := primaValue("truss-frame-y") * a
 	girth := primaValue("truss-frame-radius") * a
-	for _, z := range []float64{backZ, frontZ} {
-		row.primaRectFrame(assembly, frameX, centreY, frameY, z, girth)
-	}
-	for _, side := range []float64{-spaceOne, spaceOne} {
-		for _, upper := range []float64{-spaceOne, spaceOne} {
-			back := maths.V(side*frameX, centreY+upper*frameY, backZ)
-			front := maths.V(side*frameX, centreY+upper*frameY, frontZ)
-			row.primaFrameRod(assembly, back, front, girth, spaceStructure)
-			other := maths.V(-side*frameX, centreY+upper*frameY, frontZ)
-			row.primaFrameRod(assembly, back, other, girth*0.78, spaceStructure)
-		}
-	}
+	assembly.openTruss(openTruss{
+		from: maths.V(spaceZero, centreY, backZ),
+		to:   maths.V(spaceZero, centreY, frontZ),
+		corners: boxSection(maths.V(frameX, spaceZero, spaceZero),
+			maths.V(spaceZero, frameY, spaceZero)),
+		bays: primaTrussBays, longeron: girth, batten: girth,
+		diagonal: girth * primaBraceShare,
+		around:   int(primaValue("structure-sides")),
+		rails:    spaceStructure, braces: spaceStructure,
+		joints: spaceStructure,
+	})
 
-	// Three spider vanes hold the small secondary behind the aperture rim.
+	// Three spider vanes hold the small secondary behind the aperture rim,
+	// each from where its direction meets the front frame.
 	for vane := range triangleCorners {
 		angle := fullTurn * float64(vane) / triangleCorners
-		from := maths.V(frameX*0.88*math.Cos(angle),
-			centreY+frameY*0.88*math.Sin(angle), frontZ)
+		reach := math.Min(frameX/math.Abs(math.Cos(angle)),
+			frameY/math.Abs(math.Sin(angle)))
+		from := maths.V(reach*math.Cos(angle),
+			centreY+reach*math.Sin(angle), frontZ)
 		to := maths.V(secondaryRadius*0.72*math.Cos(angle),
 			centreY+secondaryRadius*0.72*math.Sin(angle), secondaryZ)
 		row.primaFrameRod(assembly, from, to,
@@ -348,22 +356,13 @@ func (row spacecraft) primaAnnulus(assembly *instrumentAssembly, at maths.Vec,
 		Smooth: true, Profile: profile}.appendTo(assembly, material)
 }
 
-// primaRectFrame adds a rectangle of rods at depth z: a half width and a
-// half height about the height centreY.
-func (row spacecraft) primaRectFrame(assembly *instrumentAssembly,
-	halfWidth, centreY, halfHeight, z, radius float64,
-) {
-	corners := []maths.Vec{
-		maths.V(-halfWidth, centreY-halfHeight, z),
-		maths.V(halfWidth, centreY-halfHeight, z),
-		maths.V(halfWidth, centreY+halfHeight, z),
-		maths.V(-halfWidth, centreY+halfHeight, z),
-	}
-	for index, here := range corners {
-		row.primaFrameRod(assembly, here, corners[(index+spaceOne)%len(corners)],
-			radius, spaceStructure)
-	}
-}
+// primaTrussBays is the bays of the telescope's truss: enough to read as a
+// braced frame, and few enough to stay under the faces one material of the
+// craft may have. Picked by eye.
+const primaTrussBays = 2
+
+// primaBraceShare is a diagonal's radius as a share of a longeron's.
+const primaBraceShare = 0.78
 
 // primaAntenna adds the antenna at its place, scaled by the aperture.
 func (row spacecraft) primaAntenna(assembly *instrumentAssembly, size spacecraftSize) {

@@ -12,14 +12,14 @@ import (
 
 // TestPlacementAndGatherRetainGroupedGeometry
 //
-//	tests: group
-//	behaviour: placement and gather retain grouped geometry
+//	tests: surface.meshed, good.placed, gather, good.Things
+//	behaviour: a mesh group placed and gathered with itself stays two groups that rays hit where set
 //	ft:id=manufacture.group.placement_and_gather_retain_grouped_geometry
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestPlacementAndGatherRetainGroupedGeometry(t *testing.T) {
 	triangle, err := (surface{{maths.V(-1, -1, 0), maths.V(1, -1, 0), maths.V(0, 1, 0)}}).meshed()
 	if err != nil {

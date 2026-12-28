@@ -43,14 +43,14 @@ func readGroundContract(test *testing.T) groundContract {
 
 // TestGroundObservatoryDimensionsAndClosedMeshes
 //
-//	tests: ground_observatory
-//	behaviour: ground observatory dimensions and closed meshes
+//	tests: manufacture.KindNamed, manufacture.MakeWithComplexity, meshContract.assertMeshes
+//	behaviour: each profile at every level has its diameter and height, sits on 0 and has closed meshes
 //	ft:id=manufacture.ground_observatory.ground_observatory_dimensions_and_closed_meshes
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroundObservatoryDimensionsAndClosedMeshes(test *testing.T) {
 	data := readGroundContract(test)
 	for _, profile := range data.Profiles {
@@ -160,14 +160,14 @@ func connectedPanels(polygon *mesh.Mesh) int {
 
 // TestGroundObservatoryRefusalsExposeNoThing
 //
-//	tests: ground_observatory
-//	behaviour: ground observatory refusals expose no thing
+//	tests: KindNamed, MakeWithComplexity, good.Things
+//	behaviour: an unknown kind or unsown seed is refused and no geometry comes out
 //	ft:id=manufacture.ground_observatory.ground_observatory_refusals_expose_no_thing
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroundObservatoryRefusalsExposeNoThing(test *testing.T) {
 	if _, err := manufacture.KindNamed("missing observatory"); err == nil {
 		test.Fatal("unknown kind exposed a construction")

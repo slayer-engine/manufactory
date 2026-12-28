@@ -69,6 +69,10 @@ func (row groundObservatory) keckSecondaryCage(assembly *instrumentAssembly,
 		if corner%2 == 0 {
 			keckMember(assembly, pose, keckCorner(corner, outer, length), front, girth)
 			keckMember(assembly, pose, keckCorner(corner, outer, length), back, girth)
+			// The spider's inner vanes hold the secondary in its cage.
+			hub := row.aperture * groundValue("secondary-share") * spaceHalf
+			keckMember(assembly, pose, front,
+				keckCorner(corner, hub*groundValue("spider-bite"), length), girth)
 		}
 	}
 }

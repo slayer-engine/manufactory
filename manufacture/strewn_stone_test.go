@@ -108,14 +108,14 @@ func laidStones(laid strew.Laid) []shape.MeshMember {
 // every one resting on it. Its anti-test is a laid stone lifted its own
 // height, which does not rest.
 //
-//	tests: strewn_stone
-//	behaviour: stones strewn rest on the ground
+//	tests: manufacture.Stone, strew.Lay
+//	behaviour: strewn stones rest on the slope within their sink limit, and a lifted one would not pass
 //	ft:id=manufacture.strewn_stone.stones_strewn_rest_on_the_ground
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestStonesStrewnRestOnTheGround(t *testing.T) {
 	stones := madeStones(t)
 	for number, stone := range stones {

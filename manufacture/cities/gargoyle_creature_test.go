@@ -9,14 +9,14 @@ import (
 
 // TestTheCreatureDataHoldsTheFiveCreaturesInTheOrderItWritesThem
 //
-//	tests: gargoyle_creature
-//	behaviour: the creature data holds the five creatures in the order it writes them
+//	tests: GargoyleCreatures
+//	behaviour: the gargoyles are allosaurus, orca, pliosaur, squid and hatzegopteryx, in that order
 //	ft:id=manufacture.gargoyle_creature.the_creature_data_holds_the_five_creatures_in_the_order_it_writes_them
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheCreatureDataHoldsTheFiveCreaturesInTheOrderItWritesThem(t *testing.T) {
 	names, err := GargoyleCreatures()
 	if err != nil {
@@ -30,14 +30,14 @@ func TestTheCreatureDataHoldsTheFiveCreaturesInTheOrderItWritesThem(t *testing.T
 
 // TestEveryCreatureHasASizeASpoutAndAHeldPointOfItsOwn
 //
-//	tests: gargoyle_creature
-//	behaviour: every creature has a size a spout and a held point of its own
+//	tests: GargoyleCreatureRows, Creature.MouthAt, Creature.HeldAt
+//	behaviour: every gargoyle creature has a scale, a study, a picker and a spout apart from its hold
 //	ft:id=manufacture.gargoyle_creature.every_creature_has_a_size_a_spout_and_a_held_point_of_its_own
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryCreatureHasASizeASpoutAndAHeldPointOfItsOwn(t *testing.T) {
 	rows, err := GargoyleCreatureRows()
 	if err != nil {
@@ -56,14 +56,14 @@ func TestEveryCreatureHasASizeASpoutAndAHeldPointOfItsOwn(t *testing.T) {
 
 // TestACreatureNamedIsFoundAndOneThatIsNotIsRefusedBySayingWhichThereAre
 //
-//	tests: gargoyle_creature
-//	behaviour: a creature named is found and one that is not is refused by saying which there are
+//	tests: CreatureNamed
+//	behaviour: a creature is found by name, and dodo is refused with the names there are
 //	ft:id=manufacture.gargoyle_creature.a_creature_named_is_found_and_one_that_is_not_is_refused_by_saying_which_there_are
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestACreatureNamedIsFoundAndOneThatIsNotIsRefusedBySayingWhichThereAre(t *testing.T) {
 	found, err := CreatureNamed("hatzegopteryx")
 	if err != nil || found.Name != "hatzegopteryx" {
@@ -77,14 +77,14 @@ func TestACreatureNamedIsFoundAndOneThatIsNotIsRefusedBySayingWhichThereAre(t *t
 
 // TestEveryCreatureMakesAKindName
 //
-//	tests: gargoyle_creature
-//	behaviour: every creature makes a kind name
+//	tests: GargoyleCreatures, GargoyleKind
+//	behaviour: a creature and stone make the kind name gargoyle-creature-stone
 //	ft:id=manufacture.gargoyle_creature.every_creature_makes_a_kind_name
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryCreatureMakesAKindName(t *testing.T) {
 	names, _ := GargoyleCreatures()
 	for _, name := range names {

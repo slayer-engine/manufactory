@@ -1,0 +1,92 @@
+# The ways through the ship, in her own metres: x to starboard, y up from the
+# middle of the hull, z aft from amidships.
+#
+# A space is somewhere one can stand: how far it goes in x and in z, where its
+# sole is, and how tall it is. One that is not built is on her plan only.
+# A way is a doorway, or a stair. `at` is the place on the sole at its middle, and
+# `through` the way one walks from the first space to the second; a stair has a
+# `top` in its place. `sill` is how high one steps over, and `leaf` the room and
+# the first words of the parts that shut it.
+#
+# A door has a room or a hatch behind it. A test holds this table to what is
+# built: add a door here when you make one, and the room it goes to.
+spaces:
+  # the lower deck, from the bow aft
+  - {name: command deck, sole: -1.79, tall: 3.4, x: [-5.0,5.0], z: [-36.4,-26.93], built: true}
+  - {name: chart room lobby, sole: -1.79, tall: 2.2, x: [3.90,5.00], z: [-26.93,-26.30], built: true}
+  - {name: chart room, sole: -1.79, tall: 2.2, x: [0.66,5.05], z: [-26.30,-20.90], built: true}
+  - {name: passage, sole: -1.79, tall: 2.2, x: [-0.71,0.71], z: [-26.90,-20.02], built: true}
+  - {name: captain's cabin, sole: -1.79, tall: 2.2, x: [-5.35,-0.69], z: [-27.00,-20.16], built: true}
+  - {name: saloon and galley, sole: -1.79, tall: 2.25, x: [-5.30,5.30], z: [-20.02,-13.58], built: true}
+  - {name: after passage, sole: -1.79, tall: 2.2, x: [-0.60,0.60], z: [-13.55,-6.80], built: true}
+  - {name: dive room, sole: -1.79, tall: 2.2, x: [-5.40,-0.68], z: [-11.48,-6.70], built: true}
+  - {name: bath, sole: -1.79, tall: 2.2, x: [0.68,5.40], z: [-11.48,-6.70], built: true}
+  - {name: engine gallery, sole: -1.79, tall: 2.2, x: [-4.9,4.9], z: [-6.65,1.53], built: true}
+  # the upper deck
+  - {name: upper deck of the bow, sole: 1.96, tall: 2.2, x: [-4.9,4.9], z: [-36.2,-26.97], built: true}
+  - {name: owner's cabin, sole: 1.96, tall: 2.2, x: [-4.9,4.9], z: [-26.95,-20.19], built: true}
+  - {name: library, sole: 1.96, tall: 2.2, x: [-4.9,4.9], z: [-20.17,-13.42], built: true}
+  - {name: upper lobby, sole: 1.96, tall: 2.2, x: [-1.11,0.56], z: [-13.38,-11.48], built: true}
+  - {name: upper passage, sole: 1.96, tall: 2.17, x: [-0.56,0.56], z: [-11.48,1.38], built: true}
+  - {name: cabin, sole: 1.96, tall: 2.2, x: [-4.90,-0.63], z: [-11.40,-7.28], built: true}
+  - {name: sick bay, sole: 1.96, tall: 2.2, x: [0.63,4.90], z: [-7.31,-3.18], built: true}
+  - {name: workshop, sole: 1.96, tall: 2.2, x: [-4.90,-0.63], z: [-3.21,1.43], built: true}
+  - {name: wireless room, sole: 1.96, tall: 2.2, x: [0.63,4.90], z: [-3.21,1.43], built: true}
+  # up through the sail, and on top of it
+  - {name: inside the sail, sole: 7.56, tall: 2.6, x: [-1.30,1.30], z: [-16.30,-11.21], built: true}
+  - {name: open bridge, sole: 10.56, tall: 3.0, x: [-1.20,1.20], z: [-13.70,-11.22], built: true}
+  - {name: bridge canopy, sole: 10.56, tall: 2.2, x: [-0.78,0.78], z: [-11.18,-6.62], built: true}
+  - {name: after platform, sole: 10.56, tall: 3.0, x: [-1.20,1.20], z: [-6.58,-5.60], built: true}
+  # the hold
+  - {name: wine cellar, sole: -4.35, tall: 2.3, x: [-3.0,3.0], z: [-26.00,-23.42], built: true}
+  - {name: cheese cave, sole: -4.35, tall: 2.3, x: [-3.0,3.0], z: [-23.40,-21.02], built: true}
+  - {name: rye store, sole: -4.35, tall: 2.3, x: [-3.0,3.0], z: [-21.00,-18.22], built: true}
+  - {name: stores, sole: -4.35, tall: 2.3, x: [-3.0,3.0], z: [-18.20,-14.62], built: true}
+  - {name: fresh water and batteries, sole: -4.35, tall: 2.3, x: [-3.0,3.0], z: [-14.62,-7.70], built: true}
+  - {name: lock, sole: -4.35, tall: 2.0, x: [-1.0,1.0], z: [-7.70,-6.80]}
+  # aft, by the engine, and over it
+  - {name: turbine hall, sole: -1.08, tall: 4.0, x: [2.97,4.12], z: [1.56,16.59], built: true}
+  - {name: engine's upper landing, sole: 1.96, tall: 2.2, x: [-0.70,1.91], z: [1.50,2.10], built: true}
+  - {name: engine's gangway, sole: 2.94, tall: 2.1, x: [1.15,1.91], z: [3.38,14.19], built: true}
+  - {name: garage stair's landing, sole: 2.95, tall: 1.9, x: [0.98,1.92], z: [14.20,15.05], built: true}
+  - {name: garage, sole: 5.55, tall: 3.3, x: [-2.45,2.45], z: [14.08,20.05], built: true}
+  - {name: stern landing, sole: 5.50, tall: 3.0, x: [-1.8,1.8], z: [20.10,24.30], built: true}
+ways:
+  - {name: the way to the command deck, at: [0,-1.79,-26.86], sill: 0.11, through: [0,0,-1], wide: 0.92, tall: 1.90, between: [passage, command deck]}
+  - {name: the captain's door, at: [-0.70,-1.79,-21.03], through: [-1,0,0], wide: 1.00, tall: 1.96, between: [passage, captain's cabin], leaf: [architeuthis-passage his/]}
+  - {name: the chart room's door, at: [0.70,-1.79,-25.68], through: [1,0,0], wide: 1.00, tall: 1.96, between: [passage, chart room], leaf: [architeuthis-passage chart/]}
+  - {name: the chart room's way to the deck, at: [4.45,-1.79,-26.27], through: [0,0,-1], wide: 0.90, tall: 2.0, between: [chart room, chart room lobby]}
+  - {name: the lobby's sliding door, at: [4.45,-1.79,-26.95], sill: 0.11, through: [0,0,-1], wide: 0.90, tall: 1.89, between: [chart room lobby, command deck]}
+  - {name: the way aft from the passage, at: [0,-1.79,-20.02], through: [0,0,1], wide: 1.00, tall: 2.0, between: [passage, saloon and galley]}
+  - {name: the saloon's door aft, at: [0.35,-1.79,-13.60], through: [0,0,1], wide: 0.84, tall: 1.9, between: [saloon and galley, after passage], leaf: [architeuthis-saloon door/]}
+  - {name: the dive room's door, at: [-0.675,-1.79,-10.45], sill: 0.11, through: [-1,0,0], wide: 0.86, tall: 1.80, between: [after passage, dive room], leaf: [architeuthis-dive-room door/]}
+  - {name: the bath's doorway, at: [0.65,-1.79,-7.65], through: [1,0,0], wide: 0.88, tall: 1.95, between: [after passage, bath]}
+  - {name: the ladder to the hold, at: [0,-4.35,-10.30], top: [0,-1.79,-11.90], wide: 0.45, tall: 1.8, between: [fresh water and batteries, after passage]}
+  - {name: the watertight door aft, at: [0,-1.79,-6.825], sill: 0.15, through: [0,0,1], wide: 0.77, tall: 1.72, between: [after passage, engine gallery], leaf: [architeuthis-after-passage end/, architeuthis-engine-gallery door/]}
+  - {name: the steps to the catwalk, at: [3.565,-1.79,-0.36], top: [3.565,-1.08,1.60], wide: 1.03, tall: 2.0, between: [engine gallery, turbine hall]}
+  - {name: the spiral stair, at: [2.35,-1.79,-15.60], top: [2.95,1.96,-15.15], wide: 0.70, tall: 2.0, between: [saloon and galley, library]}
+  - {name: the owner's door to the bow, at: [2.60,1.96,-26.955], through: [0,0,-1], wide: 0.80, tall: 1.94, between: [owner's cabin, upper deck of the bow], leaf: [architeuthis-owners-cabin door/, architeuthis-owners-cabin door-out/, architeuthis-owners-cabin flap/]}
+  - {name: the way from the owner's cabin to the library, at: [2.60,1.96,-20.18], through: [0,0,1], wide: 0.90, tall: 1.96, between: [owner's cabin, library]}
+  # from the library up into the sail, and by a ladder out on top of it
+  - {name: the stair up into the sail, at: [0.55,1.96,-15.60], top: [0.55,7.56,-13.90], wide: 0.70, tall: 1.9, between: [library, inside the sail]}
+  - {name: the ladder to the bridge, at: [0.80,7.56,-12.30], top: [0.80,10.56,-11.60], wide: 0.60, tall: 1.9, between: [inside the sail, open bridge]}
+  - {name: the canopy's door, at: [0,10.56,-11.20], through: [0,0,1], wide: 0.68, tall: 1.88, between: [open bridge, bridge canopy], leaf: [architeuthis-observation-deck door/]}
+  - {name: the canopy's after door, at: [0,10.56,-6.60], through: [0,0,1], wide: 0.68, tall: 1.88, between: [bridge canopy, after platform], leaf: [architeuthis-observation-deck after-door/]}
+  # from the library aft, by the upper passage and over the engine
+  - {name: the arch through the books, at: [-0.62,1.96,-13.42], through: [0,0,1], wide: 0.80, tall: 1.96, between: [library, upper lobby]}
+  - {name: the lobby's way aft, at: [0,1.96,-11.48], through: [0,0,1], wide: 1.00, tall: 2.0, between: [upper lobby, upper passage]}
+  - {name: the cabin's door, at: [-0.60,1.96,-7.90], through: [-1,0,0], wide: 0.78, tall: 1.95, between: [upper passage, cabin], leaf: [architeuthis-cabin door/]}
+  - {name: the sick bay's doorway, at: [0.60,1.96,-3.80], through: [1,0,0], wide: 0.78, tall: 1.95, between: [upper passage, sick bay]}
+  - {name: the workshop's sliding door, at: [-0.60,1.96,0.80], through: [-1,0,0], wide: 0.78, tall: 1.94, between: [upper passage, workshop], leaf: [architeuthis-upper-passage work/]}
+  - {name: the wireless room's door, at: [0.60,1.96,0.80], through: [1,0,0], wide: 0.78, tall: 1.95, between: [upper passage, wireless room], leaf: [architeuthis-wireless-room door/]}
+  - {name: the upper watertight door, at: [0,1.96,1.40], sill: 0.15, through: [0,0,1], wide: 0.77, tall: 1.72, between: [upper passage, engine's upper landing], leaf: [architeuthis-upper-passage end/, architeuthis-engine-gangway door/]}
+  - {name: the steps to the gangway, at: [1.53,1.96,1.95], top: [1.53,2.94,3.60], wide: 0.76, tall: 1.95, between: [engine's upper landing, engine's gangway]}
+  - {name: the gangway's gate, at: [1.46,2.94,14.10], through: [0,0,1], wide: 0.62, tall: 1.93, between: [engine's gangway, garage stair's landing], leaf: [architeuthis-engine-gangway gate/]}
+  - {name: the garage's upper flight, at: [1.20,2.95,14.62], top: [-1.10,5.55,14.62], wide: 0.80, tall: 1.9, between: [garage stair's landing, garage]}
+  - {name: between the wine and the cheese, at: [0,-4.35,-23.41], through: [0,0,1], wide: 2.10, tall: 2.0, between: [wine cellar, cheese cave]}
+  - {name: between the cheese and the rye, at: [0,-4.35,-21.01], through: [0,0,1], wide: 2.10, tall: 2.0, between: [cheese cave, rye store]}
+  - {name: between the rye and the stores, at: [0,-4.35,-18.21], through: [0,0,1], wide: 1.50, tall: 2.0, between: [rye store, stores]}
+  - {name: between the stores and the water, at: [0,-4.35,-14.62], through: [0,0,1], wide: 1.50, tall: 2.0, between: [stores, fresh water and batteries]}
+  - {name: the lock's door, at: [0,-4.35,-7.70], sill: 0.46, through: [0,0,1], wide: 1.12, tall: 1.12, between: [fresh water and batteries, lock], leaf: [architeuthis-hold-water lock/]}
+  - {name: the stair up to the garage, at: [3.65,-1.08,14.55], top: [-1.10,5.55,14.60], wide: 0.56, tall: 1.9, between: [turbine hall, garage]}
+  - {name: the garage's stern door, at: [0,5.55,20.08], through: [0,0,1], wide: 0.80, tall: 1.9, between: [garage, stern landing], leaf: [architeuthis-outer-hull garage/door]}

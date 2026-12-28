@@ -25,14 +25,14 @@ func builtWalrus(t *testing.T, representation string) *Walrus {
 // TestBuiltBoxHoldsEveryPart checks that the same number of things come
 // out as from Build and that the box holds each part's box where it stands.
 //
-//	tests: walrus_built
-//	behaviour: built box holds every part
+//	tests: Walrus.Built, Walrus.Build
+//	behaviour: a built walrus has as many parts as Build gives, all inside its bounding box
 //	ft:id=manufacture.walrus_built.built_box_holds_every_part
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestBuiltBoxHoldsEveryPart(t *testing.T) {
 	walrus := builtWalrus(t, "skin")
 	made, err := walrus.Built()
@@ -57,14 +57,14 @@ func TestBuiltBoxHoldsEveryPart(t *testing.T) {
 // TestBuiltServesEveryRepresentation is the anti-test of the empty case:
 // the skeleton and the volumes make parts, so neither is refused as empty.
 //
-//	tests: walrus_built
-//	behaviour: built serves every representation
+//	tests: Walrus.Built
+//	behaviour: the walrus as bones and as volumes is each built with at least one part
 //	ft:id=manufacture.walrus_built.built_serves_every_representation
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestBuiltServesEveryRepresentation(t *testing.T) {
 	for _, representation := range []string{"bones", "volumes"} {
 		made, err := builtWalrus(t, representation).Built()

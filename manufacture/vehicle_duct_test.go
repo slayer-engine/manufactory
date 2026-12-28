@@ -10,14 +10,14 @@ import (
 
 // TestVehicleProfileLoftedDuctHasOpenRims
 //
-//	tests: vehicle_duct
-//	behaviour: vehicle profile lofted duct has open rims
+//	tests: readVehicleDuct, surface.shaded, vehicleDuctLoft.skin
+//	behaviour: a lofted duct lets a ray down its bore through, with a rim and solid walls
 //	ft:id=manufacture.vehicle_duct.vehicle_profile_lofted_duct_has_open_rims
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestVehicleProfileLoftedDuctHasOpenRims(t *testing.T) {
 	loft, _, err := readVehicleDuct([][]float64{
 		{0, 0, 0, .78, .60, .15, .052, -21},
@@ -48,14 +48,14 @@ func TestVehicleProfileLoftedDuctHasOpenRims(t *testing.T) {
 
 // TestVehicleProfileLoftedDuctRefusesCrossingStations
 //
-//	tests: vehicle_duct
-//	behaviour: vehicle profile lofted duct refuses crossing stations
+//	tests: readVehicleDuct
+//	behaviour: duct stations whose planes cross are refused
 //	ft:id=manufacture.vehicle_duct.vehicle_profile_lofted_duct_refuses_crossing_stations
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestVehicleProfileLoftedDuctRefusesCrossingStations(t *testing.T) {
 	_, _, err := readVehicleDuct([][]float64{
 		{0, 0, 0, .78, .60, .15, .052, -21},
@@ -68,7 +68,7 @@ func TestVehicleProfileLoftedDuctRefusesCrossingStations(t *testing.T) {
 
 // TestVehicleProfilePowerUnitCatalogueResolvesGadgets
 //
-//	tests: vehicle_duct
+//	tests: VehiclePowerUnits, VehicleNamed, GadgetAssemblyInventoryOf
 //	behaviour: every declared vehicle power unit resolves to a staged gadget
 //	ft:id=manufacture.vehicle.vehicle_profile_power_unit_catalogue_resolves_gadgets
 //	ft:role=correctness
@@ -76,8 +76,9 @@ func TestVehicleProfileLoftedDuctRefusesCrossingStations(t *testing.T) {
 //	ft:constraints=deterministic
 //	ft:objective=none
 //	ft:no-antitest=already-negative-case
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestVehicleProfilePowerUnitCatalogueResolvesGadgets(t *testing.T) {
+	t.Parallel()
 	// A power-units bay is optional: a vehicle that declares none has
 	// nothing to resolve and is skipped, read from its own profile. The
 	// anchors keep a skip-everything mistake from passing.
@@ -144,21 +145,22 @@ func TestVehicleProfilePowerUnitCatalogueResolvesGadgets(t *testing.T) {
 
 // TestVehicleProfileIntakeMouthsClearTheFuselage
 //
-//	tests: vehicle_duct
-//	behaviour: vehicle profile intake mouths clear the fuselage
+//	tests: builtinVehicle.load
+//	behaviour: five jets' intake openings are clear of fuselage and inlet solids, with walls outside them
 //	ft:id=manufacture.vehicle_duct.vehicle_profile_intake_mouths_clear_the_fuselage
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestVehicleProfileIntakeMouthsClearTheFuselage(t *testing.T) {
+	t.Parallel()
 	for _, row := range []struct {
 		model, fuselage, inlet string
 		bore                   maths.Vec
 		wall                   maths.Vec
 	}{
-		{"f-14", "airframe/fuselage", "propulsion/raked-intakes", maths.V(0.96, 1.25, -2.65), maths.V(2.056, 1.4775, -3.91)},
+		{"f-14", "airframe/fuselage", "propulsion/raked-intakes", maths.V(1.06, 1.70, -2.65), maths.V(1.75, 1.9275, -3.35)},
 		{"f-15", "airframe/fuselage", "propulsion/shoulder-intakes", maths.V(1.14, 1.51, -3.47), maths.V(2.025, 1.5775, -3.91)},
 		{"mig-29", "airframe/fuselage", "propulsion/intake-tunnels", maths.V(.84, .85, -2.72), maths.V(1.927, 1.1475, -3.04)},
 		{"mig-25", "airframe/central-shell", "propulsion/boxed-intake-and-nacelle", maths.V(1.19, 1.53, -3.85), maths.V(2.576, 1.52, -4.425)},
@@ -181,5 +183,88 @@ func TestVehicleProfileIntakeMouthsClearTheFuselage(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// openSkinEdges is how many edges of a skin have a face on one side only.
+func openSkinEdges(skin surface) int {
+	edges := map[[2]maths.Vec]int{}
+	for _, one := range skin {
+		for i := range one {
+			edges[[2]maths.Vec{one[i], one[(i+1)%3]}]++
+		}
+	}
+	open := 0
+	for edge, count := range edges {
+		if count != edges[[2]maths.Vec{edge[1], edge[0]}] {
+			open++
+		}
+	}
+	return open
+}
+
+// TestEveryDuctIsClosed
+//
+//	tests: smoothDuct, welded
+//	behaviour: no duct of any vehicle has an open edge
+//	ft:id=manufacture.vehicle_duct.every_duct_is_closed
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-22
+func TestEveryDuctIsClosed(t *testing.T) {
+	t.Parallel()
+	seen := 0
+	for name, row := range vehicleRows() {
+		filed, is := row.(*builtinVehicle)
+		if !is {
+			continue
+		}
+		profile, err := filed.load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, item := range profile.parts {
+			if item.spec.Shape != "duct-loft" || item.straight {
+				continue
+			}
+			seen++
+			build := &showcaseBuild{gadgetAssembly: gadgetAssembly{
+				instrumentAssembly{fine: cut{around: 24}}}}
+			item.draw(build)
+			for _, piece := range build.object.parts {
+				if open := openSkinEdges(piece.skin()); open != 0 {
+					t.Errorf("%s %s has %d open edges", name,
+						item.spec.Name, open)
+				}
+			}
+		}
+	}
+	if seen < 10 {
+		t.Fatalf("only %d ducts were looked at", seen)
+	}
+}
+
+// TestASplitSkinIsSeenToBeOpen
+//
+//	tests: openSkinEdges
+//	behaviour: a closed skin with one face taken out has three open edges
+//	anti-test of: TestEveryDuctIsClosed
+//	ft:id=manufacture.vehicle_duct.a_split_skin_is_seen_to_be_open
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-22
+func TestASplitSkinIsSeenToBeOpen(t *testing.T) {
+	a, b, c, d := maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0),
+		maths.V(0, 0, 1)
+	closed := surface{{a, c, b}, {a, b, d}, {b, c, d}, {c, a, d}}
+	if open := openSkinEdges(closed); open != 0 {
+		t.Fatalf("a closed skin has %d open edges", open)
+	}
+	if open := openSkinEdges(closed[1:]); open != 3 {
+		t.Fatalf("a split skin has %d open edges, want 3", open)
 	}
 }

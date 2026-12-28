@@ -11,14 +11,14 @@ import (
 
 // TestWalrusHeightIsNoughtAtTheThreshold
 //
-//	tests: walrus_field
-//	behaviour: walrus height is nought at the threshold
+//	tests: walrusHeight
+//	behaviour: walrus height is zero at the threshold density, negative when denser, positive when fainter
 //	ft:id=manufacture.walrus_field.walrus_height_is_nought_at_the_threshold
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusHeightIsNoughtAtTheThreshold(t *testing.T) {
 	if at := walrusHeight(walrusThreshold); !(math.Abs(at) <= 1e-12) {
 		t.Fatalf("the height at the threshold is %g", at)
@@ -33,14 +33,14 @@ func TestWalrusHeightIsNoughtAtTheThreshold(t *testing.T) {
 
 // TestWalrusHeightOfNoDensityIsANumber
 //
-//	tests: walrus_field
-//	behaviour: walrus height of no density is a number
+//	tests: walrusHeight
+//	behaviour: zero, negative or very faint density still gives a finite positive height
 //	ft:id=manufacture.walrus_field.walrus_height_of_no_density_is_a_number
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusHeightOfNoDensityIsANumber(t *testing.T) {
 	for _, density := range []float64{0, -1, walrusFaint / 2} {
 		height := walrusHeight(density)
@@ -52,14 +52,14 @@ func TestWalrusHeightOfNoDensityIsANumber(t *testing.T) {
 
 // TestWalrusHeightIsTheDistanceFromTheOutline
 //
-//	tests: walrus_field
-//	behaviour: walrus height is the distance from the outline
+//	tests: walrusOutline.at, walrusHeight, walrusBodyDensity, walrusOutline.distance
+//	behaviour: off the walrus's flank the field's height equals the outline's distance
 //	ft:id=manufacture.walrus_field.walrus_height_is_the_distance_from_the_outline
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusHeightIsTheDistanceFromTheOutline(t *testing.T) {
 	outline := testWalrusOutline(t)
 	section := outline.at(0)
@@ -75,14 +75,14 @@ func TestWalrusHeightIsTheDistanceFromTheOutline(t *testing.T) {
 
 // TestWalrusCutDepthMovesTheHideIn
 //
-//	tests: walrus_field
-//	behaviour: walrus cut depth moves the hide in
+//	tests: walrusCutDepth, walrusHeight
+//	behaviour: a deeper cut moves the walrus hide further in, to where density is threshold plus cut
 //	ft:id=manufacture.walrus_field.walrus_cut_depth_moves_the_hide_in
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusCutDepthMovesTheHideIn(t *testing.T) {
 	if none := walrusCutDepth(0); none != 0 {
 		t.Fatalf("no cut moves the hide %g", none)
@@ -103,14 +103,14 @@ func TestWalrusCutDepthMovesTheHideIn(t *testing.T) {
 
 // TestWalrusNothingLiesUnderTheGround
 //
-//	tests: walrus_field
-//	behaviour: walrus nothing lies under the ground
+//	tests: walrusOnGround
+//	behaviour: under the floor is outside the walrus, and well above it the height is unchanged
 //	ft:id=manufacture.walrus_field.walrus_nothing_lies_under_the_ground
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusNothingLiesUnderTheGround(t *testing.T) {
 	const deepInside = -.5
 	under := maths.V(0, walrusFloor-.05, 0)

@@ -1,0 +1,62 @@
+# A calamondin in a tub: small round fruit, many of them, on a dense low head.
+# It shows how a second citrus is written, and it loads: the assess guide
+# "citrus" points here, and a test grows it. Every size is picked, not read.
+---
+profiles:
+- kind: calamondin
+  species: Citrus × microcarpa
+  status: picked
+  by: citrus study
+  date: '2026-12-23'
+  source: ''
+  trunk: {clear: 0.22, girth: 0.013, lean: 3, graft: 0.055, bulge: 0.003}
+  head:
+    wide: 0.24
+    tall: 0.27
+    grown-out: 0.06
+    limbs: 4
+    spread: 45
+    orders: 5
+    fork: 38
+    limb: 0.15
+    contraction: 0.76
+    crowding: 0.020
+    twig: 0.0010
+    pipe: 2.4
+  leaf:
+    length: [0.030, 0.052]
+    width: 0.55
+    internode: 0.012
+    turn: 135
+    teeth: 0.0003
+    wing: 0.0011
+    stalk: 0.008
+    recurve: 26
+    fold: 12
+  thorn: {length: 0.004, share: 0.12}
+  fruit:
+    length: [0.026, 0.034]
+    width: 1.06
+    nipple: 0
+    stalk: 0.008
+    ripe: 18
+    turning: 7
+    green: 9
+    fruitlets: 6
+  flower: {petal: 0.011, open: 10, buds: 18}
+  fallen: 2
+  colours:
+    bark: [0.150, 0.125, 0.098]
+    twig: [0.066, 0.112, 0.030]
+    above: [0.018, 0.060, 0.013]
+    below: [0.080, 0.140, 0.048]
+    young: [0.105, 0.200, 0.032]
+    flush: [0.110, 0.070, 0.040]
+    old: [0.390, 0.280, 0.030]
+    rib: [0.180, 0.250, 0.085]
+    unripe: [0.034, 0.098, 0.014]
+    breaking: [0.420, 0.300, 0.020]
+    rind: [0.780, 0.245, 0.008]
+    petal: [0.800, 0.780, 0.700]
+    petal-back: [0.780, 0.750, 0.670]
+    anther: [0.780, 0.500, 0.035]

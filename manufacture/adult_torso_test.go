@@ -11,14 +11,14 @@ import (
 
 // TestAdultTorsoProducesOneClosedNativePart
 //
-//	tests: adult_torso
-//	behaviour: adult torso produces one closed native part
+//	tests: AdultTorso, Make, good.Things
+//	behaviour: the adult torso is one closed mesh, and no seed or a zero width is refused
 //	ft:id=manufacture.adult_torso.adult_torso_produces_one_closed_native_part
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-26
 func TestAdultTorsoProducesOneClosedNativePart(t *testing.T) {
 	spec := primates.Adult()
 	kind, err := AdultTorso(spec)

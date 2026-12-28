@@ -9,14 +9,14 @@ import (
 
 // TestTheGroundStoreyIsTallerAndTheFloorsAboveItStandOnIt
 //
-//	tests: facadeground
-//	behaviour: the ground storey is taller and the floors above it stand on it
+//	tests: facade.heightOf, facade.floorAt
+//	behaviour: with 1 extra, a 10 high house has floors at 0, 4 and 7
 //	ft:id=manufacture.facadeground.the_ground_storey_is_taller_and_the_floors_above_it_stand_on_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheGroundStoreyIsTallerAndTheFloorsAboveItStandOnIt(t *testing.T) {
 	facade := facade{Height: 10, Ground: 1,
 		Storeys: make([][]facadeOpening, 3)}
@@ -39,14 +39,14 @@ func TestTheGroundStoreyIsTallerAndTheFloorsAboveItStandOnIt(t *testing.T) {
 
 // TestAtTheDemoLevelAHouseIsTallerByTheGroundStoreysExtra
 //
-//	tests: facadeground
-//	behaviour: at the demo level a house is taller by the ground storeys extra
+//	tests: drawer.fixed
+//	behaviour: a demo row stands at least the ground storey's extra above the quick one
 //	ft:id=manufacture.facadeground.at_the_demo_level_a_house_is_taller_by_the_ground_storeys_extra
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAtTheDemoLevelAHouseIsTallerByTheGroundStoreysExtra(t *testing.T) {
 	extra := drawerOf(t, "portofino", 1).fixed("ground-extra")
 	quick := highest(terraceAt(t, "portofino", 3, "quick"))
@@ -59,14 +59,14 @@ func TestAtTheDemoLevelAHouseIsTallerByTheGroundStoreysExtra(t *testing.T) {
 
 // TestTheGroundFloorHasAPlinthShopfrontsArchedDoorsAndSteps
 //
-//	tests: facadeground
-//	behaviour: the ground floor has a plinth shopfronts arched doors and steps
+//	tests: terraceAtDetail, Design.Rendered
+//	behaviour: demo ground floors have plinths, spandrels, stoops, steps and wide shop lights
 //	ft:id=manufacture.facadeground.the_ground_floor_has_a_plinth_shopfronts_arched_doors_and_steps
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestTheGroundFloorHasAPlinthShopfrontsArchedDoorsAndSteps(t *testing.T) {
 	found := map[string]int{}
 	wide := 0
@@ -97,14 +97,14 @@ func TestTheGroundFloorHasAPlinthShopfrontsArchedDoorsAndSteps(t *testing.T) {
 
 // TestBelowTheDemoLevelThereIsNoPlinthOrArchOrStoop
 //
-//	tests: facadeground
-//	behaviour: below the demo level there is no plinth or arch or stoop
+//	tests: terraceAtDetail, Design.Rendered
+//	behaviour: a hull or quick terrace has no plinth, spandrel or stoop
 //	ft:id=manufacture.facadeground.below_the_demo_level_there_is_no_plinth_or_arch_or_stoop
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBelowTheDemoLevelThereIsNoPlinthOrArchOrStoop(t *testing.T) {
 	for _, level := range []Detail{"hull", "quick"} {
 		drawn := terraceAt(t, "portofino", 3, level)

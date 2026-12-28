@@ -32,6 +32,7 @@ func bovidBook(t *testing.T) *BovidProfiles {
 //	ft:objective=none
 //	added: 2026-12-21
 func TestANilgaiIsMadeStanding(t *testing.T) {
+	t.Parallel()
 	row, err := bovidBook(t).NewNilgai("")
 	if err != nil {
 		t.Fatal(err)

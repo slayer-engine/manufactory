@@ -1,0 +1,18 @@
+says: nylon and elastane, knitted close, that holds to the body and gives every way
+source: all picked; the weight is a common one for leggings, recalled
+weight: 0.230
+thickness: 0.0007
+give: [0.55, 0.65]
+pull: [110, 90]
+shear: 45
+bend: [3.5e-6, 3.0e-6]
+face:
+  weave: knit
+  colour: [0.020, 0.024, 0.034]
+  back: [0.030, 0.034, 0.046]
+  pitch: 0.0006
+  depth: 0.10
+  slub: 0.03
+  worn: 0
+  sheen: 0
+  satin: 0.55

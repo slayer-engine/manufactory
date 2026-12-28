@@ -80,6 +80,9 @@ func (row spacecraft) warmSide(assembly *instrumentAssembly,
 		-size.radius*spaceHalf)
 	assembly.add(dish, maths.NewSubspace(under,
 		maths.About(maths.XAxis, math.Pi), spaceOne), spaceStructure)
+	// the dish hangs from the bus on a short mast
+	assembly.rod(under, maths.V(under.X, base, under.Z),
+		aperture*spacecraftValue("strut-radius"), spaceStructure)
 }
 
 // flat is a rectangle lying in a thing's own xz plane, about its own
@@ -340,7 +343,9 @@ func (row spacecraft) secondary(assembly *instrumentAssembly,
 			-math.Sin(angle)*aperture*spaceHalf)
 		rim := local.Scale(across / aperture)
 		anchor := focal.Add(primary.Orientation.Out(rim))
-		start := primary.Out(local)
+		// the foot is drawn in to where the segments are: the hexagons
+		// do not reach the full radius in every direction
+		start := primary.Out(local.Scale(webbStrutFoot))
 		assembly.rod(start, anchor, radius, spaceStructure)
 	}
 	reflector := mirrorDish{
@@ -349,6 +354,10 @@ func (row spacecraft) secondary(assembly *instrumentAssembly,
 	secondary := maths.NewSubspace(focal, primary.Orientation, spaceOne)
 	assembly.add(reflector, secondary, spaceSecondary)
 }
+
+// webbStrutFoot is how far out a secondary strut stands, as a share of the
+// primary's half diameter. Picked so that it lands on a segment.
+const webbStrutFoot = 0.86
 
 // hexRings solves n=3r(r+1) for complete rings around an empty centre.
 func hexRings(panels int) int {

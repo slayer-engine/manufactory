@@ -12,14 +12,14 @@ var addedParts = []string{"planter", "foliage", "bloom", "unit", "balcony",
 
 // TestAtTheDemoLevelPeopleHaveAddedThingsToTheFacades
 //
-//	tests: facadeadd
-//	behaviour: at the demo level people have added things to the facades
+//	tests: terraceAtDetail, Design.Rendered
+//	behaviour: demo terraces of three cultures show every added part, all closed
 //	ft:id=manufacture.facadeadd.at_the_demo_level_people_have_added_things_to_the_facades
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAtTheDemoLevelPeopleHaveAddedThingsToTheFacades(t *testing.T) {
 	found := map[string]int{}
 	for _, culture := range []string{"portofino", "groningen", "midwest"} {
@@ -43,14 +43,14 @@ func TestAtTheDemoLevelPeopleHaveAddedThingsToTheFacades(t *testing.T) {
 
 // TestBelowTheDemoLevelNothingHasBeenAdded
 //
-//	tests: facadeadd
-//	behaviour: below the demo level nothing has been added
+//	tests: terraceAtDetail, Design.Rendered
+//	behaviour: a hull or quick terrace has none of the added parts
 //	ft:id=manufacture.facadeadd.below_the_demo_level_nothing_has_been_added
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestBelowTheDemoLevelNothingHasBeenAdded(t *testing.T) {
 	for _, level := range []Detail{"hull", "quick"} {
 		drawn := terraceAt(t, "portofino", 3, level)
@@ -64,14 +64,14 @@ func TestBelowTheDemoLevelNothingHasBeenAdded(t *testing.T) {
 
 // TestAWallLampIsALightBesideADoorAndABalconyRailIsIron
 //
-//	tests: facadeadd
-//	behaviour: a wall lamp is a light beside a door and a balcony rail is iron
+//	tests: terraceAtDetail, Design.Rendered
+//	behaviour: demo wall lamps give light at their set heat, and balcony handrails are iron
 //	ft:id=manufacture.facadeadd.a_wall_lamp_is_a_light_beside_a_door_and_a_balcony_rail_is_iron
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAWallLampIsALightBesideADoorAndABalconyRailIsIron(t *testing.T) {
 	lamps, rails := 0, 0
 	for seed := range Seed(detailSeeds) {

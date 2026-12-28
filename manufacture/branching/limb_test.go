@@ -14,14 +14,14 @@ import (
 
 // TestLimbRunsKeepThePiecesJoinedAndRepeatable
 //
-//	tests: limb
-//	behaviour: limb runs keep the pieces joined and repeatable
+//	tests: NewSleeve, NewLimb, SpaceAlong, Limb.Runs
+//	behaviour: a limb's two runs repeat, and the second starts where the first ends
 //	ft:id=manufacture.limb.limb_runs_keep_the_pieces_joined_and_repeatable
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestLimbRunsKeepThePiecesJoinedAndRepeatable(t *testing.T) {
 	skin, err := NewSleeve([]Joint{{OfGirth: 1}, {OfGirth: .8}, {OfGirth: .5}}, 4, 0)
 	if err != nil {
@@ -57,14 +57,14 @@ func TestLimbRunsKeepThePiecesJoinedAndRepeatable(t *testing.T) {
 
 // TestLimbRejectsInvalidSleevesAndDroop
 //
-//	tests: limb
-//	behaviour: limb rejects invalid sleeves and droop
+//	tests: NewLeaf, NewLimb, Limb.Flat
+//	behaviour: a leaf limb is flat, and mismatched joint counts or infinite droop are refused
 //	ft:id=manufacture.limb.limb_rejects_invalid_sleeves_and_droop
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestLimbRejectsInvalidSleevesAndDroop(t *testing.T) {
 	skin, err := NewLeaf([]Joint{{OfGirth: 1}, {}}, 0)
 	if err != nil {

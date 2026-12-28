@@ -64,6 +64,7 @@ func bloomsOf(species string) []string {
 //	ft:constraints=deterministic;short-gated
 //	ft:objective=none
 func TestEveryStagedTreeBuildsAtEveryStage(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		if len(StagedSpecies()) == 0 || len(LeafStageNames()) == 0 {
 			t.Fatal("staged species or leaf stage table is empty")
@@ -129,6 +130,7 @@ func sameHull(species string, one, other TreeStage) bool {
 //	ft:constraints=deterministic;short-gated
 //	ft:objective=none
 func TestTheNewStagesBuildNear(t *testing.T) {
+	t.Parallel()
 	rows := []struct {
 		species string
 		stage   TreeStage
@@ -156,7 +158,7 @@ func TestTheNewStagesBuildNear(t *testing.T) {
 
 // TestStagedTreeRefusesUnknownLeafStage
 //
-//	tests: TreeKind
+//	tests: StagedTree, WithStage
 //	behaviour: unknown leaf stage name is refused with an error
 //	anti-test of: TestTheNewStagesBuildNear
 //	added: 2026-12-20
@@ -225,14 +227,14 @@ func madeLooks(t *testing.T, row Kind, detail string) map[string]bool {
 // one falling its autumn colours, and a plane in bud its green is the
 // bud colour.
 //
-//	tests: tree_stages
-//	behaviour: each stage wears its colours
+//	tests: MakeWithComplexity
+//	behaviour: the elm in bud, Yoshino in leaf and falling and plane in bud wear that stage's looks
 //	ft:id=manufacture.tree_stages.each_stage_wears_its_colours
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestEachStageWearsItsColours(t *testing.T) {
 	elm := madeLooks(t, stagedTree(t, elmSpecies,
 		TreeStage{Leaves: LeafBudBreak}), "hull")
@@ -263,14 +265,14 @@ func TestEachStageWearsItsColours(t *testing.T) {
 // A Yoshino leafing out wears its own opening colours and none of the
 // summer greens, and the elm leafing out still wears its spring green.
 //
-//	tests: tree_stages
-//	behaviour: a yoshino leafing out wears its own palette
+//	tests: StagedTree, WithStage, MakeWithComplexity
+//	behaviour: leafing out, the Yoshino wears olive bronze leaves and the elm spring leaves
 //	ft:id=manufacture.tree_stages.a_yoshino_leafing_out_wears_its_own_palette
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestAYoshinoLeafingOutWearsItsOwnPalette(t *testing.T) {
 	cherry := madeLooks(t, stagedTree(t, yoshinoSpecies,
 		TreeStage{Leaves: LeafOut}), "hull")
@@ -288,14 +290,14 @@ func TestAYoshinoLeafingOutWearsItsOwnPalette(t *testing.T) {
 // The leaves of a Yoshino in leaf, opening, full or in autumn, give light
 // of their own, and the buds do not.
 //
-//	tests: tree_stages
-//	behaviour: yoshino leaves glow but buds do not
+//	tests: MakeWithComplexity
+//	behaviour: Yoshino leaves glow from leaf out to falling, but not at bud break
 //	ft:id=manufacture.tree_stages.yoshino_leaves_glow_but_buds_do_not
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestYoshinoLeavesGlowButBudsDoNot(t *testing.T) {
 	for stage, glows := range map[string]bool{LeafOut: true, LeafFull: true,
 		LeafColouring: true, LeafFalling: true, LeafBudBreak: false} {
@@ -340,14 +342,14 @@ func meanLeaf(stage string, hull bool) float64 {
 // keeps its colour; near, they are the stage's share. A hull in full leaf
 // draws them as it always did.
 //
-//	tests: tree_stages
-//	behaviour: a hull leafing out draws whole leaves
+//	tests: cherryLeafSpray
+//	behaviour: a hull's leaves are 1.3 times longer when leafing out, and unchanged in full leaf
 //	ft:id=manufacture.tree_stages.a_hull_leafing_out_draws_whole_leaves
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestAHullLeafingOutDrawsWholeLeaves(t *testing.T) {
 	near, far := meanLeaf(LeafOut, false), meanLeaf(LeafOut, true)
 	if far < 1.3*near {
@@ -396,14 +398,14 @@ func sprayOf(stage string, twigs bool) ([]maths.Vec, []maths.Vec) {
 // there is no twig without one. A crown in leaf lies its leaves farther
 // from the spray's pivot than a bud or an opening leaf does.
 //
-//	tests: tree_stages
-//	behaviour: every yoshino leaf hangs from a twig
+//	tests: cherryLeafSpray
+//	behaviour: every near Yoshino leaf starts at a twig's end, close to its pivot
 //	ft:id=manufacture.tree_stages.every_yoshino_leaf_hangs_from_a_twig
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestEveryYoshinoLeafHangsFromATwig(t *testing.T) {
 	hands := map[string]float64{LeafOut: .06, LeafBudBreak: .06,
 		LeafFull: .2, LeafColouring: .2, LeafFalling: .2}
@@ -428,14 +430,14 @@ func TestEveryYoshinoLeafHangsFromATwig(t *testing.T) {
 // leaves are still drawn; a crown in leaf carries more to a spray than
 // the nine of the old row.
 //
-//	tests: tree_stages
-//	behaviour: a hull draws no leaf twigs
+//	tests: cherryLeafSpray
+//	behaviour: a hull spray has leaves at three stages, and a near full crown has 40 sprays' worth
 //	ft:id=manufacture.tree_stages.a_hull_draws_no_leaf_twigs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestAHullDrawsNoLeafTwigs(t *testing.T) {
 	for _, stage := range []string{LeafOut, LeafFull, LeafColouring} {
 		if roots, _ := sprayOf(stage, false); len(roots) == 0 {
@@ -450,14 +452,14 @@ func TestAHullDrawsNoLeafTwigs(t *testing.T) {
 // A Yoshino in bloom over its leaves has its flowers and its leaves,
 // and one after its bloom has petals on the ground and no flowers open.
 //
-//	tests: tree_stages
-//	behaviour: the yoshino blooms over its leaves
+//	tests: MakeWithComplexity, good.Things
+//	behaviour: in bloom the Yoshino wears petals and leaves, and after it the petals lie on the ground
 //	ft:id=manufacture.tree_stages.the_yoshino_blooms_over_its_leaves
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestTheYoshinoBloomsOverItsLeaves(t *testing.T) {
 	open := madeLooks(t, stagedTree(t, yoshinoSpecies,
 		TreeStage{Leaves: LeafOut, Bloom: BloomOpen}), "hull")
@@ -494,14 +496,14 @@ func TestTheYoshinoBloomsOverItsLeaves(t *testing.T) {
 // The mapping of words is total: every leaf stage and bloom word is
 // one WithStage takes, and each staged species has its foliage.
 //
-//	tests: tree_stages
-//	behaviour: every stage word is taken
+//	tests: LeafStageNames, StagedSpecies, StagedTree, FoliageOf
+//	behaviour: there is a look for each leaf stage, and three staged species, only Yoshino flowering
 //	ft:id=manufacture.tree_stages.every_stage_word_is_taken
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestEveryStageWordIsTaken(t *testing.T) {
 	if len(LeafStageNames()) != len(stageLooks) {
 		t.Errorf("%d leaf stages, %d looks", len(LeafStageNames()),
@@ -541,14 +543,14 @@ func refusedWith(t *testing.T, err error, words ...string) {
 // without flowers, a kind with no stages and a species not drawn by
 // stage are each refused, never drawn as something near.
 //
-//	tests: tree_stages
-//	behaviour: what is not a stage is refused
+//	tests: StagedTree, WithStage, KindNamed, FoliageOf
+//	behaviour: unknown stages or species, or bloom on a flowerless tree, are refused by name
 //	ft:id=manufacture.tree_stages.what_is_not_a_stage_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-01
 func TestWhatIsNotAStageIsRefused(t *testing.T) {
 	elm, err := StagedTree(elmSpecies)
 	if err != nil {

@@ -9,14 +9,14 @@ import (
 
 // Check the small plan before constructing any of its expensive meshes.
 //
-//	tests: a_shoot_contraction_contracts
-//	behaviour: small shoot plans finish with contracting children
+//	tests: Sow
+//	behaviour: a small shoot plan has 2 to 145 axes, each child shorter and thinner than its parent
 //	ft:id=manufacture.a_shoot_contraction_contracts.small_shoot_plans_finish_with_contracting_children
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
-//	ft:constraints=deterministic;clock-sensitive
+//	ft:constraints=clock-sensitive
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestSmallShootPlansFinishWithContractingChildren(t *testing.T) {
 	for _, row := range []struct {
 		style  int

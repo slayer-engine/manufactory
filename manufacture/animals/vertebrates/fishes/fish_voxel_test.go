@@ -11,14 +11,14 @@ import (
 
 // TestFishVoxelSkinKeepsThePhenotypeAndSharedRestPose
 //
-//	tests: fish_voxel
-//	behaviour: fish voxel skin keeps the phenotype and shared rest pose
+//	tests: Recipe.voxelBodies, fishBody.posed, fishPart.meshed, Recipe.BuildAt
+//	behaviour: voxel fish keep outline and paint by seed, bend closed, and schools share their meshes
 //	ft:id=manufacture.fish_voxel.fish_voxel_skin_keeps_the_phenotype_and_shared_rest_pose
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestFishVoxelSkinKeepsThePhenotypeAndSharedRestPose(t *testing.T) {
 	book, err := ReadFishProfiles("fish.yaml", Embedded())
 	if err != nil {

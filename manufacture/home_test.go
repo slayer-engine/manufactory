@@ -26,14 +26,14 @@ func mustBox(t *testing.T, wide, tall, deep float64) box {
 // looks away from its middle, and it holds its width times its height
 // times its depth, which is worked out and not measured.
 //
-//	tests: home
-//	behaviour: a box is closed outward and holds its volume
+//	tests: box.skin
+//	behaviour: a 3 by 2 by 5 box is sound, faces outward, holds 30 and sits on the ground
 //	ft:id=manufacture.home.a_box_is_closed_outward_and_holds_its_volume
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestABoxIsClosedOutwardAndHoldsItsVolume(t *testing.T) {
 	t.Parallel()
 	made := mustBox(t, 3, 2, 5)
@@ -56,14 +56,14 @@ func TestABoxIsClosedOutwardAndHoldsItsVolume(t *testing.T) {
 
 // a box of no width, height or depth is no box.
 //
-//	tests: home
-//	behaviour: a box of nothing is refused
+//	tests: newBox
+//	behaviour: a box with a zero, negative, NaN or infinite side is refused
 //	ft:id=manufacture.home.a_box_of_nothing_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestABoxOfNothingIsRefused(t *testing.T) {
 	t.Parallel()
 	for _, size := range [][3]float64{{0, 1, 1}, {1, 0, 1}, {1, 1, -1},
@@ -82,13 +82,13 @@ func TestABoxOfNothingIsRefused(t *testing.T) {
 // allows.
 //
 //	tests: home
-//	behaviour: every storey stands on the one below
+//	behaviour: over 40 homes each storey rests over the one below, overhanging only so far
 //	ft:id=manufacture.home.every_storey_stands_on_the_one_below
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestEveryStoreyStandsOnTheOneBelow(t *testing.T) {
 	t.Parallel()
 	row := homeRow()
@@ -123,13 +123,13 @@ func TestEveryStoreyStandsOnTheOneBelow(t *testing.T) {
 // tie apart, and never far enough off to be seen standing free.
 //
 //	tests: home
-//	behaviour: every pane stands just off its wall
+//	behaviour: each pane of 40 homes stands 1 mm to 5 cm off its wall
 //	ft:id=manufacture.home.every_pane_stands_just_off_its_wall
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestEveryPaneStandsJustOffItsWall(t *testing.T) {
 	t.Parallel()
 	for number := range uint64(40) {
@@ -155,13 +155,13 @@ func TestEveryPaneStandsJustOffItsWall(t *testing.T) {
 // the glass on a wall is no more of it than the row allows.
 //
 //	tests: home
-//	behaviour: a wall is no more glass than its row allows
+//	behaviour: no wall of 40 homes has more glass across than its row's largest share
 //	ft:id=manufacture.home.a_wall_is_no_more_glass_than_its_row_allows
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestAWallIsNoMoreGlassThanItsRowAllows(t *testing.T) {
 	t.Parallel()
 	row := homeRow()

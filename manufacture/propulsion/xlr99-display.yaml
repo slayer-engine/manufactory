@@ -3,15 +3,53 @@ name: xlr99-display
 title: "Reaction Motors XLR99 exhibit"
 sources:
   - "https://www.nasa.gov/reference/x-15/"
-geometry-notes: "Inert museum-style casing and bell silhouettes. Authored display proportions."
+geometry-notes: "Inert museum engine: one large chamber, a tubed contoured nozzle, a turbopump on the side, propellant lines and a thrust frame. Authored display proportions. The exhaust faces +z; the nozzle is the part display-bells/nozzle."
 drives:
   museum: {hz: 0.2}
 parts:
-  - {id: stand, at: [0, -0.781, 0], solid: {kind: box, finish: dark, size: [2.1158, 0.1988, 0.9585]}}
-  - {id: outer-manifold, at: [0, 0, -0.3692], solid: {kind: box, finish: casting, size: [1.5904, 1.5975, 0.2556]}}
+  - id: stand
+    at: [0, 0, 0]
+    parts:
+      - {id: base, at: [0, -0.781, 0], solid: {kind: box, finish: dark, size: [1.2, 0.1, 0.9]}}
+      - {id: post-fore, at: [0, -0.47, 0.02], solid: {kind: box, finish: dark, size: [0.12, 0.54, 0.06]}}
+      - {id: post-aft, at: [0, -0.45, -0.4], solid: {kind: box, finish: dark, size: [0.12, 0.56, 0.06]}}
   - id: display-bells
     at: [0, 0, 0]
     parts:
-      - {id: lip, at: [0, 0, 0.426], solid: {kind: ring, finish: hot, radius: 0.3692, bore: 0.3195, length: 0.1349}}
-      - {id: shell, at: [0, 0, 0.213], solid: {kind: ring, finish: casting, radius: 0.32305, bore: 0.2627, length: 0.3195}}
-      - {id: inert-plug, at: [0, 0, 0.0284], solid: {kind: cylinder, finish: dark, radius: 0.2769, length: 0.0994}}
+      - {id: nozzle, at: [0, 0, 0.11], solid: {kind: bell, finish: hot, radius: 0.37, bore: 0.1, length: 0.78}}
+      - {id: cooling-jacket, at: [0, 0, 0.11], solid: {kind: bell-jacket, finish: steel, radius: 0.37, bore: 0.1, length: 0.78, taper: 0.12}}
+      - {id: stiffener-low, at: [0, 0, 0.33], solid: {kind: ring, finish: steel, radius: 0.362, bore: 0.32, length: 0.028}}
+      - {id: stiffener-high, at: [0, 0, 0.05], solid: {kind: ring, finish: steel, radius: 0.274, bore: 0.24, length: 0.028}}
+  - id: thrust-chamber
+    at: [0, 0, 0]
+    parts:
+      - {id: chamber, at: [0, 0, 0], solid: {kind: turned, finish: casting, profile: [[0, -0.27], [0.115, -0.27], [0.19, -0.33], [0.19, -0.45], [0.15, -0.49], [0, -0.5]]}}
+      - {id: injector-flange, at: [0, 0, -0.45], solid: {kind: ring, finish: steel, radius: 0.215, bore: 0.18, length: 0.035}}
+      - {id: throat-band, at: [0, 0, -0.29], solid: {kind: ring, finish: copper, radius: 0.145, bore: 0.1, length: 0.04}}
+      - {id: igniter, at: [0, 0, -0.52], solid: {kind: cylinder, finish: brass, radius: 0.07, length: 0.08}}
+  - id: thrust-frame
+    at: [0, 0, 0]
+    parts:
+      - {id: ring, at: [0, 0, -0.565], solid: {kind: ring, finish: steel, radius: 0.44, bore: 0.39, length: 0.05}}
+      - id: struts
+        at: [0, 0, 0]
+        repeat: {count: 4, turn-deg: 90}
+        parts:
+          - {id: long, at: [0, 0, 0], solid: {kind: tube, finish: steel, radius: 0.016, path: [[0.15, 0.11, -0.34], [0.295, 0.295, -0.555]]}}
+          - {id: cross, at: [0, 0, 0], solid: {kind: tube, finish: steel, radius: 0.016, path: [[-0.11, 0.15, -0.36], [0.295, 0.295, -0.555]]}}
+  - id: turbopump
+    at: [-0.34, 0.02, -0.34]
+    parts:
+      - {id: casing, at: [0, 0, 0], solid: {kind: turned, finish: casting, profile: [[0, -0.19], [0.085, -0.19], [0.085, -0.08], [0.125, -0.06], [0.125, 0.04], [0.08, 0.06], [0.08, 0.15], [0.04, 0.19], [0, 0.19]]}}
+      - {id: flange, at: [0, 0, -0.01], solid: {kind: ring, finish: steel, radius: 0.14, bore: 0.11, length: 0.03}}
+      - {id: gas-generator, at: [0.02, 0.2, -0.02], solid: {kind: cylinder, finish: steel, radius: 0.07, length: 0.2}}
+      - {id: exhaust-duct, at: [0, 0, 0], solid: {kind: tube, finish: hot, radius: 0.055, path: [[-0.06, -0.06, 0], [-0.12, -0.2, 0.12], [-0.1, -0.24, 0.4], [-0.08, -0.24, 0.5]]}}
+  - id: lines
+    at: [0, 0, 0]
+    parts:
+      - {id: fuel-inlet, at: [0, 0, 0], solid: {kind: tube, finish: steel, radius: 0.05, path: [[-0.34, 0.02, -0.51], [-0.348, 0.1, -0.512], [-0.345, 0.18, -0.514], [-0.32, 0.25, -0.516], [-0.27, 0.3, -0.518], [-0.22, 0.33, -0.519], [-0.16, 0.34, -0.52]]}}
+      - {id: oxidiser-main, at: [0, 0, 0], solid: {kind: tube, finish: paint, radius: 0.055, path: [[-0.34, 0.1, -0.33], [-0.33, 0.19, -0.37], [-0.29, 0.25, -0.43], [-0.21, 0.26, -0.49], [-0.12, 0.21, -0.52], [-0.05, 0.12, -0.525], [0, 0.02, -0.52]]}}
+      - {id: fuel-to-jacket, at: [0, 0, 0], solid: {kind: tube, finish: copper, radius: 0.035, path: [[-0.34, -0.1, -0.3], [-0.3, -0.24, -0.1], [-0.22, -0.2, 0.04], [-0.17, -0.14, 0.06]]}}
+      - {id: jacket-to-injector, at: [0, 0, 0], solid: {kind: tube, finish: steel, radius: 0.032, path: [[0.19, 0.08, -0.02], [0.3, 0.12, -0.2], [0.27, 0.1, -0.38], [0.18, 0.06, -0.42]]}}
+      - {id: purge-line, at: [0, 0, 0], solid: {kind: tube, finish: brass, radius: 0.012, path: [[0, 0.07, -0.55], [0.04, 0.16, -0.54], [0.09, 0.23, -0.52], [0.13, 0.27, -0.47], [0.16, 0.28, -0.39], [0.17, 0.26, -0.3], [0.15, 0.21, -0.23], [0.12, 0.16, -0.18]]}}
+      - {id: spheres, at: [0.3, -0.16, -0.38], solid: {kind: cylinder, finish: paint, radius: 0.09, length: 0.2}}

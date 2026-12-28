@@ -14,9 +14,9 @@ import (
 
 // A stack is a craft that is a body of revolution: a capsule, a service
 // module, a stage, or a launcher made of them. It is data. stacks.yaml
-// lists each as its sections from the bottom up, with whatever stands
-// beside it, as a launcher's boosters do, and this file turns any such
-// list into a thing standing on its own zero.
+// lists each as its sections from the bottom up, each with its fittings,
+// and whatever stands beside it, as a launcher's boosters do, and this
+// file turns any such list into a thing standing on its own zero.
 
 //go:embed stacks.yaml
 var stacksRaw []byte
@@ -30,6 +30,12 @@ type stackSection struct {
 	Bottom, Top, Length    float64
 	Material, Finish, Read string
 	Paint                  string
+	// Open is how much of the section's foot has no skin, where engines
+	// hang; a Bare section has none at all and is only its fittings. Bow
+	// is how far the skin swells out halfway up, for a rounded body.
+	Open, Bow float64
+	Bare      bool
+	Fittings  []stackFit
 	// made is the section's look, made once when the file is read and
 	// held to be sound, so that building a stack afterwards has nothing
 	// left to refuse.
@@ -102,7 +108,9 @@ func sound(value float64) bool {
 // booster's: at least one, each with a part named, somewhere its numbers
 // were read, a width at each end and a length above nought, and a look
 // for its material and finish.
-func soundSections(whose string, sections []stackSection) error {
+func soundSections(whose string, sections []stackSection,
+	engines []rocketEngine,
+) error {
 	if len(sections) == spaceZero {
 		return fmt.Errorf("manufacture: stacks: %s has no sections", whose)
 	}
@@ -122,6 +130,16 @@ func soundSections(whose string, sections []stackSection) error {
 		if err != nil {
 			return err
 		}
+		if !(each.Open >= spaceZero) || !(each.Open < each.Length) ||
+			!(each.Bow >= spaceZero) || math.IsInf(each.Bow, spaceOne) {
+			return fmt.Errorf("manufacture: stacks: %s is open %v and "+
+				"bowed %v", part, each.Open, each.Bow)
+		}
+		for fit := range each.Fittings {
+			if err := each.Fittings[fit].read(part, engines); err != nil {
+				return err
+			}
+		}
 		look.Name = each.Part
 		each.made = look
 	}
@@ -134,9 +152,17 @@ func soundSections(whose string, sections []stackSection) error {
 // above nought, a height that is a number not below nought, and sound
 // sections of its own. Nonsense is refused, naming the craft.
 func readStacks(raw []byte) ([]stackRow, error) {
-	var read struct{ Stacks []stackRow }
+	var read struct {
+		Engines []rocketEngine
+		Stacks  []stackRow
+	}
 	if err := yamlfile.Read("stacks.yaml", raw, &read); err != nil {
 		return nil, err
+	}
+	for at := range read.Engines {
+		if err := read.Engines[at].sound(); err != nil {
+			return nil, err
+		}
 	}
 	seen := map[string]bool{}
 	for _, row := range read.Stacks {
@@ -145,7 +171,7 @@ func readStacks(raw []byte) ([]stackRow, error) {
 				"or is a name twice", row.Name)
 		}
 		seen[row.Name] = true
-		if err := soundSections(row.Name, row.Sections); err != nil {
+		if err := soundSections(row.Name, row.Sections, read.Engines); err != nil {
 			return nil, err
 		}
 		for _, each := range row.Beside {
@@ -156,7 +182,7 @@ func readStacks(raw []byte) ([]stackRow, error) {
 					each.Part, each.Raised)
 			}
 			whose := row.Name + "'s " + each.Part
-			if err := soundSections(whose, each.Sections); err != nil {
+			if err := soundSections(whose, each.Sections, read.Engines); err != nil {
 				return nil, err
 			}
 		}
@@ -206,14 +232,19 @@ func (row stack) extent(from seed) (maths.Box, error) {
 	return row.reach(), nil
 }
 
-// reach is a stack's box: as wide as its widest section and whatever
-// stands beside it, and as tall as the tallest of them.
+// reach is a stack's box: as wide as its widest section or fitting and
+// whatever stands beside it, and as tall as the tallest of them.
 func (row stack) reach() maths.Box {
-	wide, tall := sizeOf(row.row.Sections)
-	out := wide * spaceHalf
+	_, tall := sizeOf(row.row.Sections)
+	var out float64
+	for _, each := range row.row.Sections {
+		out = math.Max(out, each.reachOf())
+	}
 	for _, each := range row.row.Beside {
-		width, height := sizeOf(each.Sections)
-		out = math.Max(out, row.standoff(each)+width*spaceHalf)
+		_, height := sizeOf(each.Sections)
+		for _, section := range each.Sections {
+			out = math.Max(out, row.standoff(each)+section.reachOf())
+		}
 		tall = math.Max(tall, each.Raised+height)
 	}
 	return maths.SegmentBox(maths.V(-out, spaceZero, -out),
@@ -225,27 +256,89 @@ func (row stack) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
-// stood turns a run of sections one on the next at a place, each a
-// closed length about its own axis in its own look, the looks numbered
-// from first, and gives back the number after the last. Each thing made
-// has its own copy of a section's look.
-func (row stack) stood(assembly *instrumentAssembly,
-	sections []stackSection, at maths.Vec, first int,
-) int {
-	var foot float64
-	for index, each := range sections {
-		look := *each.made
-		where := slot(first + index)
-		assembly.object.dressed[where] = &look
-		head := foot + each.Length
-		assembly.add(turnedProfile{points: [][2]float64{
-			{spaceZero, foot}, {each.Bottom * spaceHalf, foot},
-			{each.Top * spaceHalf, head}, {spaceZero, head}}},
-			maths.NewSubspace(at, maths.Identity, spaceOne), where)
-		foot = head
-	}
-	return first + len(sections)
+// A stackCraft is one stack being built: its matters, each with a name
+// and a look, and the count of its nozzles.
+type stackCraft struct {
+	assembly    *instrumentAssembly
+	matters     map[stackMatter]slot
+	nozzles     int
+	dark, truss *thing.Material
+	iron, pale  *thing.Material
 }
+
+// stackMatter is what one matter is known by.
+type stackMatter struct {
+	name string
+	look *thing.Material
+}
+
+// matter is the slot for a name in a look, dressed the first time it is
+// asked for. Each craft made has its own copy of the look.
+func (craft *stackCraft) matter(name string, look *thing.Material) slot {
+	key := stackMatter{name, look}
+	if where, known := craft.matters[key]; known {
+		return where
+	}
+	where := slot(len(craft.matters))
+	worn := *look
+	worn.Name = name
+	craft.matters[key] = where
+	craft.assembly.object.dressed[where] = &worn
+	return where
+}
+
+// nozzleSlot is a matter of its own for the next nozzle, named so that a
+// reader of the made craft can find it.
+func (craft *stackCraft) nozzleSlot(engine *rocketEngine) slot {
+	craft.nozzles++
+	return craft.matter(fmt.Sprintf("%s%s %d", nozzlePrefix, engine.Name,
+		craft.nozzles), engine.look)
+}
+
+// engineSlots are the matters an engine's fittings share.
+func (craft *stackCraft) engineSlots(engine *rocketEngine) engineSlots {
+	return engineSlots{
+		jacket: craft.matter(engine.Name+" cooling jacket", craft.pale),
+		iron:   craft.matter(engine.Name+" mounts and pump", craft.iron),
+		duct:   craft.matter(engine.Name+" ducts and chamber", engine.pale),
+	}
+}
+
+// stood turns a run of sections one on the next at a place, each about
+// its own axis in its own look, and draws each one's fittings.
+func (craft *stackCraft) stood(sections []stackSection, at maths.Vec) {
+	var foot float64
+	for _, each := range sections {
+		if !each.Bare {
+			craft.skin(each, at, foot)
+		}
+		for _, fit := range each.Fittings {
+			craft.fitted(each, at, foot, fit)
+		}
+		foot += each.Length
+	}
+}
+
+// skin is a section's own closed body, above whatever of its foot is open.
+func (craft *stackCraft) skin(section stackSection, at maths.Vec, foot float64) {
+	steps := spaceOne
+	if section.Bow != spaceZero {
+		steps = bowSteps
+	}
+	points := [][2]float64{{spaceZero, foot + section.Open}}
+	for step := range steps + spaceOne {
+		height := section.Open + (section.Length-section.Open)*float64(step)/float64(steps)
+		points = append(points, [2]float64{section.radiusAt(height), foot + height})
+	}
+	points = append(points, [2]float64{spaceZero, foot + section.Length})
+	craft.assembly.add(roundProfile{turnedProfile{points: points}},
+		maths.NewSubspace(at, maths.Identity, spaceOne),
+		craft.matter(section.Part, section.made))
+}
+
+// launcherSides is the fewest sides a launcher is cut round at the close
+// details: picked, so that nothing ten metres across shows its flats.
+const launcherSides = 96
 
 // madeAt builds the stack at a detail: its own sections on its axis,
 // and each thing beside it so many times round, evenly.
@@ -254,21 +347,36 @@ func (row stack) madeAt(from seed, detail string) (good, error) {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, errGood
 	}
-	assembly := &instrumentAssembly{fine: cut{
-		around: int(spacecraftValue("sides-" + detail))},
+	around := int(spacecraftValue("sides-" + detail))
+	if around >= spacecraftSides {
+		around = max(around, launcherSides)
+	}
+	assembly := &instrumentAssembly{fine: cut{around: around},
 		object: good{dressed: looks{}}}
-	next := row.stood(assembly, row.row.Sections,
-		maths.V(spaceZero, spaceZero, spaceZero), spaceZero)
+	craft := &stackCraft{assembly: assembly, matters: map[stackMatter]slot{}}
+	for _, each := range []struct {
+		into             **thing.Material
+		material, finish string
+	}{
+		{&craft.dark, "titanium", "weathered"},
+		{&craft.truss, "aluminium", "satin"},
+		{&craft.iron, "titanium", "brushed"},
+		{&craft.pale, "aluminium", "brushed"},
+	} {
+		look, err := surfaceOf(row.row.Name, each.material, each.finish)
+		if err != nil {
+			return good{}, err
+		}
+		*each.into = look
+	}
+	craft.stood(row.row.Sections, maths.V(spaceZero, spaceZero, spaceZero))
 	for _, each := range row.row.Beside {
 		out := row.standoff(each)
-		after := next
 		for one := range each.Count {
 			round := fullTurn * float64(one) / float64(each.Count)
-			at := maths.V(out*math.Cos(round), each.Raised,
-				-out*math.Sin(round))
-			after = row.stood(assembly, each.Sections, at, next)
+			craft.stood(each.Sections, maths.V(out*math.Cos(round), each.Raised,
+				-out*math.Sin(round)))
 		}
-		next = after
 	}
 	object, err := assembly.finish(row.reach())
 	if err != nil {

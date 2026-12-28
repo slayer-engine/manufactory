@@ -11,14 +11,14 @@ import (
 
 // TestSnakeAnimalBookSelectsEachProfileAndRejectsOptions
 //
-//	tests: snake_profiles
-//	behaviour: snake animal book selects each profile and rejects options
+//	tests: snakes.Read, ReadAnimalBook, AnimalBook.New, Make, ExtentOf
+//	behaviour: nine snakes build within their planned boxes, and unsupported options or species are refused
 //	ft:id=manufacture.snake_profiles.snake_animal_book_selects_each_profile_and_rejects_options
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSnakeAnimalBookSelectsEachProfileAndRejectsOptions(t *testing.T) {
 	file, raw, err := EmbeddedAnimalBook("snake")
 	if err != nil {
@@ -94,14 +94,14 @@ func TestSnakeAnimalBookSelectsEachProfileAndRejectsOptions(t *testing.T) {
 
 // TestNamedSnakeConstructorsSelectTheirProfiles
 //
-//	tests: snake_profiles
-//	behaviour: named snake constructors select their profiles
+//	tests: EmbeddedAnimalBook, ReadSnakeProfiles, SnakeProfiles.NewSnake
+//	behaviour: each snake constructor returns its own species, and a nil or bad book is refused
 //	ft:id=manufacture.snake_profiles.named_snake_constructors_select_their_profiles
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestNamedSnakeConstructorsSelectTheirProfiles(t *testing.T) {
 	file, raw, err := EmbeddedAnimalBook("snake")
 	if err != nil {

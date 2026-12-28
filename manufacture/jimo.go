@@ -35,11 +35,34 @@ func (jimo) made(from seed) (good, error) {
 	jimoBoom(a)
 	jimoScienceBus(a)
 	bounds := maths.SegmentBox(maths.V(-5.8, -4, -2.6), maths.V(5.8, 35, 3.9), 0)
+	a.roundOff()
 	g, err := a.finish(bounds)
 	if err != nil {
 		return good{}, err
 	}
 	return *g, nil
+}
+
+// The boom's truss, in metres: its ends along y, its half widths across
+// and deep, and its bays. Chosen by eye from the concept's renderings.
+const (
+	jimoBoomRoot   = 2.56
+	jimoSides      = 32 // the sides of everything but the radiators' pipes
+	jimoBoomTip    = 31.2
+	jimoBoomAcross = 0.40
+	jimoBoomDeep   = 0.39
+	jimoBoomBays   = 19
+)
+
+// jimoStandoffs hangs a radiator bank's inner edge from the two longerons
+// on its side, at one height: a pair of struts meeting on the edge tube.
+func jimoStandoffs(a *instrumentAssembly, side, height float64) {
+	const edge, girth = 0.588, 0.03 // the bank's inner tube, and a strut
+	head := maths.V(side*edge, height, 0)
+	for _, z := range []float64{-jimoBoomDeep, jimoBoomDeep} {
+		a.rod(maths.V(side*jimoBoomAcross, height, z), head, girth,
+			spaceStructure)
+	}
 }
 
 // jimoBoom adds the boom: four radiator banks, each narrower than the one
@@ -55,21 +78,22 @@ func jimoBoom(a *instrumentAssembly) {
 	} {
 		for _, side := range []float64{-1, 1} {
 			jimoRadiators(a, side, bank.base, bank.height, bank.span, bank.bays)
+			jimoStandoffs(a, side, bank.base)
+			jimoStandoffs(a, side, bank.base+bank.height)
 		}
 	}
-	for _, side := range []float64{-1, 1} {
-		for _, z := range []float64{-.39, .39} {
-			x := side * .40
-			a.rod(maths.V(x, 2.3, z), maths.V(x, 31.2, z), .067, spaceStructure)
-			for bay := range 19 {
-				y := 2.35 + float64(bay)*1.48
-				if side > 0 {
-					a.rod(maths.V(x, y, z), maths.V(-x, y, z), .039, spaceStructure)
-					a.rod(maths.V(x, y, z), maths.V(-x, y+1.45, z), .031, body)
-				}
-			}
-		}
-	}
+	// The radiators' hundreds of fine pipes are done; from here on the
+	// parts are few and wide enough to need more sides.
+	a.fine.around = jimoSides
+	// A welded-style deployable truss: stiff tubes braced on all four
+	// faces, so that it holds its shape under thrust.
+	a.openTruss(openTruss{
+		from: maths.V(0, jimoBoomRoot, 0), to: maths.V(0, jimoBoomTip, 0),
+		corners: boxSection(maths.V(jimoBoomAcross, 0, 0),
+			maths.V(0, 0, jimoBoomDeep)),
+		bays: jimoBoomBays, longeron: .067, batten: .039, diagonal: .031,
+		rails: spaceStructure, braces: body, joints: spaceStructure,
+	})
 	for _, y := range []float64{11.5, 19.8, 27.0} {
 		a.rod(maths.V(0, y, -.62), maths.V(0, y, .62), .22, body)
 		a.box(1.02, .36, .94, maths.V(-.51, y-.18, -.47), spaceFoil)
@@ -126,7 +150,7 @@ func jimoScienceBus(a *instrumentAssembly) {
 			x := left + .10 + float64(fin)*.174
 			a.box(.032, 1.52, .041, maths.V(x, .56, -.174), spaceSecondary)
 		}
-		a.box(.92, 1.46, .069, maths.V(left, 15.1, -.25), spaceSecondary)
+		a.box(.92, 1.46, .069, maths.V(left, 15.1, -.11), spaceSecondary)
 	}
 	a.rod(maths.V(0, -2.65, 0), maths.V(0, -.87, 0), .25, spaceStructure)
 	a.rod(maths.V(0, -2.89, 0), maths.V(0, -2.63, 0), .88, spaceFoil)
@@ -146,5 +170,5 @@ func jimoScienceBus(a *instrumentAssembly) {
 	dish := maths.NewSubspace(maths.V(0, .18, 2.24), maths.About(maths.XAxis, math.Pi/2), 1)
 	a.fine.around = 40
 	a.add(mirrorDish{radius: 1.15, depth: .18}, dish, spaceMirror)
-	a.rod(maths.V(0, .18, 2.27), maths.V(0, .18, 2.98), .046, spaceFoil)
+	a.rod(maths.V(0, .18, 2.24), maths.V(0, .18, 2.98), .046, spaceFoil)
 }

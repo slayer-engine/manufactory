@@ -44,65 +44,74 @@ func birdAllosaurusWitness(parts []thing.Thing) string {
 }
 
 var birdBaselineWitness = map[string]string{
-	"black-faced-spoonbill/standing":   "7b118b47ce4f2d9a03053a161998fe72ec3072857fc68e1daa13643342461910",
-	"black-faced-spoonbill/gliding":    "0974858b39cc8639267ec0686067952fad625e193e5aae1edafd7bce2d8dfe65",
-	"black-faced-spoonbill/bones":      "cf4236060b4c696772a379c2effe364e0dc97c18954fa30728c58599501ae564",
-	"black-faced-spoonbill/outline":    "2a39fdb3d83d3b3d40c3093adddecd26d9176eb86c55cd3b7bcd8ce506450da2",
-	"great-frigatebird/standing":       "1db32aab72f4e1ba3337c8a3517512ad0a64b99bae9165b2668165d6bbcb488d",
-	"great-frigatebird/gliding":        "0234299c1f74e653a3110df48914b4b3aa2fca0889a99430dc84430ff70e922d",
-	"great-frigatebird/bones":          "36f642c4be1639f2a8182f1e18d94a26e67541f0bc444bf49f4328c1666c0dd4",
-	"great-frigatebird/outline":        "96ca8d065d0622b78c2f70ca2b03958e453874f5cb39d642df970600ad61cb25",
-	"grey-heron/standing":              "82897ac847d5223500f4320027e397de47fe0c4e2b9f4d8202348acf3dbf80c1",
-	"grey-heron/gliding":               "b62954e1816a161c08b7ca3b1d5807039503b6201354759eaf51db1f29f3cbb4",
-	"grey-heron/bones":                 "c7138f04a48f599b8b4014d08654f418acb453a85678c316936f700ee27c57ce",
-	"grey-heron/outline":               "e7c7f92c9b7d35d524f7a4b93976b4d4a9ae64e0b3a92453a0bed770c1304741",
-	"little-egret/standing":            "4ffb1e68a067feb276439c2d047af425f0bf1d2591c7f04d5bde9f80e35fad87",
-	"little-egret/gliding":             "4ceba5c37ec17794e38b612fcc93f566cb4a7f65a8f4c22ebed284a7b9593991",
-	"little-egret/bones":               "5c449a0859df746f4c555febe2abd3b2cdb9cd777af4cd4aa49f7bc950c2bac4",
-	"little-egret/outline":             "78f13b21d4aa79f1ec86256c294fd8954fcdc7460a4cc6b34587f6aa5ef4c029",
-	"pacific-reef-heron/standing":      "639b858ed52c91b4564cf3f84889eb19dbad6d4f11bdfcbffff7af2ff411b710",
-	"pacific-reef-heron/gliding":       "4a9cc8c41dc2a8bafbc99c352b96cede1f8c9cd6bde0e4b7bfce2824121118aa",
-	"pacific-reef-heron/bones":         "d71caddf5e12bf2c9ed5968803e9bb6b93f743f96641ff54873a7095a8b6b766",
-	"pacific-reef-heron/outline":       "360a0cd4a893565e2fee81da511771951d1d17e48b5538fd57a0762d8a47e76f",
-	"shoebill/standing":                "2b5ee02a28548ae6bc4b41202bf354c5a3f0d93d3d438e587dc8c737c1179835",
-	"shoebill/gliding":                 "b36b79abd34995b827bfe034f1464e53c34c37695abe4f5cd8f5365e77e60648",
-	"shoebill/bones":                   "c43bd24170faf34a7f50c641eefec3c3a3877c0d50de6a2e8f21564f6593ee53",
-	"shoebill/outline":                 "745ae7623a17bd83f822580735b4790ef207136976101f0d9decc0cbec4ec6d3",
-	"turkey-vulture/standing":          "ee44fbd56b02962a9e253b078ccadbb60d82ed36dd8e5b302a0f984b45f65686",
-	"turkey-vulture/gliding":           "dc1c2085e63612a50b8d067ea6dd264c6c9d06feaf50a71168a4a31a92300ad6",
-	"turkey-vulture/bones":             "c09e46b0d16f0093596597d17dfb99f8479250412584be5b4f34e21fe4c5a1d6",
-	"turkey-vulture/outline":           "713c79731a144d83801084062716f549107cfc821a41b78cb4d085fcccedc209",
-	"white-tailed-tropicbird/standing": "5c2003a892ed5560f64a002056321aabf4fd9ab1deba056a3b2d9ff0bf78b6eb",
-	"white-tailed-tropicbird/gliding":  "6ba1e03afd0eaac123df2705a1de6097ea5996ed3c413388e9a8ba4d64ee67a3",
-	"white-tailed-tropicbird/bones":    "33aa7fac99dc7b67a4740ff3148a6c4fe405f55591efb240a27ec96ad0d299ad",
-	"white-tailed-tropicbird/outline":  "0095cf8a3607c6e1662834373f4318bfa3f68a0f986ca0cd5063b040e73732ef",
-	"white-tern/standing":              "4258665f4ef247e61f5ab04cc37d2baa9d6574c1ac25188cef5db550a1a889e3",
-	"white-tern/gliding":               "73be2105ee751b996a268d47b69180d98177a999608545f91509dce9cfa67180",
-	"white-tern/bones":                 "98b25e88362f655dca62bff412e3643bd3b7cde82f52d519cf9d25380e3e8833",
-	"white-tern/outline":               "34afd4eed053dd339f3e3854f81f5a9a07bc26ee2aae49e3d4fe773d85cf8893",
-	"yellow-legged-gull/standing":      "dcd0a79e360ed119cc8d5ba395bfa12c8029f235598d24a62383ef016d500607",
-	"yellow-legged-gull/gliding":       "fe7e33370715c6112363dd6b10488858d98be3326158a31ece073659f86b8ede",
-	"yellow-legged-gull/bones":         "8b4427f9dab4f36e4f48fd396ee917321578fb57df6c2753b399ce87fd61dea4",
-	"yellow-legged-gull/outline":       "437331a124952deadb040d9b9cc015d5a2407302be89befc41c758544528784d",
+	"black-faced-spoonbill/standing":   "73fa7686e01a561b71bbf5d5a950f563100b44235cc7072b3836ad044cc4fa94",
+	"black-faced-spoonbill/gliding":    "dd538d064730dfc0c110e7ea5be8d951985107b224f94d8ca8118bc7e72b2c5d",
+	"black-faced-spoonbill/bones":      "97c96076b4b080c2bccce7eb24a115bb92ef7063c8c65b8e4160a719a236f6e9",
+	"black-faced-spoonbill/outline":    "7a6c3a35a5add0e723f7f11b01d7931c5c76aab0fc3d63cf72a53a7be37b0e5f",
+	"great-frigatebird/standing":       "9e5de004ca381a7547b03ee52f6003c78a30cd8e159e871b6dae60987c359376",
+	"great-frigatebird/gliding":        "8640478b98396405ebea71d023b9a37473fcf14de5bdb671ff511a839261dbf2",
+	"great-frigatebird/bones":          "39491d2ccabff5fe69597522cd4879c81341b460f94bc81ae4f0f97420d34fb7",
+	"great-frigatebird/outline":        "90fcfdc09662a227e60c4727e4f4ad5de64a083dade9c420abc0dcc40ce3cda1",
+	"grey-heron/standing":              "9cc2fdfbd94dd719fbbba3f686a5f23d1caa97ad746232ac77e51bf9869e6ff6",
+	"grey-heron/gliding":               "87b27b056d0d89e7ea74c55b4fcb7a45103ba115674dd941406799ab4a4d6e49",
+	"grey-heron/bones":                 "14c771a01e45189580476c8bc5b193d385cbee1fe50d99f6ad00a4c6464603d7",
+	"grey-heron/outline":               "f29d929e1ca1eab351deca4dfdbaad2990f9f354acde58b9b8ea67db36b6cfb1",
+	"kea/standing":                     "ccd2f80edf9dfabb5ae03a399934fb02e998fa8428106ffb83b30d58be149912",
+	"kea/gliding":                      "86e3dd6d08ed6d1d03acd0e0642ed65d990f7d9e9808754bb71f34b7e81c07fd",
+	"kea/bones":                        "652fb696214ad101431a432634f67799ef79b1e05fd95ceeb9669b41f30a769c",
+	"kea/outline":                      "bc281040a1de50df310030d63b9859d7a53c0f52281b89288372a8dae4667adf",
+	"kea-young/standing":               "136687ae8072c7a1f2eb64c8b2aae047c26485c31728ca6947e59fcbc117c58e",
+	"kea-young/gliding":                "af72a6f3b6871143a64d3b805b2f0dbfdab541711ce35ba077812cdaee4850ca",
+	"kea-young/bones":                  "65cb0630a1b3441ad9530c294d00147eb5c0f69833c69edf80a79809dd3abdaa",
+	"kea-young/outline":                "456327502b135ccb3188e39a72a8e3cbb61d5c0a25aab44e0f58b29e6b2afff0",
+	"little-egret/standing":            "fe3a0bc80551b23b775cf35277aa14a22234a05d1d5d804840d42a119ba838a7",
+	"little-egret/gliding":             "a25d403b076ae03a5940b0968b9863177520de1538abdf963cf646ef339df7f3",
+	"little-egret/bones":               "f7e26b99fa7afd21932fdca886660009088a296d44840c31948cf1d70e8b6783",
+	"little-egret/outline":             "dde9a46c36b29bc3222b5c6584719b4bcda84f842ecceb53373cae986b6a1324",
+	"pacific-reef-heron/standing":      "642a2aae8f676797832c0b0f1e0114517e9c40ddea783e7c93e4f9e9a7631db0",
+	"pacific-reef-heron/gliding":       "de3867e6a1323b19bbb11130550b37266ab25a7c5d7ff79f09829d0f8672c041",
+	"pacific-reef-heron/bones":         "0bcdac7d996272fefeac052838517e4dd1ac9f89e8896a67121fe697788ba7ce",
+	"pacific-reef-heron/outline":       "a91bdcc5cfe65158dc2aabf30ee38a0544154920e0211a701fe9196ab22f08b7",
+	"shoebill/standing":                "ec93a5dc5e0b6b15fe3b105a85b37691e14702fa9d54c7cb852a154b0c7c792e",
+	"shoebill/gliding":                 "1828f0ae41b6fb65989ec38ccc168371d73727637ea30485ac5d2ec4e7df9581",
+	"shoebill/bones":                   "0fdde86568b47bac670a00cd04c06edf1e1a1d72a469ac8a6378e4d47ae027fc",
+	"shoebill/outline":                 "04d1cabb090bb39096b1db2b7a127ec6f3d04da8d2c0a40767ce3136ccdec3ac",
+	"turkey-vulture/standing":          "8b9f1a3b431c6a279108427e3c25a729f54a5973b29fe62985ba9dfc1735a532",
+	"turkey-vulture/gliding":           "b53d1e4dbb34c1fa3c2c5eefaf19d176f3ce3da291ec40888a2f5c84c2a1f852",
+	"turkey-vulture/bones":             "a29d5bcb1e321a34814e6ea59613acdebdae0ae8796fb4ad573bbd1a92137212",
+	"turkey-vulture/outline":           "b5c85b6cfaf56dee9efc5838e16bc856f1fe186caf5ac56a7c75609eceb9b0aa",
+	"white-tailed-tropicbird/standing": "b070a2cb8af0a9cfcf3df041d63b61bf44a8d672794e7045efc13be5e3835b5d",
+	"white-tailed-tropicbird/gliding":  "803fca7f4c6f68a415520140a57d175b09165538edcbba45eaa52fd5508a596d",
+	"white-tailed-tropicbird/bones":    "25560d21e6778f07925d6ae2472bbc81550d787a5fe3839797d429d0930363fe",
+	"white-tailed-tropicbird/outline":  "57c5d2541ab102d81585d4e79d3ea29963ddeb16769ed0c74ca0e6ce59166129",
+	"white-tern/standing":              "ac014c1f7a284bb8cc802e05eb65f764d2398b31ee43ee4f0d15ad69969e285b",
+	"white-tern/gliding":               "c8e7a3a739ad731a37a31cb85d88847cd46a50dc7c264b819c239cbc60459435",
+	"white-tern/bones":                 "8d28800bc645498e000b262aa594522ed473df565dee447fc4cab94fdebf2614",
+	"white-tern/outline":               "ac90819b76c2f95a7e1a5b5986100481f4f50de735dc126b6a2715a0e72c234a",
+	"yellow-legged-gull/standing":      "97bca36ca1f8ff34a25405e07e00804677e3e25505b2d46f8225e576ac6a7dbc",
+	"yellow-legged-gull/gliding":       "e917cd47065069b9f16c5a7b81d5c273d1c86a15b594749f55a5b3bc7400ebe3",
+	"yellow-legged-gull/bones":         "203f2d7b3adf126ff2d90fb25b9a0215ca0d97ba45c88eb4410cec141de21fd5",
+	"yellow-legged-gull/outline":       "beeb95af009bf5780ae3a66266cd4398eb927cd635b724db70c32f5ecd04df44",
 }
 
 var allosaurusBaselineWitness = map[float64]string{
-	0:   "5d42d45b81fcd07e04a9676a63db248b8e69875e253693c98172db4b64ec2b7e",
+	0:   "d4e9b52430c2a175ea2a40f210b212e6f1af4d3e1cbacd63e5608658ac65a273",
 	0.5: "7071fd04b9889b3324e64c4eab407696018c47a6700805fae30e8289d721b19e",
 	1.5: "0128ed57851b79a9f808a3ae852a560101d9ec10e417d8e81684d31790fbcc5a",
 }
 
 // TestBirdAllosaurusBaselineWitness
 //
-//	tests: bird_allosaurus_witness
-//	behaviour: bird allosaurus baseline witness
+//	tests: AllosaurusStudy
+//	behaviour: every bird stance and three allosaurus times match their recorded shapes
 //	ft:id=manufacture.bird_allosaurus_witness.bird_allosaurus_baseline_witness
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBirdAllosaurusBaselineWitness(t *testing.T) {
+	t.Parallel()
 	for _, species := range birdRead.Species() {
 		for _, stance := range birdStances {
 			parts, _, err := birdThings(species, stance, sow(7), maths.Local())

@@ -3,9 +3,10 @@ package manufacture
 import (
 	"math"
 
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
+	"github.com/slayer-engine/manufactory/manufacture/animals/vertebrates/mammals/pinnipeds"
 	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 
@@ -26,33 +27,74 @@ const (
 	showcaseGunmetal
 	showcaseLacquer
 	showcaseClearGlass
+	showcaseCoatedGlass
+	showcaseWindowGlass
+	showcasePlate
+	showcaseNickel
+	showcasePolishedBrass
+	showcaseAgedBrass
+	showcaseVarnish
+	showcaseSole
+	showcasePainted
+	showcaseLeather
+	showcasePaper
+	showcaseLamp
+	showcaseAlcantara
+	showcaseCopper
+	showcaseWater
+	showcaseLive
+	showcaseThread
+	showcaseCarbon
+	showcaseBurr
+	showcaseScreenGlass
+	showcaseWatchGlass
+	showcaseWornBrass
+	showcaseHide
 )
 
 // vehicleFinishes maps material slots to finishes shared by the vehicle’s components.
 func vehicleFinishes(paint, trim maths.Light) looks {
-	return looks{
-		showcaseBody:       {Name: "vehicle body", Colour: paint, Gloss: .38},
-		showcaseAccent:     {Name: "vehicle trim", Colour: trim, Gloss: .37},
-		showcaseRubber:     {Name: "tyre rubber", Colour: maths.RGB(.033, .037, .045), Gloss: .12},
-		showcaseMetal:      {Name: "wheel and alloy fittings", Colour: maths.RGB(.63, .67, .73), Gloss: .51},
-		showcaseDark:       {Name: "structure and grilles", Colour: maths.RGB(.062, .070, .082), Gloss: .2},
+	made := looks{
+		showcaseBody:       {Name: "vehicle body", Colour: paint, Gloss: .38, Satin: .34},
+		showcaseAccent:     {Name: "vehicle trim", Colour: trim, Gloss: .37, Satin: .29},
+		showcaseRubber:     {Name: "tyre rubber", Colour: maths.RGB(.033, .037, .045), Gloss: .12, Satin: .78},
+		showcaseMetal:      {Name: "wheel and alloy fittings", Colour: maths.RGB(.63, .67, .73), Gloss: .51, Satin: .32},
+		showcaseDark:       {Name: "structure and grilles", Colour: maths.RGB(.062, .070, .082), Gloss: .2, Satin: .59},
 		showcaseGlass:      {Name: "smoked glazing", Colour: maths.RGB(.78, .90, .96), Gloss: .95, Index: 1.49, Through: .92},
-		showcaseHot:        {Name: "exhaust metal", Colour: maths.RGB(.27, .16, .092), Gloss: .33},
-		showcasePanelSeam:  {Name: "vehicle panel seams", Colour: paint.Scale(.82), Gloss: .31},
-		showcaseTrimSeam:   {Name: "vehicle trim seams", Colour: trim.Scale(.82), Gloss: .30},
-		showcaseBrass:      {Name: "brass fittings", Colour: maths.RGB(.70, .45, .12), Gloss: .47},
-		showcaseRuby:       {Name: "ruby optical lens", Colour: maths.RGB(.38, .010, .012), Gloss: .74},
-		showcaseAmber:      {Name: "amber optical lens", Colour: maths.RGB(.62, .20, .015), Gloss: .68},
-		showcaseChrome:     {Name: "chrome reflector", Colour: maths.Grey(.76), Gloss: .88},
-		showcaseGunmetal:   {Name: "forged gunmetal alloy", Colour: maths.RGB(.24, .25, .27), Gloss: .56},
-		showcaseLacquer:    {Name: "automotive clearcoat lacquer", Colour: paint, Gloss: .78},
+		showcaseHot:        {Name: "exhaust metal", Colour: maths.RGB(.27, .16, .092), Gloss: .33, Satin: .53},
+		showcasePanelSeam:  {Name: "vehicle panel seams", Colour: paint.Scale(.82), Gloss: .31, Satin: .51},
+		showcaseTrimSeam:   {Name: "vehicle trim seams", Colour: trim.Scale(.82), Gloss: .30, Satin: .46},
+		showcaseBrass:      {Name: "brass fittings", Colour: maths.RGB(.70, .45, .12), Gloss: .47, Satin: .28},
+		showcaseRuby:       {Name: "ruby optical lens", Colour: maths.RGB(.38, .010, .012), Gloss: .74, Satin: .17},
+		showcaseAmber:      {Name: "amber optical lens", Colour: maths.RGB(.62, .20, .015), Gloss: .68, Satin: .17},
+		showcaseChrome:     {Name: "chrome reflector", Colour: maths.Grey(.76), Gloss: .88, Satin: .13},
+		showcaseGunmetal:   {Name: "forged gunmetal alloy", Colour: maths.RGB(.24, .25, .27), Gloss: .56, Satin: .39},
+		showcaseLacquer:    {Name: "automotive clearcoat lacquer", Colour: paint, Gloss: .78, Satin: .21},
 		showcaseClearGlass: {Name: "crystal pressure dome glass", Colour: maths.RGB(.88, .95, .98), Gloss: .92, Index: 1.03, Through: .97},
+		// The film of metal on a low-observable aircraft's canopy, gold to
+		// the eye and still seen through. Colour and share picked by eye
+		// from photographs of the F-22 and F-35.
+		showcaseCoatedGlass: {Name: "coated canopy", Colour: maths.RGB(.98, .74, .36), Gloss: .98, Index: 1.12, Through: .90},
+		// A window with no room built behind it. By day a real one is darker
+		// than the wall it is in, since little light comes back out.
+		showcaseWindowGlass: {Name: "window with no room behind", Colour: maths.RGB(.030, .038, .046), Gloss: .95, Satin: .15},
 	}
+	plateFinishes(made)
+	joineryFinishes(made)
+	made[showcaseCarbon] = carbonFinish()
+	return made
 }
 
 type showcaseBuild struct {
 	gadgetAssembly
 	seed uint64
+	// round shades what is drawn as the round thing it is.
+	round bool
+	// kept is what the vehicle's larder has had made so far, so that a shelf
+	// of jars alike is one jar in many places.
+	kept *larderStore
+	// bindings are what the vehicle's books have had cut so far.
+	bindings *bookBindings
 }
 
 type bodyStation struct{ z, halfWidth, lower, upper float64 }
@@ -93,17 +135,20 @@ func (b *showcaseBuild) cylindrical(role slot, pose maths.Subspace, radius, bore
 func (b *showcaseBuild) moving(at maths.Subspace, rate float64, draw func(*showcaseBuild)) {
 	parts := &showcaseBuild{gadgetAssembly: gadgetAssembly{instrumentAssembly{
 		fine: b.fine, object: good{dressed: b.object.dressed},
-	}}}
+	}}, round: b.round}
 	draw(parts)
 	if parts.trouble != nil {
 		b.trouble = parts.trouble
 		return
 	}
+	if parts.round {
+		parts.roundOff()
+	}
 	// Stage the moving geometry through the same absolute-time motion used
 	// by the engine assemblies, keeping the host's placement outside it.
 	parent := thing.PlaceMotion(assembly.Spin{Drive: assembly.Drive{Hertz: rate}, Ratio: 1}, at)
 	for _, piece := range parts.object.parts {
-		mesh, err := piece.shape.skin(piece.fine).shaded(nil)
+		mesh, err := piece.ownMesh()
 		if err != nil {
 			b.trouble = err
 			return
@@ -137,8 +182,7 @@ func (b *showcaseBuild) wheel(at maths.Vec, radius, width, rate float64, spokes 
 		w, r := width/2, radius
 		bore := r * .73
 		rotor.axialAt(maths.Vec{}, showcaseRubber,
-			[2]float64{bore, -w}, [2]float64{r * .94, -w}, [2]float64{r, -w * .66},
-			[2]float64{r, w * .66}, [2]float64{r * .94, w}, [2]float64{bore, w})
+			tyreProfile(bore, r, w, rotor.round)...)
 		metal := showcaseMetal
 		if period {
 			metal = showcaseBody
@@ -168,6 +212,36 @@ func (b *showcaseBuild) wheel(at maths.Vec, radius, width, rate float64, spokes 
 	})
 }
 
+// A tyre's shoulder, as shares of its radius and half width: how far the
+// sidewall stops short of the tread, and how far in the tread stops.
+const (
+	tyreFall  = .06 // picked, with the chamfered tyre's own
+	tyreTread = .66 // picked, with the chamfered tyre's own
+	tyreSteps = 30  // places round a shoulder: three degrees each
+)
+
+// tyreProfile is a tyre turned about its axle, radius and place along it:
+// its shoulders a quarter ellipse when round, and a chamfer otherwise.
+func tyreProfile(bore, radius, half float64, round bool) [][2]float64 {
+	wall, tread := radius*(1-tyreFall), half*tyreTread
+	shoulder := [][2]float64{{wall, -half}, {radius, -tread}}
+	if round {
+		shoulder = shoulder[:0]
+		fall, run := radius-wall, half-tread
+		for step := range tyreSteps + 1 {
+			sine, cosine := math.Sincos(math.Pi / 2 * float64(step) / tyreSteps)
+			reach := math.Hypot(run*cosine, fall*sine)
+			shoulder = append(shoulder, [2]float64{
+				wall + fall*fall*sine/reach, -tread - run*run*cosine/reach})
+		}
+	}
+	profile := append([][2]float64{{bore, -half}}, shoulder...)
+	for i := len(shoulder) - 1; i >= 0; i-- {
+		profile = append(profile, [2]float64{shoulder[i][0], -shoulder[i][1]})
+	}
+	return append(profile, [2]float64{bore, half})
+}
+
 // beam joins successive authored points with rods of the same radius.
 func (b *showcaseBuild) beam(role slot, radius float64, points ...maths.Vec) {
 	for i := 1; i < len(points); i++ {
@@ -175,25 +249,196 @@ func (b *showcaseBuild) beam(role slot, radius float64, points ...maths.Vec) {
 	}
 }
 
+// roundShapes are the shapes made of turned and rod-like solids, which
+// are shaded round unless the author wants their flats.
+var roundShapes = map[string]bool{
+	"duct": true, "wheel": true, "rotor": true, "screw": true, "beam": true,
+}
+
+// drawLoft draws a part lofted through sections: as a curve through them,
+// or as straight lines between them when the part is to be as authored.
+func (item vehiclePart) drawLoft(b *showcaseBuild) {
+	spec := item.spec
+	switch {
+	case spec.Shape == "body" && item.straight:
+		rows := make([]bodyStation, 0, len(spec.Sections))
+		for _, s := range spec.Sections {
+			rows = append(rows, bodyStation{s[0], s[1], s[2], s[3]})
+		}
+		b.body(item.finish, spec.Count, spec.Panels, rows...)
+	case spec.Shape == "body" && item.glazed():
+		b.add(bodySheet(spec).pane(), maths.Local(), item.finish)
+	case spec.Shape == "body" && len(spec.Coats) > 0:
+		item.coated(b, spec.opening(bodySheet(spec).closed()))
+	case spec.Shape == "body" && len(spec.Openings) > 0:
+		b.add(spec.opening(bodySheet(spec).closed()), maths.Local(), item.finish)
+	case spec.Shape == "body":
+		b.plates(item.finish, bodySheet(spec), spec.Panels, len(spec.Sections))
+	case spec.lifting():
+		skin := item.liftingSheet(item.hand).foilSkin()
+		if item.straight {
+			b.add(vehicleSkin{skin.surface}, maths.Local(), item.finish)
+		} else {
+			b.add(skin, maths.Local(), item.finish)
+		}
+	case spec.Shape == "foil" && item.straight:
+		rows := make([]foilStation, 0, len(spec.Sections))
+		for _, s := range spec.Sections {
+			rows = append(rows, foilStation{s[0], s[1], s[2], s[3], s[4]})
+		}
+		b.foil(item.finish, item.hand, spec.Panels, rows...)
+	case spec.Shape == "foil":
+		b.plates(item.finish, foilSheet(spec, item.hand), spec.Panels,
+			len(spec.Sections))
+	case spec.Shape == "tub" && item.straight:
+		b.add(vehicleTub{sections: spec.Sections}, maths.Local(), item.finish)
+	case spec.Shape == "tub":
+		b.add(smoothTub(spec), maths.Local(), item.finish)
+	default:
+		loft := item.duct
+		if item.hand < 0 {
+			loft = loft.mirrored()
+		}
+		if item.straight {
+			b.add(loft, maths.Local(), item.finish)
+			return
+		}
+		b.add(smoothDuct(loft, spec.Crease), maths.Local(), item.finish)
+	}
+}
+
 // draw adds the selected shape using the part’s resolved geometry and finish.
 func (item vehiclePart) draw(b *showcaseBuild) {
+	b.round = !item.straight && roundShapes[item.spec.Shape]
+	item.drawShape(b)
+	item.cutOpen(b)
+	if b.round {
+		b.roundOff()
+	}
+}
+
+// drawShape draws the part by its shape's name.
+func (item vehiclePart) drawShape(b *showcaseBuild) {
 	spec := item.spec
 	x, y, z := spec.Size[0], spec.Size[1], spec.Size[2]
 	switch spec.Shape {
-	case "body":
-		rows := make([]bodyStation, 0, len(spec.Sections))
-		for _, section := range spec.Sections {
-			rows = append(rows, bodyStation{section[0], section[1], section[2], section[3]})
+	case "body", "tub", "foil", "duct-loft":
+		item.drawLoft(b)
+	case "patch", "cockpit", "trace":
+		b.add(item.patch, maths.Local(), item.finish)
+	case "turned":
+		b.add(spec.turned(), maths.Local(), item.finish)
+	case "stud":
+		b.add(dome(spec.Radius), maths.Local(), item.finish)
+	case "harbor-seal-pelt":
+		laid, err := pinnipeds.HarborSealPelt(spec.Seed)
+		if err != nil {
+			b.trouble = err
+			return
 		}
-		b.body(item.finish, spec.Count, spec.Panels, rows...)
-	case "tub":
-		b.add(vehicleTub{sections: spec.Sections}, maths.Local(), item.finish)
-	case "foil":
-		rows := make([]foilStation, 0, len(spec.Sections))
-		for _, section := range spec.Sections {
-			rows = append(rows, foilStation{section[0], section[1], section[2], section[3], section[4]})
+		b.object.native = append(b.object.native, laid...)
+	case "leaded-shade":
+		if err := spec.leaded(b); err != nil {
+			b.trouble = err
 		}
-		b.foil(item.finish, item.hand, spec.Panels, rows...)
+	case "cut-glass":
+		if err := spec.cutGlass(b); err != nil {
+			b.trouble = err
+		}
+	case "throw":
+		spec.throw(b, item.finish)
+	case "ice":
+		if err := spec.iced(b); err != nil {
+			b.trouble = err
+		}
+	case "dial":
+		if err := spec.dial(b, item.level); err != nil {
+			b.trouble = err
+		}
+	case "leaded-wing":
+		if err := spec.leadedWing(b, item.finish, item.hand); err != nil {
+			b.trouble = err
+		}
+	case "carapace":
+		if err := spec.carapace(b, item.finish, item.hand); err != nil {
+			b.trouble = err
+		}
+	case "quilt":
+		if err := spec.quilt(b); err != nil {
+			b.trouble = err
+		}
+	case "pillow":
+		if err := spec.pillow(b); err != nil {
+			b.trouble = err
+		}
+	case "rug":
+		if err := spec.rug(b); err != nil {
+			b.trouble = err
+		}
+	case "hung-cloth":
+		if err := spec.hungCloth(b); err != nil {
+			b.trouble = err
+		}
+	case "vessel":
+		if err := spec.vessel(b); err != nil {
+			b.trouble = err
+		}
+	case "ware", "rope", "cradle", "stay-bar":
+		if err := spec.stowage(b); err != nil {
+			b.trouble = err
+		}
+	case "bookcase":
+		if err := spec.bookcase(b); err != nil {
+			b.trouble = err
+		}
+	case "laid-deck":
+		item.deck.draw(b, spec.Seed)
+	case "sail":
+		if err := spec.sail(b); err != nil {
+			b.trouble = err
+		}
+	case "wing":
+		if err := spec.wing(b); err != nil {
+			b.trouble = err
+		}
+	case "bent-ply":
+		if err := spec.ply(b); err != nil {
+			b.trouble = err
+		}
+	case "gas-tube":
+		if err := spec.gasTube(b); err != nil {
+			b.trouble = err
+		}
+	case "bulkhead":
+		b.add(spec.bulkhead(), maths.Local(), item.finish)
+	case "sail-lining":
+		b.add(spec.lining(), maths.Local(), item.finish)
+	case "deckhouse":
+		b.add(spec.house(), maths.Local(), item.finish)
+	case "spiral-stair":
+		if err := spec.spiral(b); err != nil {
+			b.trouble = err
+		}
+	case "dog-bed":
+		if err := spec.dogBed(b); err != nil {
+			b.trouble = err
+		}
+	case "soil":
+		if err := spec.soil(b); err != nil {
+			b.trouble = err
+		}
+	case "canvas":
+		if err := spec.canvas(b); err != nil {
+			b.trouble = err
+		}
+	case "ore":
+		b.add(ore{size: spec.Size, seed: spec.Seed}.skin().form(), maths.Local(), item.finish)
+	case "limb":
+		b.add(item.limb(), maths.Local(), item.finish)
+	case "cushion":
+		spec.cushion().draw(b, item.finish)
+	case "raised-panel":
+		b.add(raisedPanel(spec.Size), maths.Local(), item.finish)
 	case "box":
 		b.cuboid(item.finish, maths.Vec{}, vehicleVec(spec.Size))
 	case "beam":
@@ -206,14 +451,12 @@ func (item vehiclePart) draw(b *showcaseBuild) {
 		b.wheel(maths.Vec{}, x, y, item.rate(.22/x), spec.Count, item.finish == showcaseBody)
 	case "duct":
 		b.duct(item.finish, x, y, z, spec.Count, item.rate(.63))
-	case "duct-loft":
-		loft := item.duct
-		if item.hand < 0 {
-			loft = loft.mirrored()
-		}
-		b.add(loft, maths.Local(), item.finish)
 	case "rotor":
 		b.rotor(item.finish, maths.Local(), x, y, z, spec.Count, item.rate(.37))
+	case "plated-hull":
+		b.platedHull(item.finish, spec)
+	case "screw":
+		b.screw(item.finish, spec, item.rate(.37))
 	case "warp-tube", "warp-sweep", "warp-profile", "warp-coons":
 		solid, err := buildWarpSolid(spec, item.hand)
 		if err != nil {
@@ -253,6 +496,14 @@ func (item vehiclePart) draw(b *showcaseBuild) {
 			return
 		}
 		b.porcupineShell(spec)
+	case "porcupine-quills":
+		spec, err := checkPorcupine(spec)
+		if err == nil {
+			err = b.porcupineQuills(spec)
+		}
+		if err != nil {
+			b.trouble = err
+		}
 	case "trellis-cage":
 		spec, err := checkTrellis(item.spec)
 		if err != nil {

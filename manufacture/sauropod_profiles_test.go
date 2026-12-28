@@ -11,14 +11,14 @@ import (
 
 // TestSauropodAnimalBookSelectsEachProfileAndRejectsOptions
 //
-//	tests: sauropod_profiles
-//	behaviour: sauropod animal book selects each profile and rejects options
+//	tests: sauropods.Read, ReadAnimalBook, AnimalBook.New, Make, ExtentOf
+//	behaviour: four sauropods build within their planned boxes, and unsupported options or species are refused
 //	ft:id=manufacture.sauropod_profiles.sauropod_animal_book_selects_each_profile_and_rejects_options
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestSauropodAnimalBookSelectsEachProfileAndRejectsOptions(t *testing.T) {
 	file, raw, err := EmbeddedAnimalBook("sauropod")
 	if err != nil {
@@ -97,14 +97,14 @@ func TestSauropodAnimalBookSelectsEachProfileAndRejectsOptions(t *testing.T) {
 
 // TestNamedSauropodConstructorsSelectTheirProfiles
 //
-//	tests: sauropod_profiles
-//	behaviour: named sauropod constructors select their profiles
+//	tests: EmbeddedAnimalBook, ReadSauropodProfiles, SauropodProfiles.NewSauropod
+//	behaviour: each sauropod constructor returns its own species, and a nil or bad book is refused
 //	ft:id=manufacture.sauropod_profiles.named_sauropod_constructors_select_their_profiles
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestNamedSauropodConstructorsSelectTheirProfiles(t *testing.T) {
 	file, raw, err := EmbeddedAnimalBook("sauropod")
 	if err != nil {

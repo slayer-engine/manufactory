@@ -2,15 +2,50 @@ version: 1
 name: 747-8
 paint: [0.8,0.84,0.86]
 trim: [0.16,0.31,0.52]
+# Facts. Nose at z -38.125, so a share s of the length is z = -38.125 + 76.25 s.
+# length 76.25 m, span 68.4 m, fuselage 6.5 m wide and 6.5 m deep (published
+#   figures from memory; the pictures agree to about a tenth)
+# upper deck: full height to 0.30, one long shallow curve gone by 0.47;
+#   upper windows to 0.36 (side-takeoff.jpg)
+# nose: one blunt drooping dome, tip below the middle (side-takeoff.jpg)
+# wing: low, root at the bottom of the body (front.jpg); root leading edge
+#   0.29 (side-takeoff.jpg); leading sweep about 41 deg, inboard trailing
+#   edge nearly straight with a break at the inboard engine
+#   (below-aft-quarter.jpg); raked tips ending near 0.68 (guess)
+# engines: 3.6 m across, at x 12.1 and 21.9 (front.jpg), hung ahead of the
+#   leading edge on pylons (side-below.jpg), chevrons at the fan nozzle
+# tail: belly sweeps up from 0.65 to a point high up; fin crown to tip about
+#   11 m, both fin edges swept (side-takeoff.jpg)
+# Departures: the windows are a little over size, and the fin is painted
+#   in the trim colour, so that both read from far off.
+# features:
+# - flight deck glass, 3 panes a side on the brow (front.jpg, side-takeoff)
+# - main deck windows, 91 a side, in five runs between the doors, nose to
+#   door 5 (side-takeoff.jpg, three-quarter-taxi.jpg)
+# - upper deck windows, 8, 13 and a pair a side (side-takeoff.jpg)
+# - doors, 5 main and 1 upper a side, each with a window (side-takeoff,
+#   three-quarter-taxi)
+# - nose gear doors, and 2 body gear doors a side, shut (side-takeoff and
+#   below-aft-quarter show where the legs come out)
+# - satellite dome 1 on the crown, blade aerials 3 (side-takeoff,
+#   three-quarter-taxi)
+# - power unit exhaust 1 in the tail (below-aft-quarter.jpg)
+# - already on: 12 chevrons a fan nozzle, 4 flap track fairings a wing,
+#   4 pylons, fan and spinner (below-front-quarter, below-aft-quarter)
+# Left out: lettering, the crane, flags and the cheat line, which are one
+#   airline's paint; the black nose of one retro scheme (front.jpg); the
+#   lines of flaps, slats and ailerons and the wing gear doors, since a
+#   patch cannot lie on a foil; landing gear, flown up; wipers, static
+#   wicks and lights, under a pixel at this size.
 mounts:
-  installation/inner-left: {at: [-12.1,3.16,1.83]}
-  installation/inner-right: {at: [12.1,3.16,1.83]}
-  installation/outer-left: {at: [-21.9,3.65,9.6075]}
-  installation/outer-right: {at: [21.9,3.65,9.6075]}
-  propulsion/inner-left: {"at":[-12.1,3.16,1.83]}
-  propulsion/inner-right: {"at":[12.1,3.16,1.83]}
-  propulsion/outer-left: {"at":[-21.9,3.65,9.6075]}
-  propulsion/outer-right: {"at":[21.9,3.65,9.6075]}
+  installation/inner-left: {at: [-12.1,1.75,-8.8]}
+  installation/inner-right: {at: [12.1,1.75,-8.8]}
+  installation/outer-left: {at: [-21.9,2.95,-1.2]}
+  installation/outer-right: {at: [21.9,2.95,-1.2]}
+  propulsion/inner-left: {at: [-12.1,1.75,-8.8]}
+  propulsion/inner-right: {at: [12.1,1.75,-8.8]}
+  propulsion/outer-left: {at: [-21.9,2.95,-1.2]}
+  propulsion/outer-right: {at: [21.9,2.95,-1.2]}
 power-units:
   - {kind: ge-genx-2b-display, count: 4}
 bays:
@@ -19,134 +54,330 @@ bays:
   - {name: outer-left, host-mount: installation/outer-left, guest: ge-genx-2b-display, guest-mount: case-datum, min: [-1.52,-1.47,-2.2], max: [1.52,1.47,2.2], wall: 0.07, clearance: 0.012, display-scale: 0.8}
   - {name: outer-right, host-mount: installation/outer-right, guest: ge-genx-2b-display, guest-mount: case-datum, min: [-1.52,-1.47,-2.2], max: [1.52,1.47,2.2], wall: 0.07, clearance: 0.012, display-scale: 0.8}
 parts:
-  - name: airframe/nose-radome
-    shape: body
-    panels: {along: 3, around: 16}
-    sections:
-      - [-38.125,0.65,4.35,5.25]
-      - [-36.905,1.55,3.70,6.55]
-      - [-35.685,2.05,3.25,7.75]
-      - [-33.6644,2.42,2.75,8.48]
+  # One skin from the nose to the tail cone: the dome, the hump, the sweep
+  # up. The waist is low under the hump, so the upper deck is narrower.
   - name: airframe/fuselage
     shape: body
-    panels: {along: 1, around: 20}
+    count: 64
+    # The tail ends flat, as the pipe of the auxiliary power unit does.
+    ends: [round, flat]
+    cross-section:
+      - {at: 0, waist: 0.45}
+      - {at: 3, waist: 0.45}
+      - {at: 5, waist: 0.42}
+      - {at: 9, waist: 0.42}
+      - {at: 12, waist: 0.5}
     sections:
-      - [-38.125,0.65,4.35,5.25]
-      - [-36.905,1.55,3.70,6.55]
-      - [-35.685,2.05,3.25,7.75]
-      - [-33.6644,2.2588,2.815,8.445]
-      - [-31.6438,2.7625,2.28,9.25]
-      - [-28.7081,3.0063,2.14,9.515]
-      - [-25.7725,3.25,2,9.78]
-      - [-22.6081,3.25,2,9.765]
-      - [-19.4438,3.25,2,9.75]
-      - [-16.2031,3.25,2,9.14]
-      - [-12.9625,3.25,2,8.53]
-      - [-9.3406,3.25,2,8.375]
-      - [-5.7188,3.25,2,8.22]
-      - [6.5194,3.25,2,8.22]
-      - [18.7575,3.25,2,8.22]
-      - [23.9806,2.9413,2.325,8.01]
-      - [29.2037,2.6325,2.65,7.8]
-      - [32.5588,1.9663,3.295,7.285]
-      - [35.9138,1.3,3.94,6.77]
-      - [37.0194,0.845,4.355,6.27]
-      - [38.125,0.39,4.77,5.77]
+      - [-38.125,0.62,4.00,5.35]
+      - [-37.60,1.15,3.60,5.90]
+      - [-36.70,1.70,3.10,6.52]
+      - [-35.30,2.27,2.68,7.35]
+      - [-33.50,2.72,2.36,8.50]
+      - [-31.40,3.02,2.16,9.30]
+      - [-28.40,3.20,2.03,9.77]
+      - [-24.00,3.25,2.00,9.92]
+      - [-17.00,3.25,2.00,9.88]
+      - [-13.00,3.25,2.00,9.62]
+      - [-9.00,3.25,2.00,9.15]
+      - [-5.00,3.25,2.00,8.72]
+      - [-1.00,3.25,2.00,8.50]
+      - [11.00,3.25,2.00,8.50]
+      - [17.00,3.10,2.38,8.49]
+      - [23.00,2.72,3.20,8.42]
+      - [29.00,2.05,4.32,8.18]
+      - [34.00,1.25,5.45,7.70]
+      - [37.20,0.55,6.25,7.15]
+      - [38.125,0.34,6.42,7.00]
+  # The belly fairing round the wing roots, flat underneath.
+  - name: airframe/belly-fairing
+    shape: body
+    count: 64
+    cross-section:
+      - {at: 0, bottom: 3.5, side: 2.4}
+    sections:
+      - [-19.50,0.80,2.30,3.00]
+      - [-16.50,2.85,1.72,3.80]
+      - [-12.00,3.70,1.40,4.30]
+      - [-1.00,3.85,1.40,4.45]
+      - [4.50,3.45,1.55,4.20]
+      - [9.00,2.30,2.00,3.50]
+      - [11.50,0.60,2.35,2.90]
   - name: surfaces/mainplane
     shape: foil
-    panels: {along: 5, around: 14}
+    panels: {along: 3, around: 6}
     mirror: true
+    crease: [1]
+    # [span, height, leading-z, chord, thickness]; the back edge is
+    # z 2.0 at the root, 2.2 at the break, 13.9 at the raked tip.
     sections:
-      - [2.736,4.97,-11.50,21.50,1.37]
-      - [7.182,4.925,-6.90,18.20,1.175]
-      - [11.628,4.88,-2.20,15.00,0.98]
-      - [15.903,5.21,2.00,12.80,0.83]
-      - [20.178,5.54,6.10,10.60,0.68]
-      - [24.966,6.085,10.80,8.40,0.545]
-      - [29.754,6.63,15.55,6.40,0.41]
-      - [31.977,7,18.34,5.10,0.295]
-      - [34.2,7.37,21.12,3.80,0.18]
+      - [2.60,3.00,-16.30,18.20,1.70]
+      - [11.60,4.10,-8.60,10.80,1.05]
+      - [20.20,5.00,-1.40,7.20,0.70]
+      - [30.00,6.15,6.90,4.30,0.40]
+      - [32.20,6.50,9.30,3.20,0.26]
+      - [34.20,6.95,13.20,0.70,0.10]
+  # The flap track fairings: small pointed pods under the trailing edge.
+  - name: surfaces/flap-track-1
+    shape: body
+    faceted: true
+    mirror: true
+    at: [7.0,3.05,0]
+    sections:
+      - [-2.40,0.08,-0.15,0.10]
+      - [-1.90,0.22,-0.33,0.17]
+      - [-1.20,0.34,-0.50,0.22]
+      - [-0.20,0.40,-0.60,0.25]
+      - [0.80,0.40,-0.58,0.23]
+      - [1.80,0.34,-0.47,0.19]
+      - [2.80,0.22,-0.28,0.12]
+      - [3.60,0.05,-0.06,0.04]
+  - name: surfaces/flap-track-2
+    shape: body
+    faceted: true
+    mirror: true
+    at: [15.8,4.10,0]
+    sections:
+      - [0.00,0.08,-0.15,0.10]
+      - [0.45,0.22,-0.33,0.15]
+      - [1.10,0.32,-0.48,0.19]
+      - [2.10,0.36,-0.55,0.20]
+      - [3.20,0.33,-0.49,0.17]
+      - [4.20,0.25,-0.36,0.12]
+      - [5.00,0.14,-0.19,0.08]
+      - [5.50,0.05,-0.06,0.04]
+  - name: surfaces/flap-track-3
+    shape: body
+    faceted: true
+    mirror: true
+    at: [19.0,4.45,0]
+    sections:
+      - [1.40,0.08,-0.15,0.10]
+      - [1.85,0.21,-0.32,0.14]
+      - [2.50,0.30,-0.46,0.19]
+      - [3.50,0.33,-0.50,0.19]
+      - [4.60,0.30,-0.45,0.16]
+      - [5.60,0.22,-0.31,0.11]
+      - [6.40,0.12,-0.16,0.07]
+      - [6.80,0.05,-0.06,0.04]
+  - name: surfaces/flap-track-4
+    shape: body
+    faceted: true
+    mirror: true
+    at: [26.0,5.35,0]
+    sections:
+      - [5.80,0.06,-0.10,0.08]
+      - [6.20,0.15,-0.23,0.11]
+      - [6.70,0.22,-0.34,0.15]
+      - [7.60,0.24,-0.38,0.16]
+      - [8.50,0.21,-0.32,0.13]
+      - [9.30,0.15,-0.22,0.09]
+      - [9.90,0.09,-0.12,0.06]
+      - [10.30,0.04,-0.04,0.03]
   - name: surfaces/tailplanes
     shape: foil
-    panels: {along: 5, around: 14}
+    panels: {along: 3, around: 6}
     mirror: true
     sections:
-      - [1.026,7,20.74,17.385,0.77]
-      - [4.788,7.27,23.2181,14.4494,0.63]
-      - [8.55,7.54,25.6962,11.5137,0.49]
-      - [10.431,8.06,28.2125,8.7688,0.375]
-      - [12.312,8.58,30.7288,6.0237,0.26]
+      - [0.80,6.15,23.20,10.80,0.85]
+      - [5.90,6.75,27.80,7.20,0.55]
+      - [11.10,7.40,32.80,3.00,0.22]
   - name: surfaces/fin
     shape: foil
-    panels: {along: 5, around: 14}
+    panels: {along: 3, around: 6}
+    finish: trim
     at: [0,6.2,0]
     turn-deg: [0,0,90]
     sections:
-      - [0,0,17.5375,19.7488,1]
-      - [3.45,0,20.5875,16.9275,0.845]
-      - [6.9,0,23.6375,14.1062,0.69]
-      - [9.975,0,27.2212,10.5987,0.54]
-      - [13.05,0,30.805,7.0912,0.39]
+      - [0.00,0,17.80,14.90,1.10]
+      - [2.60,0,21.50,12.05,0.95]
+      - [13.10,0,33.40,4.75,0.40]
+  # Four nacelles, each one lofted cowl from lip to fan nozzle, round the
+  # engine; then the core, its plug and twelve chevrons.
   - name: propulsion/inner
-    shape: duct
+    shape: duct-loft
     fit-cover: true
-    at: [12.1,3.16,1.83]
-    size: [1.75,1.46,6.38]
-    count: 21
     mirror: true
+    at: [12.1,1.75,-8.8]
+    sections:
+      - [-3.20,0,0,1.64,1.64,1.64,0.14,0]
+      - [-2.60,0,0,1.80,1.80,1.80,0.32,0]
+      - [-1.00,0,0,1.83,1.83,1.83,0.33,0]
+      - [0.90,0,0,1.73,1.73,1.73,0.26,0]
+      - [2.60,0,0,1.42,1.42,1.42,0.08,0]
   - name: propulsion/outer
-    shape: duct
+    shape: duct-loft
     fit-cover: true
-    at: [21.9,3.65,9.6075]
-    size: [1.73,1.43,6.19]
-    count: 21
     mirror: true
-  - name: airframe/flight-deck-windscreens-1
-    shape: box
-    at: [0.46,7.7727,-35.22]
-    turn-deg: [55,-5,0]
-    size: [0.76,0.49,0.09]
+    at: [21.9,2.95,-1.2]
+    sections:
+      - [-3.20,0,0,1.64,1.64,1.64,0.14,0]
+      - [-2.60,0,0,1.80,1.80,1.80,0.32,0]
+      - [-1.00,0,0,1.83,1.83,1.83,0.33,0]
+      - [0.90,0,0,1.73,1.73,1.73,0.26,0]
+      - [2.60,0,0,1.42,1.42,1.42,0.08,0]
+  - {name: propulsion/fan-inner, shape: rotor, fit-cover: true, mirror: true, at: [12.1,1.75,-11.45], size: [1.46,0.44,0.07], count: 21, finish: metal}
+  - {name: propulsion/fan-outer, shape: rotor, fit-cover: true, mirror: true, at: [21.9,2.95,-3.85], size: [1.46,0.44,0.07], count: 21, finish: metal}
+  - {name: propulsion/fan-back-inner, shape: beam, fit-cover: true, mirror: true, radius: 1.45, finish: dark, points: [[12.1,1.75,-10.95],[12.1,1.75,-10.75]]}
+  - {name: propulsion/fan-back-outer, shape: beam, fit-cover: true, mirror: true, radius: 1.45, finish: dark, points: [[21.9,2.95,-3.35],[21.9,2.95,-3.15]]}
+  - name: propulsion/spinner-inner
+    shape: body
+    fit-cover: true
+    finish: gunmetal
     mirror: true
-    finish: glass
-  - name: airframe/flight-deck-windscreens-2
-    shape: box
-    at: [1.3,7.3737,-34.87]
-    turn-deg: [55,-24,0]
-    size: [0.76,0.49,0.09]
+    at: [12.1,1.75,-8.8]
+    sections: [[-3.30,0.04,-0.04,0.04],[-2.95,0.34,-0.34,0.34],[-2.35,0.46,-0.46,0.46]]
+  - name: propulsion/spinner-outer
+    shape: body
+    fit-cover: true
+    finish: gunmetal
     mirror: true
-    finish: glass
-  - name: airframe/flight-deck-windscreens-3
-    shape: box
-    at: [1.92,6.6612,-34.3]
-    turn-deg: [46,-43,0]
-    size: [0.66,0.49,0.09]
+    at: [21.9,2.95,-1.2]
+    sections: [[-3.30,0.04,-0.04,0.04],[-2.95,0.34,-0.34,0.34],[-2.35,0.46,-0.46,0.46]]
+  - name: propulsion/core-inner
+    shape: duct-loft
+    fit-cover: true
+    finish: gunmetal
     mirror: true
-    finish: glass
-  - name: airframe/windows-main
-    shape: box
-    at: [3.226,4.68,-24.8575]
-    size: [0.104,0.28,0.44]
+    at: [12.1,1.75,-8.8]
+    sections:
+      - [1.90,0,0,1.12,1.12,1.12,0.30,0]
+      - [3.20,0,0,0.98,0.98,0.98,0.18,0]
+      - [4.20,0,0,0.74,0.74,0.74,0.07,0]
+  - name: propulsion/core-outer
+    shape: duct-loft
+    fit-cover: true
+    finish: gunmetal
     mirror: true
-    repeat: 52
-    step: [0,0,0.85071]
-    finish: glass
-  - name: airframe/windows-upper
-    shape: box
-    at: [3.097,7.12,-25.54375]
-    size: [0.104,0.28,0.44]
+    at: [21.9,2.95,-1.2]
+    sections:
+      - [1.90,0,0,1.12,1.12,1.12,0.30,0]
+      - [3.20,0,0,0.98,0.98,0.98,0.18,0]
+      - [4.20,0,0,0.74,0.74,0.74,0.07,0]
+  - name: propulsion/plug-inner
+    shape: body
+    faceted: true
+    fit-cover: true
+    finish: metal
     mirror: true
-    repeat: 11
-    step: [0,0,0.71675]
-    finish: glass
+    at: [12.1,1.75,-8.8]
+    sections: [[2.60,0.55,-0.55,0.55],[3.90,0.50,-0.50,0.50],[5.10,0.04,-0.04,0.04]]
+  - name: propulsion/plug-outer
+    shape: body
+    faceted: true
+    fit-cover: true
+    finish: metal
+    mirror: true
+    at: [21.9,2.95,-1.2]
+    sections: [[2.60,0.55,-0.55,0.55],[3.90,0.50,-0.50,0.50],[5.10,0.04,-0.04,0.04]]
+  - &chevron {name: propulsion/chevron-inner-1, shape: foil, faceted: true, fit-cover: true, mirror: true, at: [12.1,1.75,-8.8], turn-deg: [0,0,0], sections: [[-0.34,1.33,2.45,0.10,0.07],[0,1.39,2.45,0.80,0.07],[0.34,1.33,2.45,0.10,0.07]]}
+  - {<<: *chevron, name: propulsion/chevron-inner-2, turn-deg: [0,0,30]}
+  - {<<: *chevron, name: propulsion/chevron-inner-3, turn-deg: [0,0,60]}
+  - {<<: *chevron, name: propulsion/chevron-inner-4, turn-deg: [0,0,90]}
+  - {<<: *chevron, name: propulsion/chevron-inner-5, turn-deg: [0,0,120]}
+  - {<<: *chevron, name: propulsion/chevron-inner-6, turn-deg: [0,0,150]}
+  - {<<: *chevron, name: propulsion/chevron-inner-7, turn-deg: [0,0,180]}
+  - {<<: *chevron, name: propulsion/chevron-inner-8, turn-deg: [0,0,210]}
+  - {<<: *chevron, name: propulsion/chevron-inner-9, turn-deg: [0,0,240]}
+  - {<<: *chevron, name: propulsion/chevron-inner-10, turn-deg: [0,0,270]}
+  - {<<: *chevron, name: propulsion/chevron-inner-11, turn-deg: [0,0,300]}
+  - {<<: *chevron, name: propulsion/chevron-inner-12, turn-deg: [0,0,330]}
+  - &outer {<<: *chevron, name: propulsion/chevron-outer-1, at: [21.9,2.95,-1.2]}
+  - {<<: *outer, name: propulsion/chevron-outer-2, turn-deg: [0,0,30]}
+  - {<<: *outer, name: propulsion/chevron-outer-3, turn-deg: [0,0,60]}
+  - {<<: *outer, name: propulsion/chevron-outer-4, turn-deg: [0,0,90]}
+  - {<<: *outer, name: propulsion/chevron-outer-5, turn-deg: [0,0,120]}
+  - {<<: *outer, name: propulsion/chevron-outer-6, turn-deg: [0,0,150]}
+  - {<<: *outer, name: propulsion/chevron-outer-7, turn-deg: [0,0,180]}
+  - {<<: *outer, name: propulsion/chevron-outer-8, turn-deg: [0,0,210]}
+  - {<<: *outer, name: propulsion/chevron-outer-9, turn-deg: [0,0,240]}
+  - {<<: *outer, name: propulsion/chevron-outer-10, turn-deg: [0,0,270]}
+  - {<<: *outer, name: propulsion/chevron-outer-11, turn-deg: [0,0,300]}
+  - {<<: *outer, name: propulsion/chevron-outer-12, turn-deg: [0,0,330]}
+  # Pylons: a foil stood on edge, from inside the cowl to inside the wing.
   - name: propulsion/pylon-inner
-    shape: box
-    at: [12.1,4.72,2.34]
-    size: [0.760375,0.92,3.9217499999999994]
+    shape: foil
     mirror: true
-    finish: metal
+    at: [12.1,0,0]
+    turn-deg: [0,0,90]
+    sections:
+      - [3.30,0,-11.00,6.60,0.50]
+      - [4.20,0,-8.40,7.20,0.42]
   - name: propulsion/pylon-outer
-    shape: box
-    at: [21.9,5.38,10.1175]
-    size: [0.751685,0.96,3.87693]
+    shape: foil
     mirror: true
-    finish: metal
+    at: [21.9,0,0]
+    turn-deg: [0,0,90]
+    sections:
+      - [4.45,0,-3.30,6.00,0.45]
+      - [5.25,0,-0.60,6.40,0.36]
+  # Flight deck glass: three panes a side laid on the brow of the hump.
+  # The white skin left between them is the pillars.
+  - &pane {name: airframe/flight-deck-glass-centre, shape: patch, mirror: true, finish: window-glass, on: {part: airframe/fuselage, z: -32.75, out: 0.39}, size: [0.70,0.035,1.05], radius: 0.10}
+  - {<<: *pane, name: airframe/flight-deck-glass-middle, on: {part: airframe/fuselage, z: -32.50, out: 1.13}, size: [0.73,0.035,1.00]}
+  - {<<: *pane, name: airframe/flight-deck-glass-side, on: {part: airframe/fuselage, z: -32.00, out: 1.84}, size: [0.68,0.035,0.90], radius: 0.18}
+  # Cabin windows, main deck, in the runs the doors leave. A window is
+  # 40 cm by 28, over life, at 56 cm apart. It stands 35 mm proud: at 12
+  # the drawn skin came through the glass and the rows broke into dashes.
+  - &window {name: airframe/windows-main-1, shape: patch, mirror: true, finish: window-glass, on: {part: airframe/fuselage, z: -35.70, up: 5.45}, repeat: 12, step: [0,0,0.56], size: [0.40,0.035,0.28], radius: 0.11}
+  - {<<: *window, name: airframe/windows-main-2, on: {part: airframe/fuselage, z: -27.20, up: 5.45}, repeat: 21}
+  - {<<: *window, name: airframe/windows-main-3, on: {part: airframe/fuselage, z: -13.45, up: 5.45}, repeat: 17}
+  - {<<: *window, name: airframe/windows-main-4, on: {part: airframe/fuselage, z: -1.80, up: 5.45}, repeat: 18}
+  - {<<: *window, name: airframe/windows-main-5, on: {part: airframe/fuselage, z: 10.30, up: 5.45}, repeat: 23}
+  # Upper deck: two runs parted by its door, and the pair behind them.
+  - {<<: *window, name: airframe/windows-upper-1, on: {part: airframe/fuselage, z: -27.40, up: 8.30}, repeat: 8}
+  - {<<: *window, name: airframe/windows-upper-2, on: {part: airframe/fuselage, z: -20.95, up: 8.30}, repeat: 13}
+  - {<<: *window, name: airframe/windows-upper-3, on: {part: airframe/fuselage, z: -12.20, up: 8.30}, repeat: 2}
+  # Five main doors a side and one on the upper deck: each four dark
+  # seams, fore, aft, sill and lintel, and a small window. The seams have
+  # square corners: rounding 7 cm shows nowhere and costs triangles.
+  - &jamb {name: airframe/door-1-fore, shape: patch, mirror: true, finish: dark, on: {part: airframe/fuselage, z: -28.93, up: 5.35}, size: [2.05,0.035,0.07], radius: 0}
+  - &sill {name: airframe/door-1-sill, shape: patch, mirror: true, finish: dark, on: {part: airframe/fuselage, z: -28.40, up: 4.36}, size: [0.07,0.035,1.13], radius: 0}
+  - &port {name: airframe/door-1-window, shape: patch, mirror: true, finish: window-glass, on: {part: airframe/fuselage, z: -28.40, up: 5.55}, size: [0.32,0.035,0.24], radius: 0.10}
+  - {<<: *jamb, name: airframe/door-1-aft, on: {part: airframe/fuselage, z: -27.87, up: 5.35}}
+  - {<<: *sill, name: airframe/door-1-lintel, on: {part: airframe/fuselage, z: -28.40, up: 6.34}}
+  - {<<: *jamb, name: airframe/door-2-fore, on: {part: airframe/fuselage, z: -15.13, up: 5.35}}
+  - {<<: *jamb, name: airframe/door-2-aft, on: {part: airframe/fuselage, z: -14.07, up: 5.35}}
+  - {<<: *sill, name: airframe/door-2-sill, on: {part: airframe/fuselage, z: -14.60, up: 4.36}}
+  - {<<: *sill, name: airframe/door-2-lintel, on: {part: airframe/fuselage, z: -14.60, up: 6.34}}
+  - {<<: *port, name: airframe/door-2-window, on: {part: airframe/fuselage, z: -14.60, up: 5.55}}
+  - {<<: *jamb, name: airframe/door-3-fore, on: {part: airframe/fuselage, z: -3.53, up: 5.35}}
+  - {<<: *jamb, name: airframe/door-3-aft, on: {part: airframe/fuselage, z: -2.47, up: 5.35}}
+  - {<<: *sill, name: airframe/door-3-sill, on: {part: airframe/fuselage, z: -3.00, up: 4.36}}
+  - {<<: *sill, name: airframe/door-3-lintel, on: {part: airframe/fuselage, z: -3.00, up: 6.34}}
+  - {<<: *port, name: airframe/door-3-window, on: {part: airframe/fuselage, z: -3.00, up: 5.55}}
+  - {<<: *jamb, name: airframe/door-4-fore, on: {part: airframe/fuselage, z: 8.47, up: 5.35}}
+  - {<<: *jamb, name: airframe/door-4-aft, on: {part: airframe/fuselage, z: 9.53, up: 5.35}}
+  - {<<: *sill, name: airframe/door-4-sill, on: {part: airframe/fuselage, z: 9.00, up: 4.36}}
+  - {<<: *sill, name: airframe/door-4-lintel, on: {part: airframe/fuselage, z: 9.00, up: 6.34}}
+  - {<<: *port, name: airframe/door-4-window, on: {part: airframe/fuselage, z: 9.00, up: 5.55}}
+  - {<<: *jamb, name: airframe/door-5-fore, on: {part: airframe/fuselage, z: 23.67, up: 5.35}}
+  - {<<: *jamb, name: airframe/door-5-aft, on: {part: airframe/fuselage, z: 24.73, up: 5.35}}
+  - {<<: *sill, name: airframe/door-5-sill, on: {part: airframe/fuselage, z: 24.20, up: 4.40}}
+  - {<<: *sill, name: airframe/door-5-lintel, on: {part: airframe/fuselage, z: 24.20, up: 6.30}}
+  - {<<: *port, name: airframe/door-5-window, on: {part: airframe/fuselage, z: 24.20, up: 5.55}}
+  - {<<: *jamb, name: airframe/door-upper-fore, on: {part: airframe/fuselage, z: -22.69, up: 8.05}, size: [1.72,0.035,0.07]}
+  - {<<: *jamb, name: airframe/door-upper-aft, on: {part: airframe/fuselage, z: -21.71, up: 8.05}, size: [1.72,0.035,0.07]}
+  - {<<: *sill, name: airframe/door-upper-sill, on: {part: airframe/fuselage, z: -22.20, up: 7.25}, size: [0.07,0.035,1.05]}
+  - {<<: *sill, name: airframe/door-upper-lintel, on: {part: airframe/fuselage, z: -22.20, up: 8.84}, size: [0.07,0.035,1.05]}
+  - {<<: *port, name: airframe/door-upper-window, on: {part: airframe/fuselage, z: -22.20, up: 8.25}}
+  # Gear doors, shut: the nose leg's under the bow and the body legs'
+  # under the belly fairing, each an outline and a split.
+  - {name: airframe/nose-gear-seam-sides, shape: patch, mirror: true, finish: dark, on: {part: airframe/fuselage, z: -29.80, out: 0.70, under: true}, size: [0.06,0.035,3.20], radius: 0}
+  - {name: airframe/nose-gear-seam-split, shape: patch, finish: dark, on: {part: airframe/fuselage, z: -29.80, out: 0, under: true}, size: [0.05,0.035,3.20], radius: 0}
+  - &across {name: airframe/nose-gear-seam-fore, shape: patch, finish: dark, on: {part: airframe/fuselage, z: -31.40, out: 0, under: true}, size: [1.46,0.035,0.06], radius: 0}
+  - {<<: *across, name: airframe/nose-gear-seam-aft, on: {part: airframe/fuselage, z: -28.20, out: 0, under: true}}
+  - &rail {name: airframe/body-gear-seam-inner, shape: patch, mirror: true, finish: dark, on: {part: airframe/belly-fairing, z: 1.05, out: 0.28, under: true}, size: [0.06,0.04,7.00], radius: 0}
+  - {<<: *rail, name: airframe/body-gear-seam-outer, on: {part: airframe/belly-fairing, z: 1.05, out: 2.40, under: true}}
+  - &beam {name: airframe/body-gear-seam-fore, shape: patch, mirror: true, finish: dark, on: {part: airframe/belly-fairing, z: -2.45, out: 1.34, under: true}, size: [2.14,0.04,0.06], radius: 0}
+  - {<<: *beam, name: airframe/body-gear-seam-middle, on: {part: airframe/belly-fairing, z: 1.05, out: 1.34, under: true}}
+  - {<<: *beam, name: airframe/body-gear-seam-aft, on: {part: airframe/belly-fairing, z: 4.55, out: 1.34, under: true}}
+  # The satellite dome and the blade aerials.
+  - name: airframe/satellite-dome
+    shape: body
+    on: {part: airframe/fuselage, z: 2.00, out: 0}
+    sections: [[-1.60,0.10,-0.10,0.02],[-0.80,0.55,-0.10,0.24],[0.80,0.55,-0.10,0.24],[1.60,0.10,-0.10,0.02]]
+  - &blade {name: airframe/aerial-fore, shape: body, faceted: true, finish: metal, on: {part: airframe/fuselage, z: -19.00, out: 0}, sections: [[-0.45,0.02,-0.10,0.05],[0.15,0.06,-0.10,0.60],[0.45,0.03,-0.10,0.60]]}
+  - {<<: *blade, name: airframe/aerial-aft, on: {part: airframe/fuselage, z: 14.00, out: 0}}
+  - {<<: *blade, name: airframe/aerial-belly, on: {part: airframe/fuselage, z: 16.00, out: 0, under: true}}
+  # The dark mouth of the auxiliary power unit, in the tail's flat end.
+  - {name: airframe/power-unit-exhaust, shape: beam, radius: 0.24, finish: dark, points: [[0,6.71,38.00],[0,6.71,38.16]]}

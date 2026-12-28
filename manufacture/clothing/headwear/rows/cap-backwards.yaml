@@ -1,0 +1,8 @@
+says: a six panel cotton cap, worn backwards
+room: 11
+tall: 4
+front: 42
+back: 6
+panels: 6
+crown: {colour: [0.055, 0.085, 0.075], weave: twill, pitch: 0.0009}
+peak: {long: 66, wide: 168, behind: true, colour: [0.055, 0.085, 0.075], weave: twill, pitch: 0.0009}

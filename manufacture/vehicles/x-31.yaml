@@ -32,18 +32,12 @@ parts:
       - [5.8124,0.4292,0.73,1.4425]
       - [6.605,0.204,0.865,1.285]
   - name: airframe/canopy
-    shape: body
-    finish: glass
-    sections:
-      - [-4.2272,0.051,1.51,1.608]
-      - [-3.963,0.2091,1.51,1.9412]
-      - [-3.6988,0.3672,1.51,2.2744]
-      - [-3.3553,0.4386,1.51,2.3822]
-      - [-3.0119,0.51,1.51,2.49]
-      - [-2.6684,0.4743,1.51,2.2597]
-      - [-2.325,0.4386,1.51,2.0294]
-      - [-1.9551,0.2499,1.51,1.8089]
-      - [-1.5852,0.0612,1.51,1.5884]
+    shape: canopy
+    finish: clear-glass
+    canopy: {body: airframe/fuselage, from: -4.25, peak: -3.05, to: -1.55, top: 2.40, wide: 0.48}
+  - name: airframe/cockpit
+    shape: cockpit
+    cockpit: {canopy: airframe/canopy, body: airframe/fuselage, panel: screens, sight: head-up, bows: [-3.72]}
   - name: airframe/noseboom
     shape: beam
     radius: 0.025

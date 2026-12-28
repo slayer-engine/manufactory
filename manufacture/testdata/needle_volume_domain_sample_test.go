@@ -13,14 +13,14 @@ import (
 // This producer exhausts the same twenty compiled prototype plans. It checks
 // only the sign used to orient closed needles; volume magnitudes are private.
 //
-//	tests: needle_volume_domain_sample
-//	behaviour: diagnostic needle volume signs across the prototype domain
+//	tests: planShoot, conifers.NeedleSkin
+//	behaviour: every prototype needle skin has a finite positive volume from four origins
 //	ft:id=manufacture.needle_volume_domain_sample.diagnostic_needle_volume_signs_across_the_prototype_domain
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestDiagnosticNeedleVolumeSignsAcrossThePrototypeDomain(t *testing.T) {
 	if shootValue("shoot-minimum-cell") != .025 || shootValue("shoot-cell-length") != .4 {
 		t.Fatal("prototype size domain changed; review this exhaustive producer")

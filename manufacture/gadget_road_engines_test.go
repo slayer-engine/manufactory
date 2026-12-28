@@ -12,14 +12,14 @@ import (
 
 // TestRoadEngineModulesMatchTheirLayout
 //
-//	tests: gadget_road_engines
-//	behaviour: road engine modules match their layout
+//	tests: EngineGadgetModules, MakeWithComplexity
+//	behaviour: four road engines have their count of moving modules and turbos, all inside bounds
 //	ft:id=manufacture.gadget_road_engines.road_engine_modules_match_their_layout
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestRoadEngineModulesMatchTheirLayout(t *testing.T) {
 	for _, expected := range []struct {
 		kind, moving  string
@@ -74,14 +74,14 @@ func TestRoadEngineModulesMatchTheirLayout(t *testing.T) {
 
 // TestMazdaDisplayRotorsFitTheParkedChambers
 //
-//	tests: gadget_road_engines
-//	behaviour: mazda display rotors fit the parked chambers
+//	tests: rotaryCavity, rotaryRotor, rotaryPose
+//	behaviour: parked rotors of the two and three rotor engines lie inside the housing's cavity
 //	ft:id=manufacture.gadget_road_engines.mazda_display_rotors_fit_the_parked_chambers
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestMazdaDisplayRotorsFitTheParkedChambers(t *testing.T) {
 	cavity := rotaryCavity()
 	rotor := rotaryRotor(rotaryChamber - .016)

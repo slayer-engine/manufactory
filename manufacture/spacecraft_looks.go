@@ -81,6 +81,10 @@ func spacecraftLooks(design string) looks {
 		secondaryLook = &thing.Material{Name: "secondary mirror",
 			Colour: mirror, Gloss: 0.95, Metal: thing.Silver()}
 	}
+	// A brushed truss and wrinkled insulation scatter the highlights
+	// more broadly than the housing. Keep optical mirrors polished.
+	bodyLook.Satin, foilLook.Satin = .32, .51
+	panelLook.Satin, goldLook.Satin, trussLook.Satin = .38, .28, .44
 	made := looks{
 		body: bodyLook,
 		leaf: thing.Diffuse("solar array",
@@ -105,9 +109,9 @@ func spacecraftLooks(design string) looks {
 		made[romanSolarString] = thing.Diffuse("second solar cell string",
 			solar.Scale(.93))
 		made[romanSilverBlanket] = &thing.Material{Name: "silver thermal blanket",
-			Colour: maths.Grey(.65), Gloss: .43, Metal: thing.Aluminium()}
+			Colour: maths.Grey(.65), Gloss: .43, Satin: .41, Metal: thing.Aluminium()}
 		made[romanGoldBlanket] = &thing.Material{Name: "gold thermal blanket",
-			Colour: maths.RGB(.77, .51, .12), Gloss: .58, Metal: thing.Gold()}
+			Colour: maths.RGB(.77, .51, .12), Gloss: .58, Satin: .52, Metal: thing.Gold()}
 		// the array's metalwork is the colour of the structure, and a
 		// mesh of its own
 		made[solarMetal] = thing.Diffuse("solar array frame", structure)

@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 	"github.com/slayer-engine/scrith/scene/thing"
 )
 
@@ -119,31 +119,31 @@ func engineFitTolerance() assembly.FrameTolerance {
 }
 
 type throwLinkage struct {
-	rod, piston *assembly.Node
+	rod, piston *assembly.Assembly
 }
 
 // addLinkage attaches both banks’ connecting rods and pistons to the crank assembly.
-func (one VEngineThrow) addLinkage(train, crank *assembly.Node, frames throwFrames, pins [2]maths.Subspace, namePrefix string) [2]throwLinkage {
+func (one VEngineThrow) addLinkage(train, crank *assembly.Assembly, frames throwFrames, pins [2]maths.Subspace, namePrefix string) [2]throwLinkage {
 	tol := engineFitTolerance()
 	var linkages [2]throwLinkage
 	for bank, side := range []float64{-1, 1} {
 		name, z := namePrefix+[]string{"left", "right"}[bank], side*one.pitchHalf
-		seat := cylinderAttachment(maths.V(0, one.radius, z), assembly.Pin, throwPinRadius*one.bore, one.seatHalf)
+		seat := cylinderMount(maths.V(0, one.radius, z), assembly.Pin, throwPinRadius*one.bore, one.seatHalf)
 		seat.Frame = seat.Frame.Within(pins[bank])
-		crank.Attachments[name+"-seat"] = seat
-		rod := &assembly.Node{Name: name + "-rod", Frame: frames[throwLeftRod+bank],
-			Attachments: map[string]assembly.Attachment{
-				"big-end":   cylinderAttachment(maths.Vec{}, assembly.Bore, throwBigBore*one.bore, one.seatHalf),
-				"small-end": cylinderAttachment(maths.V(0, one.length, 0), assembly.Bore, throwSmallBore*one.bore, throwSmallHalf*one.bore),
+		crank.Mounts[name+"-seat"] = seat
+		rod := &assembly.Assembly{Name: name + "-rod", Frame: frames[throwLeftRod+bank],
+			Mounts: map[string]assembly.Mount{
+				"big-end":   cylinderMount(maths.Vec{}, assembly.Bore, throwBigBore*one.bore, one.seatHalf),
+				"small-end": cylinderMount(maths.V(0, one.length, 0), assembly.Bore, throwSmallBore*one.bore, throwSmallHalf*one.bore),
 			}}
 		piston := one.pistonNode(name, frames[throwLeftPiston+bank], tol)
 		linkages[bank] = throwLinkage{rod: rod, piston: piston}
 		train.Children = append(train.Children, rod, piston)
 		train.Mates = append(train.Mates,
-			assembly.Mate{Name: name + "-crankpin", A: assembly.AttachmentRef{Child: crank.Name, Name: name + "-seat"},
-				B: assembly.AttachmentRef{Child: rod.Name, Name: "big-end"}, Tolerance: tol, EngagementM: 2*one.seatHalf - engineFitPos/10},
-			assembly.Mate{Name: name + "-wrist", A: assembly.AttachmentRef{Child: piston.Name, Name: "wrist"},
-				B: assembly.AttachmentRef{Child: rod.Name, Name: "small-end"}, Tolerance: tol, EngagementM: 2*throwSmallHalf*one.bore - engineFitPos/10})
+			assembly.Mate{Name: name + "-crankpin", A: assembly.MountRef{Child: crank.Name, Name: name + "-seat"},
+				B: assembly.MountRef{Child: rod.Name, Name: "big-end"}, Tolerance: tol, EngagementM: 2*one.seatHalf - engineFitPos/10},
+			assembly.Mate{Name: name + "-wrist", A: assembly.MountRef{Child: piston.Name, Name: "wrist"},
+				B: assembly.MountRef{Child: rod.Name, Name: "small-end"}, Tolerance: tol, EngagementM: 2*throwSmallHalf*one.bore - engineFitPos/10})
 	}
 	return linkages
 }
@@ -151,51 +151,51 @@ func (one VEngineThrow) addLinkage(train, crank *assembly.Node, frames throwFram
 // fit checks the rod and piston attachments in the solved frames.
 func (one VEngineThrow) fit(frames throwFrames) assembly.FitReport {
 	tol := engineFitTolerance()
-	crank := &assembly.Node{Name: "crank", Frame: frames[throwCrank], Attachments: map[string]assembly.Attachment{}}
-	train := &assembly.Node{Name: "cranktrain", Children: []*assembly.Node{crank},
-		Attachments: map[string]assembly.Attachment{"datum": {}}}
+	crank := &assembly.Assembly{Name: "crank", Frame: frames[throwCrank], Mounts: map[string]assembly.Mount{}}
+	train := &assembly.Assembly{Name: "cranktrain", Children: []*assembly.Assembly{crank},
+		Mounts: map[string]assembly.Mount{"datum": {}}}
 	one.addLinkage(train, crank, frames, [2]maths.Subspace{}, "")
-	fixture := &assembly.Node{Name: "fixture", Attachments: map[string]assembly.Attachment{"mount": {}}}
-	root := &assembly.Node{Name: "throw", Children: []*assembly.Node{train, fixture},
-		Exported: []assembly.ExportedAttachment{
-			{Name: "mount", Child: assembly.AttachmentRef{Child: "fixture", Name: "mount"},
+	fixture := &assembly.Assembly{Name: "fixture", Mounts: map[string]assembly.Mount{"mount": {}}}
+	root := &assembly.Assembly{Name: "throw", Children: []*assembly.Assembly{train, fixture},
+		Exported: []assembly.ExportedMount{
+			{Name: "mount", Child: assembly.MountRef{Child: "fixture", Name: "mount"},
 				Tolerance: assembly.Tolerance{FrameTolerance: tol}},
 		},
 		Mates: []assembly.Mate{
-			{Name: "fixture-datum", A: assembly.AttachmentRef{Child: "fixture", Name: "mount"},
-				B: assembly.AttachmentRef{Child: "cranktrain", Name: "datum"}, Tolerance: tol},
+			{Name: "fixture-datum", A: assembly.MountRef{Child: "fixture", Name: "mount"},
+				B: assembly.MountRef{Child: "cranktrain", Name: "datum"}, Tolerance: tol},
 		},
 	}
 	return assembly.CheckReference(root)
 }
 
 // pistonNode gives a piston its wrist-pin seat and cylinder interface.
-func (one VEngineThrow) pistonNode(bank string, frame maths.Subspace, tol assembly.FrameTolerance) *assembly.Node {
-	pin := &assembly.Node{Name: "pin", Attachments: map[string]assembly.Attachment{
-		"rod-seat": cylinderAttachment(maths.Vec{}, assembly.Pin, throwWristRadius*one.bore, throwSmallHalf*one.bore),
+func (one VEngineThrow) pistonNode(bank string, frame maths.Subspace, tol assembly.FrameTolerance) *assembly.Assembly {
+	pin := &assembly.Assembly{Name: "pin", Mounts: map[string]assembly.Mount{
+		"rod-seat": cylinderMount(maths.Vec{}, assembly.Pin, throwWristRadius*one.bore, throwSmallHalf*one.bore),
 	}}
-	body := &assembly.Node{Name: "body", Attachments: map[string]assembly.Attachment{}}
-	piston := &assembly.Node{Name: bank + "-piston", Frame: frame, Children: []*assembly.Node{pin, body},
-		Exported: []assembly.ExportedAttachment{
-			{Name: "wrist", Child: assembly.AttachmentRef{Child: "pin", Name: "rod-seat"},
-				Expected: pin.Attachments["rod-seat"], Tolerance: assembly.Tolerance{FrameTolerance: tol}},
+	body := &assembly.Assembly{Name: "body", Mounts: map[string]assembly.Mount{}}
+	piston := &assembly.Assembly{Name: bank + "-piston", Frame: frame, Children: []*assembly.Assembly{pin, body},
+		Exported: []assembly.ExportedMount{
+			{Name: "wrist", Child: assembly.MountRef{Child: "pin", Name: "rod-seat"},
+				Expected: pin.Mounts["rod-seat"], Tolerance: assembly.Tolerance{FrameTolerance: tol}},
 		},
 	}
 	for i, side := range []float64{-1, 1} {
 		name := []string{"front-boss", "rear-boss"}[i]
 		centre := maths.V(0, 0, side*throwBossOffset*one.bore)
-		pin.Attachments[name] = cylinderAttachment(centre, assembly.Pin, throwWristRadius*one.bore, throwBossHalf*one.bore)
-		body.Attachments[name] = cylinderAttachment(centre, assembly.Bore, throwBossRadius*one.bore, throwBossHalf*one.bore)
+		pin.Mounts[name] = cylinderMount(centre, assembly.Pin, throwWristRadius*one.bore, throwBossHalf*one.bore)
+		body.Mounts[name] = cylinderMount(centre, assembly.Bore, throwBossRadius*one.bore, throwBossHalf*one.bore)
 		piston.Mates = append(piston.Mates, assembly.Mate{Name: name,
-			A: assembly.AttachmentRef{Child: "pin", Name: name}, B: assembly.AttachmentRef{Child: "body", Name: name},
+			A: assembly.MountRef{Child: "pin", Name: name}, B: assembly.MountRef{Child: "body", Name: name},
 			Tolerance: tol, EngagementM: 2*throwBossHalf*one.bore - tol.MaxPosErrM/10})
 	}
 	return piston
 }
 
-// cylinderAttachment centres a cylinder pin or seat on its frame’s longitudinal axis.
-func cylinderAttachment(at maths.Vec, role assembly.CylinderRole, radius, half float64) assembly.Attachment {
-	return assembly.Attachment{Frame: engineFrameAt(at),
+// cylinderMount centres a cylinder pin or seat on its frame’s longitudinal axis.
+func cylinderMount(at maths.Vec, role assembly.CylinderRole, radius, half float64) assembly.Mount {
+	return assembly.Mount{Frame: engineFrameAt(at),
 		Cylinder: &assembly.Cylinder{Role: role, RadiusM: radius, SpanM: [2]float64{-half, half}}}
 }
 

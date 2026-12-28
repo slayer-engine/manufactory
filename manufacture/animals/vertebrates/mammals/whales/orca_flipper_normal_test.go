@@ -12,14 +12,14 @@ import (
 // the original binding even if an unrelated package initializer changes how
 // the compiler fuses arithmetic.
 //
-//	tests: orca_flipper_normal
-//	behaviour: orca flipper normal retains binding precision
+//	tests: maths.Vec.Cross
+//	behaviour: on Apple silicon the flipper normal's tiny x is bit for bit as recorded
 //	ft:id=manufacture.orca_flipper_normal.orca_flipper_normal_retains_binding_precision
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestOrcaFlipperNormalRetainsBindingPrecision(t *testing.T) {
 	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
 		t.Skip("precision witness was captured on Darwin/ARM64")

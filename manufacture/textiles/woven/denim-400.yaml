@@ -1,0 +1,20 @@
+says: indigo denim, a three by one twill, twelve ounces, washed soft
+source: >-
+  Bend is one measured denim's warp, 640 mg cm (Materials 2021, 14, 6259's table 8, read
+  2026-12-23), or 6.3e-5 N m; that cloth's weft, a stretch yarn, is not used. The rest is picked.
+weight: 0.400
+thickness: 0.0009
+give: [0.012, 0.025]
+pull: [900, 600]
+shear: 110
+bend: [6.3e-5, 4.0e-5]
+face:
+  weave: twill
+  colour: [0.040, 0.062, 0.125]
+  back: [0.42, 0.45, 0.50]
+  pitch: 0.0010
+  depth: 0.55
+  slub: 0.6
+  worn: 0.5
+  sheen: 0
+  satin: 0.9

@@ -4,6 +4,8 @@ paint: [0.08,0.08,0.09]
 trim: [0.16,0.17,0.19]
 mounts:
   installation/engine: {at: [0,0.0,1.20]}
+# A deliberate departure: the real D-21 flew on a Marquardt RJ43 ramjet.
+# This one shows a J58, because the drone is drawn with the A-12.
 power-units:
   - {kind: j58-power-unit, count: 1}
 bays:
@@ -25,18 +27,18 @@ parts:
     shape: body
     finish: metal
     sections:
-      - [-6.95,0.012,-0.012,0.012]
-      - [-6.65,0.11,-0.11,0.11]
-      - [-6.25,0.28,-0.28,0.28]
-      - [-5.85,0.40,-0.40,0.40]
-      - [-5.30,0.42,-0.42,0.42]
+      - [-7.40,0.012,-0.012,0.012]
+      - [-7.10,0.11,-0.11,0.11]
+      - [-6.70,0.28,-0.28,0.28]
+      - [-6.30,0.40,-0.40,0.40]
+      - [-5.75,0.42,-0.42,0.42]
   - name: propulsion/exhaust-plug
     shape: body
     finish: metal
     sections:
-      - [5.70,0.26,-0.26,0.26]
-      - [6.25,0.16,-0.16,0.16]
-      - [6.62,0.02,-0.02,0.02]
+      - [6.05,0.26,-0.26,0.26]
+      - [6.65,0.16,-0.16,0.16]
+      - [7.05,0.02,-0.02,0.02]
   - name: surfaces/chine-delta-wing
     shape: foil
     panels: {along: 4, around: 12}
@@ -63,5 +65,5 @@ parts:
     mirror: true
     finish: metal
     points:
-      - [0.68,0.02,-4.75]
+      - [0.68,0.02,-4.30]
       - [0.68,0.02,-7.05]

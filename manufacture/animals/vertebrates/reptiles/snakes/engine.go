@@ -67,7 +67,7 @@ func Build(p Profile) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	body := thing.Thing{Shape: skin, Material: &thing.Material{Name: p.Kind + " skin", Texture: snakePaint{profile: p}, Satin: .24}, Motion: thing.Still(maths.Local())}
+	body := thing.Thing{Shape: skin, Material: &thing.Material{Name: p.Kind + " skin", Texture: snakePaint{profile: p}, Gloss: .22, Satin: .32}, Motion: thing.Still(maths.Local())}
 	parts := []thing.Thing{body}
 	width, height := section(p.Stations, p.Head.EyeAt)
 	eyeRadius := p.Head.EyeSize * p.Length

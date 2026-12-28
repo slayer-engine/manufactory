@@ -55,3 +55,33 @@ func TestASharedFieldWithNoSurfaceIsRefused(t *testing.T) {
 		t.Errorf("nothing was meshed into %d faces", len(made.Faces))
 	}
 }
+
+// TestFieldPresetsUseTheirPublishedGrids
+//
+//	tests: FieldMesh, FieldMeshFine, FieldMeshGrid
+//	behaviour: coarse and fine sphere meshes match the vertices and faces of their documented grids
+//	ft:id=manufacture.geometry.field_presets_use_their_published_grids
+//	ft:role=correctness
+//	ft:inputs=inline
+//	ft:constraints=deterministic
+//	ft:objective=none
+//	added: 2026-12-27
+func TestFieldPresetsUseTheirPublishedGrids(t *testing.T) {
+	for _, grid := range [][3]int{{70, 38, 44}, {112, 64, 80}} {
+		build := FieldMesh
+		if grid[0] == 112 {
+			build = FieldMeshFine
+		}
+		got, err := build(ballField, stay)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := FieldMeshGrid(ballField, stay, grid[0], grid[1], grid[2])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got.Faces) == 0 || !slices.Equal(got.Vertices, want.Vertices) || !slices.Equal(got.Faces, want.Faces) {
+			t.Errorf("sphere differs from grid %v", grid)
+		}
+	}
+}

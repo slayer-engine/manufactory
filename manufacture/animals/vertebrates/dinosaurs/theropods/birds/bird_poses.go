@@ -67,6 +67,10 @@ func (body *birdBody) pose(stance string) skeleton.Pose {
 		return body.standing()
 	case Gliding:
 		return body.gliding()
+	case Curious:
+		return body.curious(body.standing())
+	case WingOpened:
+		return body.wingOpened(body.standing())
 	}
 	return body.grounded(skeleton.Pose{}, 0)
 }
@@ -94,11 +98,17 @@ func (body *birdBody) standingRaised(rise float64) skeleton.Pose {
 	if body.dressedOf() {
 		thirds = birdHunchedNeck
 	}
+	if body.species.parrot() {
+		thirds = birdParrotNeckBend
+	}
 	pose = body.neckCurved(pose, thirds)
 	pose = body.headAimed(pose, -m.billTilt-m.stance)
 	for _, side := range birdSides {
 		pose = pose.With("femur-"+side.name,
 			skeleton.NewTurn(birdAcross, -m.stance))
+	}
+	if body.species.parrot() {
+		pose = body.crouched(pose)
 	}
 	return body.grounded(body.jittered(pose), m.stance)
 }
@@ -211,6 +221,9 @@ func (body *birdBody) tailClosedPose(pose skeleton.Pose) skeleton.Pose {
 		switch feather.group {
 		case birdRectrix, birdUpperCovert, birdUnderCovert:
 			way := maths.V(-1, 0, feather.share*birdTailClosed)
+			if body.species.parrot() {
+				way.Y = -birdParrotTailDrop
+			}
 			pose = body.bones.Aim(pose, feather.name, way)
 		}
 	}
@@ -292,6 +305,10 @@ func (body *birdBody) grounded(pose skeleton.Pose,
 		thick, _ := bone.Thickness()
 		for _, end := range []maths.Vec{bone.Head(), bone.Tail()} {
 			low = math.Min(low, frames[i].Apply(end).Y-birdLegSkin*thick)
+			if body.species.parrot() { // its toes are fatter, and rest on their pads
+				low = math.Min(low, frames[i].Apply(end).Y-
+					1.1*birdParrotGirth*birdLegSkin*thick)
+			}
 		}
 	}
 	lift := birdUp.Scale(-low)

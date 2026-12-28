@@ -13,14 +13,14 @@ import (
 // Splitting for animation must keep the exact existing inventory, including
 // the shell and Rubin's service wing; no cutaway or replacement model.
 //
-//	tests: ground_rig
-//	behaviour: ground rig preserves factory inventory
+//	tests: manufacture.MakeGroundRig, manufacture.MakeWithComplexity
+//	behaviour: a rig's four groups hold the factory's face count, with a primary mirror that moves
 //	ft:id=manufacture.ground_rig.ground_rig_preserves_factory_inventory
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestGroundRigPreservesFactoryInventory(t *testing.T) {
 	faces := func(parts []thing.Thing) int {
 		n := 0

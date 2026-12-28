@@ -9,14 +9,14 @@ import (
 
 // TestDiagnosticCheckTheCompletePrototypeLengthDomain
 //
-//	tests: prototype_domain_sample
-//	behaviour: diagnostic check the complete prototype length domain
+//	tests: planShoot, needleSpacing
+//	behaviour: the shoot cell sizes are .025 and .4, and axis and needle counts are logged for each plan
 //	ft:id=manufacture.prototype_domain_sample.diagnostic_check_the_complete_prototype_length_domain
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestDiagnosticCheckTheCompletePrototypeLengthDomain(t *testing.T) {
 	if shootValue("shoot-minimum-cell") != .025 || shootValue("shoot-cell-length") != .4 {
 		t.Fatal("public prototype size domain changed; review this exhaustive producer")

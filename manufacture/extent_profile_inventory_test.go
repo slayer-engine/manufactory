@@ -29,14 +29,14 @@ func assertPlannable(t *testing.T, name string, row Kind, err error) {
 // The sources rather than a hand-maintained species list drive this audit, so
 // an added profile is checked even if it is deliberately absent from table().
 //
-//	tests: extent_profile_inventory
-//	behaviour: checked profile kinds declare planning strategy
+//	tests: ReadPlantBook, PlantBook.New, ReadAnimalBook, AnimalBook.New, KelpProfiles.NewKelp
+//	behaviour: every kind built from the embedded books has an extent or is declared greedy
 //	ft:id=manufacture.extent_profile_inventory.checked_profile_kinds_declare_planning_strategy
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestCheckedProfileKindsDeclarePlanningStrategy(t *testing.T) {
 	for _, family := range []string{"seasonal", "conifer", "fern", "cactus"} {
 		file, raw, err := EmbeddedPlantBook(family)
@@ -85,7 +85,7 @@ func TestCheckedProfileKindsDeclarePlanningStrategy(t *testing.T) {
 			}
 		}
 	}
-	for _, family := range []string{"fish", "bird", "pinniped", "theropod", "squid", "whale", "reptile", "snake", "sauropod", "bovid"} {
+	for _, family := range []string{"fish", "bird", "pinniped", "theropod", "squid", "whale", "reptile", "snake", "sauropod", "bovid", "canid"} {
 		file, raw, err := EmbeddedAnimalBook(family)
 		if err != nil {
 			t.Fatal(err)
@@ -135,6 +135,12 @@ func TestCheckedProfileKindsDeclarePlanningStrategy(t *testing.T) {
 				} else if err == nil {
 					t.Errorf("%s: accepted a school without school data", name)
 				}
+			case "canid":
+				for _, pose := range []string{"standing", "watching", "sitting", "stepping"} {
+					check(pose, AnimalOptions{Pose: &pose})
+				}
+				far := "far"
+				check(far, AnimalOptions{Representation: &far})
 			case "bovid":
 				for _, pose := range []string{"standing", "watching"} {
 					check(pose, AnimalOptions{Pose: &pose})
@@ -160,8 +166,15 @@ func TestCheckedProfileKindsDeclarePlanningStrategy(t *testing.T) {
 					}
 				}
 			case "whale":
-				for _, pose := range []string{"swim", "spy-hop"} {
-					check(pose, AnimalOptions{Pose: &pose})
+				swim, spyHop := "swim", "spy-hop"
+				check("swim", AnimalOptions{Pose: &swim})
+				row, err := book.New(AnimalOptions{Species: name, Pose: &spyHop})
+				if name == "common-dolphin" || name == "bottlenose-dolphin" {
+					if err == nil {
+						t.Errorf("whale/%s/spy-hop: accepted unsupported pose", name)
+					}
+				} else {
+					assertPlannable(t, family+"/"+name+"/spy-hop", row, err)
 				}
 				bones := "bones"
 				check(bones, AnimalOptions{Representation: &bones})

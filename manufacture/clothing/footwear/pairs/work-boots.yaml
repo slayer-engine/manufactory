@@ -1,0 +1,13 @@
+says: work boots to over the ankle, oiled tan leather, a capped toe, a deep lugged sole
+top: 142
+rise: 7
+wall: 4.6
+room: 15
+toe: 46
+upper: {colour: [0.23, 0.105, 0.036], gloss: 0.22, satin: 0.55}
+cap: {at: 0.76, wing: -6, colour: [0.20, 0.088, 0.030], gloss: 0.26, satin: 0.50}
+counter: {to: 0.33, colour: [0.20, 0.088, 0.030], gloss: 0.26, satin: 0.50}
+stay: {colour: [0.20, 0.088, 0.030], gloss: 0.26, satin: 0.50}
+sole: {colour: [0.022, 0.018, 0.016], gloss: 0.12, satin: 0.65, high: 25, edge: 5, lip: 2, arch: 13, lugs: 5,
+       welt: {colour: [0.42, 0.30, 0.14], satin: 0.7}}
+laces: {rows: 7, to: 0.92, thick: 3.6, colour: [0.24, 0.17, 0.065], satin: 0.85, eyes: {colour: [0.30, 0.20, 0.09], gloss: 0.7, satin: 0.3}}

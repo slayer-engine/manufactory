@@ -84,12 +84,19 @@ var errTruck = errors.New("manufacture: a truck needs axles in order " +
 // truckLooks is a paint and the rest of a truck, which every truck
 // shares: dark steel, black rubber, smoked glass and pale lenses.
 func truckLooks(paint string, red, green, blue float64) looks {
-	return looks{
+	finish := looks{
 		truckPaint:   plain(paint, red, green, blue),
 		truckChassis: plain("chassis steel", 0.06, 0.06, 0.065),
 		truckRubber:  plain("tyre rubber", 0.025, 0.025, 0.027),
 		truckGlass:   plain("smoked glass", 0.03, 0.035, 0.045),
 		truckLamp:    plain("lamp lens", 0.8, 0.78, 0.7)}
+	// Picked highlights for enamel, painted steel, rubber and glazing.
+	finish[truckPaint].Gloss, finish[truckPaint].Satin = .34, .43
+	finish[truckChassis].Gloss, finish[truckChassis].Satin = .21, .55
+	finish[truckRubber].Gloss, finish[truckRubber].Satin = .12, .76
+	finish[truckGlass].Gloss, finish[truckGlass].Satin = .92, .15
+	finish[truckLamp].Gloss, finish[truckLamp].Satin = .8, .19
+	return finish
 }
 
 // truckMetres is so many metres, for the rows.
@@ -335,7 +342,10 @@ func (row truck) made(from seed) (good, error) {
 // and its centre's place along, so wide, tall and long.
 func truckBox(assembly *instrumentAssembly, x, y, z, wide, tall, long float64,
 	material slot) {
-	assembly.box(wide, tall, long, maths.V(x-wide/2, y, z-long/2), material)
+	// Folded sheet, cast fittings and rubber gaskets catch light along
+	// an edge. The inset rings leave the authored envelope unchanged.
+	edge := min(.045, .16*min(wide, tall, long))
+	assembly.add(gadgetCasing{wide, tall, long, edge}, gadgetAt(x, y, z), material)
 }
 
 // wheels is each axle's tyres, a hub on each outer face, and the axle
@@ -505,7 +515,7 @@ func (at rig) body(assembly *instrumentAssembly) {
 	up := at.frame + 0.12
 	truckBox(assembly, 0, at.frame, middle, wide, 0.12, long, truckPaint)
 	for _, side := range []float64{-1, 1} {
-		truckBox(assembly, side*(at.side-0.025), up, middle, 0.05, sides, long,
+		truckBox(assembly, side*(at.side-0.055), up, middle, 0.03, sides, long,
 			truckPaint)
 	}
 	truckBox(assembly, 0, up, tail+0.025, wide-0.1, sides, 0.05, truckPaint)

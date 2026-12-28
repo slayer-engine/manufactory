@@ -6,7 +6,7 @@ sources:
   - "https://www.easa.europa.eu/sites/default/files/dfu/EASA_TCDS_IM.E.038_PT6A-68_issue%2001_20161904_1.0.pdf"
   - "https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104548/t-6a-texan-ii/"
 geometry-notes: "T-6A free power turbine with reverse-flow installation. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. Reverse flow is shown in the station ordering and reverse-flow annulus; hidden duct curvature is simplified. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fuel-feed: {at: [0, 0, -0.0208703], on: accessory-drive/fuel-feed-union}
   propeller-control-oil: {at: [0, 0, 0.0175311], on: propeller-control/oil-feed-flange}
@@ -75,6 +75,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, -0.117715], solid: {kind: ring, finish: hot, radius: 0.24816, bore: 0.2397, length: 0.229997, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, -0.117715], solid: {kind: ring, finish: hot, radius: 0.11562, bore: 0.10716, length: 0.229997, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.20304, -0.030787], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.010716, length: 0.059763}}
+      - {id: dome, at: [0, 0, -0.0096], solid: {kind: ring, finish: hot, radius: 0.24816, bore: 0.10716, length: 0.0138}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, 0.523379], solid: {kind: ring, finish: steel, radius: 0.2715096, bore: 0.25521902, length: 0.050708, sweep-deg: 265}}
@@ -113,8 +114,8 @@ parts:
       - id: compressor-stage-5
         at: [0, 0, 0.074251]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.093906, length: 0.034557408}}
-          - {id: blade, at: [0, 0.09343647, 0], rotate-deg: [0, 50, 0], repeat: {count: 19, turn-deg: 18.947368}, solid: {kind: blade, finish: steel, size: [0.00792984, 0.11524353, 0.0479964], taper: 0.8}}
+          # The PT6 takes its air from aft, so this eye faces aft.
+          - {id: wheel, rotate-deg: [0, 180, 0], solid: {kind: compressor-wheel, finish: steel, radius: 0.2087, length: 0.09}}
       - id: turbine-stage-1
         at: [0, 0, -0.32598]
         parts:
@@ -172,7 +173,7 @@ parts:
       - {id: gearcase-pad, at: [0.2336927, -0.1669626, 0.298815], cover: true, solid: {kind: box, finish: casting, size: [0.1836588, 0.1836588, 0.3172289]}}
       - {id: fuel-pump, use: external-gear-pump, at: [0.3639235, -0.1168738, 0.2236818], scale: 1.6696258, bind-drives: {input: gas-generator}}
       - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.3639235, -0.1168738, 0.3589215], scale: 1.6696258, bind-drives: {input: gas-generator}}
-      - {id: lube-filter, use: sealed-filter, at: [0.4557529, -0.2003551, 0.5158663], scale: 1.6696258}
+      - {id: lube-filter, use: sealed-filter, at: [0.4557529, -0.2003551, 0.45075], scale: 1.6696258}
       - {id: fuel-feed-union, at: [0.277103, -0.1168738, 0.2236818], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0217051, bore: 0.0150266, length: 0.0417406}}
   - id: propeller-control
     explode: [0.2003551, -0.1836588, 0]

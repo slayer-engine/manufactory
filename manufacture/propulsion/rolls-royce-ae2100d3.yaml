@@ -7,7 +7,7 @@ sources:
   - "https://www.easa.europa.eu/en/downloads/7727/en"
   - "https://www.rolls-royce.com/products-and-services/defence/aerospace/transport-tanker-patrol-and-tactical/ae-2100.aspx"
 geometry-notes: "C-130J installation, free power turbine and Dowty six-blade propeller. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. Drawn at shared AE 2100 core-detail level. D3-specific accessory routing is outside the model. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fuel-feed: {at: [0, 0, -0.0242328], on: accessory-drive/fuel-feed-union}
   propeller-control-oil: {at: [0, 0, 0.0203555], on: propeller-control/oil-feed-flange}
@@ -126,6 +126,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.20475], solid: {kind: ring, finish: hot, radius: 0.3256, bore: 0.3145, length: 0.40005, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.20475], solid: {kind: ring, finish: hot, radius: 0.1517, bore: 0.1406, length: 0.40005, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.2664, 0.05355], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.01406, length: 0.10395}}
+      - {id: dome, at: [0, 0, 0.0167], solid: {kind: ring, finish: hot, radius: 0.3256, bore: 0.1406, length: 0.024}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -0.973125], solid: {kind: ring, finish: steel, radius: 0.356236, bore: 0.33486184, length: 0.0882, sweep-deg: 265}}
@@ -273,7 +274,7 @@ parts:
       - {id: gearcase-pad, at: [0.3151869, -0.1938622, -0.51975], cover: true, solid: {kind: box, finish: casting, size: [0.2132484, 0.2132484, 0.3683381]}}
       - {id: fuel-pump, use: external-gear-pump, at: [0.4663994, -0.1357035, -0.606988], scale: 1.9386217, bind-drives: {input: gas-generator}}
       - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.4663994, -0.1357035, -0.4499596], scale: 1.9386217, bind-drives: {input: gas-generator}}
-      - {id: lube-filter, use: sealed-filter, at: [0.5730236, -0.2326346, -0.2677292], scale: 1.9386217}
+      - {id: lube-filter, use: sealed-filter, at: [0.5730236, -0.2326346, -0.34334], scale: 1.9386217}
       - {id: fuel-feed-union, at: [0.365591, -0.1357035, -0.606988], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0252021, bore: 0.0174476, length: 0.0484655}}
   - id: propeller-control
     explode: [0.2326346, -0.2132484, 0]

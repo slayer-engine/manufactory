@@ -16,14 +16,14 @@ func testTerrainPark() CityPark {
 
 // TestParkTerrainHeightBoundsEdgesAndRelief
 //
-//	tests: city_park_terrain
-//	behaviour: park terrain height bounds edges and relief
+//	tests: CityParkTerrainHeight
+//	behaviour: park ground is at base on its edges, 0 outside, within its limits and hilly inside
 //	ft:id=manufacture.city_park_terrain.park_terrain_height_bounds_edges_and_relief
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestParkTerrainHeightBoundsEdgesAndRelief(t *testing.T) {
 	p := testTerrainPark()
 	for _, at := range []maths.Vec{maths.V(p.At.X-p.Width.InMetres()/2, 0, p.At.Z), maths.V(p.At.X+p.Width.InMetres()/2, 0, p.At.Z), maths.V(p.At.X, 0, p.At.Z+p.Depth.InMetres()/2)} {
@@ -54,14 +54,14 @@ func TestParkTerrainHeightBoundsEdgesAndRelief(t *testing.T) {
 
 // TestParkTerrainMatchesItsActualTriangles
 //
-//	tests: city_park_terrain
-//	behaviour: park terrain matches its actual triangles
+//	tests: newCityBatch, parkTerrain, CityParkTerrainHeight
+//	behaviour: the height function agrees with the middle of each of 640 upward terrain triangles
 //	ft:id=manufacture.city_park_terrain.park_terrain_matches_its_actual_triangles
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestParkTerrainMatchesItsActualTriangles(t *testing.T) {
 	p := CityPark{Name: "small", At: maths.V(1, 0, 2), Width: measure.Metres(64), Depth: measure.Metres(80)}
 	b := newCityBatch()
@@ -86,14 +86,14 @@ func TestParkTerrainMatchesItsActualTriangles(t *testing.T) {
 
 // TestParkTerrainLeavesEveryPathAtGroundLevel
 //
-//	tests: city_park_terrain
-//	behaviour: park terrain leaves every path at ground level
+//	tests: parkPaths, CityParkTerrainHeight
+//	behaviour: the ground along every path, and 2 to either side of it, stays at base height
 //	ft:id=manufacture.city_park_terrain.park_terrain_leaves_every_path_at_ground_level
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestParkTerrainLeavesEveryPathAtGroundLevel(t *testing.T) {
 	p := testTerrainPark()
 	for _, path := range parkPaths(p) {
@@ -115,14 +115,14 @@ func TestParkTerrainLeavesEveryPathAtGroundLevel(t *testing.T) {
 
 // TestParkTerrainKeepsPathGeometryAtConfiguredPedestrianScale
 //
-//	tests: city_park_terrain
-//	behaviour: park terrain keeps path geometry at configured pedestrian scale
+//	tests: newCityBatch, ClusteredCityLayout.landscape, CityParkTerrainHeight
+//	behaviour: a path set 0.016 wide is drawn that wide, at .001 up and above the ground
 //	ft:id=manufacture.city_park_terrain.park_terrain_keeps_path_geometry_at_configured_pedestrian_scale
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestParkTerrainKeepsPathGeometryAtConfiguredPedestrianScale(t *testing.T) {
 	p := CityPark{Name: "small", At: maths.V(1, 0, 2), Width: measure.Metres(64), Depth: measure.Metres(80)}
 	city := ClusteredCityLayout{parks: []CityPark{p}, parkRelief: true, parkPathWidth: measure.Metres(.016)}
@@ -148,14 +148,14 @@ func TestParkTerrainKeepsPathGeometryAtConfiguredPedestrianScale(t *testing.T) {
 
 // TestParkTerrainDefaultParksAreNativeBatchedGeometry
 //
-//	tests: city_park_terrain
-//	behaviour: park terrain default parks are native batched geometry
+//	tests: DefaultClusteredCity, newCityBatch, ClusteredCityLayout.landscape, cityBatch.finish
+//	behaviour: default parks batch into 200000 or more terrain faces and 500 or more path faces
 //	ft:id=manufacture.city_park_terrain.park_terrain_default_parks_are_native_batched_geometry
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestParkTerrainDefaultParksAreNativeBatchedGeometry(t *testing.T) {
 	spec := DefaultClusteredCity()
 	city := ClusteredCityLayout{parks: spec.Parks, parkRelief: true, parkPathWidth: measure.Metres(.016)}
@@ -188,14 +188,14 @@ func TestParkTerrainDefaultParksAreNativeBatchedGeometry(t *testing.T) {
 
 // TestParkTerrainLongPathPointMatchesOriginalSegments
 //
-//	tests: city_park_terrain
-//	behaviour: park terrain long path point matches original segments
+//	tests: parkPaths, CityParkLongPathAt, CityParkTerrainHeight
+//	behaviour: a fraction along the long path is the point on its segments, at .0011 up, above ground
 //	ft:id=manufacture.city_park_terrain.park_terrain_long_path_point_matches_original_segments
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestParkTerrainLongPathPointMatchesOriginalSegments(t *testing.T) {
 	p := testTerrainPark()
 	path := parkPaths(p)[1]
@@ -216,14 +216,14 @@ func TestParkTerrainLongPathPointMatchesOriginalSegments(t *testing.T) {
 
 // TestParkTerrainParksDoNotRepeatTheSameHills
 //
-//	tests: city_park_terrain
-//	behaviour: park terrain parks do not repeat the same hills
+//	tests: CityParkTerrainHeight
+//	behaviour: two parks 3000 and 1800 apart differ in height at the same offsets
 //	ft:id=manufacture.city_park_terrain.park_terrain_parks_do_not_repeat_the_same_hills
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestParkTerrainParksDoNotRepeatTheSameHills(t *testing.T) {
 	a := testTerrainPark()
 	b := a
@@ -242,14 +242,14 @@ func TestParkTerrainParksDoNotRepeatTheSameHills(t *testing.T) {
 
 // TestParkTerrainUrbanSurfacePreservesGrovePathsTreesAndRelief
 //
-//	tests: city_park_terrain
-//	behaviour: park terrain urban surface preserves grove paths trees and relief
+//	tests: parkUrbanTerrain, parkUrbanTerrainRole, CityParkTerrainHeight
+//	behaviour: service ground avoids trees, grove and paths, and every face keeps the park's height
 //	ft:id=manufacture.city_park_terrain.park_terrain_urban_surface_preserves_grove_paths_trees_and_relief
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestParkTerrainUrbanSurfacePreservesGrovePathsTreesAndRelief(t *testing.T) {
 	park := CityPark{Name: "small", At: maths.V(0, 0, 0), Width: measure.Metres(128), Depth: measure.Metres(160)}
 	trees := []CityTree{{Bounds: maths.Box{Min: maths.V(39, 0, 39), Max: maths.V(41, 10, 41)}}}

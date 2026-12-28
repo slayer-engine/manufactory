@@ -12,14 +12,14 @@ import (
 
 // TestEmbeddedBookNamesAndOwnership
 //
-//	tests: profiles
-//	behaviour: embedded book names and ownership
+//	tests: Embedded, Read, Book.Species, Book.Profile
+//	behaviour: the book holds nine sourced snakes that a caller cannot change through what it gets
 //	ft:id=manufacture.profiles.embedded_book_names_and_ownership
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestEmbeddedBookNamesAndOwnership(t *testing.T) {
 	file, raw := Embedded()
 	book, err := Read(file, raw)
@@ -67,14 +67,14 @@ func TestEmbeddedBookNamesAndOwnership(t *testing.T) {
 
 // TestBookRejectsMalformedData
 //
-//	tests: profiles
-//	behaviour: book rejects malformed data
+//	tests: Embedded, Read
+//	behaviour: missing, impossible, unknown or repeated snake values and a second document are refused
 //	ft:id=manufacture.profiles.book_rejects_malformed_data
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestBookRejectsMalformedData(t *testing.T) {
 	_, raw := Embedded()
 	cases := []struct{ name, old, replacement string }{
@@ -116,14 +116,14 @@ func TestBookRejectsMalformedData(t *testing.T) {
 
 // TestValidateRejectsMutatedProfile
 //
-//	tests: profiles
-//	behaviour: validate rejects mutated profile
+//	tests: Embedded, Read, Book.Profile, Profile.Validate
+//	behaviour: Validate refuses a bad length, station, head or pattern, naming the field
 //	ft:id=manufacture.profiles.validate_rejects_mutated_profile
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestValidateRejectsMutatedProfile(t *testing.T) {
 	file, raw := Embedded()
 	book, err := Read(file, raw)

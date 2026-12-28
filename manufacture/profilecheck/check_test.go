@@ -17,14 +17,14 @@ type numericRow struct {
 
 // TestProfileCheckRejectsWrongShapesAndDeepDocuments
 //
-//	tests: check
-//	behaviour: profile check rejects wrong shapes and deep documents
+//	tests: NumbersPresent, SpeciesNumbersPresent, Field
+//	behaviour: profile documents that are empty, misshapen or nested too deep are refused
 //	ft:id=manufacture.check.profile_check_rejects_wrong_shapes_and_deep_documents
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestProfileCheckRejectsWrongShapesAndDeepDocuments(t *testing.T) {
 	typ := reflect.TypeOf(numericRow{})
 	for name, raw := range map[string]string{
@@ -57,14 +57,14 @@ func TestProfileCheckRejectsWrongShapesAndDeepDocuments(t *testing.T) {
 
 // TestNumberCheckerGuardsRecursiveCalls
 //
-//	tests: check
-//	behaviour: number checker guards recursive calls
+//	tests: checkProfileNumbers
+//	behaviour: a number checked at depth 101, or a null number, is refused
 //	ft:id=manufacture.check.number_checker_guards_recursive_calls
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestNumberCheckerGuardsRecursiveCalls(t *testing.T) {
 	value := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!float", Value: "1"}
 	if err := checkProfileNumbers(value, reflect.TypeOf(float64(0)), value, "x", nil, 101); err == nil {
@@ -78,14 +78,14 @@ func TestNumberCheckerGuardsRecursiveCalls(t *testing.T) {
 
 // TestAuthoredProvenanceRequiresANameAuthorDateAndSourceWhenRead
 //
-//	tests: check
-//	behaviour: authored provenance requires a name author date and source when read
+//	tests: Authored
+//	behaviour: provenance needs a name, author, date and known status, and a source if read or derived
 //	ft:id=manufacture.check.authored_provenance_requires_a_name_author_date_and_source_when_read
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestAuthoredProvenanceRequiresANameAuthorDateAndSourceWhenRead(t *testing.T) {
 	for _, status := range []string{"picked", "read", "derived"} {
 		if !Authored("fern", status, "observer", "2026", "source") {
@@ -111,14 +111,14 @@ func TestAuthoredProvenanceRequiresANameAuthorDateAndSourceWhenRead(t *testing.T
 
 // TestRowsKeepFamilyErrorsAndRejectIncompleteData
 //
-//	tests: check
-//	behaviour: rows keep family errors and reject incomplete data
+//	tests: Rows
+//	behaviour: empty books and missing or null sizes are refused in the family's words, and a full row reads
 //	ft:id=manufacture.check.rows_keep_family_errors_and_reject_incomplete_data
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestRowsKeepFamilyErrorsAndRejectIncompleteData(t *testing.T) {
 	type row struct{ Size float64 }
 	for _, tc := range []struct{ raw, want string }{

@@ -14,14 +14,14 @@ import (
 
 // TestWideV12MercedesOrderReachesTopDeadCentre
 //
-//	tests: v_engine_firing
-//	behaviour: wide v12 mercedes order reaches top dead centre
+//	tests: NewVEngineAssembly, throwAngle, VEngineAssembly.sample, vEngineLayout.bank
+//	behaviour: the V12's pistons reach top dead centre in the Mercedes M120 order, 60 degrees apart
 //	ft:id=manufacture.v_engine_firing.wide_v12_mercedes_order_reaches_top_dead_centre
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestWideV12MercedesOrderReachesTopDeadCentre(t *testing.T) {
 	want := []int{1, 12, 5, 8, 3, 10, 6, 7, 2, 11, 4, 9}
 	if !slices.Equal(wideV12Spec.RotatingThrow.FiringOrder, want) {
@@ -53,14 +53,14 @@ func TestWideV12MercedesOrderReachesTopDeadCentre(t *testing.T) {
 
 // TestWideV12MercedesOrderRefusesSharedPinsAndWrongSequence
 //
-//	tests: v_engine_firing
-//	behaviour: wide v12 mercedes order refuses shared pins and wrong sequence
+//	tests: VEngineDisplaySpec.check
+//	behaviour: shared crankpins or two swapped cylinders in the firing order miss TDC and are refused
 //	ft:id=manufacture.v_engine_firing.wide_v12_mercedes_order_refuses_shared_pins_and_wrong_sequence
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestWideV12MercedesOrderRefusesSharedPinsAndWrongSequence(t *testing.T) {
 	spec := wideV12Spec
 	layout := *spec.RotatingThrow

@@ -136,13 +136,13 @@ func mustCut(t *testing.T, around int) cut {
 // faces in the same order, wherever the tube runs.
 //
 //	tests: tube
-//	behaviour: a tubes wall is the reference oriented tube
+//	behaviour: a tube wall placed along seven runs matches the reference oriented tube
 //	ft:id=manufacture.tube.a_tubes_wall_is_the_reference_oriented_tube
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestATubesWallIsTheReferenceOrientedTube(t *testing.T) {
 	type at = geom.Vec3
 	runs := []struct {
@@ -205,13 +205,13 @@ func unlike(got surface, want []geom.Triangle) string {
 // a closed piece wound inside out.
 //
 //	tests: tube
-//	behaviour: a tube is closed and wound outward
+//	behaviour: trunk, cone, can and flare tubes are sound closed skins at 3, 8 and 31 sides
 //	ft:id=manufacture.tube.a_tube_is_closed_and_wound_outward
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestATubeIsClosedAndWoundOutward(t *testing.T) {
 	shapes := map[string]tube{
 		"a trunk": mustTube(t, 10, 0.32, 0.1),
@@ -250,13 +250,13 @@ func unsound(skin surface) string {
 // ring still closes and still holds as much, and only this notices.
 //
 //	tests: tube
-//	behaviour: every face of a tube looks away from its middle
+//	behaviour: no face of a trunk, cone or flare tube looks in toward its middle
 //	ft:id=manufacture.tube.every_face_of_a_tube_looks_away_from_its_middle
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestEveryFaceOfATubeLooksAwayFromItsMiddle(t *testing.T) {
 	shapes := map[string]tube{
 		"a trunk": mustTube(t, 10, 0.32, 0.1),
@@ -291,13 +291,13 @@ func inward(skin surface, from maths.Vec) int {
 // refuses a smooth mesh.
 //
 //	tests: tube
-//	behaviour: a surface meshed is its faces and no more
+//	behaviour: a meshed tube has one face per skin face, three corners each, and is not smooth
 //	ft:id=manufacture.tube.a_surface_meshed_is_its_faces_and_no_more
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestASurfaceMeshedIsItsFacesAndNoMore(t *testing.T) {
 	skin := mustTube(t, 1, 0.5, 0.25).skin(mustCut(t, 5))
 	mesh, err := skin.meshed()
@@ -316,14 +316,14 @@ func TestASurfaceMeshedIsItsFacesAndNoMore(t *testing.T) {
 
 // TestASurfaceOfNoFacesHoldsNothing
 //
-//	tests: tube
-//	behaviour: a surface of no faces holds nothing
+//	tests: surface.volume
+//	behaviour: an empty surface has zero volume
 //	ft:id=manufacture.tube.a_surface_of_no_faces_holds_nothing
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestASurfaceOfNoFacesHoldsNothing(t *testing.T) {
 	if held := (surface{}).volume(); held != 0 {
 		t.Errorf("no faces hold %v", held)
@@ -336,13 +336,13 @@ func TestASurfaceOfNoFacesHoldsNothing(t *testing.T) {
 // the cut gets finer.
 //
 //	tests: tube
-//	behaviour: a tubes volume is the frustums
+//	behaviour: a tube holds its many-sided frustum's volume, nearing the round one as sides are added
 //	ft:id=manufacture.tube.a_tubes_volume_is_the_frustums
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestATubesVolumeIsTheFrustums(t *testing.T) {
 	length, foot, tip := 3.0, 0.5, 0.2
 	round := math.Pi * length * (foot*foot + foot*tip + tip*tip) / 3
@@ -369,13 +369,13 @@ func TestATubesVolumeIsTheFrustums(t *testing.T) {
 // nothing, which a ray meets from either side.
 //
 //	tests: tube
-//	behaviour: a blade is one strip
+//	behaviour: a blade is one flat strip of 1 or 2 faces with its width's area, that meshes when placed
 //	ft:id=manufacture.tube.a_blade_is_one_strip
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestABladeIsOneStrip(t *testing.T) {
 	blades := []struct {
 		name              string
@@ -424,14 +424,14 @@ func TestABladeIsOneStrip(t *testing.T) {
 
 // TestATubeThatCannotBeIsRefused
 //
-//	tests: tube
-//	behaviour: a tube that cannot be is refused
+//	tests: newTube
+//	behaviour: tubes and blades with a bad length, foot or tip are refused, but a zero tip is allowed
 //	ft:id=manufacture.tube.a_tube_that_cannot_be_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestATubeThatCannotBeIsRefused(t *testing.T) {
 	nan, endless := math.NaN(), math.Inf(1)
 	cases := []struct {
@@ -473,14 +473,14 @@ func TestATubeThatCannotBeIsRefused(t *testing.T) {
 
 // TestACutTooCoarseOrTooFineIsRefused
 //
-//	tests: tube
-//	behaviour: a cut too coarse or too fine is refused
+//	tests: cutInto
+//	behaviour: cuts of fewer than 3 or more than mostAround sides are refused
 //	ft:id=manufacture.tube.a_cut_too_coarse_or_too_fine_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestACutTooCoarseOrTooFineIsRefused(t *testing.T) {
 	for _, around := range []int{-1, 0, 2, mostAround + 1} {
 		if _, err := cutInto(around); !errors.Is(err, errCut) {
@@ -499,14 +499,14 @@ func TestACutTooCoarseOrTooFineIsRefused(t *testing.T) {
 // spaceAlong's axes are one unit long, square to each other and turn the
 // right way, whichever way it runs; and it runs somewhere.
 //
-//	tests: tube
-//	behaviour: space along is square and right handed
+//	tests: spaceAlong
+//	behaviour: spaceAlong gives a right-handed square frame with y along the run, and refuses no run
 //	ft:id=manufacture.tube.space_along_is_square_and_right_handed
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestSpaceAlongIsSquareAndRightHanded(t *testing.T) {
 	runs := []maths.Vec{maths.V(0, 1, 0), maths.V(0, -3, 0),
 		maths.V(1, 0, 0), maths.V(-5, 0.1, 0.2), maths.V(1, 1, 1),
@@ -544,14 +544,14 @@ func TestSpaceAlongIsSquareAndRightHanded(t *testing.T) {
 
 // back is used by later tests; this keeps it honest.
 //
-//	tests: tube
-//	behaviour: back undoes turned
+//	tests: back, turned
+//	behaviour: back of turned returns the point it began with
 //	ft:id=manufacture.tube.back_undoes_turned
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-01
 func TestBackUndoesTurned(t *testing.T) {
 	point := geom.Vec3{1, 2, 3}
 	if back(turned(point)) != point {

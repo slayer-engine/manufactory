@@ -28,14 +28,14 @@ type authoredLightRecord struct {
 // These are picked lamp specifications, not measured sources. Physical
 // emission and source scaling are checked by the independent integral tests.
 //
-//	tests: b_00_light_reference_contracts
-//	behaviour: authored lamp sources keep their placement beam spectrum and flicker
+//	tests: manufacture.Make, good.Lights
+//	behaviour: campfire, spotlight and maser lights match their recorded place, beam, spectrum and flicker
 //	ft:id=manufacture.b_00_light_reference_contracts.authored_lamp_sources_keep_their_placement_beam_spectrum_and_flicker
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestAuthoredLampSourcesKeepTheirPlacementBeamSpectrumAndFlicker(t *testing.T) {
 	data, err := os.ReadFile("testdata/light-reference.json")
 	if err != nil {
@@ -119,14 +119,14 @@ func TestAuthoredLampSourcesKeepTheirPlacementBeamSpectrumAndFlicker(t *testing.
 // A manufactured bonfire is the authored log pile. Its name alone does not
 // add fire, emission or an implicit lamp.
 //
-//	tests: b_00_light_reference_contracts
-//	behaviour: manufactured log pyres have no implicit attached lamp
+//	tests: KindNamed, Make, good.Lights
+//	behaviour: a manufactured bonfire gives no lamp of its own
 //	ft:id=manufacture.b_00_light_reference_contracts.manufactured_log_pyres_have_no_implicit_attached_lamp
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestManufacturedLogPyresHaveNoImplicitAttachedLamp(t *testing.T) {
 	row, err := manufacture.KindNamed("bonfire")
 	if err != nil {

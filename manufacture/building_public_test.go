@@ -22,14 +22,14 @@ const griffithGeometryWitness = "0c6b65c679819a39c219f72e0b640bd67186e96f3a4708f
 
 // TestGriffithBuildingVocabularyPreservesIndependentGeometryWitness
 //
-//	tests: building_public
-//	behaviour: griffith building vocabulary preserves independent geometry witness
+//	tests: KindNamed, MakeWithComplexity, good.Things
+//	behaviour: the Griffith observatory matches its recorded geometry, in four named materials
 //	ft:id=manufacture.building_public.griffith_building_vocabulary_preserves_independent_geometry_witness
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestGriffithBuildingVocabularyPreservesIndependentGeometryWitness(test *testing.T) {
 	kind, err := manufacture.KindNamed("griffith")
 	if err != nil {
@@ -59,14 +59,14 @@ func TestGriffithBuildingVocabularyPreservesIndependentGeometryWitness(test *tes
 
 // TestBuildingSpecMakesDifferentPavilionFromSharedParts
 //
-//	tests: building_public
-//	behaviour: building spec makes different pavilion from shared parts
+//	tests: Building, MakeWithComplexity, good.Bounds, good.Things
+//	behaviour: a pavilion spec builds sound meshes in the same bounds and three materials at every detail
 //	ft:id=manufacture.building_public.building_spec_makes_different_pavilion_from_shared_parts
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestBuildingSpecMakesDifferentPavilionFromSharedParts(test *testing.T) {
 	kind, err := manufacture.Building(pavilionSpec())
 	if err != nil {
@@ -103,14 +103,14 @@ func TestBuildingSpecMakesDifferentPavilionFromSharedParts(test *testing.T) {
 
 // TestBuildingCopiesSpecSlices
 //
-//	tests: building_public
-//	behaviour: building copies spec slices
+//	tests: Building, MakeWithComplexity, good.Things
+//	behaviour: changing a spec's materials or parts after Building leaves the building as it was
 //	ft:id=manufacture.building_public.building_copies_spec_slices
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestBuildingCopiesSpecSlices(test *testing.T) {
 	spec := pavilionSpec()
 	kind, err := manufacture.Building(spec)
@@ -153,14 +153,14 @@ func TestBuildingCopiesSpecSlices(test *testing.T) {
 
 // TestBuildingRejectsInvalidSpecs
 //
-//	tests: building_public
-//	behaviour: building rejects invalid specs
+//	tests: Building
+//	behaviour: a building spec with a bad name, size, part, material or over 512 parts is refused
 //	ft:id=manufacture.building_public.building_rejects_invalid_specs
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestBuildingRejectsInvalidSpecs(test *testing.T) {
 	valid := pavilionSpec()
 	tests := []struct {

@@ -3,8 +3,11 @@ package registry
 import (
 	"fmt"
 	"maps"
+	"path"
 	"slices"
+	"strings"
 
+	"github.com/slayer-engine/manufactory/manufacture"
 	"gopkg.in/yaml.v3"
 )
 
@@ -16,16 +19,26 @@ type entryMaker func(row nameRow) *Entry
 // wraps. Each reads one embedded book and gives an entry maker for every
 // profile in it, by the profile's kind.
 var familyReaders = []func() (map[string]entryMaker, error){
-	coniferEntries, seasonalEntries, cactusEntries, cerealEntries,
-	fishEntries, birdEntries, pinnipedEntries,
-	animalKindEntries(familyTheropod, theropodBook),
-	animalKindEntries(familySquid, squidBook),
-	animalKindEntries(familyWhale, whaleBook),
-	animalKindEntries(familyReptile, reptileBook),
-	animalKindEntries(familySnake, snakeBook),
-	animalKindEntries(familySauropod, sauropodBook),
-	animalKindEntries(familyBovid, bovidBook),
-	fernEntries, kelpEntries, assemblyEntries,
+	madeFrom("plants/conifers/conifer-profiles.yaml", coniferEntries),
+	madeFrom("plants/seasonal/profiles.yaml", seasonalEntries),
+	madeFrom("plants/citrus/profiles.yaml", citrusEntries),
+	madeFrom("plants/cacti/cactus-profiles.yaml", cactusEntries),
+	madeFrom("plants/cereals/profiles.yaml", cerealEntries),
+	madeFrom("animals/vertebrates/fishes/fish.yaml", fishEntries),
+	madeFrom("animals/vertebrates/dinosaurs/theropods/birds/birds.yaml", birdEntries),
+	madeFrom("animals/vertebrates/mammals/pinnipeds/profiles.yaml", pinnipedEntries),
+	madeFrom("animals/vertebrates/dinosaurs/theropods/allosaurus-profiles.yaml", animalKindEntries(familyTheropod, theropodBook)),
+	madeFrom("animals/molluscs/squid/squid-profiles.yaml", animalKindEntries(familySquid, squidBook)),
+	madeFrom("animals/vertebrates/mammals/whales/profiles.yaml", animalKindEntries(familyWhale, whaleBook)),
+	madeFrom("animals/vertebrates/reptiles/profiles.yaml", animalKindEntries(familyReptile, reptileBook)),
+	madeFrom("animals/vertebrates/reptiles/snakes/profiles.yaml", animalKindEntries(familySnake, snakeBook)),
+	madeFrom("animals/vertebrates/dinosaurs/sauropods/profiles.yaml", animalKindEntries(familySauropod, sauropodBook)),
+	madeFrom("animals/vertebrates/mammals/bovids/profiles.yaml", animalKindEntries(familyBovid, bovidBook)),
+	madeFrom("animals/vertebrates/mammals/canids/profiles.yaml", animalKindEntries(familyCanid, canidBook)),
+	madeFrom("animals/vertebrates/mammals/primates/human/people.yaml", peopleEntries),
+	madeFrom("plants/ferns/fern-profiles.yaml", fernEntries),
+	madeFrom("algae/kelp/kelp.yaml", kelpEntries),
+	assemblyEntries, vehicleEntries,
 }
 
 // profileMakers is the entry maker of every profile of every family,
@@ -99,8 +112,43 @@ func profilesLeft(makers map[string]entryMaker) error {
 	if len(makers) == 0 {
 		return nil
 	}
-	return fmt.Errorf("registry: profiles %v have no row in names.list",
-		slices.Sorted(maps.Keys(makers)))
+	names := slices.Sorted(maps.Keys(makers))
+	return fmt.Errorf("registry: profiles %v have no row in names.list%s",
+		names, rowsFor(names))
+}
+
+// rowsFor is the rows to write for vehicles that have none, and what to run once
+// they are written, or nothing where none of them is a vehicle in a folder of
+// its own. The kind path is the folder the file is in already.
+func rowsFor(names []string) string {
+	var rows strings.Builder
+	for _, name := range names {
+		folder := path.Dir(manufacture.VehicleFile(name))
+		if path.Base(folder) != name {
+			continue
+		}
+		fmt.Fprintf(&rows, "\n%s | %s | - | %s", identifier(name), name, folder)
+	}
+	if rows.Len() == 0 {
+		return ""
+	}
+	return ". Write these there, then run go generate -run 'go run' " +
+		"./registry:" + rows.String()
+}
+
+// identifier is a short name as a name in code: black-j is BlackJ. One that
+// begins with a digit is given a letter to begin with.
+func identifier(name string) string {
+	var made strings.Builder
+	for _, word := range strings.Split(name, "-") {
+		if word != "" {
+			made.WriteString(strings.ToUpper(word[:1]) + word[1:])
+		}
+	}
+	if first := made.String()[:1]; first >= "0" && first <= "9" {
+		return "The" + made.String()
+	}
+	return made.String()
 }
 
 // extant is the era of a thing that lives now, authored for the reason

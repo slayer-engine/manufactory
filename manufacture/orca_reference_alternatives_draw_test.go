@@ -12,14 +12,14 @@ import (
 
 // TestOrcaReferenceAlternatesAreNarrow
 //
-//	tests: orca_reference_alternatives_draw
-//	behaviour: orca reference alternates are narrow
+//	tests: referenceAccepted, validateReferencePopulation, parseReferenceRecord
+//	behaviour: an alternate reference digest is accepted only for its own name, seed and level
 //	ft:id=manufacture.orca_reference_alternatives_draw.orca_reference_alternates_are_narrow
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestOrcaReferenceAlternatesAreNarrow(t *testing.T) {
 	names := []string{"gargoyle-orca-concrete", "gargoyle-orca-granite", "gargoyle-cornice-concrete", "gargoyle-cornice-granite"}
 	var rows []referenceRecord

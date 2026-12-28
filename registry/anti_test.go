@@ -12,14 +12,14 @@ import (
 
 // TestTheZeroAnswerClaimsNothing
 //
-//	tests: anti
-//	behaviour: the zero answer claims nothing
+//	tests: Answer.Get
+//	behaviour: a zero or not-applicable answer gives no value
 //	ft:id=registry.anti.the_zero_answer_claims_nothing
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestTheZeroAnswerClaimsNothing(t *testing.T) {
 	var answer Answer[int]
 	if value, known := answer.Get(); known || value != 0 ||
@@ -33,14 +33,14 @@ func TestTheZeroAnswerClaimsNothing(t *testing.T) {
 
 // TestAnUnsureEntryIsNeverKept
 //
-//	tests: anti
-//	behaviour: an unsure entry is never kept
+//	tests: Select, Registry.Under, LivesAt
+//	behaviour: selecting plants that live at the Tidal Basin keeps none while their ranges are unknown
 //	ft:id=registry.anti.an_unsure_entry_is_never_kept
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestAnUnsureEntryIsNeverKept(t *testing.T) {
 	found := defaultRegistry(t)
 	got := Select(found.Under("plants"), LivesAt(tidalBasin, Present))
@@ -51,14 +51,14 @@ func TestAnUnsureEntryIsNeverKept(t *testing.T) {
 
 // TestADroppedEntryIsNotCountedAsSetAside
 //
-//	tests: anti
-//	behaviour: a dropped entry is not counted as set aside
+//	tests: Select, Registry.Under, LivesAt, Flowering
+//	behaviour: a dormant conifer is dropped, and all the others are counted as set aside
 //	ft:id=registry.anti.a_dropped_entry_is_not_counted_as_set_aside
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestADroppedEntryIsNotCountedAsSetAside(t *testing.T) {
 	found := seasonRegistry(t)
 	got := Select(found.Under("plants/conifers"),
@@ -74,20 +74,24 @@ func TestADroppedEntryIsNotCountedAsSetAside(t *testing.T) {
 
 // TestUnderTakesWholeSegmentsOnly
 //
-//	tests: anti
-//	behaviour: under takes whole segments only
+//	tests: Select, Registry.Under
+//	behaviour: a half segment matches nothing, end slashes are ignored and an empty path gives all
 //	ft:id=registry.anti.under_takes_whole_segments_only
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestUnderTakesWholeSegmentsOnly(t *testing.T) {
 	found := defaultRegistry(t)
 	if got := Select(found.Under("plants/conif")); len(got.Kept) != 0 {
 		t.Fatalf("a half a segment matched %v", shortNames(got.Kept))
 	}
-	if got := Select(found.Under("/machines/aircraft/")); len(got.Kept) != 1 {
+	// The A-12, the other fixed wings, the rotorcraft, the ekranoplan and
+	// the ornithopter.
+	const aircraft = 24
+	if got := Select(found.Under("/machines/vehicles/aircraft/")); len(got.Kept) !=
+		aircraft {
 		t.Fatalf("slashes at the ends hid the aircraft: %v",
 			shortNames(got.Kept))
 	}
@@ -99,14 +103,14 @@ func TestUnderTakesWholeSegmentsOnly(t *testing.T) {
 
 // TestEraOverlapNeedsSharedTime
 //
-//	tests: anti
-//	behaviour: era overlap needs shared time
+//	tests: Era.Overlaps
+//	behaviour: the Late Jurassic does not overlap the present, and the present overlaps itself
 //	ft:id=registry.anti.era_overlap_needs_shared_time
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestEraOverlapNeedsSharedTime(t *testing.T) {
 	jurassic := Era{Name: "Late Jurassic", Start: 163e6, End: 145e6}
 	if jurassic.Overlaps(Present) || Present.Overlaps(jurassic) {
@@ -119,14 +123,14 @@ func TestEraOverlapNeedsSharedTime(t *testing.T) {
 
 // TestTheNameTableIsWhatTheListSays
 //
-//	tests: anti
-//	behaviour: the name table is what the list says
+//	tests: namegen.Parse, namegen.Generate
+//	behaviour: names_gen.go is exactly what names.list generates
 //	ft:id=registry.anti.the_name_table_is_what_the_list_says
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-10
 func TestTheNameTableIsWhatTheListSays(t *testing.T) {
 	list, err := os.Open("names.list")
 	if err != nil {

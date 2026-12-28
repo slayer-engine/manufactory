@@ -1,0 +1,80 @@
+version: 1
+name: architeuthis-bow-gas
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The gaslight of the bow sphere, for both decks. Nought is the lower deck's, on
+# its sole under the middle of the sphere: x to starboard, y up, z aft. The
+# sphere's middle is 1.79 up and the upper sole 3.75.
+#
+# No tube along a rib is seen. Each lies in a brass trough with its open side to
+# the rib, and what one sees is the rib's own face with warm light on it. Those
+# under the rails are bare, and as thin as a pencil: the rail hides them from
+# anyone standing up, and the dogs have the best of them.
+#
+# A tube lights nothing by itself, so the lamps here carry the light. They have
+# no width, for there are many and their shadows cross; and there are few enough
+# that both decks' lamps and the dogs' lift stay under 64 points in one scene.
+lamps:
+  # along the ribs, over the upper deck
+  - {name: rib/stbd-aft, at: [3.15,5.74,3.35], aim: [-0.62,-0.78,0], arc: 150, soft: 40, kelvin: 2900, strength: 0.66, beyond: 0.05}
+  - {name: rib/stbd-mid, at: [3.15,5.74,1.13], aim: [-0.62,-0.78,0], arc: 150, soft: 40, kelvin: 2900, strength: 0.46, beyond: 0.05}
+  - {name: rib/stbd-fore, at: [3.03,5.59,-1.37], aim: [-0.62,-0.78,0], arc: 150, soft: 40, kelvin: 2900, strength: 0.46, beyond: 0.05}
+  - {name: rib/port-aft, at: [-3.15,5.74,3.35], aim: [0.62,-0.78,0], arc: 150, soft: 40, kelvin: 2900, strength: 0.66, beyond: 0.05}
+  - {name: rib/port-mid, at: [-3.15,5.74,1.13], aim: [0.62,-0.78,0], arc: 150, soft: 40, kelvin: 2900, strength: 0.46, beyond: 0.05}
+  - {name: rib/port-fore, at: [-3.03,5.59,-1.37], aim: [0.62,-0.78,0], arc: 150, soft: 40, kelvin: 2900, strength: 0.46, beyond: 0.05}
+  - {name: rib/crown-stbd, at: [1.12,6.71,2.20], aim: [-0.22,-0.98,0.25], arc: 150, soft: 40, kelvin: 2900, strength: 0.64, beyond: 0.05}
+  - {name: rib/crown-port, at: [-1.12,6.71,2.20], aim: [0.22,-0.98,0.25], arc: 150, soft: 40, kelvin: 2900, strength: 0.64, beyond: 0.05}
+  - {name: rib/bow-stbd, at: [0.79,5.23,-3.61], aim: [0,-0.70,0.71], arc: 150, soft: 40, kelvin: 2900, strength: 0.42, beyond: 0.05}
+  - {name: rib/bow-port, at: [-0.79,5.23,-3.61], aim: [0,-0.70,0.71], arc: 150, soft: 40, kelvin: 2900, strength: 0.42, beyond: 0.05}
+  # under the upper deck's rails
+  - {name: rail/stbd-1, at: [1.71,4.60,-1.10], aim: [0,-1,0], arc: 150, soft: 40, kelvin: 2500, strength: 0.13, beyond: 0.02}
+  - {name: rail/stbd-2, at: [1.71,4.60,0.10], aim: [0,-1,0], arc: 150, soft: 40, kelvin: 2500, strength: 0.13, beyond: 0.02}
+  - {name: rail/stbd-3, at: [1.71,4.60,1.30], aim: [0,-1,0], arc: 150, soft: 40, kelvin: 2500, strength: 0.13, beyond: 0.02}
+  - {name: rail/fore, at: [3.60,4.60,-1.63], aim: [0,-1,0], arc: 150, soft: 40, kelvin: 2500, strength: 0.13, beyond: 0.02}
+  - {name: rail/out, at: [-2.79,4.60,1.40], aim: [0,-1,0], arc: 150, soft: 40, kelvin: 2500, strength: 0.17, beyond: 0.02}
+  - {name: rail/bridge, at: [0,4.60,2.47], aim: [0,-1,0], arc: 150, soft: 40, kelvin: 2500, strength: 0.13, beyond: 0.02}
+  # under the rail along the glass, on the lower deck
+  - {name: bow-rail/stbd-1, at: [2.74,0.86,-3.92], aim: [-0.14,-1,0.20], arc: 150, soft: 40, kelvin: 2500, strength: 0.20, beyond: 0.02}
+  - {name: bow-rail/stbd-2, at: [4.49,0.86,-1.63], aim: [-0.23,-1,0.08], arc: 150, soft: 40, kelvin: 2500, strength: 0.20, beyond: 0.02}
+  - {name: bow-rail/port-1, at: [-2.74,0.86,-3.92], aim: [0.14,-1,0.20], arc: 150, soft: 40, kelvin: 2500, strength: 0.20, beyond: 0.02}
+  - {name: bow-rail/port-2, at: [-4.49,0.86,-1.63], aim: [0.23,-1,0.08], arc: 150, soft: 40, kelvin: 2500, strength: 0.20, beyond: 0.02}
+  # and along the two ribs level with a standing eye, under the upper sole
+  - {name: rib/low-stbd, at: [4.60,2.60,1.13], aim: [-0.90,-0.44,0], arc: 150, soft: 40, kelvin: 2900, strength: 0.40, beyond: 0.05}
+  - {name: rib/low-port, at: [-4.60,2.60,2.90], aim: [0.90,-0.44,0], arc: 150, soft: 40, kelvin: 2900, strength: 0.40, beyond: 0.05}
+parts:
+  # ---- where the ribs run straight, aft of the crown: two lengths to a rib, one
+  # each side of the middle hoop, on the eight ribs that are above a sole
+  - {name: rib/tube, shape: gas-tube, finish: clear-glass, at: [0,7.029,1.135], turn-deg: [0,90,0], size: [2.000,0.012,0], repeat: 2, step: [0,0,2.220], around: &ribs {count: 8, axis: z, centre: [0,1.79,0], from-deg: -90, to-deg: 90}, seed: 1101, glow: 5, gas: &amber {edge: [0.80,0.26,0.05], heart: [1.0,0.50,0.16], ember: [0.90,0.24,0.03], band: 0.55, turns: 0, wash: {over: 0.0445, wide: 0.050, colour: [0.72,0.70,0.64]}}}
+  - {name: rib/trough, shape: turned, finish: old-brass, at: [0,7.029,1.135], turn-deg: [90,0,0], arc: [0,180], outline: [[0.0240,-1.010],[0.0240,1.010],[0.0225,1.010],[0.0225,-1.010]], repeat: 2, step: [0,0,2.220], around: *ribs}
+  - {name: rib/stay, shape: box, finish: old-brass, at: [0,7.051,0.235], size: [0.047,0.048,0.004], repeat: 5, step: [0,0,0.450], around: *ribs}
+  - {name: rib/stay-aft, shape: box, finish: old-brass, at: [0,7.051,2.455], size: [0.047,0.048,0.004], repeat: 5, step: [0,0,0.450], around: *ribs}
+  - {name: rib/cap, shape: turned, finish: lacquer, colour: &porcelain [0.55,0.53,0.47], at: [0,7.029,0.125], turn-deg: [90,0,0], outline: [[0,-0.020],[0.021,-0.020],[0.025,-0.015],[0.025,0.015],[0.021,0.020],[0,0.020]], repeat: 2, step: [0,0,2.020], around: *ribs}
+  - {name: rib/cap-aft, shape: turned, finish: lacquer, colour: *porcelain, at: [0,7.029,2.345], turn-deg: [90,0,0], outline: [[0,-0.020],[0.021,-0.020],[0.025,-0.015],[0.025,0.015],[0.021,0.020],[0,0.020]], repeat: 2, step: [0,0,2.020], around: *ribs}
+
+  # ---- where they turn in to the bow: a bent tube from the crown to the first
+  # hoop, and another on to the nose
+  - {name: bend/tube, shape: gas-tube, finish: clear-glass, at: [0,6.892,-1.434], turn-deg: [-90,74.3,-90], size: [2.500,0.012,0], radius: 5.2995, around: *ribs, seed: 1102, glow: 5, gas: *amber}
+  - {name: bend/tube-bow, shape: gas-tube, finish: clear-glass, at: [0,5.498,-3.786], turn-deg: [-90,44.4,-90], size: [2.500,0.012,0], radius: 5.2995, around: *ribs, seed: 1103, glow: 5, gas: *amber}
+  - {name: bend/trough, shape: turned, finish: old-brass, at: [0,1.79,0], turn-deg: [0,0,90], arc: [-29.35,-2.05], outline: &trough [[5.3125,-0.024],[5.2865,-0.024],[5.2785,-0.016],[5.2765,0],[5.2785,0.016],[5.2865,0.024],[5.3125,0.024],[5.3125,0.021],[5.2880,0.021],[5.2810,0.0145],[5.2790,0],[5.2810,-0.0145],[5.2880,-0.021],[5.3125,-0.021]], around: *ribs}
+  - {name: bend/trough-bow, shape: turned, finish: old-brass, at: [0,1.79,0], turn-deg: [0,0,90], arc: [-59.25,-31.95], outline: *trough, around: *ribs}
+  - {name: bend/stay-1, shape: box, finish: old-brass, at: [0,7.093,-0.529], turn-deg: [-5.7,0,0], size: [0.047,0.048,0.004], around: *ribs}
+  - {name: bend/stay-2, shape: box, finish: old-brass, at: [0,6.921,-1.442], turn-deg: [-15.7,0,0], size: [0.047,0.048,0.004], around: *ribs}
+  - {name: bend/stay-3, shape: box, finish: old-brass, at: [0,6.592,-2.311], turn-deg: [-25.7,0,0], size: [0.047,0.048,0.004], around: *ribs}
+  - {name: bend/stay-4, shape: box, finish: old-brass, at: [0,6.123,-3.102], turn-deg: [-35.6,0,0], size: [0.047,0.048,0.004], around: *ribs}
+  - {name: bend/stay-5, shape: box, finish: old-brass, at: [0,5.519,-3.808], turn-deg: [-45.6,0,0], size: [0.047,0.048,0.004], around: *ribs}
+  - {name: bend/stay-6, shape: box, finish: old-brass, at: [0,4.801,-4.397], turn-deg: [-55.6,0,0], size: [0.047,0.048,0.004], around: *ribs}
+
+  # ---- under the upper deck's rails, on the side people stand, held by a clip
+  # at every other baluster
+  - {name: under/in, shape: gas-tube, finish: clear-glass, at: [1.663,4.618,0.100], turn-deg: [0,90,0], size: [3.400,0.007,0], mirror: true, seed: 1111, glow: 0.45, gas: &rail-gas {edge: [0.80,0.24,0.04], heart: [1.0,0.46,0.13], ember: [0.90,0.24,0.03], band: 0.40, turns: 0}}
+  - {name: under/fore, shape: gas-tube, finish: clear-glass, at: [3.600,4.618,-1.677], size: [0.900,0.007,0], seed: 1112, glow: 0.45, gas: *rail-gas}
+  - {name: under/out, shape: gas-tube, finish: clear-glass, at: [-2.837,4.618,1.660], turn-deg: [0,90,0], size: [2.400,0.007,0], seed: 1113, glow: 0.45, gas: *rail-gas}
+  - {name: under/bridge, shape: gas-tube, finish: clear-glass, at: [0,4.618,2.423], size: [2.200,0.007,0], seed: 1114, glow: 0.45, gas: *rail-gas}
+  - {name: under/clip-in, shape: box, finish: polished-brass, at: [1.654,4.629,-1.500], size: [0.036,0.006,0.010], mirror: true, repeat: 6, step: [0,0,0.600]}
+  - {name: under/clip-fore, shape: box, finish: polished-brass, at: [3.210,4.629,-1.686], size: [0.010,0.006,0.036], repeat: 3, step: [0.390,0,0]}
+  - {name: under/clip-out, shape: box, finish: polished-brass, at: [-2.846,4.629,0.560], size: [0.036,0.006,0.010], repeat: 5, step: [0,0,0.550]}
+  - {name: under/clip-bridge, shape: box, finish: polished-brass, at: [-1.000,4.629,2.414], size: [0.010,0.006,0.036], repeat: 5, step: [0.500,0,0]}
+
+  # ---- and one long one under the rail that goes round the bow, on the lower deck
+  - {name: under/bow, shape: gas-tube, finish: clear-glass, at: [0,0.878,-4.866], turn-deg: [-90,0,0], size: [12.700,0.007,0], radius: 4.866, seed: 1115, glow: 0.45, gas: *rail-gas}
+  - {name: under/clip-bow, shape: box, finish: polished-brass, at: [0,0.889,-4.880], size: [0.010,0.006,0.044], around: {count: 11, axis: y, centre: [0,0,0], from-deg: -72.5, to-deg: 72.5}}

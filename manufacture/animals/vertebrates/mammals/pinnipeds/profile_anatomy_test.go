@@ -18,14 +18,14 @@ func testMonkLoft(book *Book) (Loft, error) {
 
 // TestPinnipedProfilesDriveSealSkeletons
 //
-//	tests: profile_anatomy
-//	behaviour: pinniped profiles drive seal skeletons
+//	tests: Read, Book.Get, newSealBones
+//	behaviour: harbor and monk seal profiles each give a skeleton with 15 thoracic bones and 30 ribs
 //	ft:id=manufacture.profile_anatomy.pinniped_profiles_drive_seal_skeletons
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedProfilesDriveSealSkeletons(t *testing.T) {
 	book, err := Read("pinnipeds.yaml", profileRaw)
 	if err != nil {
@@ -53,14 +53,14 @@ func TestPinnipedProfilesDriveSealSkeletons(t *testing.T) {
 
 // TestPinnipedExternalProfileChangesOnlyItsOwnSkeleton
 //
-//	tests: profile_anatomy
-//	behaviour: pinniped external profile changes only its own skeleton
+//	tests: Read, newSealBones
+//	behaviour: a book giving the harbor seal 16 thoracics changes its skeleton and not the monk seal's
 //	ft:id=manufacture.profile_anatomy.pinniped_external_profile_changes_only_its_own_skeleton
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedExternalProfileChangesOnlyItsOwnSkeleton(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("thoracic: 15"), []byte("thoracic: 16"), 1)
 	raw = bytes.Replace(raw, []byte(`thoracic: {basis: read, source: "Pierce, Clack and Hutchinson 2011, Journal of Anatomy 219:502, PMC3196755", value: 15}`), []byte(`thoracic: {basis: picked}`), 1)
@@ -91,14 +91,14 @@ func TestPinnipedExternalProfileChangesOnlyItsOwnSkeleton(t *testing.T) {
 
 // TestPinnipedOutlineFollowsExternalProfile
 //
-//	tests: profile_anatomy
-//	behaviour: pinniped outline follows external profile
+//	tests: Read, Loft.Build, newSealBones, sealHeldTrunk
+//	behaviour: an edited head station moves the seal's eyes and whiskers, and the trunk stays closed
 //	ft:id=manufacture.profile_anatomy.pinniped_outline_follows_external_profile
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPinnipedOutlineFollowsExternalProfile(t *testing.T) {
 	raw := bytes.Replace(profileRaw, []byte("[.7500, .0690, .0790, .067]"), []byte("[.7500, .0720, .0850, .067]"), 1)
 	if bytes.Equal(raw, profileRaw) {

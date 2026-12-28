@@ -4,6 +4,8 @@ paint: [0.10,0.11,0.13]
 trim: [0.07,0.08,0.10]
 mounts:
   installation/reactor: {at: [0,0.0,10.0]}
+# A deliberate departure: the real boat has one S9G reactor. An icebreaker plant
+# stands in, as the nearest plant modelled here.
 power-units:
   - {kind: arktika-ritm200, count: 1}
 bays:

@@ -65,13 +65,19 @@ func (row personalTelescope) madeAt(from seed, detail string) (good, error) {
 	case "sct-24":
 		row.schmidt(assembly, aperture, pose)
 	}
-	personalFinder(assembly, pose, aperture,
-		aperture*row.value("length"))
+	// An open tube has a wall only at its rings, so there the finder
+	// stands on the top ring.
+	along := aperture * row.value("length") * personalValue("finder-seat")
+	if row.design == "dobsonian-36" {
+		along = aperture * row.value("length")
+	}
+	personalFinder(assembly, pose, aperture, along)
 	low := maths.V(-row.value("width"), spaceZero, -row.value("front"))
 	high := maths.V(row.value("width"), row.value("height"),
 		row.value("back"))
 	bounds := maths.SegmentBox(low.Scale(aperture),
 		high.Scale(aperture), spaceZero)
+	assembly.roundOff()
 	object, err := assembly.finish(bounds)
 	if err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one
@@ -84,6 +90,7 @@ func (row personalTelescope) madeAt(from seed, detail string) (good, error) {
 func (row personalTelescope) looks() looks {
 	paint := plain(row.design+" body",
 		row.value("red"), row.value("green"), row.value("blue"))
+	paint.Gloss, paint.Satin = .38, .32
 	steel := groundPaint("telescope support", "structure-reflectance")
 	glass := maths.RGB(personalValue("glass-red"),
 		personalValue("glass-green"), personalValue("glass-blue"))
@@ -110,14 +117,24 @@ func localBox(assembly *instrumentAssembly, pose maths.Subspace,
 }
 
 // objective makes an opaque, polished aperture proxy at a tube's front.
+// A cell ring runs from the glass's edge into the tube wall and holds it.
 func objective(assembly *instrumentAssembly, pose maths.Subspace,
 	aperture, length float64,
 ) {
 	at := maths.NewSubspace(maths.YAxis.Scale(length),
 		maths.Identity, spaceOne).Within(pose)
 	thick := aperture * personalValue("objective-thickness")
-	assembly.add(groundDrum(aperture*spaceHalf, spaceZero, thick),
-		at, personalGlass)
+	glass := aperture * spaceHalf
+	assembly.add(groundDrum(glass, spaceZero, thick), at, personalGlass)
+	lip := glass - aperture*personalValue("box-joint")
+	assembly.add(groundDrum(tubeSeat(aperture), lip, thick*spaceHalf),
+		at, spaceStructure)
+}
+
+// tubeSeat is halfway into the wall of a personal telescope's tube.
+func tubeSeat(aperture float64) float64 {
+	return aperture * (personalValue("tube-radius") -
+		personalValue("tube-wall")*spaceHalf)
 }
 
 // dobsonian carries an open Newtonian on a rocker and large altitude bearings.
@@ -131,7 +148,8 @@ func (row personalTelescope) dobsonian(assembly *instrumentAssembly,
 		height: aperture * row.value("rocker-height"),
 		arm:    aperture * personalValue("mount-arm"),
 		depth:  aperture * row.value("rocker-depth")}
-	at := maths.NewSubspace(maths.YAxis.Scale(base),
+	seated := base - aperture*personalValue("seating")
+	at := maths.NewSubspace(maths.YAxis.Scale(seated),
 		maths.Identity, spaceOne)
 	assembly.add(rocker, at, body)
 	row.altitudeBearings(assembly, aperture, pose.Origin)
@@ -199,12 +217,17 @@ func (row personalTelescope) sideFocuser(assembly *instrumentAssembly,
 func (row personalTelescope) refractor(assembly *instrumentAssembly,
 	aperture float64, pose maths.Subspace,
 ) {
-	row.tripod(assembly, aperture)
 	length := aperture * row.value("length")
+	// The mount holds the tube near its balance, not by its end, which
+	// leaves the eyepiece clear below the head.
+	held := pose.Out(maths.YAxis.Scale(length * personalValue("balance")))
+	row.tripod(assembly, aperture, held)
 	radius := aperture * personalValue("tube-radius")
 	wall := aperture * personalValue("tube-wall")
 	assembly.add(groundDrum(radius, radius-wall, length), pose, body)
 	objective(assembly, pose, aperture, length)
+	groundObservatory{aperture: aperture}.mirrorCell(assembly, pose,
+		tubeSeat(aperture))
 	personalTubeRings(assembly, pose, aperture)
 	shield := groundDrum(aperture*personalValue("shield-radius"),
 		aperture*personalValue("tube-radius"),
@@ -214,20 +237,23 @@ func (row personalTelescope) refractor(assembly *instrumentAssembly,
 		maths.Identity, spaceOne).Within(pose)
 	assembly.add(shield, front, body)
 	personalFocuser(assembly, pose, aperture)
-	row.counterweight(assembly, aperture)
+	row.counterweight(assembly, aperture, held)
 }
 
-// tripod has three splayed legs under a separate mount head.
+// tripod has three splayed legs under a separate mount head, which
+// cradles the tube where it is held.
 func (row personalTelescope) tripod(assembly *instrumentAssembly,
-	aperture float64,
+	aperture float64, held maths.Vec,
 ) {
-	top := maths.YAxis.Scale(aperture * row.value("tripod-height"))
+	top := held
+	top.Y -= aperture * personalValue("head-height")
+	under := maths.V(held.X, spaceZero, held.Z)
 	for index := range triangleCorners {
 		angle := fullTurn * float64(index) / triangleCorners
 		spread := aperture * row.value("tripod-spread")
-		bottom := maths.V(spread*math.Cos(angle),
+		bottom := under.Add(maths.V(spread*math.Cos(angle),
 			aperture*personalValue("foot-height"),
-			spread*math.Sin(angle))
+			spread*math.Sin(angle)))
 		foot := groundDrum(aperture*personalValue("foot-radius"),
 			spaceZero, aperture*personalValue("foot-height"))
 		at := maths.V(bottom.X, spaceZero, bottom.Z)
@@ -243,14 +269,13 @@ func (row personalTelescope) tripod(assembly *instrumentAssembly,
 	width := aperture * personalValue("head-width")
 	height := aperture * personalValue("head-height")
 	assembly.box(width, height, width,
-		maths.V(-width*spaceHalf, top.Y, -width*spaceHalf), body)
+		maths.V(top.X-width*spaceHalf, top.Y, top.Z-width*spaceHalf), body)
 }
 
 // counterweight supplies a visible shaft and weight, not a balance calculation.
 func (row personalTelescope) counterweight(assembly *instrumentAssembly,
-	aperture float64,
+	aperture float64, from maths.Vec,
 ) {
-	from := maths.V(spaceZero, aperture*row.value("seat"), spaceZero)
 	offset := aperture * personalValue("weight-offset")
 	drop := aperture * personalValue("weight-drop")
 	to := from.Add(maths.V(offset, -drop, spaceZero))
@@ -276,7 +301,8 @@ func (row personalTelescope) schmidt(assembly *instrumentAssembly,
 		height: aperture * row.value("fork-height"),
 		arm:    aperture * personalValue("mount-arm"),
 		depth:  aperture * personalValue("fork-depth")}
-	at := maths.NewSubspace(maths.YAxis.Scale(pier),
+	seated := pier - aperture*personalValue("seating")
+	at := maths.NewSubspace(maths.YAxis.Scale(seated),
 		maths.Identity, spaceOne)
 	assembly.add(fork, at, spaceStructure)
 	radius := aperture * personalValue("tube-radius")
@@ -299,10 +325,28 @@ func (row personalTelescope) schmidt(assembly *instrumentAssembly,
 		radius: aperture * personalValue("sct-obstruction"),
 		depth:  aperture * personalValue("sct-secondary-sag")}
 	assembly.add(mirror, secondaryAt, spaceSecondary)
-	rear := -aperture * personalValue("sct-focuser-length")
-	back := pose.Out(maths.YAxis.Scale(rear))
-	assembly.rod(back, pose.Origin,
+	// The secondary hangs from the corrector, the tube from the fork.
+	assembly.rod(pose.Out(inside), pose.Out(maths.YAxis.Scale(length)),
 		aperture*personalValue("focuser-radius"), spaceStructure)
+	groundObservatory{aperture: aperture}.mirrorCell(assembly, pose,
+		tubeSeat(aperture))
+	row.trunnions(assembly, aperture, pose.Origin)
+	// The back carries a star diagonal and its eyepiece.
+	personalFocuser(assembly, pose, aperture)
+}
+
+// trunnions are the two stub axles between a fork's arms and its tube.
+func (row personalTelescope) trunnions(assembly *instrumentAssembly,
+	aperture float64, centre maths.Vec,
+) {
+	from := tubeSeat(aperture)
+	to := aperture * (row.value("fork-width") -
+		personalValue("mount-arm")) * spaceHalf
+	for _, sign := range []float64{-spaceOne, spaceOne} {
+		assembly.rod(centre.Add(maths.XAxis.Scale(sign*from)),
+			centre.Add(maths.XAxis.Scale(sign*to)),
+			aperture*personalValue("focuser-radius"), spaceStructure)
+	}
 }
 
 // personalTubeRings close around the refractor without coincident wall faces.
@@ -322,9 +366,8 @@ func personalTubeRings(assembly *instrumentAssembly, pose maths.Subspace,
 
 // personalFinder adds a small parallel tube on a short bracket.
 func personalFinder(assembly *instrumentAssembly, pose maths.Subspace,
-	aperture, length float64,
+	aperture, along float64,
 ) {
-	along := length * personalValue("finder-seat")
 	offset := aperture * personalValue("finder-offset")
 	start := pose.Out(maths.V(offset, along, spaceZero))
 	reach := aperture * personalValue("finder-length")
@@ -387,8 +430,13 @@ func personalDiagonal(assembly *instrumentAssembly,
 	thick := aperture * personalValue("objective-thickness")
 	mirror := groundDrum(radius, spaceZero, thick)
 	assembly.add(mirror, local, spaceSecondary)
+	// A stalk holds the flat; the spider's vanes end on the stalk.
+	stalk := radius * personalValue("diagonal-stalk")
+	girth := aperture * groundValue("truss-radius")
+	assembly.rod(pose.Out(maths.YAxis.Scale(length-girth)),
+		pose.Out(maths.YAxis.Scale(length+girth)), stalk, spaceStructure)
 	groundObservatory{aperture: aperture}.secondaryRods(assembly,
-		pose, rim, length, radius)
+		pose, rim, length, stalk)
 }
 
 // personalFocuser houses the diagonal and its joints.

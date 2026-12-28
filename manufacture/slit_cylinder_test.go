@@ -16,14 +16,14 @@ var slitCylinderRaw []byte
 
 // TestGroundObservatorySlitCylinderStaysClosedAtItsAxis
 //
-//	tests: slit_cylinder
-//	behaviour: ground observatory slit cylinder stays closed at its axis
+//	tests: slitCylinder.skin, surface.meshed, surface.placed
+//	behaviour: a slit cylinder meshes at each inner radius and side count, closed once lifted
 //	ft:id=manufacture.slit_cylinder.ground_observatory_slit_cylinder_stays_closed_at_its_axis
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroundObservatorySlitCylinderStaysClosedAtItsAxis(test *testing.T) {
 	var data struct {
 		Outer, Height, Opening, Lift float64

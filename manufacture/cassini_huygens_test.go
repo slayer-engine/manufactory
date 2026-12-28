@@ -6,14 +6,14 @@ import "testing"
 
 // TestCassiniAndHuygensAreSeparateDetailedKinds
 //
-//	tests: cassini_huygens
-//	behaviour: cassini and huygens are separate detailed kinds
+//	tests: kindNamed, makeOf, part.skin
+//	behaviour: cassini, huygens and cassini-huygens each build with at least 1000 triangles
 //	ft:id=manufacture.cassini_huygens.cassini_and_huygens_are_separate_detailed_kinds
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCassiniAndHuygensAreSeparateDetailedKinds(t *testing.T) {
 	for _, name := range []string{"cassini", "huygens", "cassini-huygens"} {
 		row, err := kindNamed(name)

@@ -51,6 +51,9 @@ func (row spacecraft) enclosed(assembly *instrumentAssembly,
 		Depth:  measure.Metres(aperture * spacecraftValue("mirror-depth")),
 		Smooth: true, exact: &componentMetrics{radius: aperture * spaceHalf,
 			depth: aperture * spacecraftValue("mirror-depth")}}.appendTo(assembly, spaceMirror)
+	// the primary sits on a cell that stands on the bus's deck
+	assembly.rod(tubeStart, mirrorAt, aperture*mirrorCellShare,
+		spaceStructure)
 	if row.design == "spitzer" {
 		row.spitzerPanel(assembly, size)
 	} else {
@@ -58,6 +61,10 @@ func (row spacecraft) enclosed(assembly *instrumentAssembly,
 	}
 	row.enclosedDetail(assembly, size)
 }
+
+// mirrorCellShare is the radius of the primary's cell per aperture
+// diameter: enough to read as what carries the mirror. Picked by eye.
+const mirrorCellShare = 0.2
 
 // The cells of a Hubble wing are chosen: no source in the tree counts
 // them. A wing has this many columns along it and rows across it.

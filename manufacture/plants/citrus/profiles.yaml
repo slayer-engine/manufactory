@@ -1,0 +1,73 @@
+# The citrus book: one row a species. Lengths are metres, angles degrees.
+# What a page says and what is picked by eye is in PACKAGE.md. A new species is
+# a new row: a calamondin is round fruit 0.035 long on a denser head, a yuzu has
+# broad wings on its leaf stalks and long thorns.
+---
+profiles:
+- kind: citrus-limon
+  species: Citrus limon
+  status: picked
+  by: citrus study
+  date: '2026-12-23'
+  source: hort.purdue.edu/newcrop/morton/lemon.html; plants.ces.ncsu.edu
+  trunk:
+    clear: 0.40
+    girth: 0.021
+    lean: 4
+    graft: 0.075
+    bulge: 0.0055
+  head:
+    wide: 0.37
+    tall: 0.42
+    grown-out: 0.115
+    limbs: 4
+    spread: 50
+    orders: 6
+    fork: 42
+    limb: 0.30
+    contraction: 0.80
+    crowding: 0.034
+    twig: 0.0013
+    pipe: 2.4
+  leaf:
+    length: [0.055, 0.092]
+    width: 0.50
+    internode: 0.0185
+    turn: 135
+    teeth: 0.00045
+    wing: 0.0013
+    stalk: 0.012
+    recurve: 34
+    fold: 15
+  thorn:
+    length: 0.0065
+    share: 0.30
+  fruit:
+    length: [0.072, 0.090]
+    width: 0.70
+    nipple: 0.105
+    stalk: 0.017
+    ripe: 8
+    turning: 5
+    green: 6
+    fruitlets: 5
+  flower:
+    petal: 0.0185
+    open: 7
+    buds: 15
+  fallen: 2
+  colours:
+    bark: [0.165, 0.138, 0.108]
+    twig: [0.070, 0.120, 0.030]
+    above: [0.020, 0.066, 0.013]
+    below: [0.085, 0.150, 0.050]
+    young: [0.115, 0.215, 0.032]
+    flush: [0.130, 0.052, 0.046]
+    old: [0.400, 0.290, 0.030]
+    rib: [0.190, 0.260, 0.085]
+    unripe: [0.034, 0.098, 0.014]
+    breaking: [0.330, 0.360, 0.028]
+    rind: [0.740, 0.510, 0.017]
+    petal: [0.800, 0.780, 0.700]
+    petal-back: [0.420, 0.180, 0.340]
+    anther: [0.780, 0.500, 0.035]

@@ -300,7 +300,7 @@ func (body *birdBody) legBones() error {
 func (body *birdBody) toes(side string, sign float64, foot maths.Vec) error {
 	m := body.measures
 	thin := birdSmallBone * m.length
-	for n, toe := range birdToes {
+	for n, toe := range body.toeTable() {
 		way := maths.V(toe.forward, 0, sign*toe.out).Unit()
 		step := way.Scale(toe.length * m.toe / float64(toe.phalanges))
 		head, parent := foot, "tarsometatarsus-"+side
@@ -374,7 +374,7 @@ const birdRodFlare = 4
 func (body *birdBody) clawPieces() []birdPiece {
 	pieces := []birdPiece{}
 	for _, side := range birdSides {
-		for n, toe := range birdToes {
+		for n, toe := range body.toeTable() {
 			name := fmt.Sprintf("toe%d-%d-%s", n+1, toe.phalanges, side.name)
 			at, _ := body.bones.Find(name)
 			bone := body.bones.Bone(at)

@@ -91,14 +91,14 @@ func testWalrusConnected(points []maths.Vec, faces [][3]int) (int, int) {
 
 // TestWalrusStudy
 //
-//	tests: walrus_study
-//	behaviour: walrus study
+//	tests: WalrusStudy
+//	behaviour: posed walruses have all parts, a closed connected hide, eyes on it and full-length tusks
 //	ft:id=manufacture.walrus_study.walrus_study
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestWalrusStudy(t *testing.T) {
 	type pose struct{ yaw, phase float64 }
 	rest := pose{}
@@ -185,14 +185,14 @@ func checkWalrusLandmarks(t *testing.T, yaw float64, parts []thing.Thing) {
 
 // TestWalrusLandmarkOffTheHideIsRefused
 //
-//	tests: walrus_study
-//	behaviour: walrus landmark off the hide is refused
+//	tests: walrusRig.walrusEyeAt, defaultWalrusRig, walrusRig.walrusNostrilAt, walrusRig.walrusHeadParts
+//	behaviour: an eye, nostril or head parts with no hide under them are refused
 //	ft:id=manufacture.walrus_study.walrus_landmark_off_the_hide_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-20
 func TestWalrusLandmarkOffTheHideIsRefused(t *testing.T) {
 	outside := func(maths.Vec) float64 { return 1 }
 	if _, err := defaultWalrusRig().walrusEyeAt(outside, 1); !errors.Is(err, errWalrusLandmark) {

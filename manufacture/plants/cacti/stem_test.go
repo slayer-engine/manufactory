@@ -12,14 +12,14 @@ import (
 
 // TestStemEmitsClosedStraightAndBentColumns
 //
-//	tests: stem
-//	behaviour: stem emits closed straight and bent columns
+//	tests: Skin
+//	behaviour: a stem starts with a set base face, and has 24 faces straight and 36 bent
 //	ft:id=manufacture.stem.stem_emits_closed_straight_and_bent_columns
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestStemEmitsClosedStraightAndBentColumns(t *testing.T) {
 	for _, bend := range []float64{0, 1} {
 		s := Stem{Run: 2, Radius: 1, Bend: bend, Ribs: 4, Curve: 2, Cap: 2}
@@ -43,14 +43,14 @@ func TestStemEmitsClosedStraightAndBentColumns(t *testing.T) {
 
 // TestStemBoundsIncludeSpines
 //
-//	tests: stem
-//	behaviour: stem bounds include spines
+//	tests: Stem.Bounds
+//	behaviour: a bent stem's bounds are widened on every side by the spine length
 //	ft:id=manufacture.stem.stem_bounds_include_spines
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestStemBoundsIncludeSpines(t *testing.T) {
 	s := Stem{Run: 2, Radius: 1, Bend: 1}
 	box := s.Bounds(.2)
@@ -61,14 +61,14 @@ func TestStemBoundsIncludeSpines(t *testing.T) {
 
 // TestStemSpinesFollowTheRibsWithinTheirBudget
 //
-//	tests: stem
-//	behaviour: stem spines follow the ribs within their budget
+//	tests: Stem.Spines
+//	behaviour: a stem places 8 spines within budget and refuses over budget, bad spacing or no ribs
 //	ft:id=manufacture.stem.stem_spines_follow_the_ribs_within_their_budget
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestStemSpinesFollowTheRibsWithinTheirBudget(t *testing.T) {
 	prototype, err := mesh.New([]maths.Vec{maths.V(0, 0, 0), maths.V(1, 0, 0), maths.V(0, 1, 0)}, [][3]int{{0, 1, 2}}, nil, false)
 	if err != nil {

@@ -1,0 +1,32 @@
+version: 1
+name: ground-effect-tunnel
+parts:
+  # The road at y=0 is the lower boundary. The skin grows upward.
+  - name: roof
+    shape: warp-coons
+    finish: carbon
+    coons:
+      thickness: 0.012
+      direction: outward
+      south:
+        - {at: [-0.35, 0.16, -1.5], tangent: [0, -0.13, 1]}
+        - {at: [-0.35, 0.07, -0.5], tangent: [0, 0, 1]}
+        - {at: [-0.35, 0.07, 0.5], tangent: [0, 0, 1]}
+        - {at: [-0.35, 0.21, 1.5], tangent: [0, 0.19, 1]}
+      north:
+        - {at: [0.35, 0.16, -1.5], tangent: [0, -0.13, 1]}
+        - {at: [0.35, 0.07, -0.5], tangent: [0, 0, 1]}
+        - {at: [0.35, 0.07, 0.5], tangent: [0, 0, 1]}
+        - {at: [0.35, 0.21, 1.5], tangent: [0, 0.19, 1]}
+      west:
+        - {at: [-0.35, 0.16, -1.5], tangent: [0.70, 0, 0]}
+        - {at: [0.35, 0.16, -1.5], tangent: [0.70, 0, 0]}
+      east:
+        - {at: [-0.35, 0.21, 1.5], tangent: [0.70, 0, 0]}
+        - {at: [0.35, 0.21, 1.5], tangent: [0.70, 0, 0]}
+  - name: fence
+    shape: box
+    finish: carbon
+    mirror: true
+    at: [0.355, 0.125, 0]
+    size: [0.012, 0.21, 3]

@@ -1,0 +1,71 @@
+version: 1
+name: architeuthis-engine-gangway
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The way aft from the upper passage, over the engine: through the watertight door,
+# along a landing in front of her, up nine low steps, and then ten metres of teak
+# past her shoulder, 76 cm wide, to the landing of the garage's stair. All of it is
+# hung on rods from the crown of the hull, and touches her nowhere. Its nought is
+# hers, on the shaft; z runs aft and y up. The landing is at 1.96 and the walk at
+# 2.94. It has no lamp of its own: hers are just outboard of it, at the knee.
+#
+# Every edge has a kick plate and wires for a small dog, and there is a gate before
+# the garage's stair, which no dog should try.
+parts:
+  # ---- the engine's side of the door
+  - {name: door/rim, shape: box, finish: old-brass, at: [-0.450,2.970,-0.295], size: [0.060,1.900,0.030], repeat: 2, step: [0.900,0,0]}
+  - {name: door/rim-head, shape: box, finish: old-brass, at: [0,3.920,-0.295], size: [0.960,0.060,0.030]}
+  - {name: door/sill, shape: box, finish: polished-brass, at: [0,2.095,-0.340], size: [0.840,0.020,0.140]}
+  - {name: door/wheel, shape: turned, finish: polished-brass, at: [0,2.980,-0.330], turn-deg: [90,0,0], outline: [[0.158,-0.010],[0.168,-0.007],[0.172,0],[0.168,0.007],[0.158,0.010],[0.148,0.007],[0.144,0],[0.148,-0.007]]}
+  - {name: door/spoke, shape: beam, finish: polished-brass, radius: 0.008, points: [[0,2.980,-0.340],[0.150,2.980,-0.330]], around: {count: 5, axis: z, centre: [0,2.980,0]}}
+  - {name: door/hub, shape: warp-tube, finish: polished-brass, start: [0,2.980,-0.412], end: [0,2.980,-0.315], start-radius: 0.036, end-radius: 0.028}
+  - {name: door/step, shape: box, finish: varnish, gloss: 0.25, at: [0,1.9975,-0.180], size: [0.840,0.075,0.260], seed: 3301}
+  - {name: door/step-edge, shape: box, finish: polished-brass, at: [0,2.030,-0.046], size: [0.840,0.012,0.010]}
+  # ---- the landing, across her fore end
+  - {name: landing/board, shape: box, finish: sole, at: [0.615,1.9375,-0.2335], size: [2.640,0.045,0.148], repeat: 4, step: [0,0,0.1525], seed: 3311}
+  # it goes on under the first two steps, so that there is no hole behind them
+  - {name: landing/under-steps, shape: box, finish: gunmetal, at: [1.530,1.940,0.480], size: [0.770,0.036,0.340]}
+  - {name: landing/bearer, shape: box, finish: gunmetal, at: [-0.620,1.875,-0.005], size: [0.060,0.080,0.610], repeat: 5, step: [0.620,0,0]}
+  - {name: landing/edge, shape: box, finish: gunmetal, at: [0.210,1.975,0.305], size: [1.840,0.210,0.016]}
+  - {name: landing/edge-end, shape: box, finish: gunmetal, at: [-0.712,1.975,-0.005], size: [0.016,0.210,0.620], repeat: 2, step: [2.654,0,0]}
+  - {name: landing/wire, shape: beam, finish: old-brass, radius: 0.0035, points: [[-0.712,2.1207,-0.305],[-0.712,2.1207,0.305],[1.135,2.1207,0.305]], repeat: 7, step: [0,0.0437,0]}
+  - {name: landing/wire-out, shape: beam, finish: old-brass, radius: 0.0035, points: [[1.925,2.1207,-0.305],[1.925,2.1207,0.305]], repeat: 7, step: [0,0.0437,0]}
+  - {name: landing/mid, shape: beam, finish: polished-brass, radius: 0.014, points: [[-0.712,2.4375,-0.305],[-0.712,2.4375,0.305],[1.135,2.4375,0.305]]}
+  - {name: landing/mid-out, shape: beam, finish: polished-brass, radius: 0.014, points: [[1.925,2.4375,-0.305],[1.925,2.4375,0.305]]}
+  - {name: landing/hand, shape: beam, finish: polished-brass, radius: 0.022, points: [[-0.712,2.910,-0.305],[-0.712,2.910,0.305],[1.135,2.910,0.305]]}
+  - {name: landing/hand-out, shape: beam, finish: polished-brass, radius: 0.022, points: [[1.925,2.910,-0.305],[1.925,2.910,0.305]]}
+  - {name: landing/post, shape: beam, finish: polished-brass, radius: 0.016, points: [[-0.712,1.960,0.305],[-0.712,2.910,0.305]], repeat: 3, step: [0.616,0,0]}
+  - {name: landing/hanger, shape: beam, finish: gunmetal, radius: 0.015, points: [[-0.712,2.910,0.305],[-0.712,5.440,0.305]]}
+  # ---- nine steps of 109 mm, shut behind, between two strings
+  - {name: step/tread, shape: box, finish: sole, at: [1.530,2.0539,0.3725], size: [0.760,0.030,0.175], repeat: 8, step: [0,0.10889,0.160], seed: 3321}
+  - {name: step/nosing, shape: box, finish: polished-brass, at: [1.530,2.0629,0.283], size: [0.760,0.012,0.008], repeat: 8, step: [0,0.10889,0.160]}
+  - {name: step/riser, shape: box, finish: gunmetal, at: [1.530,1.9994,0.306], size: [0.760,0.0800,0.012], repeat: 9, step: [0,0.10889,0.160]}
+  - {name: step/string, shape: box, finish: gunmetal, at: [1.135,2.585,0.940], turn-deg: [-34.240,0,0], size: [0.020,0.260,1.560], repeat: 2, step: [0.790,0,0]}
+  - {name: step/wire, shape: beam, finish: old-brass, radius: 0.0035, points: [[1.135,2.330,0.305],[1.135,3.198,1.580]], repeat: 6, step: [0,0.0437,0]}
+  - {name: step/wire-out, shape: beam, finish: old-brass, radius: 0.0035, points: [[1.925,2.330,0.305],[1.925,3.198,1.580]], repeat: 6, step: [0,0.0437,0]}
+  - {name: step/mid, shape: beam, finish: polished-brass, radius: 0.014, points: [[1.135,2.590,0.305],[1.135,3.4175,1.580]], repeat: 2, step: [0.790,0,0]}
+  - {name: step/hand, shape: beam, finish: polished-brass, radius: 0.022, points: [[1.135,3.030,0.305],[1.135,3.890,1.580]], repeat: 2, step: [0.790,0,0]}
+  - {name: step/post, shape: beam, finish: polished-brass, radius: 0.016, points: [[1.135,1.960,0.305],[1.135,3.030,0.305]], repeat: 2, step: [0.790,0,0]}
+  - {name: step/hanger, shape: beam, finish: gunmetal, radius: 0.015, points: [[1.135,3.030,0.305],[1.135,5.360,0.305]]}
+  - {name: step/hanger-out, shape: beam, finish: gunmetal, radius: 0.015, points: [[1.925,3.030,0.305],[1.925,5.130,0.305]]}
+  # ---- the walk: teak across it, between two channels that are its kick plates
+  - {name: walk/board, shape: box, finish: sole, at: [1.530,2.9175,1.6595], size: [0.760,0.045,0.1545], repeat: 68, step: [0,0,0.15904], seed: 3331}
+  - {name: walk/channel, shape: box, finish: gunmetal, at: [1.135,2.950,6.9875], size: [0.020,0.220,10.815], repeat: 2, step: [0.790,0,0], worn: {wear: 0.3, seed: 3332}}
+  - {name: walk/lip, shape: box, finish: polished-brass, at: [1.135,3.062,6.9875], size: [0.030,0.008,10.815], repeat: 2, step: [0.790,0,0]}
+  - {name: walk/bearer, shape: box, finish: gunmetal, at: [1.530,2.867,1.630], size: [0.780,0.054,0.060], repeat: 10, step: [0,0,1.1900]}
+  - {name: walk/wire, shape: beam, finish: old-brass, radius: 0.0035, points: [[1.135,3.1007,1.580],[1.135,3.1007,12.395]], repeat: 7, step: [0,0.0437,0]}
+  - {name: walk/wire-out, shape: beam, finish: old-brass, radius: 0.0035, points: [[1.925,3.1007,1.580],[1.925,3.1007,12.395]], repeat: 7, step: [0,0.0437,0]}
+  - {name: walk/mid, shape: beam, finish: polished-brass, radius: 0.014, points: [[1.135,3.4175,1.580],[1.135,3.4175,12.395]], repeat: 2, step: [0.790,0,0]}
+  - {name: walk/hand, shape: beam, finish: polished-brass, radius: 0.022, points: [[1.135,3.890,1.580],[1.135,3.890,12.395]], repeat: 2, step: [0.790,0,0]}
+  - {name: walk/post, shape: beam, finish: polished-brass, radius: 0.016, points: [[1.135,2.940,1.580],[1.135,3.890,1.580]], repeat: 10, step: [0,0,1.20167]}
+  - {name: walk/post-out, shape: beam, finish: polished-brass, radius: 0.016, points: [[1.925,2.940,1.580],[1.925,3.890,1.580]], repeat: 10, step: [0,0,1.20167]}
+  - {name: walk/finial, shape: turned, finish: polished-brass, at: [1.135,3.905,1.580], outline: [[0,0],[0.016,0],[0.020,0.010],[0.012,0.018],[0.022,0.034],[0.018,0.052],[0,0.060]], repeat: 10, step: [0,0,1.20167]}
+  - {name: walk/hanger, shape: beam, finish: gunmetal, radius: 0.015, points: [[1.135,3.890,1.580],[1.135,5.240,1.580]], repeat: 5, step: [0,0,2.40333]}
+  - {name: walk/hanger-out, shape: beam, finish: gunmetal, radius: 0.015, points: [[1.925,3.890,1.580],[1.925,5.110,1.580]], repeat: 5, step: [0,0,2.40333]}
+  - {name: walk/hanger-foot, shape: turned, finish: gunmetal, at: [1.925,5.086,1.580], outline: [[0.012,0],[0.050,0],[0.056,0.012],[0.056,0.030],[0.012,0.030]], repeat: 5, step: [0,0,2.40333]}
+  # a gate to a dog's height before the garage's stair, on a hook
+  - {name: gate/frame, shape: beam, finish: polished-brass, radius: 0.009, points: [[1.165,2.962,12.300],[1.165,3.427,12.300],[1.895,3.427,12.300],[1.895,2.962,12.300],[1.165,2.962,12.300]]}
+  - {name: gate/plate, shape: box, finish: old-brass, at: [1.530,3.051,12.300], size: [0.730,0.178,0.006], worn: {wear: 0.4, seed: 3341}}
+  - {name: gate/wire, shape: beam, finish: old-brass, radius: 0.0035, points: [[1.165,3.178,12.300],[1.895,3.178,12.300]], repeat: 6, step: [0,0.0425,0]}
+  - {name: gate/hinge, shape: beam, finish: old-brass, radius: 0.006, points: [[1.925,3.040,12.300],[1.895,3.040,12.300]], repeat: 2, step: [0,0.300,0]}
+  - {name: gate/hook, shape: beam, finish: polished-brass, radius: 0.004, points: [[1.165,3.380,12.290],[1.150,3.392,12.283],[1.133,3.380,12.290]]}

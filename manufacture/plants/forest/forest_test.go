@@ -11,14 +11,14 @@ import (
 
 // TestTheGroundHasTwoTrianglesToACell
 //
-//	tests: forest
-//	behaviour: the ground has two triangles to a cell
+//	tests: Ground
+//	behaviour: a 5 cell ground is flat, with 50 faces, 36 vertices and its far corner at 10, 0, 10
 //	ft:id=manufacture.forest.the_ground_has_two_triangles_to_a_cell
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestTheGroundHasTwoTrianglesToACell(t *testing.T) {
 	ground, err := Ground(5, 10)
 	if err != nil {
@@ -40,14 +40,14 @@ func TestTheGroundHasTwoTrianglesToACell(t *testing.T) {
 
 // TestTheGroundRefusesWhatItCannotBe
 //
-//	tests: forest
-//	behaviour: the ground refuses what it cannot be
+//	tests: Ground
+//	behaviour: a ground with no cells, a bad size or more than mostSide cells is refused
 //	ft:id=manufacture.forest.the_ground_refuses_what_it_cannot_be
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestTheGroundRefusesWhatItCannotBe(t *testing.T) {
 	cases := map[string][2]float64{"no cells": {0, 1}, "no size": {4, 0},
 		"a size below nought":  {4, -1},
@@ -64,14 +64,14 @@ func TestTheGroundRefusesWhatItCannotBe(t *testing.T) {
 
 // TestTheSameSeedMakesTheSameForest
 //
-//	tests: forest
-//	behaviour: the same seed makes the same forest
+//	tests: Placements
+//	behaviour: one seed repeats all 400 forest places, and another seed changes some
 //	ft:id=manufacture.forest.the_same_seed_makes_the_same_forest
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestTheSameSeedMakesTheSameForest(t *testing.T) {
 	one, _ := Placements(7, 20, 2, 0.8)
 	again, _ := Placements(7, 20, 2, 0.8)
@@ -93,14 +93,14 @@ func TestTheSameSeedMakesTheSameForest(t *testing.T) {
 
 // TestEveryPlaceStaysNearItsGridPoint
 //
-//	tests: forest
-//	behaviour: every place stays near its grid point
+//	tests: Placements, placement.At, placement.Size, placement.Turn
+//	behaviour: each tree is within half the jitter of its grid point, with size 0.8 to 1.2
 //	ft:id=manufacture.forest.every_place_stays_near_its_grid_point
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestEveryPlaceStaysNearItsGridPoint(t *testing.T) {
 	spacing, jitter := 2.0, 0.8
 	placed, _ := Placements(3, 12, spacing, jitter)
@@ -123,14 +123,14 @@ func TestEveryPlaceStaysNearItsGridPoint(t *testing.T) {
 
 // TestPlacementsRefuseWhatTheyCannotBe
 //
-//	tests: forest
-//	behaviour: placements refuse what they cannot be
+//	tests: Placements
+//	behaviour: placements with a bad side, spacing or jitter are refused
 //	ft:id=manufacture.forest.placements_refuse_what_they_cannot_be
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestPlacementsRefuseWhatTheyCannotBe(t *testing.T) {
 	for _, bad := range [][4]float64{{0, 1, 0.5, 0}, {4, 0, 0.5, 0},
 		{4, 1, -1, 0}, {4, 1, 2, 0}, {4, math.NaN(), 0.5, 0},
@@ -145,14 +145,14 @@ func TestPlacementsRefuseWhatTheyCannotBe(t *testing.T) {
 
 // TestEveryVertexOfTheGroundIsOnItsGrid
 //
-//	tests: forest
-//	behaviour: every vertex of the ground is on its grid
+//	tests: Ground
+//	behaviour: every ground vertex lies on its grid point at height 0
 //	ft:id=manufacture.forest.every_vertex_of_the_ground_is_on_its_grid
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestEveryVertexOfTheGroundIsOnItsGrid(t *testing.T) {
 	side, size := 4, 8.0
 	ground, _ := Ground(side, size)
@@ -169,14 +169,14 @@ func TestEveryVertexOfTheGroundIsOnItsGrid(t *testing.T) {
 
 // each cell is two triangles, together the cell, every one facing up
 //
-//	tests: forest
-//	behaviour: every triangle of the ground is half a cell and faces up
+//	tests: Ground
+//	behaviour: every ground triangle has half a cell's area and faces straight up
 //	ft:id=manufacture.forest.every_triangle_of_the_ground_is_half_a_cell_and_faces_up
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestEveryTriangleOfTheGroundIsHalfACellAndFacesUp(t *testing.T) {
 	side, size := 4, 8.0
 	ground, _ := Ground(side, size)
@@ -197,14 +197,14 @@ func TestEveryTriangleOfTheGroundIsHalfACellAndFacesUp(t *testing.T) {
 
 // TestTheLargestGroundAndForestAreAccepted
 //
-//	tests: forest
-//	behaviour: the largest ground and forest are accepted
+//	tests: Ground, Placements
+//	behaviour: a ground and a forest with mostSide cells a side are accepted
 //	ft:id=manufacture.forest.the_largest_ground_and_forest_are_accepted
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestTheLargestGroundAndForestAreAccepted(t *testing.T) {
 	if _, err := Ground(mostSide, 1); err != nil {
 		t.Errorf("the largest ground was refused: %v", err)
@@ -216,14 +216,14 @@ func TestTheLargestGroundAndForestAreAccepted(t *testing.T) {
 
 // TestTheSmallestGroundAndForestAreAccepted
 //
-//	tests: forest
-//	behaviour: the smallest ground and forest are accepted
+//	tests: Ground, Placements
+//	behaviour: one cell makes a ground of 2 faces, and one place is made at jitter 0 or 1
 //	ft:id=manufacture.forest.the_smallest_ground_and_forest_are_accepted
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestTheSmallestGroundAndForestAreAccepted(t *testing.T) {
 	ground, err := Ground(1, 0.001)
 	if err != nil || ground.FaceCount() != 2 {
@@ -240,14 +240,14 @@ func TestTheSmallestGroundAndForestAreAccepted(t *testing.T) {
 
 // TestWithNoJitterEveryPlaceIsOnItsGridPoint
 //
-//	tests: forest
-//	behaviour: with no jitter every place is on its grid point
+//	tests: Placements, placement.At
+//	behaviour: with no jitter every tree stands exactly on its grid point
 //	ft:id=manufacture.forest.with_no_jitter_every_place_is_on_its_grid_point
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestWithNoJitterEveryPlaceIsOnItsGridPoint(t *testing.T) {
 	side, spacing := 5, 3.0
 	placed, _ := Placements(9, side, spacing, 0)
@@ -264,14 +264,14 @@ func TestWithNoJitterEveryPlaceIsOnItsGridPoint(t *testing.T) {
 // the forest of one seed is pinned, so that the same seed is the same
 // forest from one version to the next
 //
-//	tests: forest
-//	behaviour: one seed makes the forest it always did
+//	tests: Placements, placement.At, placement.Turn, placement.Size
+//	behaviour: seed 7 puts two pinned places where, turned and sized, they were before
 //	ft:id=manufacture.forest.one_seed_makes_the_forest_it_always_did
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestOneSeedMakesTheForestItAlwaysDid(t *testing.T) {
 	placed, _ := Placements(7, 4, 2, 0.8)
 	pinned := map[int]placement{

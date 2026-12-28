@@ -42,14 +42,14 @@ const towerStanding = 7*4 + 45*20 + 18
 
 // TestAScaffoldTowerStandsItsLiftsAndBays
 //
-//	tests: scaffold
-//	behaviour: a scaffold tower stands its lifts and bays
+//	tests: scaffolding.made, scaffoldRow
+//	behaviour: a scaffold has the box of 20 lifts by 6 by 3 bays, with braces and 72 planks
 //	ft:id=manufacture.scaffold.a_scaffold_tower_stands_its_lifts_and_bays
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestAScaffoldTowerStandsItsLiftsAndBays(t *testing.T) {
 	made, err := scaffoldRow().made(sow(7))
 	if err != nil {
@@ -91,14 +91,14 @@ func TestAScaffoldTowerStandsItsLiftsAndBays(t *testing.T) {
 
 // TestEveryScaffoldTubeOfALengthIsOneMesh
 //
-//	tests: scaffold
-//	behaviour: every scaffold tube of a length is one mesh
+//	tests: scaffolding.made, scaffoldRow, good.faces
+//	behaviour: scaffold steel is 3 shared meshes and the planks 1, storing under a tenth of faces drawn
 //	ft:id=manufacture.scaffold.every_scaffold_tube_of_a_length_is_one_mesh
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestEveryScaffoldTubeOfALengthIsOneMesh(t *testing.T) {
 	made, err := scaffoldRow().made(sow(7))
 	if err != nil {
@@ -147,14 +147,14 @@ func bracesOf(t *testing.T, number uint64) map[brace]bool {
 
 // TestTheSeedPicksTheBracedBays
 //
-//	tests: scaffold
-//	behaviour: the seed picks the braced bays
+//	tests: scaffoldRow
+//	behaviour: a seed braces the same bays each time, about half of 360, and another seed others
 //	ft:id=manufacture.scaffold.the_seed_picks_the_braced_bays
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestTheSeedPicksTheBracedBays(t *testing.T) {
 	first, again, other := bracesOf(t, 7), bracesOf(t, 7), bracesOf(t, 8)
 	if !maps.Equal(first, again) {
@@ -179,14 +179,14 @@ func within(inner, outer maths.Box) bool {
 
 // TestAStageTowerCarriesItsGearWithinItsBox
 //
-//	tests: scaffold
-//	behaviour: a stage tower carries its gear within its box
+//	tests: scaffolding.made, stageTowerRow, scaffoldRow
+//	behaviour: a stage tower holds 37 pieces of gear within its 21.048 m box, and a bare scaffold none
 //	ft:id=manufacture.scaffold.a_stage_tower_carries_its_gear_within_its_box
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestAStageTowerCarriesItsGearWithinItsBox(t *testing.T) {
 	made, err := stageTowerRow().made(sow(7))
 	if err != nil {
@@ -222,14 +222,14 @@ func TestAStageTowerCarriesItsGearWithinItsBox(t *testing.T) {
 
 // TestAScaffoldThatCannotStandIsRefused
 //
-//	tests: scaffold
-//	behaviour: a scaffold that cannot stand is refused
+//	tests: scaffolding.made, scaffoldRow
+//	behaviour: a scaffold with an empty seed, two-sided tubes or a tube of no radius is refused
 //	ft:id=manufacture.scaffold.a_scaffold_that_cannot_stand_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestAScaffoldThatCannotStandIsRefused(t *testing.T) {
 	if _, err := scaffoldRow().made(seed{}); err != errGood {
 		t.Fatalf("an unsown seed: got %v, want %v", err, errGood)

@@ -9,14 +9,14 @@ import (
 
 // TestEveryRepresentationPreservesTheLegacyScaffoldRefusal
 //
-//	tests: assembly_representation_contract
-//	behaviour: every representation preserves the legacy scaffold refusal
+//	tests: Complexities, MakeWithComplexity
+//	behaviour: a spruce with no lowest whorl gives the whorls error at every detail
 //	ft:id=manufacture.assembly_representation_contract.every_representation_preserves_the_legacy_scaffold_refusal
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestEveryRepresentationPreservesTheLegacyScaffoldRefusal(t *testing.T) {
 	wrong := spruceRow()
 	wrong.Lowest = [2]float64{}

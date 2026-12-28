@@ -12,14 +12,14 @@ import (
 
 // TestGadgetMechanismPowerUnitSelectsAndPhasesSixInjectors
 //
-//	tests: gadget_power_unit
-//	behaviour: gadget mechanism power unit selects and phases six injectors
+//	tests: readEmbeddedMechanism, mechanismSelection, mechanismView.made
+//	behaviour: six injector needles lift 1.1 mm a third of a second apart, and cutaways drop covers
 //	ft:id=manufacture.gadget_power_unit.gadget_mechanism_power_unit_selects_and_phases_six_injectors
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestGadgetMechanismPowerUnitSelectsAndPhasesSixInjectors(t *testing.T) {
 	const source = "propulsion/nissan-vr38dett-nismo.yaml"
 	spec, err := readEmbeddedMechanism(source)
@@ -88,14 +88,14 @@ func TestGadgetMechanismPowerUnitSelectsAndPhasesSixInjectors(t *testing.T) {
 
 // TestGadgetMechanismFixedRingPlanetary
 //
-//	tests: gadget_power_unit
-//	behaviour: gadget mechanism fixed ring planetary
+//	tests: readEmbeddedMechanism, mechanismSelection, mechanismView.made
+//	behaviour: with the ring fixed, carrier and three planets turn at their ratios and stay meshed
 //	ft:id=manufacture.gadget_power_unit.gadget_mechanism_fixed_ring_planetary
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestGadgetMechanismFixedRingPlanetary(t *testing.T) {
 	spec, err := readEmbeddedMechanism("propulsion/libraries/planetary-stage-study.yaml")
 	if err != nil {
@@ -156,14 +156,14 @@ func TestGadgetMechanismFixedRingPlanetary(t *testing.T) {
 
 // TestGadgetMechanismRejectsRecursiveTemplate
 //
-//	tests: gadget_power_unit
-//	behaviour: gadget mechanism rejects recursive template
+//	tests: ReadGadgetAssemblyWithLibraries
+//	behaviour: library templates that use each other are refused as recursive
 //	ft:id=manufacture.gadget_power_unit.gadget_mechanism_rejects_recursive_template
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestGadgetMechanismRejectsRecursiveTemplate(t *testing.T) {
 	profile := []byte(`version: gadget-assembly/v1
 name: recursive
@@ -188,14 +188,14 @@ templates:
 
 // TestGadgetMechanismWideV12ExportsItsMovingCrankOutput
 //
-//	tests: gadget_power_unit
-//	behaviour: gadget mechanism wide v12 exports its moving crank output
+//	tests: NewVEngineAssembly, VEngineAssembly.MountsAndBounds, VEngineAssembly.crankOutputZ
+//	behaviour: the V12's crank mount turns a quarter in 250 ms about an unmoving point and axis
 //	ft:id=manufacture.gadget_power_unit.gadget_mechanism_wide_v12_exports_its_moving_crank_output
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestGadgetMechanismWideV12ExportsItsMovingCrankOutput(t *testing.T) {
 	wide, err := NewVEngineAssembly(wideV12Spec, assembledEngine)
 	if err != nil {

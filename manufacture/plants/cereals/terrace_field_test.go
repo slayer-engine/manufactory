@@ -128,14 +128,14 @@ func wateredFlight(t *testing.T) terrace.Laid {
 // A field over a watered flight, sown along its rows, stands no plant in
 // a channel: every one is further from every run than half its width.
 //
-//	tests: terrace_field
-//	behaviour: no corn stands in a channel
+//	tests: Lay, Laid.Plants, Laid.Places
+//	behaviour: no corn planted on watered terraces stands within a water channel
 //	ft:id=manufacture.terrace_field.no_corn_stands_in_a_channel
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestNoCornStandsInAChannel(t *testing.T) {
 	laid := wateredFlight(t)
 	field := terraceField(t, laid.Rows(terraceRows))
@@ -162,14 +162,14 @@ func TestNoCornStandsInAChannel(t *testing.T) {
 // or the margin: every plant is on a tread past the margin, at its level,
 // and further from the riser over it than that riser's wall stands out.
 //
-//	tests: terrace_field
-//	behaviour: a field plants no row on a wall
+//	tests: Lay, Laid.Plants, Laid.Places
+//	behaviour: terrace corn stands on the treads at their level, clear of riser walls and the margin
 //	ft:id=manufacture.terrace_field.a_field_plants_no_row_on_a_wall
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-09
 func TestAFieldPlantsNoRowOnAWall(t *testing.T) {
 	laid := laidFlight(t)
 	field := terraceField(t, laid.Rows(terraceRows))

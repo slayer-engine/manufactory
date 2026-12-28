@@ -14,14 +14,14 @@ import (
 
 // Count actual native plant representations before choosing city preparation.
 //
-//	tests: city_foliage
-//	behaviour: city foliage prototype costs
+//	tests: citySeed, MakeWithComplexity, good.Things
+//	behaviour: four oak prototypes make at hull, clumps and quick without error, and their costs are logged
 //	ft:id=manufacture.city_foliage.city_foliage_prototype_costs
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityFoliagePrototypeCosts(t *testing.T) {
 	row, err := testKind("valley-oak")
 	if err != nil {
@@ -67,7 +67,7 @@ func TestCityFoliagePrototypeCosts(t *testing.T) {
 //	ft:id=manufacture.city_foliage.city_foliage_keeps_planting_and_shares_real_leaves
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
-//	ft:constraints=deterministic;short-gated;clock-sensitive
+//	ft:constraints=short-gated;clock-sensitive
 //	ft:objective=none
 func TestCityFoliageKeepsPlantingAndSharesRealLeaves(t *testing.T) {
 	from := Sow(31)
@@ -136,14 +136,14 @@ func TestCityFoliageKeepsPlantingAndSharesRealLeaves(t *testing.T) {
 
 // anti-test of TestCityFoliageKeepsPlantingAndSharesRealLeaves
 //
-//	tests: city_foliage
-//	behaviour: city foliage hull is explicit and invalid detail is refused
+//	tests: CityTreeSpec.check, treePrototypesAt, prepareCityFoliage
+//	behaviour: an unknown foliage detail is refused, and hull prototypes are two parts of one member each
 //	ft:id=manufacture.city_foliage.city_foliage_hull_is_explicit_and_invalid_detail_is_refused
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-18
 func TestCityFoliageHullIsExplicitAndInvalidDetailIsRefused(t *testing.T) {
 	spec := DefaultCityTrees()
 	spec.Complexity = "not-foliage"

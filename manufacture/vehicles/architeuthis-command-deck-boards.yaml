@@ -1,0 +1,180 @@
+version: 1
+name: architeuthis-command-deck-boards
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# The dials that light themselves: the captain's desk and its wings, and the two
+# mahogany boards on the after bulkhead, her health to port of the door and the
+# world to starboard. Every one has a name, a scale and a reason. Nought is the
+# deck's.
+mounts:
+  desk: {at: [0,0.90,-1.50], turn-deg: [-40,0,0]}
+  wing-s: {at: [0.98,0,-1.14], turn-deg: [0,-50,0]}
+  wing-p: {at: [-0.98,0,-1.14], turn-deg: [0,50,0]}
+  wing-s/face: {on: wing-s, at: [0,0.90,0], turn-deg: [-40,0,0]}
+  wing-p/face: {on: wing-p, at: [0,0.90,0], turn-deg: [-40,0,0]}
+  # both face forward, so their own x runs to port
+  her: {at: [-1.95,1.60,4.865], turn-deg: [0,180,0]}
+  world: {at: [1.85,1.60,4.865], turn-deg: [0,180,0]}
+parts:
+  # ---- the desk: what he looks at without knowing that he does
+  - {name: desk/depth, shape: dial, mount: desk, at: [0,0.135,0.003], radius: 0.125, dial: {word: DEPTH, least: 0, most: 400, reads: 76, major: 50, minor: 5, calm: [0,250], red: [340,400], shines: &lit 0.9}}
+  - {name: desk/speed, shape: dial, mount: desk, at: [-0.665,0.170,0.003], radius: 0.078, dial: {word: KNOTS, least: 0, most: 40, reads: 7, major: 5, minor: 5, calm: [0,28], red: [34,40], shines: *lit}}
+  - {name: desk/shaft, shape: dial, mount: desk, at: [-0.485,0.170,0.003], radius: 0.078, dial: {word: SHAFT, least: 0, most: 240, reads: 44, major: 40, minor: 4, calm: [20,190], red: [215,240], shines: *lit}}
+  - {name: desk/steam, shape: dial, mount: desk, at: [-0.305,0.170,0.003], radius: 0.078, dial: {word: STEAM, least: 0, most: 600, reads: 338, major: 100, minor: 5, calm: [260,420], red: [520,600], shines: *lit}}
+  - {name: desk/heading, shape: dial, mount: desk, at: [0.305,0.170,0.003], radius: 0.078, dial: {word: HEADING, least: 0, most: 360, reads: 214, major: 90, minor: 9, shines: *lit}}
+  - {name: desk/trim, shape: dial, mount: desk, at: [0.485,0.170,0.003], radius: 0.078, dial: {word: TRIM, least: -10, most: 10, reads: -1.5, major: 5, minor: 5, calm: [-3,3], red: [8,10], shines: *lit}}
+  - {name: desk/list, shape: dial, mount: desk, at: [0.665,0.170,0.003], radius: 0.078, dial: {word: LIST, least: -20, most: 20, reads: 2, major: 10, minor: 5, calm: [-4,4], red: [15,20], shines: *lit}}
+  - {name: desk/core, shape: dial, mount: desk, at: [-0.690,0.018,0.003], radius: 0.050, dial: {word: CORE, least: 0, most: 10, reads: 4.2, major: 2, minor: 4, calm: [2,6], red: [8.5,10], shines: *lit}}
+  - {name: desk/hum, shape: dial, mount: desk, at: [-0.570,0.018,0.003], radius: 0.050, dial: {word: HUM, least: 0, most: 100, reads: 31, major: 20, minor: 4, calm: [20,45], red: [80,100], shines: *lit}}
+  - {name: desk/rudder, shape: dial, mount: desk, at: [-0.450,0.018,0.003], radius: 0.050, dial: {word: RUDDER, least: -40, most: 40, reads: 6, major: 20, minor: 4, calm: [-25,25], red: [34,40], shines: *lit}}
+  - {name: desk/air, shape: dial, mount: desk, at: [-0.330,0.018,0.003], radius: 0.050, dial: {word: AIR, least: 0, most: 100, reads: 82, major: 25, minor: 5, calm: [60,100], red: [0,25], shines: *lit}}
+  - {name: desk/haste, shape: dial, mount: desk, at: [0.330,0.018,0.003], radius: 0.050, dial: {word: HASTE, least: 0, most: 5, reads: 0.8, major: 1, minor: 4, calm: [0,2], red: [4,5], shines: *lit}}
+  - {name: desk/mischief, shape: dial, mount: desk, at: [0.450,0.018,0.003], radius: 0.050, dial: {word: MISCHIEF, least: 0, most: 10, reads: 7.5, major: 2, minor: 4, calm: [3,8], red: [0,1], shines: *lit}}
+  - {name: desk/supper, shape: dial, mount: desk, at: [0.570,0.018,0.003], radius: 0.050, dial: {word: SUPPER, least: 0, most: 6, reads: 1.4, major: 1, minor: 4, calm: [0,3], red: [5,6], shines: *lit}}
+  - {name: desk/hope, shape: dial, mount: desk, at: [0.690,0.018,0.003], radius: 0.050, dial: {word: HOPE, least: 0, most: 9, reads: 8.2, major: 3, minor: 3, calm: [3,9], red: [0,1], shines: *lit}}
+  - {name: desk/bezel-big, shape: turned, finish: polished-brass, mount: desk, at: [0,0.135,0], turn-deg: [90,0,0], outline: [[0.123,0],[0.144,0],[0.146,0.006],[0.139,0.014],[0.128,0.016],[0.123,0.012]]}
+  - {name: desk/bezel-port, shape: turned, finish: polished-brass, mount: desk, at: [-0.665,0.170,0], turn-deg: [90,0,0], outline: &bezel78 [[0.0765,0],[0.0880,0],[0.0890,0.005],[0.0850,0.011],[0.0790,0.012],[0.0765,0.009]], repeat: 3, step: [0.18,0,0]}
+  - {name: desk/bezel-stbd, shape: turned, finish: polished-brass, mount: desk, at: [0.305,0.170,0], turn-deg: [90,0,0], outline: *bezel78, repeat: 3, step: [0.18,0,0]}
+  - {name: desk/bezel-low-port, shape: turned, finish: polished-brass, mount: desk, at: [-0.690,0.018,0], turn-deg: [90,0,0], outline: &bezel50 [[0.0490,0],[0.0565,0],[0.0572,0.004],[0.0545,0.008],[0.0505,0.009],[0.0490,0.007]], repeat: 4, step: [0.12,0,0]}
+  - {name: desk/bezel-low-stbd, shape: turned, finish: polished-brass, mount: desk, at: [0.330,0.018,0], turn-deg: [90,0,0], outline: *bezel50, repeat: 4, step: [0.12,0,0]}
+  # tumblers and pulls along the foot of it, and two jewels
+  - {name: desk/tumbler-seat, shape: turned, finish: polished-brass, mount: desk, at: [-0.70,-0.100,0], turn-deg: [90,0,0], outline: [[0,0],[0.013,0],[0.013,0.003],[0.008,0.007],[0,0.007]], repeat: 9, step: [0.055,0,0]}
+  - {name: desk/tumbler-up, shape: limb, finish: nickel, mount: desk, limb: [[-0.70,-0.100,0.004,0.0030,0.0030],[-0.70,-0.095,0.014,0.0034,0.0034],[-0.70,-0.088,0.027,0.0048,0.0048]], repeat: 5, step: [0.11,0,0]}
+  - {name: desk/tumbler-down, shape: limb, finish: nickel, mount: desk, limb: [[-0.645,-0.100,0.004,0.0030,0.0030],[-0.645,-0.105,0.014,0.0034,0.0034],[-0.645,-0.112,0.027,0.0048,0.0048]], repeat: 4, step: [0.11,0,0]}
+  - {name: desk/pull, shape: turned, finish: polished-brass, mount: desk, at: [0.26,-0.100,0], turn-deg: [90,0,0], outline: [[0,0],[0.016,0],[0.016,0.003],[0.006,0.006],[0.005,0.022],[0.013,0.028],[0.015,0.036],[0.011,0.043],[0,0.044]], repeat: 6, step: [0.085,0,0]}
+  - {name: desk/jewel-seat, shape: turned, finish: polished-brass, mount: desk, at: [-0.180,0.018,0], turn-deg: [90,0,0], outline: [[0.0115,0],[0.0165,0],[0.0165,0.004],[0.0135,0.007],[0.0115,0.006]], repeat: 2, step: [0.360,0,0]}
+  - {name: desk/jewel-red, shape: stud, finish: ruby, mount: desk, radius: 0.0125, at: [-0.180,0.018,-0.002], turn-deg: [90,0,0]}
+  - {name: desk/jewel-green, shape: turned, finish: lamp, colour: [0.03,0.30,0.10], mount: desk, at: [0.180,0.018,0], turn-deg: [90,0,0], outline: [[0,0],[0.0118,0],[0.0105,0.005],[0.006,0.008],[0,0.009]]}
+
+  # ---- the port wing: how she lies in the water
+  - {name: wing-p/ballast-fore, shape: dial, mount: wing-p/face, at: [-0.190,0.180,0.003], radius: &r66 0.066, dial: {word: BOW TANK, least: 0, most: 60, reads: 22, major: 10, minor: 5, calm: [10,45], red: [54,60], shines: *lit}}
+  - {name: wing-p/ballast-aft, shape: dial, mount: wing-p/face, at: [0,0.180,0.003], radius: *r66, dial: {word: AFT TANK, least: 0, most: 60, reads: 25, major: 10, minor: 5, calm: [10,45], red: [54,60], shines: *lit}}
+  - {name: wing-p/bow-planes, shape: dial, mount: wing-p/face, at: [0.190,0.180,0.003], radius: *r66, dial: {word: BOW FINS, least: -30, most: 30, reads: -4, major: 10, minor: 5, calm: [-15,15], red: [25,30], shines: *lit}}
+  - {name: wing-p/stern-planes, shape: dial, mount: wing-p/face, at: [-0.190,0,0.003], radius: *r66, dial: {word: AFT FINS, least: -30, most: 30, reads: 3, major: 10, minor: 5, calm: [-15,15], red: [25,30], shines: *lit}}
+  - {name: wing-p/angle, shape: dial, mount: wing-p/face, at: [0,0,0.003], radius: *r66, dial: {word: ANGLE, least: -45, most: 45, reads: -2, major: 15, minor: 5, calm: [-15,15], red: [35,45], shines: *lit}}
+  - {name: wing-p/under-keel, shape: dial, mount: wing-p/face, at: [0.190,0,0.003], radius: *r66, dial: {word: BELOW, least: 0, most: 200, reads: 41, major: 50, minor: 5, calm: [40,200], red: [0,20], shines: *lit}}
+  - {name: wing-p/creak, shape: dial, mount: wing-p/face, at: [-0.190,-0.180,0.003], radius: *r66, dial: {word: CREAK, least: 0, most: 10, reads: 3.3, major: 2, minor: 4, calm: [0,5], red: [8,10], shines: *lit}}
+  - {name: wing-p/weep, shape: dial, mount: wing-p/face, at: [0,-0.180,0.003], radius: *r66, dial: {word: WEEP, least: 0, most: 8, reads: 1.2, major: 2, minor: 4, calm: [0,3], red: [6,8], shines: *lit}}
+  - {name: wing-p/barnacles, shape: dial, mount: wing-p/face, at: [0.190,-0.180,0.003], radius: *r66, dial: {word: LIMPETS, least: 0, most: 12, reads: 11.2, major: 2, minor: 4, calm: [0,6], red: [10,12], shines: *lit}}
+  - {name: wing-p/bezel-high, shape: turned, finish: polished-brass, mount: wing-p/face, at: [-0.190,0.180,0], turn-deg: [90,0,0], outline: &bezel66 [[0.0648,0],[0.0745,0],[0.0753,0.004],[0.0718,0.009],[0.0668,0.010],[0.0648,0.008]], repeat: 3, step: [0.190,0,0]}
+  - {name: wing-p/bezel-middle, shape: turned, finish: polished-brass, mount: wing-p/face, at: [-0.190,0,0], turn-deg: [90,0,0], outline: *bezel66, repeat: 3, step: [0.190,0,0]}
+  - {name: wing-p/bezel-low, shape: turned, finish: polished-brass, mount: wing-p/face, at: [-0.190,-0.180,0], turn-deg: [90,0,0], outline: *bezel66, repeat: 3, step: [0.190,0,0]}
+
+  # ---- the starboard wing: who else is about
+  - {name: wing-s/echo, shape: dial, mount: wing-s/face, at: [-0.190,0.180,0.003], radius: *r66, dial: {word: ECHO, least: 0, most: 30, reads: 11, major: 5, minor: 5, calm: [5,30], red: [0,3], shines: *lit}}
+  - {name: wing-s/whales, shape: dial, mount: wing-s/face, at: [0,0.180,0.003], radius: *r66, dial: {word: WHALES, least: 0, most: 20, reads: 3, major: 5, minor: 5, calm: [1,20], shines: *lit}}
+  - {name: wing-s/dolphins, shape: dial, mount: wing-s/face, at: [0.190,0.180,0.003], radius: *r66, dial: {word: DOLPHINS, least: 0, most: 40, reads: 6, major: 10, minor: 5, calm: [1,40], shines: *lit}}
+  - {name: wing-s/yachts, shape: dial, mount: wing-s/face, at: [-0.190,0,0.003], radius: *r66, dial: {word: YACHTS, least: 0, most: 5, reads: 2, major: 1, minor: 2, calm: [0,3], red: [4,5], shines: *lit}}
+  - {name: wing-s/overhead, shape: dial, mount: wing-s/face, at: [0,0,0.003], radius: *r66, dial: {word: OVERHEAD, least: 0, most: 60, reads: 34, major: 10, minor: 5, calm: [0,60], shines: *lit}}
+  - {name: wing-s/lighthouses, shape: dial, mount: wing-s/face, at: [0.190,0,0.003], radius: *r66, dial: {word: LIGHTS, least: 0, most: 4, reads: 1, major: 1, minor: 2, calm: [1,4], shines: *lit}}
+  - {name: wing-s/company, shape: dial, mount: wing-s/face, at: [-0.190,-0.180,0.003], radius: *r66, dial: {word: COMPANY, least: 0, most: 9, reads: 3, major: 3, minor: 3, calm: [1,6], red: [8,9], shines: *lit}}
+  - {name: wing-s/salt, shape: dial, mount: wing-s/face, at: [0,-0.180,0.003], radius: *r66, dial: {word: SALT, least: 30, most: 40, reads: 34.6, major: 2, minor: 4, calm: [33,37], shines: *lit}}
+  - {name: wing-s/paws, shape: dial, mount: wing-s/face, at: [0.190,-0.180,0.003], radius: *r66, dial: {word: PAWS, least: 0, most: 8, reads: 8, major: 2, minor: 2, calm: [7,8], red: [0,4], shines: *lit}}
+  - {name: wing-s/bezel-high, shape: turned, finish: polished-brass, mount: wing-s/face, at: [-0.190,0.180,0], turn-deg: [90,0,0], outline: *bezel66, repeat: 3, step: [0.190,0,0]}
+  - {name: wing-s/bezel-middle, shape: turned, finish: polished-brass, mount: wing-s/face, at: [-0.190,0,0], turn-deg: [90,0,0], outline: *bezel66, repeat: 3, step: [0.190,0,0]}
+  - {name: wing-s/bezel-low, shape: turned, finish: polished-brass, mount: wing-s/face, at: [-0.190,-0.180,0], turn-deg: [90,0,0], outline: *bezel66, repeat: 3, step: [0.190,0,0]}
+
+  # ---- the back of the desk: three that face the sea, for whoever looks in
+  - {name: back/kettle, shape: dial, at: [0.26,0.975,-1.826], turn-deg: [0,180,0], radius: 0.070, dial: {word: KETTLE, least: 0, most: 100, reads: 94, major: 20, minor: 4, calm: [0,90], red: [98,100], shines: *lit}}
+  - {name: back/visitors, shape: dial, at: [0,0.975,-1.826], turn-deg: [0,180,0], radius: 0.070, dial: {word: VISITORS, least: 0, most: 12, reads: 1, major: 3, minor: 3, calm: [0,6], red: [10,12], shines: *lit}}
+  - {name: back/not-food, shape: dial, at: [-0.26,0.975,-1.826], turn-deg: [0,180,0], radius: 0.070, dial: {word: NOT FOOD, least: 0, most: 10, reads: 10, major: 2, minor: 4, calm: [8,10], red: [0,3], shines: *lit}}
+  - {name: back/bezel, shape: turned, finish: polished-brass, at: [-0.26,0.975,-1.822], turn-deg: [-90,0,0], outline: [[0.0688,0],[0.0810,0],[0.0820,0.005],[0.0780,0.013],[0.0710,0.014],[0.0688,0.010]], repeat: 3, step: [0.26,0,0]}
+
+  # ---- her health: the board to port of the door
+  - {name: her/board, shape: panelling, finish: varnish, mount: her, at: [0,0,-0.025], size: [2.30,1.34,0.045], count: 1, seed: 301}
+  - {name: her/frame, shape: box, finish: varnish, mount: her, at: [0,0.690,-0.010], size: [2.42,0.070,0.080], repeat: 2, step: [0,-1.380,0], seed: 302}
+  - {name: her/frame-end, shape: box, finish: varnish, mount: her, at: [-1.180,0,-0.010], size: [0.060,1.32,0.080], repeat: 2, step: [2.360,0,0], seed: 303}
+  - {name: her/feed-water, shape: dial, mount: her, at: [-0.980,0.045,0.003], radius: &r72 0.072, dial: {word: FEED, least: 0, most: 90, reads: 48, major: 15, minor: 5, calm: [30,70], red: [82,90], shines: &dim 0.75}}
+  - {name: her/condenser, shape: dial, mount: her, at: [-0.700,0.045,0.003], radius: *r72, dial: {word: VACUUM, least: 0, most: 30, reads: 27, major: 5, minor: 5, calm: [24,30], red: [0,12], shines: *dim}}
+  - {name: her/first-loop, shape: dial, mount: her, at: [-0.420,0.045,0.003], radius: *r72, dial: {word: LOOP ONE, least: 0, most: 350, reads: 262, major: 50, minor: 5, calm: [220,300], red: [325,350], shines: *dim}}
+  - {name: her/second-loop, shape: dial, mount: her, at: [-0.140,0.045,0.003], radius: *r72, dial: {word: LOOP TWO, least: 0, most: 350, reads: 231, major: 50, minor: 5, calm: [190,280], red: [325,350], shines: *dim}}
+  - {name: her/rods-out, shape: dial, mount: her, at: [0.140,0.045,0.003], radius: *r72, dial: {word: RODS OUT, least: 0, most: 6, reads: 2, major: 1, minor: 4, calm: [1,4], red: [5,6], shines: *dim}}
+  - {name: her/neutrons, shape: dial, mount: her, at: [0.420,0.045,0.003], radius: *r72, dial: {word: NEUTRONS, least: 0, most: 14, reads: 8.1, major: 2, minor: 4, calm: [5,10], red: [12,14], shines: *dim}}
+  - {name: her/turbine, shape: dial, mount: her, at: [0.700,0.045,0.003], radius: *r72, dial: {word: TURBINE, least: 0, most: 60, reads: 18, major: 10, minor: 5, calm: [10,50], red: [55,60], shines: *dim}}
+  - {name: her/gear-heat, shape: dial, mount: her, at: [0.980,0.045,0.003], radius: *r72, dial: {word: GEARS, least: 0, most: 120, reads: 52, major: 20, minor: 4, calm: [30,80], red: [105,120], shines: *dim}}
+  - {name: her/oil, shape: dial, mount: her, at: [-0.980,-0.195,0.003], radius: *r72, dial: {word: OIL, least: 0, most: 80, reads: 44, major: 20, minor: 5, calm: [30,60], red: [0,15], shines: *dim}}
+  - {name: her/volts, shape: dial, mount: her, at: [-0.700,-0.195,0.003], radius: *r72, dial: {word: VOLTS, least: 0, most: 150, reads: 112, major: 25, minor: 5, calm: [100,125], red: [138,150], shines: *dim}}
+  - {name: her/amperes, shape: dial, mount: her, at: [-0.420,-0.195,0.003], radius: *r72, dial: {word: AMPERES, least: 0, most: 900, reads: 310, major: 150, minor: 5, calm: [0,600], red: [800,900], shines: *dim}}
+  - {name: her/batteries, shape: dial, mount: her, at: [-0.140,-0.195,0.003], radius: *r72, dial: {word: CELLS, least: 0, most: 100, reads: 91, major: 20, minor: 4, calm: [60,100], red: [0,20], shines: *dim}}
+  - {name: her/bottled-air, shape: dial, mount: her, at: [0.140,-0.195,0.003], radius: *r72, dial: {word: BOTTLES, least: 0, most: 40, reads: 33, major: 10, minor: 5, calm: [20,40], red: [0,8], shines: *dim}}
+  - {name: her/damp, shape: dial, mount: her, at: [0.420,-0.195,0.003], radius: *r72, dial: {word: DAMP, least: 0, most: 100, reads: 64, major: 20, minor: 4, calm: [30,60], red: [90,100], shines: *dim}}
+  - {name: her/bilge, shape: dial, mount: her, at: [0.700,-0.195,0.003], radius: *r72, dial: {word: BILGE, least: 0, most: 12, reads: 1.6, major: 2, minor: 4, calm: [0,4], red: [9,12], shines: *dim}}
+  - {name: her/warm-feet, shape: dial, mount: her, at: [0.980,-0.195,0.003], radius: *r72, dial: {word: TOES, least: 0, most: 40, reads: 24, major: 10, minor: 5, calm: [20,30], red: [0,10], shines: *dim}}
+  - {name: her/heartbeat, shape: dial, mount: her, at: [-0.980,-0.435,0.003], radius: *r72, dial: {word: PULSE, least: 0, most: 60, reads: 8, major: 10, minor: 5, calm: [5,20], red: [50,60], shines: *dim}}
+  - {name: her/groan, shape: dial, mount: her, at: [-0.700,-0.435,0.003], radius: *r72, dial: {word: GROAN, least: 0, most: 10, reads: 2.4, major: 2, minor: 4, calm: [0,6], red: [9,10], shines: *dim}}
+  - {name: her/sulk, shape: dial, mount: her, at: [-0.420,-0.435,0.003], radius: *r72, dial: {word: SULK, least: 0, most: 10, reads: 0.6, major: 2, minor: 4, calm: [0,3], red: [7,10], shines: *dim}}
+  - {name: her/old-wounds, shape: dial, mount: her, at: [-0.140,-0.435,0.003], radius: *r72, dial: {word: SCARS, least: 0, most: 50, reads: 37, major: 10, minor: 5, calm: [0,40], red: [48,50], shines: *dim}}
+  - {name: her/appetite, shape: dial, mount: her, at: [0.140,-0.435,0.003], radius: *r72, dial: {word: APPETITE, least: 0, most: 10, reads: 3.8, major: 2, minor: 4, calm: [2,7], red: [9,10], shines: *dim}}
+  - {name: her/courage, shape: dial, mount: her, at: [0.420,-0.435,0.003], radius: *r72, dial: {word: COURAGE, least: 0, most: 12, reads: 11.4, major: 3, minor: 3, calm: [6,12], red: [0,2], shines: *dim}}
+  - {name: her/dreams, shape: dial, mount: her, at: [0.700,-0.435,0.003], radius: *r72, dial: {word: DREAMS, least: 0, most: 8, reads: 5, major: 1, minor: 2, calm: [3,8], shines: *dim}}
+  - {name: her/years, shape: dial, mount: her, at: [0.980,-0.435,0.003], radius: *r72, dial: {word: YEARS, least: 0, most: 120, reads: 103, major: 20, minor: 4, calm: [0,120], shines: *dim}}
+  - {name: her/bezel-1, shape: turned, finish: polished-brass, mount: her, at: [-0.980,0.045,0], turn-deg: [90,0,0], outline: &bezel72 [[0.0705,0],[0.0830,0],[0.0840,0.005],[0.0800,0.013],[0.0730,0.014],[0.0705,0.010]], repeat: 8, step: [0.280,0,0]}
+  - {name: her/bezel-2, shape: turned, finish: polished-brass, mount: her, at: [-0.980,-0.195,0], turn-deg: [90,0,0], outline: *bezel72, repeat: 8, step: [0.280,0,0]}
+  - {name: her/bezel-3, shape: turned, finish: polished-brass, mount: her, at: [-0.980,-0.435,0], turn-deg: [90,0,0], outline: *bezel72, repeat: 8, step: [0.280,0,0]}
+  # the four big ones' rims; their faces are printed ivory, in faces.yaml
+  - {name: her/rim, shape: turned, finish: polished-brass, mount: her, at: [-0.48,0.375,0], turn-deg: [90,0,0], outline: &rim160 [[0.158,-0.022],[0.184,-0.022],[0.187,0.010],[0.181,0.024],[0.168,0.030],[0.160,0.026],[0.158,0.018]], repeat: 4, step: [0.400,0,0]}
+
+  # ---- the world, and other matters: the board to starboard
+  - {name: world/board, shape: panelling, finish: varnish, mount: world, at: [0,0,-0.025], size: [2.10,1.34,0.045], count: 1, seed: 311}
+  - {name: world/frame, shape: box, finish: varnish, mount: world, at: [0,0.690,-0.010], size: [2.22,0.070,0.080], repeat: 2, step: [0,-1.380,0], seed: 312}
+  - {name: world/frame-end, shape: box, finish: varnish, mount: world, at: [-1.080,0,-0.010], size: [0.060,1.32,0.080], repeat: 2, step: [2.160,0,0], seed: 313}
+  - {name: world/cold, shape: dial, mount: world, at: [-0.8925,0.045,0.003], radius: *r72, dial: {word: COLD, least: -2, most: 28, reads: 11, major: 5, minor: 5, calm: [6,22], red: [-2,2], shines: *dim}}
+  - {name: world/clearness, shape: dial, mount: world, at: [-0.6375,0.045,0.003], radius: *r72, dial: {word: CLARITY, least: 0, most: 60, reads: 38, major: 10, minor: 5, calm: [20,60], red: [0,5], shines: *dim}}
+  - {name: world/current, shape: dial, mount: world, at: [-0.3825,0.045,0.003], radius: *r72, dial: {word: CURRENT, least: 0, most: 5, reads: 1.3, major: 1, minor: 5, calm: [0,3], red: [4.5,5], shines: *dim}}
+  - {name: world/swell, shape: dial, mount: world, at: [-0.1275,0.045,0.003], radius: *r72, dial: {word: SWELL, least: 0, most: 12, reads: 2.2, major: 2, minor: 4, calm: [0,4], red: [9,12], shines: *dim}}
+  - {name: world/wind, shape: dial, mount: world, at: [0.1275,0.045,0.003], radius: *r72, dial: {word: WIND, least: 0, most: 12, reads: 5, major: 2, minor: 2, calm: [2,6], red: [10,12], shines: *dim}}
+  - {name: world/rain, shape: dial, mount: world, at: [0.3825,0.045,0.003], radius: *r72, dial: {word: RAIN, least: 0, most: 40, reads: 4, major: 10, minor: 5, calm: [0,15], shines: *dim}}
+  - {name: world/stars, shape: dial, mount: world, at: [0.6375,0.045,0.003], radius: *r72, dial: {word: STARLIT, least: 0, most: 9, reads: 6.4, major: 3, minor: 3, calm: [4,9], shines: *dim}}
+  - {name: world/home, shape: dial, mount: world, at: [0.8925,0.045,0.003], radius: *r72, dial: {word: HOMEWARD, least: 0, most: 90, reads: 64, major: 15, minor: 5, calm: [0,90], shines: *dim}}
+  - {name: world/krill, shape: dial, mount: world, at: [-0.8925,-0.195,0.003], radius: *r72, dial: {word: KRILL, least: 0, most: 100, reads: 57, major: 20, minor: 4, calm: [40,100], shines: *dim}}
+  - {name: world/eels, shape: dial, mount: world, at: [-0.6375,-0.195,0.003], radius: *r72, dial: {word: EELS, least: 0, most: 5, reads: 1, major: 1, minor: 2, calm: [0,2], red: [4,5], shines: *dim}}
+  - {name: world/kelp, shape: dial, mount: world, at: [-0.3825,-0.195,0.003], radius: *r72, dial: {word: KELP, least: 0, most: 30, reads: 22, major: 5, minor: 5, calm: [10,30], shines: *dim}}
+  - {name: world/volcanoes, shape: dial, mount: world, at: [-0.1275,-0.195,0.003], radius: *r72, dial: {word: LAVA, least: 0, most: 3, reads: 0.2, major: 1, minor: 4, calm: [0,1], red: [2,3], shines: *dim}}
+  - {name: world/lemons, shape: dial, mount: world, at: [0.1275,-0.195,0.003], radius: *r72, dial: {word: LEMONS, least: 0, most: 60, reads: 26, major: 10, minor: 5, calm: [12,60], red: [0,6], shines: *dim}}
+  - {name: world/rye, shape: dial, mount: world, at: [0.3825,-0.195,0.003], radius: *r72, dial: {word: RYE, least: 0, most: 30, reads: 19, major: 5, minor: 5, calm: [8,30], red: [0,4], shines: *dim}}
+  - {name: world/bread, shape: dial, mount: world, at: [0.6375,-0.195,0.003], radius: *r72, dial: {word: BREAD, least: 0, most: 6, reads: 2, major: 1, minor: 2, calm: [1,6], red: [0,1], shines: *dim}}
+  - {name: world/marmalade, shape: dial, mount: world, at: [0.8925,-0.195,0.003], radius: *r72, dial: {word: JAM, least: 0, most: 24, reads: 17, major: 4, minor: 4, calm: [6,24], red: [0,3], shines: *dim}}
+  - {name: world/letters-owed, shape: dial, mount: world, at: [-0.8925,-0.435,0.003], radius: *r72, dial: {word: LETTERS, least: 0, most: 40, reads: 31, major: 10, minor: 5, calm: [0,10], red: [30,40], shines: *dim}}
+  - {name: world/patience, shape: dial, mount: world, at: [-0.6375,-0.435,0.003], radius: *r72, dial: {word: PATIENCE, least: 0, most: 10, reads: 6.6, major: 2, minor: 4, calm: [4,10], red: [0,2], shines: *dim}}
+  - {name: world/regret, shape: dial, mount: world, at: [-0.3825,-0.435,0.003], radius: *r72, dial: {word: REGRET, least: 0, most: 10, reads: 2.1, major: 2, minor: 4, calm: [0,4], red: [8,10], shines: *dim}}
+  - {name: world/luck, shape: dial, mount: world, at: [-0.1275,-0.435,0.003], radius: *r72, dial: {word: LUCK, least: -5, most: 5, reads: 2.8, major: 1, minor: 2, calm: [0,5], red: [-5,-3], shines: *dim}}
+  - {name: world/wonder, shape: dial, mount: world, at: [0.1275,-0.435,0.003], radius: *r72, dial: {word: WONDER, least: 0, most: 10, reads: 9.4, major: 2, minor: 4, calm: [5,10], red: [0,1], shines: *dim}}
+  - {name: world/gossip, shape: dial, mount: world, at: [0.3825,-0.435,0.003], radius: *r72, dial: {word: GOSSIP, least: 0, most: 8, reads: 1.5, major: 2, minor: 4, calm: [0,5], shines: *dim}}
+  - {name: world/songs, shape: dial, mount: world, at: [0.6375,-0.435,0.003], radius: *r72, dial: {word: SONGS, least: 0, most: 400, reads: 288, major: 100, minor: 5, calm: [0,400], shines: *dim}}
+  - {name: world/tuesday, shape: dial, mount: world, at: [0.8925,-0.435,0.003], radius: *r72, dial: {word: TUESDAY, least: 0, most: 1, reads: 0.72, major: 0.25, minor: 5, calm: [0,1], shines: *dim}}
+  - {name: world/bezel-1, shape: turned, finish: polished-brass, mount: world, at: [-0.8925,0.045,0], turn-deg: [90,0,0], outline: *bezel72, repeat: 8, step: [0.255,0,0]}
+  - {name: world/bezel-2, shape: turned, finish: polished-brass, mount: world, at: [-0.8925,-0.195,0], turn-deg: [90,0,0], outline: *bezel72, repeat: 8, step: [0.255,0,0]}
+  - {name: world/bezel-3, shape: turned, finish: polished-brass, mount: world, at: [-0.8925,-0.435,0], turn-deg: [90,0,0], outline: *bezel72, repeat: 8, step: [0.255,0,0]}
+  - {name: world/rim, shape: turned, finish: polished-brass, mount: world, at: [-0.720,0.375,0], turn-deg: [90,0,0], outline: *rim160, repeat: 3, step: [0.480,0,0]}
+  # the one nobody has dared to label stands apart, on iron, with a plate of its own
+  - {name: unnamed/plate, shape: turned, finish: gunmetal, mount: world, at: [0.785,0.375,-0.004], turn-deg: [90,0,0], outline: [[0,0],[0.210,0],[0.214,0.004],[0.210,0.010],[0,0.010]]}
+  - {name: unnamed/rim, shape: turned, finish: old-brass, mount: world, at: [0.785,0.375,0.006], turn-deg: [90,0,0], outline: [[0.143,0],[0.166,0],[0.170,0.012],[0.163,0.030],[0.151,0.036],[0.143,0.028]]}
+  - {name: unnamed/bolt, shape: stud, finish: old-brass, mount: world, radius: 0.012, at: [0.785,0.564,0.005], turn-deg: [90,0,0], around: {count: 6, axis: z, centre: [0.785,0.375,0]}}
+
+  # ---- the great depth gauge, over the door: read across the room
+  - {name: depth/back, shape: turned, finish: varnish, at: [0,2.735,4.93], turn-deg: [-90,0,0], outline: [[0,0],[0.560,0],[0.566,0.012],[0.548,0.050],[0.500,0.058],[0,0.058]], seed: 321}
+  - {name: depth/rim, shape: turned, finish: polished-brass, at: [0,2.735,4.875], turn-deg: [-90,0,0], outline: [[0.447,0],[0.505,0],[0.514,0.018],[0.502,0.052],[0.474,0.070],[0.452,0.060],[0.447,0.040]]}
+  - {name: depth/bolt, shape: turned, finish: old-brass, at: [0,3.268,4.876], turn-deg: [-90,0,0], outline: [[0,0],[0.015,0],[0.015,0.010],[0.009,0.015],[0,0.016]], around: {count: 16, axis: z, centre: [0,2.735,0]}}
+
+  # ---- under the boards. To port, the five wheels that shut her off
+  - {name: valve/main, shape: beam, finish: copper, radius: 0.036, points: [[-3.02,0.34,4.90],[-0.84,0.34,4.90]]}
+  - {name: valve/riser, shape: beam, finish: copper, radius: 0.022, points: [[-2.78,0.34,4.90],[-2.78,0.90,4.90]], repeat: 5, step: [0.42,0,0]}
+  - {name: valve/body, shape: turned, finish: old-brass, at: [-2.78,0.58,4.90], outline: [[0.021,-0.080],[0.044,-0.080],[0.044,-0.056],[0.058,-0.030],[0.058,0.030],[0.044,0.056],[0.044,0.080],[0.021,0.080]], repeat: 5, step: [0.42,0,0]}
+  - {name: valve/stem, shape: beam, finish: polished-brass, radius: 0.011, points: [[-2.78,0.58,4.86],[-2.78,0.58,4.755]], repeat: 5, step: [0.42,0,0]}
+  - {name: valve/wheel, shape: turned, finish: lacquer, colour: &oxide [0.30,0.018,0.014], at: [-2.78,0.58,4.765], turn-deg: [90,0,0], outline: [[0.092,-0.009],[0.112,-0.009],[0.117,0],[0.112,0.009],[0.092,0.009],[0.087,0]], repeat: 5, step: [0.42,0,0]}
+  - {name: valve/spoke, shape: box, finish: lacquer, colour: *oxide, at: [-2.78,0.58,4.765], size: [0.186,0.014,0.010], repeat: 5, step: [0.42,0,0]}
+  - {name: valve/spoke-up, shape: box, finish: lacquer, colour: *oxide, at: [-2.78,0.58,4.765], size: [0.014,0.186,0.010], repeat: 5, step: [0.42,0,0]}
+  - {name: valve/hub, shape: turned, finish: polished-brass, at: [-2.78,0.58,4.772], turn-deg: [-90,0,0], outline: [[0,0],[0.024,0],[0.024,0.022],[0.014,0.030],[0,0.032]], repeat: 5, step: [0.42,0,0]}
+
+  # ---- to starboard, forty small doors, at the height of a dog's nose
+  - {name: small/case, shape: box, finish: varnish, at: [1.85,0.545,4.936], size: [2.16,0.74,0.112], seed: 331}
+  - {name: small/crown, shape: box, finish: varnish, at: [1.85,0.925,4.915], size: [2.22,0.030,0.17], seed: 332}
+  - {name: small/plinth, shape: box, finish: varnish, at: [1.85,0.170,4.915], size: [2.22,0.040,0.17], seed: 333}
+  - {name: small/door-1, shape: raised-panel, finish: varnish, at: [0.887,0.826,4.884], turn-deg: [0,180,0], size: [0.200,0.160,0.016], repeat: 10, step: [0.214,0,0], seed: 334}
+  - {name: small/door-2, shape: raised-panel, finish: varnish, at: [0.887,0.652,4.884], turn-deg: [0,180,0], size: [0.200,0.160,0.016], repeat: 10, step: [0.214,0,0], seed: 335}
+  - {name: small/door-3, shape: raised-panel, finish: varnish, at: [0.887,0.478,4.884], turn-deg: [0,180,0], size: [0.200,0.160,0.016], repeat: 10, step: [0.214,0,0], seed: 336}
+  - {name: small/door-4, shape: raised-panel, finish: varnish, at: [0.887,0.304,4.884], turn-deg: [0,180,0], size: [0.200,0.160,0.016], repeat: 10, step: [0.214,0,0], seed: 337}
+  - {name: small/knob-1, shape: turned, finish: polished-brass, at: [0.887,0.800,4.878], turn-deg: [-90,0,0], outline: &knob [[0,0],[0.008,0],[0.005,0.004],[0.004,0.010],[0.010,0.015],[0.011,0.020],[0.007,0.025],[0,0.026]], repeat: 10, step: [0.214,0,0]}
+  - {name: small/knob-2, shape: turned, finish: polished-brass, at: [0.887,0.626,4.878], turn-deg: [-90,0,0], outline: *knob, repeat: 10, step: [0.214,0,0]}
+  - {name: small/knob-3, shape: turned, finish: polished-brass, at: [0.887,0.452,4.878], turn-deg: [-90,0,0], outline: *knob, repeat: 10, step: [0.214,0,0]}
+  - {name: small/knob-4, shape: turned, finish: polished-brass, at: [0.887,0.278,4.878], turn-deg: [-90,0,0], outline: *knob, repeat: 10, step: [0.214,0,0]}

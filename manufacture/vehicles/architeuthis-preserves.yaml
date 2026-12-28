@@ -1,0 +1,68 @@
+version: 1
+name: architeuthis-preserves
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# Three shelves with one of everything there is in the larder, to be looked at
+# close: fruit below, fish and what is not glass in the middle, bottles on top.
+# A pale wall is behind them, for the light to come back through.
+lamps:
+  - {name: over, at: [0.25,1.45,1.05], aim: [-0.10,-0.60,-1], arc: 130, soft: 40, kelvin: 3000, strength: 1.9, across: 0.30, beyond: 0.02}
+  - {name: wall, at: [-1.00,0.66,0.34], aim: [0.7,-0.05,-0.6], arc: 150, soft: 40, kelvin: 3000, strength: 0.40, beyond: 0.02}
+  - {name: wall-low, at: [1.10,0.22,0.34], aim: [-0.7,-0.05,-0.6], arc: 150, soft: 40, kelvin: 2900, strength: 0.35, beyond: 0.02}
+  - {name: wall-high, at: [1.10,0.96,0.34], aim: [-0.7,-0.05,-0.6], arc: 150, soft: 40, kelvin: 2900, strength: 0.30, beyond: 0.02}
+parts:
+  - {name: wall, shape: box, finish: paper, colour: [0.62,0.56,0.45], at: [0,0.60,-0.19], size: [2.40,1.40,0.02]}
+  - {name: shelf/board, shape: box, finish: varnish, at: [0,-0.015,0], size: [2.40,0.03,0.36], repeat: 3, step: [0,0.36,0], seed: 1}
+  - {name: shelf/rail, shape: beam, finish: polished-brass, radius: 0.005, points: [[-1.20,0.030,0.170],[1.20,0.030,0.170]], repeat: 3, step: [0,0.36,0]}
+  - {name: shelf/pin, shape: beam, finish: polished-brass, radius: 0.004, points: [[-1.18,-0.004,0.170],[-1.18,0.030,0.170]], repeat: 5, step: [0.59,0,0], rows: [{count: 3, step: [0,0.36,0]}]}
+  # the low shelf: marmalades and fruit
+  - {name: jars/seville, shape: vessel, at: [-1.10,0,0.05], turn-deg: [0,8,0], seed: 11, vessel: {form: jar, holds: seville-marmalade, cap: {colour: [0.62,0.13,0.012]}, label: {art: hers, words: [seville, january], picture: orange, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: jars/seville-open, shape: vessel, at: [-0.995,0,0.07], seed: 12, vessel: {form: jar, holds: seville-marmalade, full: 0.45, open: true, label: {art: hers, words: [seville, january], picture: orange, from: 0.020, to: 0.060, wide-deg: 91, turn-deg: 95}}}
+  - {name: jars/yuzu, shape: vessel, at: [-0.90,0,0.05], turn-deg: [0,-6,0], seed: 13, vessel: {form: jar, holds: yuzu-marmalade, label: {art: yuzu, words: [yuzu], from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: jars/blood-orange, shape: vessel, at: [-0.80,0,0.05], turn-deg: [0,38,0], seed: 14, vessel: {form: jar, holds: blood-orange-marmalade, label: {art: hers, words: [blood orange, march], picture: citrus, inks: {amber: red}, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: jars/blackberry, shape: vessel, at: [-0.70,0,0.05], turn-deg: [0,-32,0], seed: 15, vessel: {form: jar, holds: blackberry-jam, label: {art: hers, words: [bramble, august], picture: blackberry, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: jars/apricots, shape: vessel, at: [-0.57,0,0.03], turn-deg: [0,40,0], seed: 16, vessel: {form: crock-jar, holds: apricots, label: {art: hers, words: [abrikozen, july], picture: apricot, from: 0.050, to: 0.090, wide-deg: 59}}}
+  - {name: jars/damsons, shape: vessel, at: [-0.44,0,0.05], turn-deg: [0,-35,0], seed: 17, vessel: {form: clip-jar, holds: damsons, label: {art: hers, words: [damsons, september], picture: plum, from: 0.028, to: 0.068, wide-deg: 74}}}
+  - {name: jars/quince, shape: vessel, at: [-0.33,0,0.05], turn-deg: [0,45,0], seed: 18, vessel: {form: clip-jar, holds: quince, label: {art: hers, words: [kweepeer, october], picture: quince, from: 0.028, to: 0.068, wide-deg: 74}}}
+  - {name: jars/cherries, shape: vessel, at: [-0.22,0,0.05], turn-deg: [0,-40,0], seed: 19, vessel: {form: clip-jar, holds: cherries, label: {art: hers, words: [kersen, june], picture: cherry, from: 0.028, to: 0.068, wide-deg: 74}}}
+  - {name: jars/gooseberries, shape: vessel, at: [-0.11,0,0.05], turn-deg: [0,42,0], seed: 20, vessel: {form: clip-jar, holds: gooseberries, label: {art: hers, words: [kruisbes, july], picture: gooseberry, from: 0.028, to: 0.068, wide-deg: 74}}}
+  - {name: jars/greengages, shape: vessel, at: [0.00,0,0.05], turn-deg: [0,-38,0], seed: 21, vessel: {form: clip-jar, holds: greengages, label: {art: hers, words: [greengage], picture: plum, inks: {plum: moss, rose: bottle, silver: lime}, from: 0.028, to: 0.068, wide-deg: 74}}}
+  - {name: jars/currant, shape: vessel, at: [0.105,0,0.05], turn-deg: [0,34,0], seed: 22, vessel: {form: jar, holds: redcurrant-jelly, label: {art: hers, words: [redcurrant], picture: currant, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: jars/rhubarb, shape: vessel, at: [0.205,0,0.05], turn-deg: [0,-36,0], seed: 23, vessel: {form: jar, holds: rhubarb-ginger, cap: {colour: [0.55,0.080,0.090]}, label: {art: hers, words: [rhubarb & ginger, may], picture: rhubarb, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: jars/figs, shape: vessel, at: [0.305,0,0.05], turn-deg: [0,40,0], seed: 24, vessel: {form: jar, holds: figs, label: {art: hers, words: [fig], picture: fig, from: 0.020, to: 0.060, wide-deg: 91}}}
+  - {name: jars/lemons, shape: vessel, at: [0.43,0,0.03], turn-deg: [0,-42,0], seed: 25, vessel: {form: crock-jar, holds: preserved-lemons, label: {art: hers, words: [salt lemons], picture: lemon, from: 0.050, to: 0.090, wide-deg: 59}}}
+  - {name: jars/onions, shape: vessel, at: [0.565,0,0.03], turn-deg: [0,40,0], seed: 26, vessel: {form: crock-jar, holds: amsterdam-onions, label: {art: hers, words: [uien], picture: onion, from: 0.050, to: 0.090, wide-deg: 59}}}
+  - {name: jars/kimchi, shape: vessel, at: [0.72,0,0.03], turn-deg: [0,20,0], seed: 27, vessel: {form: crock-jar, holds: kimchi, full: 0.92, label: {art: kimchi, words: [baechu], from: 0.028, to: 0.066, wide-deg: 59, turn-deg: 100}}}
+  - {name: jars/kimchi-two, shape: vessel, at: [0.86,0,0.03], turn-deg: [0,-22,0], seed: 28, vessel: {form: crock-jar, holds: kimchi, full: 0.92, label: {art: kimchi, words: [baechu], from: 0.028, to: 0.066, wide-deg: 59}}}
+  - {name: jars/kimchi-low, shape: vessel, at: [1.00,0,0.03], seed: 29, vessel: {form: crock-jar, holds: kimchi, full: 0.50, label: {art: kimchi, words: [baechu], from: 0.028, to: 0.066, wide-deg: 59, turn-deg: -100}}}
+  # the middle shelf: fish, and what is not glass
+  - {name: fish/ventresca, shape: vessel, at: [-1.10,0.36,0.05], turn-deg: [0,45,0], seed: 31, vessel: {form: tall-jar, holds: ventresca, label: {art: fish-glass, words: [VENTRESCA, in olive oil], picture: tuna, from: 0.012, to: 0.050, wide-deg: 95}}}
+  - {name: fish/sardines, shape: vessel, at: [-1.005,0.36,0.05], turn-deg: [0,-50,0], seed: 32, vessel: {form: tall-jar, holds: sardines, label: {art: fish-glass, words: [SARDINES, with chilli], picture: sardine, from: 0.012, to: 0.050, wide-deg: 95}}}
+  - {name: fish/salmon, shape: vessel, at: [-0.91,0.36,0.05], turn-deg: [0,50,0], seed: 33, vessel: {form: tall-jar, holds: salmon, label: {art: fish-glass, words: [ZALM, met dille], picture: salmon, from: 0.012, to: 0.050, wide-deg: 95}}}
+  - {name: fish/rollmops, shape: vessel, at: [-0.795,0.36,0.04], turn-deg: [0,-60,0], seed: 34, vessel: {form: squat-jar, holds: rollmops, label: {art: fish-glass, words: [ROLLMOPS, in azijn], picture: herring, from: 0.017, to: 0.056, wide-deg: 69}}}
+  - {name: fish/paling, shape: vessel, at: [-0.68,0.36,0.04], turn-deg: [0,60,0], seed: 35, vessel: {form: squat-jar, holds: paling, label: {art: fish-glass, words: [PALING, in gelei], picture: eel, from: 0.017, to: 0.056, wide-deg: 69}}}
+  - {name: tin/sardines, shape: ware, at: [-0.53,0.36,-0.08], repeat: 3, step: [0,0.0292,0], stowed: {turn-deg: 6}, ware: {form: sardine-tin, top: {art: sardine-lid}, side: {art: sardine-side}}}
+  - {name: tin/sardines-shown, shape: ware, at: [-0.53,0.3895,-0.032], turn-deg: [76,0,0], ware: {form: sardine-tin, top: {art: sardine-lid}, side: {art: sardine-side}}}
+  - {name: tin/sardines-open, shape: ware, at: [-0.53,0.36,0.085], turn-deg: [0,14,0], seed: 36, ware: {form: sardine-tin, side: {art: sardine-side}, open: true, holds: sardines-laid}}
+  - {name: tin/trout, shape: ware, at: [-0.40,0.3972,0.02], turn-deg: [76,0,0], ware: {form: trout-tin, top: {art: trout-lid}, side: {art: trout-side}}}
+  - {name: tin/ventresca, shape: ware, at: [-0.27,0.3900,0.02], turn-deg: [76,0,0], ware: {form: ventresca-tin, top: {art: ventresca-lid}, side: {art: ventresca-side}}}
+  - {name: tin/paling, shape: ware, at: [-0.10,0.3885,0.02], turn-deg: [76,0,0], ware: {form: paling-tin, top: {art: paling-lid}, side: {art: paling-side}}}
+  - {name: tin/salmon, shape: ware, at: [0.06,0.36,0.02], repeat: 2, step: [0,0.0502,0], stowed: {turn-deg: 12}, ware: {form: salmon-tin, top: {art: salmon-lid}, side: {art: salmon-side}}}
+  - {name: tin/caviar, shape: ware, at: [0.18,0.4142,0.02], turn-deg: [74,0,0], ware: {form: caviar-tin, top: {art: caviar-lid}, side: {art: caviar-side}}}
+  - {name: box/unagi, shape: ware, at: [0.38,0.4270,-0.09], turn-deg: [72,0,0], ware: {form: lacquer-box, top: {art: unagi-lid}, side: {art: unagi-side}}}
+  - {name: box/unagi-open, shape: ware, at: [0.38,0.36,0.075], turn-deg: [0,-6,0], seed: 37, ware: {form: lacquer-box, side: {art: unagi-side}, open: true, holds: unagi}}
+  - {name: crock/haring, shape: ware, at: [0.62,0.36,0.03], ware: {form: small-crock, side: {art: crock, words: [haring]}}}
+  - {name: crock/kool, shape: ware, at: [0.83,0.36,0.02], turn-deg: [0,10,0], ware: {form: crock, side: {art: crock, words: [zuurkool]}}}
+  - {name: canister/shag, shape: ware, at: [1.07,0.36,0.03], turn-deg: [0,-12,0], ware: {form: canister, side: {art: tobacco, words: [SHAG, to roll]}}}
+  # the high shelf: bottles
+  - {name: mead/rose, shape: vessel, at: [-0.90,0.72,0.03], repeat: 2, step: [0.105,0,0], seed: 41, vessel: {form: claret, holds: mead-rose, label: {art: mead, words: [mede], picture: cherry, from: 0.050, to: 0.124, wide-deg: 128, oval: true}}}
+  - {name: mead/orange, shape: vessel, at: [-0.66,0.72,0.03], turn-deg: [0,75,0], seed: 42, vessel: {form: swing-top, holds: mead-orange}}
+  - {name: mead/gold, shape: vessel, at: [-0.54,0.72,0.03], turn-deg: [0,100,0], seed: 43, vessel: {form: swing-top, holds: mead-gold}}
+  - {name: mead/cloudy, shape: vessel, at: [-0.42,0.72,0.03], turn-deg: [0,80,0], seed: 44, vessel: {form: swing-top, holds: mead-cloudy}}
+  - {name: mead/low, shape: vessel, at: [-0.30,0.72,0.03], turn-deg: [0,60,0], seed: 45, vessel: {form: swing-top, holds: mead-cloudy, full: 0.33}}
+  - {name: mead/brown, shape: vessel, at: [-0.18,0.72,0.03], turn-deg: [0,95,0], seed: 46, vessel: {form: swing-top, holds: mead-brown}}
+  - {name: wine/tokaji, shape: vessel, at: [-0.05,0.72,0.03], repeat: 2, step: [0.085,0,0], seed: 47, vessel: {form: half-litre, holds: tokaji, label: {art: wine, words: [TOKAJI, sweet], from: 0.030, to: 0.094, wide-deg: 131}}}
+  - {name: wine/sauvignon, shape: vessel, at: [0.16,0.72,0.03], seed: 48, vessel: {form: claret, holds: white-wine, label: {art: wine, words: [SAUVIGNON, white], from: 0.055, to: 0.127, wide-deg: 128}}}
+  - {name: wine/burgundy, shape: vessel, at: [0.27,0.72,0.03], seed: 49, vessel: {form: burgundy, holds: white-wine, label: {art: wine, words: [BOURGOGNE, white], from: 0.045, to: 0.117, wide-deg: 117}}}
+  - {name: wine/red, shape: vessel, at: [0.39,0.72,0.03], repeat: 2, step: [0.100,0,0], seed: 50, vessel: {form: claret, holds: red-wine, label: {art: wine, words: [CHIANTI, red], from: 0.055, to: 0.127, wide-deg: 128}}}
+  - {name: wine/brut, shape: vessel, at: [0.63,0.72,0.03], repeat: 3, step: [0.110,0,0], seed: 51, vessel: {form: champagne, holds: brut, label: {art: wine, words: [CHAMPAGNE, brut], inks: {cream: gold}, from: 0.045, to: 0.117, wide-deg: 108}}}

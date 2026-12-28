@@ -11,14 +11,14 @@ import (
 
 // TestMosasaurSkeletalBinding
 //
-//	tests: mosasaur_skin_rig
-//	behaviour: mosasaur skeletal binding
+//	tests: mosasaurSkeleton.posed, mosasaurSkeleton.carryAxial
+//	behaviour: the rig is still at rest, and swimming opens the jaw without parting hinge, vertebrae or skin
 //	ft:id=manufacture.mosasaur_skin_rig.mosasaur_skeletal_binding
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSkeletalBinding(t *testing.T) {
 	rig, err := mosasaurRestRig()
 	if err != nil {
@@ -62,14 +62,14 @@ func TestMosasaurSkeletalBinding(t *testing.T) {
 
 // TestMosasaurSeededPaintStaysOnRestSkin
 //
-//	tests: mosasaur_skin_rig
-//	behaviour: mosasaur seeded paint stays on rest skin
+//	tests: paintedMosasaurMaterial
+//	behaviour: one seed paints neck and skull alike and repeats, another differs, and the mouth is unpainted
 //	ft:id=manufacture.mosasaur_skin_rig.mosasaur_seeded_paint_stays_on_rest_skin
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurSeededPaintStaysOnRestSkin(t *testing.T) {
 	p := maths.V(3.93, .045, .13)
 	body := paintedMosasaurMaterial(skinBodyMaterial, 41)
@@ -91,14 +91,14 @@ func TestMosasaurSeededPaintStaysOnRestSkin(t *testing.T) {
 
 // TestMosasaurPectoralsSweepFoldAndFeather
 //
-//	tests: mosasaur_skin_rig
-//	behaviour: mosasaur pectorals sweep fold and feather
+//	tests: skinPaddle, mosasaurSkeleton.posed, mosasaurPaddleRig.bindPaddle
+//	behaviour: the front paddles sweep 0.7 m and feather on recovery, and the rear ones trim 0.3 m in turns
 //	ft:id=manufacture.mosasaur_skin_rig.mosasaur_pectorals_sweep_fold_and_feather
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurPectoralsSweepFoldAndFeather(t *testing.T) {
 	rig, err := mosasaurRestRig()
 	if err != nil {
@@ -145,14 +145,14 @@ func TestMosasaurPectoralsSweepFoldAndFeather(t *testing.T) {
 
 // TestMosasaurFinishFiltersRestSpaceScales
 //
-//	tests: mosasaur_skin_rig
-//	behaviour: mosasaur finish filters rest space scales
+//	tests: mosasaurFinish.FinishAt
+//	behaviour: scale relief is there and repeats at a 0.001 footprint, and is gone at 0.12
 //	ft:id=manufacture.mosasaur_skin_rig.mosasaur_finish_filters_rest_space_scales
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurFinishFiltersRestSpaceScales(t *testing.T) {
 	finish := mosasaurFinish{seed: 41, base: skinSculptMaterial}
 	rest := maths.V(1.42, .20, -.47)
@@ -169,14 +169,14 @@ func TestMosasaurFinishFiltersRestSpaceScales(t *testing.T) {
 
 // TestMosasaurHeadTurnsAtTheNeckAndCarriesTheHinge
 //
-//	tests: mosasaur_skin_rig
-//	behaviour: mosasaur head turns at the neck and carries the hinge
+//	tests: newSkinMaker
+//	behaviour: turning the head moves the nose and jaw hinge together and barely moves the torso
 //	ft:id=manufacture.mosasaur_skin_rig.mosasaur_head_turns_at_the_neck_and_carries_the_hinge
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestMosasaurHeadTurnsAtTheNeckAndCarriesTheHinge(t *testing.T) {
 	options := MosasaurSkinOptions{Skeleton: true, VoxelSculpt: true}
 	pose := MosasaurSkinPose{Phase: .35, Amplitude: .4, Gape: .22}

@@ -6,14 +6,14 @@ import "testing"
 
 // TestPlantGroupsRetainSeasonAndDryFoliage
 //
-//	tests: plant_group_witness
-//	behaviour: plant groups retain season and dry foliage
+//	tests: PlantProfiles.NewPlant, WithSeason, makeOf
+//	behaviour: a winter valley oak has no leaves, a summer one does, and a joshua tree also keeps dry ones
 //	ft:id=manufacture.plant_group_witness.plant_groups_retain_season_and_dry_foliage
 //	ft:role=correctness
 //	ft:inputs=seeded-rng;fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestPlantGroupsRetainSeasonAndDryFoliage(t *testing.T) {
 	book, err := ReadPlantProfiles("plants.yaml", plantProfilesRaw)
 	if err != nil {

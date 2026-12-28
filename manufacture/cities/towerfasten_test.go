@@ -52,14 +52,14 @@ func levelledTower(t *testing.T, skin Skin, leveller Leveller) []Rendered {
 
 // TestADemoTowerOfASkinWithPostsAndBandsHasBoltsDownItsPostsAndPlates
 //
-//	tests: towerfasten
-//	behaviour: a demo tower of a skin with posts and bands has bolts down its posts and plates
+//	tests: NewTower, Tower.Design
+//	behaviour: skins with posts and bands get every fastener part at the demo level and none at quick
 //	ft:id=manufacture.towerfasten.a_demo_tower_of_a_skin_with_posts_and_bands_has_bolts_down_its_posts_and_plates
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestADemoTowerOfASkinWithPostsAndBandsHasBoltsDownItsPostsAndPlates(
 	t *testing.T) {
 	for _, skin := range fastenedSkins {
@@ -83,14 +83,14 @@ func TestADemoTowerOfASkinWithPostsAndBandsHasBoltsDownItsPostsAndPlates(
 
 // TestAGraniteWallHasBoltsDownItsPiersAndNoAnchorPlates
 //
-//	tests: towerfasten
-//	behaviour: a granite wall has bolts down its piers and no anchor plates
+//	tests: NewTower, Tower.Design
+//	behaviour: a punched wall of a posts-only skin has post bolts but no anchor plates or anchor bolts
 //	ft:id=manufacture.towerfasten.a_granite_wall_has_bolts_down_its_piers_and_no_anchor_plates
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestAGraniteWallHasBoltsDownItsPiersAndNoAnchorPlates(t *testing.T) {
 	for _, skin := range postsOnly {
 		// Piers are what a punched wall has; a ribbon wall has bands of
@@ -113,14 +113,14 @@ func TestAGraniteWallHasBoltsDownItsPiersAndNoAnchorPlates(t *testing.T) {
 
 // TestASkinWithNoKnownPostsOrBandsHasNoFasteners
 //
-//	tests: towerfasten
-//	behaviour: a skin with no known posts or bands has no fasteners
+//	tests: NewTower, Tower.Design
+//	behaviour: a skin with no known posts or bands has no fastener part even at the demo level
 //	ft:id=manufacture.towerfasten.a_skin_with_no_known_posts_or_bands_has_no_fasteners
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestASkinWithNoKnownPostsOrBandsHasNoFasteners(t *testing.T) {
 	for _, skin := range unfixed {
 		demoTower := towerOf(t, 3, 0, plainPins(skin))
@@ -136,14 +136,14 @@ func TestASkinWithNoKnownPostsOrBandsHasNoFasteners(t *testing.T) {
 
 // TestEveryAnchorPlateHasFourBoltsAndEveryPostTwoPerStoreyAtLeast
 //
-//	tests: towerfasten
-//	behaviour: every anchor plate has four bolts and every post two per storey at least
+//	tests: NewTower, Tower.Design
+//	behaviour: there are four anchor bolts to each plate and an even number of post bolts
 //	ft:id=manufacture.towerfasten.every_anchor_plate_has_four_bolts_and_every_post_two_per_storey_at_least
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestEveryAnchorPlateHasFourBoltsAndEveryPostTwoPerStoreyAtLeast(
 	t *testing.T) {
 	for _, skin := range fastenedSkins {
@@ -163,14 +163,14 @@ func TestEveryAnchorPlateHasFourBoltsAndEveryPostTwoPerStoreyAtLeast(
 
 // TestFastenersAreSteelSoTheWorldRustsThem
 //
-//	tests: towerfasten
-//	behaviour: fasteners are steel so the world rusts them
+//	tests: NewTower, Tower.Design
+//	behaviour: every fastener on a demo curtain wall tower is of a steel material
 //	ft:id=manufacture.towerfasten.fasteners_are_steel_so_the_world_rusts_them
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestFastenersAreSteelSoTheWorldRustsThem(t *testing.T) {
 	tower := towerOf(t, 3, 0, plainPins(skinCurtain))
 	drawn := drawnTower(t, tower, "demo", 0)
@@ -185,14 +185,14 @@ func TestFastenersAreSteelSoTheWorldRustsThem(t *testing.T) {
 
 // TestNoFastenerStandsOnTheGroundFloorOrBelowIt
 //
-//	tests: towerfasten
-//	behaviour: no fastener stands on the ground floor or below it
+//	tests: Tower.baseHeight, Tower.storeyHeight
+//	behaviour: every fastener sits wholly above the ground storey
 //	ft:id=manufacture.towerfasten.no_fastener_stands_on_the_ground_floor_or_below_it
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNoFastenerStandsOnTheGroundFloorOrBelowIt(t *testing.T) {
 	tower := towerOf(t, 3, 0, plainPins(skinCurtain))
 	drawn := drawnTower(t, tower, "demo", 0)
@@ -210,14 +210,14 @@ func TestNoFastenerStandsOnTheGroundFloorOrBelowIt(t *testing.T) {
 
 // TestFastenersAreLeftToTheTilesTheLevellerGivesTheDemoLevel
 //
-//	tests: towerfasten
-//	behaviour: fasteners are left to the tiles the leveller gives the demo level
+//	tests: NewTower, Tower.Design, Design.Levelled
+//	behaviour: tiles levelled at quick get no fasteners, and tiles levelled at demo do
 //	ft:id=manufacture.towerfasten.fasteners_are_left_to_the_tiles_the_leveller_gives_the_demo_level
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestFastenersAreLeftToTheTilesTheLevellerGivesTheDemoLevel(
 	t *testing.T) {
 	const bandsOnly, everyTile = 20.0, 2.0
@@ -241,14 +241,14 @@ func TestFastenersAreLeftToTheTilesTheLevellerGivesTheDemoLevel(
 
 // TestADemoDesignDrawnAtQuickHasAWallAtTheRecessAndAQuickDesignHasNone
 //
-//	tests: towerfasten
-//	behaviour: a demo design drawn at quick has a wall at the recess and a quick design has none
+//	tests: Tower.Design, Design.Levelled, standingAt
+//	behaviour: a demo design drawn at quick has more wall parts than drawn at demo, or than a quick design
 //	ft:id=manufacture.towerfasten.a_demo_design_drawn_at_quick_has_a_wall_at_the_recess_and_a_quick_design_has_none
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestADemoDesignDrawnAtQuickHasAWallAtTheRecessAndAQuickDesignHasNone(
 	t *testing.T) {
 	everything := coarseFrom(1e9)

@@ -1,0 +1,136 @@
+# Haircuts, a row each. A new cut is a new row here and nothing else.
+#
+# says is what the cut is known by: if a head of hair does not show that, it is
+# not that cut, whatever its numbers are.
+#
+# lengths are millimetres of hair, by the section it grows in:
+#   top    over the front half of the head, down to where the skull turns
+#   crown  the back half of the same
+#   side   round the ears        lock  in front of them, beside the face
+#   back   behind the ears       nape  the last of it, over the neck
+# A section left out grows until the line cuts it. Three is shaved.
+#
+# line is where the ends are cut as they hang, in millimetres under the chin,
+# at the front, over the ears and behind; less than nought is above the chin.
+#
+# fringe is cut by itself: long is its length and line how far under the brows
+# it may come; wide is half its width and deep how far back it is taken from;
+# arch is how much longer it gets out to its corners; parted opens it in the
+# middle like a curtain, and sweep, from -1 to 1, takes it across to one side.
+#
+# rim is for a cut that shaves the sides: how far back from the hairline the hair
+# is left as long as the lock, in millimetres, so that the fringe runs on into
+# the pieces beside the ears. Without it they are three separate strips.
+#
+# blunt is how much of one edge the ends make, 0 to 1. fade is how gradually,
+# in millimetres, one section goes over into the next. lift is how far a hair
+# stands off the scalp at its root, in degrees. body is how far the outermost
+# hair stands off the head. turn is how far the ends curl under, 0 to 1, or out
+# below nought. open is how far it is combed off the face, 0 to 1.
+#
+# texture, worn and parting are the usual words for it, for who asks for none.
+cuts:
+  bob:
+    says: one clean edge all the way round at the jaw, a little lower in front, over a bare neck
+    texture: straight
+    worn: sleek
+    parting: left
+    lengths: {}
+    line: {front: 2, side: -8, back: -18}
+    blunt: 0.9
+    fade: 25
+    lift: 22
+    body: 17
+    turn: 0.45
+    open: 0.3
+  chelsea:
+    says: a shaved head with a fringe left on in front, and long wisps left beside the ears and at the nape
+    texture: straight
+    worn: brushed
+    parting: none
+    lengths: {top: 3, crown: 3, side: 3, back: 3, lock: 135, nape: 130}
+    fringe: {long: 85, line: 4, wide: 52, deep: 26, arch: 26}
+    rim: 20
+    blunt: 0.3
+    fade: 14
+    lift: 20
+    body: 5
+    turn: 0
+    open: 0
+  shag:
+    says: many layers, a heavy fringe that opens over the eyes, and ends that thin out at the shoulder
+    texture: wavy
+    worn: air-dried
+    parting: middle
+    lengths: {top: 130, crown: 120, side: 190, lock: 165, back: 235, nape: 215}
+    fringe: {long: 120, line: 10, wide: 64, deep: 42, arch: 44, parted: true}
+    blunt: 0.2
+    fade: 45
+    lift: 38
+    body: 25
+    turn: -0.15
+    open: 0.35
+  wolf:
+    says: short and thick on the crown, thinned away at the sides, and long and thin down the neck
+    texture: wavy
+    worn: tousled
+    parting: middle
+    lengths: {top: 95, crown: 75, side: 105, lock: 165, back: 175, nape: 285}
+    fringe: {long: 105, line: 8, wide: 60, deep: 38, arch: 48, parted: true}
+    blunt: 0.1
+    fade: 28
+    lift: 46
+    body: 27
+    turn: -0.3
+    open: 0.3
+  pixie:
+    says: cropped close at the sides and nape, longer on top, and swept across the forehead
+    texture: straight
+    worn: tousled
+    parting: right
+    lengths: {top: 72, crown: 48, side: 30, lock: 40, back: 28, nape: 14}
+    fringe: {long: 88, line: 4, wide: 60, deep: 40, arch: 12, sweep: 0.8}
+    blunt: 0.2
+    fade: 30
+    lift: 30
+    body: 10
+    turn: 0
+    open: 0.1
+  curls:
+    says: short thick curls all over, cut to spring out over each other, looser on top and close at the nape
+    texture: curly
+    worn: air-dried
+    parting: right
+    lengths: {top: 125, crown: 110, side: 92, lock: 85, back: 90, nape: 60}
+    blunt: 0.4
+    fade: 40
+    lift: 66
+    body: 8
+    turn: 0
+    open: 0.1
+  stripper:
+    says: long, big and glossy, blown out from the root, with the ends rolled and none of it lying flat
+    texture: straight
+    worn: blown-out
+    parting: left
+    lengths: {lock: 330}
+    line: {front: 190, side: 215, back: 240}
+    blunt: 0.5
+    fade: 60
+    lift: 58
+    body: 40
+    turn: 0.4
+    open: 0.45
+  crew:
+    says: short enough to stand up, longest at the front edge, and faded to skin round the ears and nape
+    texture: straight
+    worn: brushed
+    parting: none
+    lengths: {top: 25, crown: 17, side: 7, lock: 6, back: 8, nape: 3}
+    fringe: {long: 33, line: -20, wide: 48, deep: 22}
+    blunt: 0.6
+    fade: 26
+    lift: 66
+    body: 3
+    turn: 0
+    open: 0

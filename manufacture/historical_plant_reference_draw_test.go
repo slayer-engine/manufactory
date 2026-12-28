@@ -14,14 +14,14 @@ import (
 // TestHistoricalPlantRecordMatrix preserves the directly registered specimens
 // captured before plant names moved into checked profile books.
 //
-//	tests: historical_plant_reference_draw
-//	behaviour: historical plant record matrix
+//	tests: parseReferenceRecord
+//	behaviour: 96 records cover 12 plants at two seeds and four levels, none refused or doubled
 //	ft:id=manufacture.historical_plant_reference_draw.historical_plant_record_matrix
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-24
 func TestHistoricalPlantRecordMatrix(t *testing.T) {
 	file, err := os.Open("testdata/historical-plants-reference-arm64.txt")
 	if err != nil {

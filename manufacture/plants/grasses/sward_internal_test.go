@@ -56,14 +56,14 @@ func (sward Sward) blades() []bladeShape {
 // blade standing straight is the height tall; with some, lengths fill
 // the range either side.
 //
-//	tests: sward_internal
-//	behaviour: spread is honoured
+//	tests: Sward.blade
+//	behaviour: blades all reach the sward's height with no spread, and fill the range either side with it
 //	ft:id=manufacture.sward_internal.spread_is_honoured
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestSpreadIsHonoured(t *testing.T) {
 	sward := keySward()
 	for _, blade := range sward.blades() {
@@ -90,14 +90,14 @@ func TestSpreadIsHonoured(t *testing.T) {
 // A blade's width at its foot is half the sward's width, strayed by
 // widthStray either way and no more.
 //
-//	tests: sward_internal
-//	behaviour: width is honoured
+//	tests: Sward.blade
+//	behaviour: every blade's half width strays from half the sward's width by at most widthStray
 //	ft:id=manufacture.sward_internal.width_is_honoured
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestWidthIsHonoured(t *testing.T) {
 	sward := keySward()
 	halfWide := sward.Width * half
@@ -114,14 +114,14 @@ func TestWidthIsHonoured(t *testing.T) {
 // With no bend a blade's tip stands over its root; with some, no tip
 // leans past the bend's share of its length, and some lean far.
 //
-//	tests: sward_internal
-//	behaviour: bend is honoured
+//	tests: Sward.blade
+//	behaviour: blades stand upright with no bend, and lean some but never past it with bend 0.5
 //	ft:id=manufacture.sward_internal.bend_is_honoured
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestBendIsHonoured(t *testing.T) {
 	sward := keySward()
 	for _, blade := range sward.blades() {
@@ -152,14 +152,14 @@ func level(way maths.Vec) float64 { return math.Hypot(way.X, way.Z) }
 // The dry share is the share of blades in the straw's slot: none with
 // none said, about as many as said with some.
 //
-//	tests: sward_internal
-//	behaviour: dry is honoured
+//	tests: Sward.blade
+//	behaviour: no blade is straw with no dry share, and about keyDry of them are with one
 //	ft:id=manufacture.sward_internal.dry_is_honoured
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestDryIsHonoured(t *testing.T) {
 	sward := keySward()
 	straw := len(sward.Colours)
@@ -184,14 +184,14 @@ func TestDryIsHonoured(t *testing.T) {
 // Each living colour is drawn about as often as the others, and no blade
 // is a slot past them.
 //
-//	tests: sward_internal
-//	behaviour: every colour is drawn
+//	tests: Sward.blade
+//	behaviour: three colours are each given to about a third of the blades, and none to straw
 //	ft:id=manufacture.sward_internal.every_colour_is_drawn
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestEveryColourIsDrawn(t *testing.T) {
 	sward := keySward()
 	sward.Colours = []maths.Light{maths.RGB(0.1, 0.2, 0.05),
@@ -216,14 +216,14 @@ func TestEveryColourIsDrawn(t *testing.T) {
 // Every blade roots within footReach of its tuft's middle, tuft or
 // tussock, at the sparsest density and the tallest tussock.
 //
-//	tests: sward_internal
-//	behaviour: every root is within the foot
+//	tests: Sward.tufts
+//	behaviour: no tuft or tussock roots a blade farther out than footReach
 //	ft:id=manufacture.sward_internal.every_root_is_within_the_foot
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestEveryRootIsWithinTheFoot(t *testing.T) {
 	sward := keySward()
 	sward.Density = 1
@@ -240,14 +240,14 @@ func TestEveryRootIsWithinTheFoot(t *testing.T) {
 // The tussock share is the share of tufts that are tussocks: none with
 // none said, about as many as said with some.
 //
-//	tests: sward_internal
-//	behaviour: tussocks are honoured
+//	tests: Lay
+//	behaviour: the share of tufts that are tussocks is about the share asked, none when it is zero
 //	ft:id=manufacture.sward_internal.tussocks_are_honoured
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-02
 func TestTussocksAreHonoured(t *testing.T) {
 	for _, share := range []float64{0, keyTussocks} {
 		sward := keySward()

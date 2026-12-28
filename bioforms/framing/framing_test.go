@@ -13,14 +13,14 @@ import (
 
 // TestSuggestionsFitLongPartsInAPortraitFrame
 //
-//	tests: framing
-//	behaviour: suggestions fit long parts in a portrait frame
+//	tests: New, tracker.Suggestions, Shot.View
+//	behaviour: front, three-quarter and profile shots each keep a long wing inside a padded portrait frame
 //	ft:id=bioforms.framing.framing.suggestions_fit_long_parts_in_a_portrait_frame
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-27
 func TestSuggestionsFitLongPartsInAPortraitFrame(t *testing.T) {
 	const aspect = .55
 	wing := maths.NewBox(maths.V(-4, -.2, -.7), maths.V(4, .2, .7))
@@ -68,14 +68,14 @@ func TestSuggestionsFitLongPartsInAPortraitFrame(t *testing.T) {
 
 // TestTrackingResamplesTheBoundsAndCanBakeTranslation
 //
-//	tests: framing
-//	behaviour: tracking resamples the bounds and can bake translation
+//	tests: New, tracker.At, tracker.Path
+//	behaviour: tracking follows a moving, growing subject at one field of view, and the baked path matches
 //	ft:id=bioforms.framing.framing.tracking_resamples_the_bounds_and_can_bake_translation
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-27
 func TestTrackingResamplesTheBoundsAndCanBakeTranslation(t *testing.T) {
 	source := func(at time.Duration) (framing.Pose, error) {
 		seconds := at.Seconds()

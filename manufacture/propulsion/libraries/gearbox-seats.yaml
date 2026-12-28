@@ -1,0 +1,7 @@
+# A reduction gearbox is a drum the width of what it bolts to, and its
+# bearings are its end walls.
+version: gadget-library/v1
+seats:
+  - {ring: output-coupling/outer-case, in: flanges-and-collectors}
+  - {ring: output-coupling/input-bearing, in: output-coupling/outer-case}
+  - {ring: output-coupling/output-bearing, in: output-coupling/outer-case}

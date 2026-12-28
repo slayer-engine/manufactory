@@ -33,6 +33,9 @@ type Names struct {
 // Pose an animal's pose, Count the size of a school, Study a named study
 // and Representation a form (a shoot, a skin).
 //
+// A vehicle or boat reads Pose too (wings swept, at anchor), and Variant,
+// which of its kind it is (b-1 "r", alfa "painted").
+//
 // Seconds is the time of a theropod's stride and Phase the beat of a
 // squid's. Condition and Forest say a kelp's water and whether it stands
 // in a forest. Component picks one part of an assembly or engine, and
@@ -45,6 +48,7 @@ type Options struct {
 	Afterburner    bool
 	Season         string
 	Pose           string
+	Variant        string
 	Count          int
 	Study          string
 	Representation string
@@ -89,13 +93,20 @@ type Attributes struct {
 // kind tree, its attributes and its constructor. It is a promise and
 // makes nothing until New is called.
 type Entry struct {
-	names      Names
-	kind       string
+	names Names
+	kind  string
+	// file is what the thing is made from, under manufacture: see place.go.
+	file       string
 	attributes Attributes
 	maker      Maker
-	whale      bool
-	crop       func() (cereals.Profile, error)
-	phenology  Phenology
+	// measure answers Size when first asked, for an entry whose size is
+	// not read with its row.
+	measure func() Answer[Size]
+	// class is the racing class a vessel is built to, or nothing.
+	class     string
+	whale     bool
+	crop      func() (cereals.Profile, error)
+	phenology Phenology
 	// sort and source are set for an assembly or an engine, whose
 	// description is a profile a scene's recipe takes its identity from.
 	sort   string
@@ -122,7 +133,22 @@ func (entry *Entry) Range() Answer[Range] { return entry.attributes.Range }
 func (entry *Entry) Era() Answer[Era] { return entry.attributes.Era }
 
 // Size is how big the thing grows.
-func (entry *Entry) Size() Answer[Size] { return entry.attributes.Size }
+func (entry *Entry) Size() Answer[Size] {
+	if entry.measure != nil {
+		return entry.measure()
+	}
+	return entry.attributes.Size
+}
+
+// Class is the racing class the thing is built to, as her own file says it: j. It
+// does not apply to what is built to none.
+func (entry *Entry) Class() Answer[string] {
+	if entry.class == "" {
+		return NotApplicableAnswer[string]()
+	}
+	return KnownAnswer(entry.class, Provenance{Basis: Authored,
+		By: byVehicleClass})
+}
 
 // Powers is the relation: the short names of what this thing powers.
 func (entry *Entry) Powers() Answer[[]string] {

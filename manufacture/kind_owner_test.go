@@ -10,14 +10,14 @@ import (
 // TestKindOwnerOfAKindWithNoFamily checks that a kind of manufacture's own
 // says manufacture, which is the package that declares its row.
 //
-//	tests: kind_owner
-//	behaviour: kind owner of a kind with no family
+//	tests: KindOwner
+//	behaviour: the log is owned by the manufacture package itself
 //	ft:id=manufacture.kind_owner.kind_owner_of_a_kind_with_no_family
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestKindOwnerOfAKindWithNoFamily(t *testing.T) {
 	got, ok := KindOwner("log")
 	if !ok || got != packagePath[kind]() {
@@ -28,14 +28,14 @@ func TestKindOwnerOfAKindWithNoFamily(t *testing.T) {
 // TestZeroKindHasNoOwner is the anti-test of the owner of a kind: a kind
 // with no row names no package.
 //
-//	tests: kind_owner
-//	behaviour: zero kind has no owner
+//	tests: kind.Owner
+//	behaviour: asking an unfilled Kind value who owns it gives an empty string
 //	ft:id=manufacture.kind_owner.zero_kind_has_no_owner
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestZeroKindHasNoOwner(t *testing.T) {
 	if got := (Kind{}).Owner(); got != "" {
 		t.Fatalf("zero kind owner %q", got)
@@ -45,14 +45,14 @@ func TestZeroKindHasNoOwner(t *testing.T) {
 // TestKindOwnerRefusesWhatIsNotInTheTable is the anti-test: a name the table
 // does not hold has no owner, and is not given manufacture's by default.
 //
-//	tests: kind_owner
-//	behaviour: kind owner refuses what is not in the table
+//	tests: KindOwner
+//	behaviour: no-such-kind has no owner and is reported as not found
 //	ft:id=manufacture.kind_owner.kind_owner_refuses_what_is_not_in_the_table
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestKindOwnerRefusesWhatIsNotInTheTable(t *testing.T) {
 	if got, ok := KindOwner("no-such-kind"); ok || got != "" {
 		t.Fatalf("no-such-kind: owner %q, %v", got, ok)
@@ -79,14 +79,14 @@ func (unownedAnimal) made(seed) (good, error) { return good{}, nil }
 // path, which an unnamed maker type would give, and that no animal or human
 // kind answers with manufacture's own.
 //
-//	tests: kind_owner
-//	behaviour: every kind has an owner
+//	tests: table, KindOwners, ownerOf
+//	behaviour: every kind in the table has an owner, and no animal is left to manufacture
 //	ft:id=manufacture.kind_owner.every_kind_has_an_owner
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestEveryKindHasAnOwner(t *testing.T) {
 	rows, owners := table(), KindOwners()
 	if len(owners) != len(rows) {
@@ -105,14 +105,14 @@ func TestEveryKindHasAnOwner(t *testing.T) {
 
 // TestKindOwnersReturnsAnIndependentMap
 //
-//	tests: kind_owner
-//	behaviour: kind owners returns an independent map
+//	tests: KindOwners, KindOwner
+//	behaviour: changing the returned owners map leaves later answers as they were
 //	ft:id=manufacture.kind_owner.kind_owners_returns_an_independent_map
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestKindOwnersReturnsAnIndependentMap(t *testing.T) {
 	owners := KindOwners()
 	owners["log"] = "changed"
@@ -126,14 +126,14 @@ func TestKindOwnersReturnsAnIndependentMap(t *testing.T) {
 // above: a human row with no owner is caught, and a kind of manufacture's
 // own, which is rightly its own, is not.
 //
-//	tests: kind_owner
-//	behaviour: an animal with no owner answers manufacture
+//	tests: table
+//	behaviour: an adult study with no owner is flagged, and the log is not
 //	ft:id=manufacture.kind_owner.an_animal_with_no_owner_answers_manufacture
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-30
 func TestAnAnimalWithNoOwnerAnswersManufacture(t *testing.T) {
 	if !ownedByManufacture("adult-torso-study", unownedAnimal{}) {
 		t.Error("an adult kind with no owner was let through")

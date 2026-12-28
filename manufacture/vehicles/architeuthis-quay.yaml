@@ -1,0 +1,33 @@
+version: 1
+name: architeuthis-quay
+paint: [0.20,0.19,0.18]
+trim: [0.30,0.30,0.31]
+# A stone quay for the garage's crane to set a car down on: granite courses, a
+# flagged top with an iron edge, bollards, and one lamp. The top is y nought, the
+# edge is x nought, and the quay lies toward minus x.
+lamps:
+  - {name: post, at: [-6.6,3.72,-4.4], aim: [0.05,-1,0.05], arc: 165, soft: 40, kelvin: 2500, strength: 30, beyond: 0.10}
+parts:
+  - {name: top/row-0, shape: box, finish: paper, colour: [0.144,0.138,0.129], at: [-0.720,-0.1203,-13.500], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-1, shape: box, finish: paper, colour: [0.180,0.172,0.162], at: [-1.520,-0.1205,-12.750], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-2, shape: box, finish: paper, colour: [0.137,0.132,0.124], at: [-2.320,-0.1205,-13.500], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-3, shape: box, finish: paper, colour: [0.144,0.138,0.130], at: [-3.120,-0.1227,-12.750], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-4, shape: box, finish: paper, colour: [0.155,0.149,0.139], at: [-3.920,-0.1254,-13.500], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-5, shape: box, finish: paper, colour: [0.131,0.126,0.118], at: [-4.720,-0.1216,-12.750], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-6, shape: box, finish: paper, colour: [0.179,0.171,0.161], at: [-5.520,-0.1213,-13.500], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-7, shape: box, finish: paper, colour: [0.151,0.145,0.136], at: [-6.320,-0.1215,-12.750], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-8, shape: box, finish: paper, colour: [0.148,0.142,0.133], at: [-7.120,-0.1216,-13.500], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-9, shape: box, finish: paper, colour: [0.151,0.145,0.136], at: [-7.920,-0.1215,-12.750], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-10, shape: box, finish: paper, colour: [0.145,0.139,0.131], at: [-8.720,-0.1228,-13.500], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-11, shape: box, finish: paper, colour: [0.153,0.146,0.137], at: [-9.520,-0.1217,-12.750], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: top/row-12, shape: box, finish: paper, colour: [0.134,0.128,0.120], at: [-10.320,-0.1249,-13.500], size: [0.788,0.24,1.488], repeat: 19, step: [0,0,1.50]}
+  - {name: face/course-0, shape: box, finish: paper, colour: [0.139,0.134,0.128], at: [-0.42,-0.500,-13.800], size: [0.70,0.488,1.188], repeat: 24, step: [0,0,1.20]}
+  - {name: face/course-1, shape: box, finish: paper, colour: [0.116,0.112,0.106], at: [-0.42,-1.000,-13.200], size: [0.70,0.488,1.188], repeat: 24, step: [0,0,1.20]}
+  - {name: face/course-2, shape: box, finish: paper, colour: [0.115,0.111,0.106], at: [-0.42,-1.500,-13.800], size: [0.70,0.488,1.188], repeat: 24, step: [0,0,1.20]}
+  - {name: face/course-3, shape: box, finish: paper, colour: [0.139,0.135,0.128], at: [-0.42,-2.000,-13.200], size: [0.70,0.488,1.188], repeat: 24, step: [0,0,1.20]}
+  - {name: face/course-4, shape: box, finish: paper, colour: [0.119,0.116,0.110], at: [-0.42,-2.500,-13.800], size: [0.70,0.488,1.188], repeat: 24, step: [0,0,1.20]}
+  - {name: fill/core, shape: box, finish: paper, colour: [0.05,0.05,0.045], at: [-5.6,-1.50,0], size: [10.2,2.50,28.4]}
+  - {name: edge/iron, shape: box, finish: gunmetal, at: [-0.16,-0.10,0], size: [0.34,0.22,28.4]}
+  - {name: bollard/post, shape: turned, finish: gunmetal, at: [-0.95,0,-9.0], outline: [[0,0],[0.26,0],[0.27,0.04],[0.17,0.08],[0.14,0.34],[0.20,0.44],[0.22,0.52],[0.15,0.58],[0,0.60]], repeat: 4, step: [0,0,6.0]}
+  - {name: lamp/post, shape: turned, finish: gunmetal, at: [-6.6,0,-4.4], outline: [[0,0],[0.17,0],[0.18,0.05],[0.10,0.12],[0.075,0.60],[0.095,0.66],[0.055,0.74],[0.042,3.40],[0.070,3.46],[0.042,3.52],[0.042,3.80],[0,3.80]]}
+  - {name: lamp/hood, shape: turned, finish: old-brass, at: [-6.6,3.74,-4.4], outline: [[0.26,0],[0.27,0],[0.12,0.13],[0.05,0.24],[0,0.25]]}

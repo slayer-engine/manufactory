@@ -7,7 +7,7 @@ sources:
   - "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/engines/infographics/honeywell-aero-tpe331-turboprop-engine-en.pdf"
   - "https://studylib.net/doc/27855514/tpe331-training-manual"
 geometry-notes: "OV-10A single-shaft military TPE331 family; port-side installation. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored. Family-level cutaway; accessory placement omits changes between T76 subvariants. The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
-libraries: [libraries/power-unit-hardware.yaml]
+libraries: [libraries/power-unit-hardware.yaml, libraries/turbine-seats.yaml, libraries/gearbox-seats.yaml]
 mounts:
   fuel-feed: {at: [-0.0209921, 0, 0], on: accessory-drive/fuel-feed-union}
   propeller-control-oil: {at: [0, 0, 0.0176334], on: propeller-control/oil-feed-flange}
@@ -60,6 +60,7 @@ parts:
       - {id: combustor-outer-liner, at: [0, 0, 0.0897], solid: {kind: ring, finish: hot, radius: 0.2508, bore: 0.24225, length: 0.17526, sweep-deg: 254}}
       - {id: combustor-inner-liner, at: [0, 0, 0.0897], solid: {kind: ring, finish: hot, radius: 0.11685, bore: 0.1083, length: 0.17526, sweep-deg: 254}}
       - {id: fuel-nozzle, at: [0, 0.2052, 0.02346], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.01083, length: 0.04554}}
+      - {id: dome, at: [0, 0, 0.0074], solid: {kind: ring, finish: hot, radius: 0.2508, bore: 0.1083, length: 0.0105}}
   - id: flanges-and-collectors
     parts:
       - {id: compressor-case-flange-1, at: [0, 0, -0.33465], solid: {kind: ring, finish: steel, radius: 0.317376, bore: 0.29833344, length: 0.03864, sweep-deg: 265}}
@@ -77,13 +78,11 @@ parts:
       - id: compressor-stage-1
         at: [0, 0, -0.33465]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.12312, length: 0.04530816}}
-          - {id: blade, at: [0, 0.1225044, 0], rotate-deg: [0, 50, 0], repeat: {count: 19, turn-deg: 18.947368}, solid: {kind: blade, finish: steel, size: [0.0103968, 0.1510956, 0.062928], taper: 0.8}}
+          - {id: wheel, solid: {kind: compressor-wheel, finish: steel, radius: 0.2736, length: 0.11}}
       - id: compressor-stage-2
         at: [0, 0, -0.12075]
         parts:
-          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.094905, length: 0.03492504}}
-          - {id: blade, at: [0, 0.094430475, 0], rotate-deg: [0, 50, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.0080142, 0.11646952, 0.048507], taper: 0.8}}
+          - {id: wheel, solid: {kind: compressor-wheel, finish: steel, radius: 0.2109, length: 0.09}}
       - id: turbine-stage-1
         at: [0, 0, 0.2484]
         parts:
@@ -136,7 +135,7 @@ parts:
       - {id: gearcase-pad, at: [0.2364514, -0.1679372, -0.2277], cover: true, solid: {kind: box, finish: casting, size: [0.1847309, 0.1847309, 0.3190806]}}
       - {id: fuel-pump, use: external-gear-pump, at: [0.3674423, -0.117556, -0.3032717], scale: 1.6793716, bind-drives: {input: gas-generator}}
       - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.3674423, -0.117556, -0.1672426], scale: 1.6793716, bind-drives: {input: gas-generator}}
-      - {id: lube-filter, use: sealed-filter, at: [0.4598078, -0.2015246, -0.0093817], scale: 1.6793716}
+      - {id: lube-filter, use: sealed-filter, at: [0.4598078, -0.2015246, -0.07488], scale: 1.6793716}
       - {id: fuel-feed-union, at: [0.280115, -0.117556, -0.3032717], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0218318, bore: 0.0151143, length: 0.0419843}}
   - id: propeller-control
     explode: [0.2015246, -0.1847309, 0]

@@ -38,12 +38,13 @@ func (mariner10) made(from seed) (good, error) {
 	a.rod(maths.V(0, 0, 0), maths.V(0, .457, 0), .695, body)
 	a.rod(maths.V(0, .455, 0), maths.V(0, .481, 0), .703, spaceStructure)
 	a.rod(maths.V(0, -.022, 0), maths.V(0, .008, 0), .702, spaceStructure)
-	a.fine.around = 24
+	a.fine.around = 32
 	marinerWings(a)
 	marinerEquipment(a)
 	if err := a.shareSolar(leaf); err != nil {
 		return good{}, err
 	}
+	a.roundOff()
 	bounds := maths.SegmentBox(maths.V(-3.4, -.65, -3.5), maths.V(3.4, 3.5, 2.3), 0)
 	g, err := a.finish(bounds)
 	if err != nil {
@@ -126,7 +127,7 @@ func marinerEquipment(a *instrumentAssembly) {
 	pose := maths.NewSubspace(maths.V(.34, .77, 1.08), maths.About(maths.XAxis, .48), 1)
 	a.fine.around = 64
 	a.add(marinerReflector(), pose, spaceMirror)
-	a.fine.around = 24
+	a.fine.around = 32
 	a.rod(maths.V(.35, .21, .50), maths.V(.34, .77, 1.08), .043, spaceStructure)
 	a.rod(maths.V(.34, .78, 1.08), maths.V(.34, 1.21, 1.34), .024, spaceFoil)
 	for arm := range 3 {
@@ -139,7 +140,7 @@ func marinerEquipment(a *instrumentAssembly) {
 	a.rod(maths.V(0, .45, -.15), maths.V(0, 2.94, -.15), .028, spaceStructure)
 	a.rod(maths.V(0, 2.94, -.15), maths.V(0, 3.30, -.15), .013, spaceStructure)
 	a.rod(maths.V(0, 3.28, -.15), maths.V(0, 3.30, -.15), .085, spaceMirror)
-	a.rod(maths.V(0, 3.32, -.15), maths.V(0, 3.34, -.15), .071, spaceMirror)
+	a.rod(maths.V(0, 3.30, -.15), maths.V(0, 3.34, -.15), .071, spaceMirror)
 	boomRoot := maths.V(.28, .27, -.49)
 	boomTip := maths.V(1.38, .57, -3.22)
 	a.rod(boomRoot, boomTip, .021, spaceStructure)

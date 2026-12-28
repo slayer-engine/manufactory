@@ -80,7 +80,19 @@ func defaultEntries() ([]*Entry, error) {
 	if err != nil {
 		return nil, err
 	}
-	return entriesOf(nameRows, builtThings(), makers)
+	entries, err := entriesOf(nameRows, builtThings(), makers)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkPlaces(entries, misplacedList); err != nil {
+		return nil, err
+	}
+	powered, err := poweredBy()
+	if err != nil {
+		return nil, err
+	}
+	givePowers(entries, powered)
+	return entries, nil
 }
 
 // entriesOf makes an entry for each row, from the built thing or the
@@ -110,7 +122,7 @@ func entryOf(row nameRow, built map[string]builtThing,
 	makers map[string]entryMaker) (*Entry, error) {
 	if thing, found := built[row.ID]; found {
 		entry := newEntry(row, thing.attributes, thing.maker)
-		entry.sort, entry.source = thing.sort, thing.source
+		entry.sort, entry.source, entry.file = thing.sort, thing.source, thing.file
 		return entry, nil
 	}
 	if maker, found := makers[row.Short]; found {

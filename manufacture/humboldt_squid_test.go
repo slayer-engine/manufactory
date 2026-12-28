@@ -35,14 +35,14 @@ var humboldtSquidRest = sync.OnceValues(func() (*shape.Mesh, error) {
 
 // TestNewHumboldtSquidCorrespondence
 //
-//	tests: humboldt_squid
-//	behaviour: new humboldt squid correspondence
+//	tests: NewHumboldtSquid
+//	behaviour: a quarter phase apart the squid keeps its mesh topology and moves at least 25 mm
 //	ft:id=manufacture.humboldt_squid.new_humboldt_squid_correspondence
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNewHumboldtSquidCorrespondence(t *testing.T) {
 	a, err := NewHumboldtSquid(0)
 	if err != nil {
@@ -83,14 +83,14 @@ func TestNewHumboldtSquidCorrespondence(t *testing.T) {
 
 // TestNewHumboldtSquidRestTopology
 //
-//	tests: humboldt_squid
-//	behaviour: new humboldt squid rest topology
+//	tests: squid.BuildRest
+//	behaviour: the resting squid skin is one piece with every edge shared by two faces
 //	ft:id=manufacture.humboldt_squid.new_humboldt_squid_rest_topology
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNewHumboldtSquidRestTopology(t *testing.T) {
 	m, err := humboldtSquidRest()
 	if err != nil {
@@ -149,14 +149,14 @@ func TestNewHumboldtSquidRestTopology(t *testing.T) {
 
 // TestNewHumboldtSquidRestRelativeEdgeRange
 //
-//	tests: humboldt_squid
-//	behaviour: new humboldt squid rest relative edge range
+//	tests: NewHumboldtSquid
+//	behaviour: over eight phases the squid skin's edge length ratios stay finite
 //	ft:id=manufacture.humboldt_squid.new_humboldt_squid_rest_relative_edge_range
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-19
 func TestNewHumboldtSquidRestRelativeEdgeRange(t *testing.T) {
 	raw, err := humboldtSquidRest()
 	if err != nil {
@@ -203,14 +203,14 @@ func TestNewHumboldtSquidRestRelativeEdgeRange(t *testing.T) {
 
 // TestHumboldtSquidRejectsNonfinitePhases
 //
-//	tests: humboldt_squid
-//	behaviour: humboldt squid rejects nonfinite phases
+//	tests: NewHumboldtSquid
+//	behaviour: a phase of NaN or either infinity is refused
 //	ft:id=manufacture.humboldt_squid.humboldt_squid_rejects_nonfinite_phases
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestHumboldtSquidRejectsNonfinitePhases(t *testing.T) {
 	for _, phase := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 		if _, err := NewHumboldtSquid(phase); err == nil {
@@ -221,14 +221,14 @@ func TestHumboldtSquidRejectsNonfinitePhases(t *testing.T) {
 
 // TestSquidSizeScalesSkinAndDetails
 //
-//	tests: humboldt_squid
-//	behaviour: squid size scales skin and details
+//	tests: ReadSquidProfiles, SquidProfiles.NewSquid
+//	behaviour: twice the mantle length doubles every skin point and every detail's place and size
 //	ft:id=manufacture.humboldt_squid.squid_size_scales_skin_and_details
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestSquidSizeScalesSkinAndDetails(t *testing.T) {
 	small, err := squidWithLength(.8, .3)
 	if err != nil {
@@ -264,14 +264,14 @@ func TestSquidSizeScalesSkinAndDetails(t *testing.T) {
 
 // TestSquidRejectsInvalidSize
 //
-//	tests: humboldt_squid
-//	behaviour: squid rejects invalid size
+//	tests: ReadSquidProfiles, SquidProfiles.NewSquid
+//	behaviour: a mantle length of 0, -1, NaN or infinity is refused
 //	ft:id=manufacture.humboldt_squid.squid_rejects_invalid_size
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestSquidRejectsInvalidSize(t *testing.T) {
 	for _, size := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 		if _, err := squidWithLength(size, 0); err == nil {
@@ -284,14 +284,14 @@ func TestSquidRejectsInvalidSize(t *testing.T) {
 // the first moment of each quadratic Bernstein basis is 2*t-1. Compare every
 // vertex to that closed form, rather than invoking the constructor's pose.
 //
-//	tests: humboldt_squid
-//	behaviour: humboldt squid keeps original skin pose
+//	tests: NewHumboldtSquid
+//	behaviour: at three phases each skin point is where the original swim formula puts it
 //	ft:id=manufacture.humboldt_squid.humboldt_squid_keeps_original_skin_pose
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-23
 func TestHumboldtSquidKeepsOriginalSkinPose(t *testing.T) {
 	raw, err := humboldtSquidRest()
 	if err != nil {
@@ -328,14 +328,14 @@ func TestHumboldtSquidKeepsOriginalSkinPose(t *testing.T) {
 
 // TestHumboldtSquidVoxelSchoolKeepsItsPaintAndPose
 //
-//	tests: humboldt_squid
-//	behaviour: humboldt squid voxel school keeps its paint and pose
+//	tests: NewHumboldtSquidWithOptions
+//	behaviour: voxel school paint stays through swimming and changes with its seed, shape unchanged
 //	ft:id=manufacture.humboldt_squid.humboldt_squid_voxel_school_keeps_its_paint_and_pose
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-12-04
 func TestHumboldtSquidVoxelSchoolKeepsItsPaintAndPose(t *testing.T) {
 	options := SquidOptions{VoxelSculpt: true, PaintSeed: 41, School: true}
 	first, err := NewHumboldtSquidWithOptions(0, options)

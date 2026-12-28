@@ -20,6 +20,7 @@ func (bird Specimen) Build(from branching.Draws, at maths.Subspace) ([]thing.Thi
 	if err != nil {
 		return nil, maths.Box{}, err
 	}
+	body.far = bird.far
 	frames := body.bones.Frames(body.pose(stance))
 	switch stance {
 	case Bones:
@@ -86,13 +87,20 @@ func (body *birdBody) things(pieces []birdPiece, frames []skeleton.Frame,
 // birdBoneColour is a cleaned bone's reflectance; picked, as the orca's.
 var birdBoneColour = maths.RGB(.62, .58, .50)
 
-// material is region's material: its colour from the row, matte, or
+// material is region's material: its colour from the row, with a picked sheen, or
 // bone's for the skeleton.
 func (body *birdBody) material(region string) *thing.Material {
 	if region == "bone" {
 		return &thing.Material{Name: "bird bone", Colour: birdBoneColour}
 	}
 	c := body.species.Plumage[region].Colour
-	return &thing.Material{Name: body.species.Name + " " + region,
-		Colour: maths.RGB(c[0], c[1], c[2])}
+	coat := &thing.Material{Name: body.species.Name + " " + region,
+		Colour: maths.RGB(c[0], c[1], c[2]), Gloss: .16, Satin: .62}
+	switch region {
+	case "eye":
+		coat.Gloss, coat.Satin, coat.Index = .84, .13, 1.38
+	case "bill", "claw":
+		coat.Gloss, coat.Satin = .34, .39
+	}
+	return coat
 }

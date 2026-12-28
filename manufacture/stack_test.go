@@ -20,14 +20,14 @@ const (
 
 // The file of stacks reads whole, and every craft in it is a kind.
 //
-//	tests: stack
-//	behaviour: every stack in the file is a kind
+//	tests: KindNamed
+//	behaviour: every stack in the data file is a registered kind
 //	ft:id=manufacture.stack.every_stack_in_the_file_is_a_kind
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestEveryStackInTheFileIsAKind(t *testing.T) {
 	if stacksError != nil {
 		t.Fatal(stacksError)
@@ -46,14 +46,14 @@ func TestEveryStackInTheFileIsAKind(t *testing.T) {
 // tall as its sections are long, with a thing for every section in the
 // section's own look. The anti-test: nothing of it is outside its box.
 //
-//	tests: stack
-//	behaviour: a stack is its sections one on the next
+//	tests: good.Bounds, good.Things
+//	behaviour: apollo-csm is engine bell, service and command modules, meeting end to end in its box
 //	ft:id=manufacture.stack.a_stack_is_its_sections_one_on_the_next
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestAStackIsItsSectionsOneOnTheNext(t *testing.T) {
 	made := mustMake(t, "apollo-csm", 5)
 	box := made.Bounds()
@@ -61,30 +61,34 @@ func TestAStackIsItsSectionsOneOnTheNext(t *testing.T) {
 		t.Errorf("the stack stands from %v to %v, want nought to %v",
 			box.Min.Y, box.Max.Y, apolloTall)
 	}
-	if math.Abs(box.Max.X-apolloAcross/2) > stackNear ||
-		math.Abs(box.Min.Z+apolloAcross/2) > stackNear {
-		t.Errorf("the stack's box is %+v, want %v across", box, apolloAcross)
+	// the box holds the sections and the antenna that stands out past them
+	if box.Max.X < apolloAcross/2 || box.Min.Z > -apolloAcross/2 {
+		t.Errorf("the stack's box is %+v, narrower than %v", box, apolloAcross)
 	}
 	things, err := made.Things(maths.Local())
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"engine bell", "service module", "command module"}
-	if len(things) != len(want) {
-		t.Fatalf("the stack is %d things, want %d", len(things), len(want))
-	}
-	for at, each := range things {
-		if each.Material.Name != want[at] {
-			t.Errorf("section %d is %q, want %q", at, each.Material.Name, want[at])
-		}
+	named := map[string]maths.Box{}
+	for _, each := range things {
 		inside := each.Shape.Bounds()
-		if inside.Min.Y < box.Min.Y-stackNear || inside.Max.Y > box.Max.Y+stackNear {
-			t.Errorf("the %s runs from %v to %v, outside the stack's box",
-				want[at], inside.Min.Y, inside.Max.Y)
+		named[each.Material.Name] = inside
+		if inside.Min.Y < box.Min.Y-stackNear || inside.Max.Y > box.Max.Y+stackNear ||
+			inside.Min.X < box.Min.X-stackNear || inside.Max.X > box.Max.X+stackNear {
+			t.Errorf("the %s is %+v, outside the stack's box",
+				each.Material.Name, inside)
 		}
+	}
+	for _, want := range []string{"nozzle sps 1", "service module", "command module"} {
+		if _, found := named[want]; !found {
+			t.Fatalf("the stack has no %q", want)
+		}
+	}
+	if across := named["service module"].Max.X * 2; math.Abs(across-apolloAcross) > stackNear {
+		t.Errorf("the service module is %v across, want %v", across, apolloAcross)
 	}
 	// the sections meet: each begins where the one below it ends
-	bell, module := things[0].Shape.Bounds(), things[1].Shape.Bounds()
+	bell, module := named["nozzle sps 1"], named["service module"]
 	if math.Abs(bell.Max.Y-module.Min.Y) > stackNear {
 		t.Errorf("the bell ends at %v and the module begins at %v",
 			bell.Max.Y, module.Min.Y)
@@ -95,26 +99,28 @@ func TestAStackIsItsSectionsOneOnTheNext(t *testing.T) {
 // side: the Space Launch System is as wide as its core and a booster on
 // either side, and as tall as the core's own sections.
 //
-//	tests: stack
-//	behaviour: boosters stand beside their stack
+//	tests: good.Bounds, good.Things
+//	behaviour: SLS boosters reach a booster's width past the core on both sides, and Saturn V has none
 //	ft:id=manufacture.stack.boosters_stand_beside_their_stack
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestBoostersStandBesideTheirStack(t *testing.T) {
 	const (
 		core    = 8.4    // read: NASA, the core stage's width
 		booster = 3.6576 // read: NASA, a booster's width, 12 feet
+		skirt   = 4.9    // picked: the aft skirt's flare, as stacks.yaml gives it
 		tall    = 86.7   // defined: 64.6 + 8.4 + 13.7
 	)
 	made := mustMake(t, "sls-block-1", 5)
 	box := made.Bounds()
-	if math.Abs(box.Max.X-(core/2+booster)) > stackNear ||
+	reach := core/2 + booster/2 + skirt/2
+	if math.Abs(box.Max.X-reach) > stackNear ||
 		math.Abs(box.Max.Y-tall) > stackNear {
 		t.Errorf("the stack's box is %+v, want %v out and %v tall", box,
-			core/2+booster, tall)
+			reach, tall)
 	}
 	parts, err := made.Things(maths.Local())
 	if err != nil {
@@ -138,10 +144,10 @@ func TestBoostersStandBesideTheirStack(t *testing.T) {
 			low, high, want)
 	}
 	// the anti-test: a stack with nothing beside it is no wider than itself
-	plain := mustMake(t, "saturn-v", 5).Bounds()
-	if math.Abs(plain.Max.X-10.0584/2) > stackNear {
-		t.Errorf("a stack with no boosters reaches %v, want half of 10.0584",
-			plain.Max.X)
+	plain := mustMake(t, "sls-core-tank", 5).Bounds()
+	if math.Abs(plain.Max.X-core/2) > stackNear {
+		t.Errorf("a stack with no boosters reaches %v, want half of %v",
+			plain.Max.X, core)
 	}
 }
 
@@ -150,14 +156,14 @@ func TestBoostersStandBesideTheirStack(t *testing.T) {
 // the tower's remainder being worked again is caught. The anti-test is
 // the launch vehicle alone, which is well short of it.
 //
-//	tests: stack
-//	behaviour: the apollo saturn stands nas as363 feet
+//	tests: good.Bounds
+//	behaviour: the Apollo-Saturn V is 363 feet tall, and the Saturn V alone over 20 m shorter
 //	ft:id=manufacture.stack.the_apollo_saturn_stands_nas_as363_feet
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestTheApolloSaturnStandsNASAs363Feet(t *testing.T) {
 	const (
 		feet     = 0.3048 // defined: a foot, in metres
@@ -180,14 +186,14 @@ func TestTheApolloSaturnStandsNASAs363Feet(t *testing.T) {
 // its boosters are chalk, near white. The anti-test is the Apollo
 // service module, bare aluminium, which is a metal still.
 //
-//	tests: stack
-//	behaviour: a painted section is its paint
+//	tests: good.Things
+//	behaviour: the SLS core and boosters are paint, not metal, and Apollo's service module is bare metal
 //	ft:id=manufacture.stack.a_painted_section_is_its_paint
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestAPaintedSectionIsItsPaint(t *testing.T) {
 	parts, err := mustMake(t, "sls-block-1", 5).Things(maths.Local())
 	if err != nil {
@@ -226,14 +232,14 @@ func TestAPaintedSectionIsItsPaint(t *testing.T) {
 // A stack that cannot be built is refused when the file is read, by the
 // name of what is wrong with it.
 //
-//	tests: stack
-//	behaviour: a stack that cannot be built is refused
+//	tests: readStacks
+//	behaviour: a stack file with a bad size, material, paint, key or name is refused, naming the fault
 //	ft:id=manufacture.stack.a_stack_that_cannot_be_built_is_refused
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-14
 func TestAStackThatCannotBeBuiltIsRefused(t *testing.T) {
 	whole := string(stacksRaw)
 	refused := map[string]struct{ was, is, names string }{
@@ -249,7 +255,7 @@ func TestAStackThatCannotBeBuiltIsRefused(t *testing.T) {
 		"a paint that is none":   {"paint: rust", "paint: mauve-ish", "mauve-ish"},
 		"paint over no material": {"length: 64.6\n    material: aluminium", "length: 64.6\n    material: unobtainium", "unobtainium"},
 		"paint on bare metal":    {"finish: weathered", "finish: weathered\n    paint: chalk", "not painted"},
-		"no boosters beside":     {"count: 2", "count: 0", "sls-block-1"},
+		"no boosters beside":     {"booster\n    count: 2", "booster\n    count: 0", "sls-block-1"},
 		"boosters underfoot":     {"raised: 0", "raised: -3", "sls-block-1"},
 		"a booster of no width":  {"top: 0.6\n      length: 5.9496", "top: 0\n      length: 5.9496", "booster nose"},
 	}

@@ -11,14 +11,14 @@ import (
 
 // TestGroundObservatoryUnknownChoiceKeepsItsName
 //
-//	tests: ground_choices
-//	behaviour: ground observatory unknown choice keeps its name
+//	tests: groundValue
+//	behaviour: asking for a ground choice that isn't there fails naming that choice
 //	ft:id=manufacture.ground_choices.ground_observatory_unknown_choice_keeps_its_name
 //	ft:role=correctness
 //	ft:inputs=inline
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroundObservatoryUnknownChoiceKeepsItsName(test *testing.T) {
 	name := "absent-ground-choice"
 	defer assertGroundRefusal(test, name)
@@ -27,14 +27,14 @@ func TestGroundObservatoryUnknownChoiceKeepsItsName(test *testing.T) {
 
 // TestGroundObservatoryChoicesRefuseMalformedData
 //
-//	tests: ground_choices
-//	behaviour: ground observatory choices refuse malformed data
+//	tests: readGroundChoices
+//	behaviour: broken ground choice data fails naming the choices file
 //	ft:id=manufacture.ground_choices.ground_observatory_choices_refuse_malformed_data
 //	ft:role=correctness
 //	ft:inputs=fixture:yaml
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-09
 func TestGroundObservatoryChoicesRefuseMalformedData(test *testing.T) {
 	defer assertGroundRefusal(test, "ground-choices.yaml")
 	readGroundChoices([]byte("numbers: ["))

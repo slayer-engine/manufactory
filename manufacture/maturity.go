@@ -259,9 +259,11 @@ func familyOf(how maker) string {
 	case whaleSwim, whaleStill, reptileStudy, sealKind,
 		birdKind, fishRow, snakeKind, sauropodKind, adultHumanStudy,
 		adultHumanReachClip, adultIrisStudy, chestMaterialStudy, nativeChestStudy,
-		squidKind, theropodKind, coralMaker, torsoMaker:
+		squidKind, theropodKind, coralMaker, torsoMaker, dressedStudy, shodStudy:
 		return "animal"
-	case tissueStudy:
+	case briarPipe, droppedClothes:
+		return "belonging"
+	case tissueStudy, furSwatch:
 		return "material study"
 	case hatzGargoyleKind, gargoyleRow, gargoyleCorniceRow:
 		return "architectural ornament"
@@ -277,7 +279,8 @@ func familyOf(how maker) string {
 		return "personal telescope"
 	case physicalSpruce, conifer, seasonalPlant, columnarCactus, shootKind, fern,
 		yoshinoCherry, americanElm, basinMeadow, seagrassMeadow, basinFineTurf,
-		yoshinoBlossom, fallenCherryPetals, floweringSpecimen, wisteriaCanopy:
+		yoshinoBlossom, fallenCherryPetals, floweringSpecimen, wisteriaCanopy,
+		citrusTree:
 		return "plant"
 	case kelpRow:
 		return "alga"

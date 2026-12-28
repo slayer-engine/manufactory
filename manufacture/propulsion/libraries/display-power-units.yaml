@@ -6,5 +6,15 @@ templates:
       joint: {kind: spin, drive: wheel}
       parts:
         - {id: hub, solid: {kind: cylinder, finish: steel, radius: 0.30, length: 0.14}}
-        - {id: painted-spoke, at: [0, 0.27, 0], rotate-deg: [0, 25, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: blade, size: [0.09, 0.56, 0.13], taper: 0.72}}
-        - {id: rim, solid: {kind: ring, finish: fin, radius: 0.88, bore: 0.81, length: 0.07}}
+        # A fan's blades: twice the old count, bowed and twisted, the hub
+        # carried out to their roots. A real fan has 20 to 40.
+        - {id: painted-spoke, at: [0, 0.27, 0], rotate-deg: [0, 38, 0], repeat: {count: 26, turn-deg: 13.846153846}, solid: {kind: blade, finish: blade, size: [0.022, 0.56, 0.17], taper: 0.85, camber: 0.07, twist-deg: 32}}
+        - {id: platform, solid: {kind: ring, finish: steel, radius: 0.33, bore: 0.28, length: 0.17}}
+        - {id: nose, at: [0, 0, -0.07], rotate-deg: [0, 180, 0], solid: {kind: dome, finish: steel, radius: 0.3, bore: 0.27, length: 0.48}}
+        - {id: rim, solid: {kind: ring, finish: fin, radius: 0.95, bore: 0.81, length: 0.07}}
+# The casing's joins close on the narrower middle case and its end collar
+# meets the aft one, so no length of the casing hangs apart.
+seats:
+  - {ring: casing/case-join, around: casing/mid-case}
+  - {ring: casing/aft-join, around: casing/mid-case}
+  - {ring: casing/end-collar, in: casing/aft-case}

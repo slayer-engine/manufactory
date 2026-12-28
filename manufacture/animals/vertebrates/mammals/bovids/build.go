@@ -3,6 +3,7 @@ package bovids
 import (
 	"fmt"
 
+	"github.com/slayer-engine/manufactory/bioforms/muscle"
 	"github.com/slayer-engine/manufactory/manufacture/branching"
 	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
@@ -53,7 +54,7 @@ func (flesh *body) growths(from branching.Draws, seed uint64) ([]thing.Thing, er
 	profile := flesh.profile
 	parts := []thing.Thing{}
 	long := profile.Horns.Length.at(from.Draw(0, 0, 2))
-	for at, right := range sides(true) {
+	for at, right := range muscle.Sides(true) {
 		parts = append(parts, eye(profile.Eye, flesh.eyes[at], right))
 		made, err := horn(carried(profile.Horns.Line, flesh.horns[at], right), long,
 			profile.Horns.Radius)
@@ -68,7 +69,7 @@ func (flesh *body) growths(from branching.Draws, seed uint64) ([]thing.Thing, er
 			facing = across(facing)
 		}
 		leaves, err := ear(profile.Ears, carried(profile.Ears.Line, root, right),
-			root.frame.Direction(facing).Unit())
+			root.Frame.Direction(facing).Unit())
 		if err != nil {
 			return nil, fmt.Errorf("ears: %w", err)
 		}

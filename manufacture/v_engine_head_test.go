@@ -12,14 +12,14 @@ import (
 
 // TestWideV12HeadShowsFiveChamberFacesAndOutboardIntake
 //
-//	tests: v_engine_head
-//	behaviour: wide v12 head shows five chamber faces and outboard intake
+//	tests: MakeWithComplexity, headBay.skin, vEngineLayout.headFrame, vEngineLayout.headPortFrame
+//	behaviour: the head has set valve and face counts, intake outboard and exhaust opposite it
 //	ft:id=manufacture.v_engine_head.wide_v12_head_shows_five_chamber_faces_and_outboard_intake
 //	ft:role=correctness
 //	ft:inputs=seeded-rng
 //	ft:constraints=deterministic
 //	ft:objective=none
-//	added: 2026-12-20
+//	added: 2026-11-29
 func TestWideV12HeadShowsFiveChamberFacesAndOutboardIntake(t *testing.T) {
 	e := engineLayout(wideV12Spec)
 	shape := headBay{bore: e.bore}

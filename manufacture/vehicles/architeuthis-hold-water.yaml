@@ -1,0 +1,151 @@
+version: 1
+name: architeuthis-hold-water
+pictures: architeuthis
+paint: [0.30,0.10,0.03]
+trim: [0.44,0.31,0.14]
+# Fresh water, batteries and gas, in the hold, 6.9 m long. Forward, two riveted
+# copper tanks lie along her sides. Aft of them stand the accumulators, open glass
+# jars of lead plates on oak racks, then the switchboard, the bottles that fill
+# her gas tubes, and the iron door of the moon pool's lock. Minus z is forward; the
+# sole is at y = 0 and the hull's own middle 4.35 m over it.
+lamps:
+  - {name: cage-fore, at: [0,1.72,-1.70], kelvin: 2600, strength: 1.9, across: 0.10, beyond: 0.06}
+  - {name: cage-aft, at: [0,1.72,1.30], kelvin: 2500, strength: 1.5, across: 0.10, beyond: 0.06}
+  - {name: board, at: [1.55,2.02,2.95], aim: [0,-0.9,0.45], arc: 130, soft: 40, kelvin: 2700, strength: 0.8, beyond: 0.03}
+  # what the cells give off when they are nearly full: a violet that is hardly there
+  - {name: charge-port-1, at: [-2.16,0.95,0.45], aim: [1,0,0], arc: 170, soft: 20, tint: [0.42,0.22,1.0], strength: 0.30, beyond: 0.03}
+  - {name: charge-port-2, at: [-2.16,0.95,1.30], aim: [1,0,0], arc: 170, soft: 20, tint: [0.42,0.22,1.0], strength: 0.30, beyond: 0.03}
+  - {name: charge-port-3, at: [-2.16,0.95,2.15], aim: [1,0,0], arc: 170, soft: 20, tint: [0.42,0.22,1.0], strength: 0.30, beyond: 0.03}
+  - {name: charge-stbd-1, at: [2.16,0.95,0.45], aim: [-1,0,0], arc: 170, soft: 20, tint: [0.42,0.22,1.0], strength: 0.30, beyond: 0.03}
+  - {name: charge-stbd-2, at: [2.16,0.95,1.30], aim: [-1,0,0], arc: 170, soft: 20, tint: [0.42,0.22,1.0], strength: 0.30, beyond: 0.03}
+  - {name: charge-stbd-3, at: [2.16,0.95,2.15], aim: [-1,0,0], arc: 170, soft: 20, tint: [0.42,0.22,1.0], strength: 0.30, beyond: 0.03}
+parts:
+  - {name: sole/boards, shape: box, finish: sole, colour: [0.30,0.155,0.058], at: [0,-0.03,0], size: [6.4,0.06,6.9], seed: 1211}
+  - {name: hull/skin, shape: turned, finish: rubber, colour: [0.22,0.25,0.21], at: [0,4.35,0], turn-deg: [90,0,0], outline: [[5.30,-3.45],[5.30,3.45],[5.36,3.45],[5.36,-3.45]], worn: {wear: 0.5, seed: 1221, plates: true}}
+  - {name: hull/frame, shape: turned, finish: rubber, colour: [0.17,0.19,0.16], at: [0,4.35,-2.85], turn-deg: [90,0,0], outline: [[5.32,-0.035],[5.17,-0.035],[5.17,-0.075],[5.145,-0.075],[5.145,0.075],[5.17,0.075],[5.17,0.035],[5.32,0.035]], repeat: 7, step: [0,0,0.95], worn: {wear: 0.4, seed: 1222}}
+  - {name: deck/over, shape: box, finish: varnish, colour: [0.16,0.060,0.022], at: [0,2.33,0], size: [9.8,0.05,6.9], seed: 1231}
+  - {name: deck/beam, shape: box, finish: rubber, colour: [0.17,0.19,0.16], at: [0,2.25,-3.00], size: [9.6,0.13,0.10], repeat: 6, step: [0,0,1.20], worn: {wear: 0.5, seed: 1232}}
+  # cut through behind the lock's door, inside its ring of bolts
+  - {name: aft/wall, shape: box, finish: rubber, colour: [0.22,0.25,0.21], at: [-2.73,1.15,3.45], size: [4.34,2.4,0.03], repeat: 2, step: [5.46,0,0], worn: {wear: 0.5, seed: 1235}}
+  - {name: aft/wall-under, shape: box, finish: rubber, colour: [0.22,0.25,0.21], at: [0,0.205,3.45], size: [1.12,0.51,0.03], worn: {wear: 0.5, seed: 1236}}
+  - {name: aft/wall-over, shape: box, finish: rubber, colour: [0.22,0.25,0.21], at: [0,1.965,3.45], size: [1.12,0.77,0.03], worn: {wear: 0.5, seed: 1237}}
+  # the hatch overhead, shut, up to the after passage, and the ladder to it. It is
+  # in the middle of the way, with a metre clear on each side.
+  - {name: hatch/rim, shape: box, finish: old-brass, at: [-0.36,2.285,-0.09], size: [0.050,0.045,0.90], repeat: 2, step: [0.72,0,0]}
+  - {name: hatch/rim-end, shape: box, finish: old-brass, at: [0,2.285,-0.515], size: [0.77,0.045,0.050], repeat: 2, step: [0,0,0.85]}
+  - {name: hatch/lid, shape: box, finish: rubber, colour: [0.095,0.135,0.105], at: [0,2.293,-0.09], size: [0.67,0.030,0.80], worn: {wear: 0.4, seed: 1271}}
+  - {name: hatch/dog, shape: box, finish: old-brass, at: [-0.33,2.262,-0.32], size: [0.12,0.026,0.036], repeat: 2, step: [0,0,0.46], mirror: true}
+  - {name: hatch/wheel, shape: turned, finish: polished-brass, at: [0,2.215,0.10], outline: [[0.110,-0.008],[0.119,-0.005],[0.122,0],[0.119,0.005],[0.110,0.008],[0.101,0.005],[0.098,0],[0.101,-0.005]]}
+  - {name: hatch/spoke, shape: beam, finish: polished-brass, radius: 0.007, points: [[0,2.222,0.10],[0.104,2.215,0.10]], around: {count: 5, axis: y, centre: [0,0,0.10]}}
+  - {name: hatch/hub, shape: turned, finish: polished-brass, at: [0,2.205,0.10], outline: [[0,0],[0.022,0.004],[0.026,0.020],[0.026,0.080],[0,0.080]]}
+  - {name: ladder/side, shape: beam, finish: old-brass, radius: 0.020, points: [[0.235,0,0.62],[0.235,2.27,-0.32]], mirror: true}
+  - {name: ladder/tread, shape: box, finish: varnish, at: [0,0.250,0.516], size: [0.45,0.028,0.13], repeat: 8, step: [0,0.250,-0.1035], seed: 1272}
+  # the lamps: a cage each, as in the rest of the hold
+  - {name: cage/cap, shape: turned, finish: copper, at: [0,1.86,-1.70], outline: [[0,0],[0.060,0],[0.055,0.040],[0.030,0.080],[0.020,0.33],[0,0.33]], repeat: 2, step: [0,0,3.00]}
+  - {name: cage/globe, shape: turned, finish: lamp, at: [0,1.70,-1.70], outline: [[0,0],[0.026,0.008],[0.042,0.050],[0.036,0.110],[0.026,0.158],[0,0.160]], repeat: 2, step: [0,0,3.00]}
+  - {name: cage/wire-1, shape: beam, finish: old-brass, radius: 0.0035, points: [[0.052,1.87,-1.70],[0.074,1.78,-1.70],[0.060,1.695,-1.70],[0.004,1.655,-1.70]], around: {count: 6, axis: y, centre: [0,0,-1.70]}}
+  - {name: cage/wire-2, shape: beam, finish: old-brass, radius: 0.0035, points: [[0.052,1.87,1.30],[0.074,1.78,1.30],[0.060,1.695,1.30],[0.004,1.655,1.30]], around: {count: 6, axis: y, centre: [0,0,1.30]}}
+  # Fresh water: copper, riveted, in oak cradles, five tons and more a side.
+  - {name: tank/shell, shape: turned, finish: copper, at: [2.16,0.96,-1.72], turn-deg: [90,0,0], outline: [[0,-1.58],[0.30,-1.565],[0.56,-1.50],[0.72,-1.40],[0.78,-1.27],[0.78,1.27],[0.72,1.40],[0.56,1.50],[0.30,1.565],[0,1.58]], mirror: true}
+  - {name: tank/seam, shape: turned, finish: copper, at: [2.16,0.96,-2.92], turn-deg: [90,0,0], outline: [[0.778,-0.045],[0.788,-0.045],[0.788,0.045],[0.778,0.045]], repeat: 4, step: [0,0,0.80], mirror: true}
+  - {name: tank/rivet, shape: stud, finish: copper, radius: 0.010, at: [1.373,0.96,-2.945], turn-deg: [0,0,90], around: {count: 56, axis: z, centre: [2.16,0.96,0]}, repeat: 4, step: [0,0,0.80]}
+  - {name: tank/rivet-port, shape: stud, finish: copper, radius: 0.010, at: [-1.373,0.96,-2.945], turn-deg: [0,0,-90], around: {count: 56, axis: z, centre: [-2.16,0.96,0]}, repeat: 4, step: [0,0,0.80]}
+  - {name: tank/strap, shape: turned, finish: old-brass, at: [2.16,0.96,-2.52], turn-deg: [90,0,0], outline: [[0.780,-0.030],[0.794,-0.030],[0.794,0.030],[0.780,0.030]], repeat: 2, step: [0,0,1.60], mirror: true}
+  - {name: tank/cradle, shape: box, finish: varnish, at: [2.16,0.20,-2.52], size: [1.30,0.40,0.14], repeat: 2, step: [0,0,1.60], mirror: true, seed: 1241}
+  - {name: tank/manhole, shape: turned, finish: old-brass, at: [1.420,1.18,-1.72], turn-deg: [0,0,73], outline: [[0,0],[0.190,0],[0.196,0.010],[0.190,0.024],[0.120,0.030],[0,0.032]]}
+  - {name: tank/manhole-port, shape: turned, finish: old-brass, at: [-1.420,1.18,-1.72], turn-deg: [0,0,-73], outline: [[0,0],[0.190,0],[0.196,0.010],[0.190,0.024],[0.120,0.030],[0,0.032]]}
+  - {name: glass/tube, shape: turned, finish: clear-glass, at: [1.330,0.42,-0.92], outline: [[0,0],[0.014,0],[0.014,1.08],[0,1.08]], mirror: true}
+  - {name: glass/water, shape: turned, finish: lacquer, colour: [0.05,0.28,0.34], at: [1.330,0.42,-0.92], outline: [[0,0.005],[0.009,0.005],[0.009,0.80],[0,0.80]], mirror: true}
+  - {name: glass/end, shape: turned, finish: polished-brass, at: [1.330,0.385,-0.92], outline: [[0,0],[0.022,0],[0.026,0.012],[0.020,0.050],[0,0.050]], repeat: 2, step: [0,1.10,0], mirror: true}
+  - {name: glass/cock, shape: beam, finish: polished-brass, radius: 0.012, points: [[1.330,0.410,-0.92],[1.72,0.410,-0.92]], mirror: true}
+  - {name: glass/cock-high, shape: beam, finish: polished-brass, radius: 0.012, points: [[1.330,1.510,-0.92],[1.72,1.510,-0.92]], mirror: true}
+  - {name: tap/pipe, shape: beam, finish: polished-brass, radius: 0.020, points: [[1.45,0.66,-2.10],[1.24,0.66,-2.10],[1.22,0.64,-2.10],[1.22,0.57,-2.10]]}
+  - {name: tap/key, shape: beam, finish: polished-brass, radius: 0.010, points: [[1.30,0.66,-2.10],[1.30,0.75,-2.10],[1.30,0.75,-2.05],[1.30,0.75,-2.15]]}
+  - {name: tap/bucket, shape: turned, finish: varnish, at: [1.18,0,-2.10], outline: [[0,0],[0.115,0],[0.150,0.270],[0.138,0.270],[0.106,0.020],[0,0.020]], seed: 1242}
+  - {name: tap/bucket-hoop, shape: turned, finish: old-brass, at: [1.18,0.050,-2.10], outline: [[0.119,0],[0.1245,0],[0.1285,0.030],[0.1225,0.030]]}
+  - {name: main/copper, shape: beam, finish: copper, radius: 0.034, points: [[1.60,1.50,-0.62],[1.60,2.10,-0.62],[1.60,2.13,-0.66],[1.60,2.13,-3.45]], mirror: true}
+  - {name: main/across, shape: beam, finish: copper, radius: 0.026, points: [[-1.60,2.13,-0.95],[1.60,2.13,-0.95]]}
+  - {name: main/valve, shape: turned, finish: polished-brass, at: [1.60,1.80,-0.66], turn-deg: [-90,0,0], outline: [[0.060,-0.008],[0.072,-0.012],[0.080,0],[0.072,0.012],[0.060,0.008]], mirror: true}
+  # The accumulators: glass jars of lead, two deep and two high on oak racks.
+  - {name: rack/post, shape: box, finish: varnish, at: [1.33,0.75,0.28], size: [0.07,1.50,0.07], repeat: 4, step: [0,0,0.80], mirror: true, seed: 1251}
+  - {name: rack/post-back, shape: box, finish: varnish, at: [2.05,0.75,0.28], size: [0.07,1.50,0.07], repeat: 4, step: [0,0,0.80], mirror: true, seed: 1252}
+  - {name: rack/shelf, shape: box, finish: varnish, at: [1.69,0.30,1.48], size: [0.80,0.045,2.54], repeat: 2, step: [0,0.72,0], mirror: true, seed: 1253}
+  - {name: rack/fiddle, shape: beam, finish: polished-brass, radius: 0.008, points: [[1.30,0.45,0.24],[1.30,0.45,2.72]], repeat: 2, step: [0,0.72,0], mirror: true}
+  - {name: cell/jar-1-1, shape: box, finish: clear-glass, at: [1.50,0.5225,0.43], size: [0.27,0.40,0.23], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-1-1-1, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.412,0.5075,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-1-1-2, shape: box, finish: rubber, colour: [0.16,0.055,0.030], at: [1.456,0.5075,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-1-1-3, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.500,0.5075,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-1-1-4, shape: box, finish: rubber, colour: [0.16,0.055,0.030], at: [1.544,0.5075,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-1-1-5, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.588,0.5075,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/lid-1-1, shape: box, finish: lacquer, colour: [0.014,0.013,0.013], at: [1.50,0.7355,0.43], size: [0.285,0.026,0.245], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/post-1-1, shape: turned, finish: polished-brass, at: [1.425,0.7485,0.43], outline: [[0,0],[0.014,0],[0.014,0.030],[0.022,0.032],[0.022,0.046],[0.010,0.050],[0,0.054]], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/post-red-1-1, shape: turned, finish: copper, at: [1.575,0.7485,0.43], outline: [[0,0],[0.014,0],[0.014,0.030],[0.022,0.032],[0.022,0.046],[0.010,0.050],[0,0.054]], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/jar-1-2, shape: box, finish: clear-glass, at: [1.50,1.2425,0.43], size: [0.27,0.40,0.23], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-1-2-1, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.412,1.2275,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-1-2-2, shape: box, finish: rubber, colour: [0.16,0.055,0.030], at: [1.456,1.2275,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-1-2-3, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.500,1.2275,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-1-2-4, shape: box, finish: rubber, colour: [0.16,0.055,0.030], at: [1.544,1.2275,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-1-2-5, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.588,1.2275,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/lid-1-2, shape: box, finish: lacquer, colour: [0.014,0.013,0.013], at: [1.50,1.4555,0.43], size: [0.285,0.026,0.245], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/post-1-2, shape: turned, finish: polished-brass, at: [1.425,1.4685,0.43], outline: [[0,0],[0.014,0],[0.014,0.030],[0.022,0.032],[0.022,0.046],[0.010,0.050],[0,0.054]], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/post-red-1-2, shape: turned, finish: copper, at: [1.575,1.4685,0.43], outline: [[0,0],[0.014,0],[0.014,0.030],[0.022,0.032],[0.022,0.046],[0.010,0.050],[0,0.054]], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/jar-2-1, shape: box, finish: clear-glass, at: [1.86,0.5225,0.43], size: [0.27,0.40,0.23], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-2-1-1, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.772,0.5075,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-2-1-2, shape: box, finish: rubber, colour: [0.16,0.055,0.030], at: [1.816,0.5075,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-2-1-3, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.860,0.5075,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-2-1-4, shape: box, finish: rubber, colour: [0.16,0.055,0.030], at: [1.904,0.5075,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-2-1-5, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.948,0.5075,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/lid-2-1, shape: box, finish: lacquer, colour: [0.014,0.013,0.013], at: [1.86,0.7355,0.43], size: [0.285,0.026,0.245], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/post-2-1, shape: turned, finish: polished-brass, at: [1.785,0.7485,0.43], outline: [[0,0],[0.014,0],[0.014,0.030],[0.022,0.032],[0.022,0.046],[0.010,0.050],[0,0.054]], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/post-red-2-1, shape: turned, finish: copper, at: [1.935,0.7485,0.43], outline: [[0,0],[0.014,0],[0.014,0.030],[0.022,0.032],[0.022,0.046],[0.010,0.050],[0,0.054]], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/jar-2-2, shape: box, finish: clear-glass, at: [1.86,1.2425,0.43], size: [0.27,0.40,0.23], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-2-2-1, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.772,1.2275,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-2-2-2, shape: box, finish: rubber, colour: [0.16,0.055,0.030], at: [1.816,1.2275,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-2-2-3, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.860,1.2275,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-2-2-4, shape: box, finish: rubber, colour: [0.16,0.055,0.030], at: [1.904,1.2275,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/plate-2-2-5, shape: box, finish: gunmetal, colour: [0.20,0.21,0.23], at: [1.948,1.2275,0.43], size: [0.016,0.29,0.18], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/lid-2-2, shape: box, finish: lacquer, colour: [0.014,0.013,0.013], at: [1.86,1.4555,0.43], size: [0.285,0.026,0.245], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/post-2-2, shape: turned, finish: polished-brass, at: [1.785,1.4685,0.43], outline: [[0,0],[0.014,0],[0.014,0.030],[0.022,0.032],[0.022,0.046],[0.010,0.050],[0,0.054]], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: cell/post-red-2-2, shape: turned, finish: copper, at: [1.935,1.4685,0.43], outline: [[0,0],[0.014,0],[0.014,0.030],[0.022,0.032],[0.022,0.046],[0.010,0.050],[0,0.054]], repeat: 8, step: [0,0,0.300], mirror: true}
+  - {name: bus/bar-1-1, shape: box, finish: copper, at: [1.425,0.7845,1.48], size: [0.026,0.008,2.26], mirror: true}
+  - {name: bus/bar-1-2, shape: box, finish: copper, at: [1.575,0.7845,1.48], size: [0.026,0.008,2.26], mirror: true}
+  - {name: bus/bar-1-3, shape: box, finish: copper, at: [1.785,0.7845,1.48], size: [0.026,0.008,2.26], mirror: true}
+  - {name: bus/bar-1-4, shape: box, finish: copper, at: [1.935,0.7845,1.48], size: [0.026,0.008,2.26], mirror: true}
+  - {name: bus/bar-2-1, shape: box, finish: copper, at: [1.425,1.5045,1.48], size: [0.026,0.008,2.26], mirror: true}
+  - {name: bus/bar-2-2, shape: box, finish: copper, at: [1.575,1.5045,1.48], size: [0.026,0.008,2.26], mirror: true}
+  - {name: bus/bar-2-3, shape: box, finish: copper, at: [1.785,1.5045,1.48], size: [0.026,0.008,2.26], mirror: true}
+  - {name: bus/bar-2-4, shape: box, finish: copper, at: [1.935,1.5045,1.48], size: [0.026,0.008,2.26], mirror: true}
+  - {name: bus/riser, shape: beam, finish: copper, radius: 0.016, points: [[1.425,0.785,2.61],[1.425,0.785,2.86],[1.425,2.10,2.90],[1.425,2.10,3.46]], mirror: true}
+  # Aft: the switchboard to starboard on slate, the bottled gas to port.
+  - {name: board/slate, shape: box, finish: lacquer, colour: [0.050,0.056,0.060], at: [1.62,1.22,3.40], size: [1.30,1.24,0.05]}
+  - {name: board/frame, shape: beam, finish: old-brass, radius: 0.016, points: [[0.965,0.595,3.385],[2.275,0.595,3.385],[2.275,1.845,3.385],[0.965,1.845,3.385],[0.965,0.595,3.385]]}
+  - {name: board/meters, shape: gauge-wall, finish: dark, at: [1.62,1.56,3.355], size: [1.16,0.44,0.05], turn-deg: [0,180,0], habit: accreted, crowding: 1.2, seed: 19071}
+  - {name: board/jaw, shape: box, finish: copper, at: [1.12,1.24,3.350], size: [0.034,0.050,0.050], repeat: 6, step: [0.20,0,0]}
+  - {name: board/hinge, shape: box, finish: copper, at: [1.12,0.98,3.350], size: [0.034,0.050,0.050], repeat: 6, step: [0.20,0,0]}
+  - {name: board/blade, shape: box, finish: copper, at: [1.12,1.11,3.335], size: [0.012,0.300,0.022], repeat: 4, step: [0.20,0,0]}
+  - {name: board/blade-open, shape: box, finish: copper, at: [1.92,1.075,3.225], turn-deg: [-48,0,0], size: [0.012,0.300,0.022], repeat: 2, step: [0.20,0,0]}
+  - {name: board/grip, shape: turned, finish: lacquer, colour: [0.014,0.013,0.013], at: [1.12,1.255,3.332], turn-deg: [-90,0,0], outline: [[0,0],[0.012,0],[0.012,0.030],[0.020,0.044],[0.020,0.092],[0.010,0.104],[0,0.106]], repeat: 4, step: [0.20,0,0]}
+  - {name: gas/bottle-1, shape: turned, finish: lacquer, colour: [0.060,0.070,0.066], at: [-1.02,0.02,3.22], outline: [[0,0],[0.108,0],[0.115,0.010],[0.115,1.22],[0.108,1.31],[0.080,1.38],[0.040,1.42],[0.030,1.44],[0.030,1.48],[0,1.48]]}
+  - {name: gas/band-1, shape: turned, finish: lacquer, colour: [0.02,0.16,0.42], at: [-1.02,1.06,3.22], outline: [[0.1145,0],[0.1162,0],[0.1162,0.13],[0.1145,0.13]]}
+  - {name: gas/bottle-2, shape: turned, finish: lacquer, colour: [0.060,0.070,0.066], at: [-1.31,0.02,3.22], outline: [[0,0],[0.108,0],[0.115,0.010],[0.115,1.22],[0.108,1.31],[0.080,1.38],[0.040,1.42],[0.030,1.44],[0.030,1.48],[0,1.48]]}
+  - {name: gas/band-2, shape: turned, finish: lacquer, colour: [0.02,0.16,0.42], at: [-1.31,1.06,3.22], outline: [[0.1145,0],[0.1162,0],[0.1162,0.13],[0.1145,0.13]]}
+  - {name: gas/bottle-3, shape: turned, finish: lacquer, colour: [0.060,0.070,0.066], at: [-1.60,0.02,3.22], outline: [[0,0],[0.108,0],[0.115,0.010],[0.115,1.22],[0.108,1.31],[0.080,1.38],[0.040,1.42],[0.030,1.44],[0.030,1.48],[0,1.48]]}
+  - {name: gas/band-3, shape: turned, finish: lacquer, colour: [0.30,0.03,0.42], at: [-1.60,1.06,3.22], outline: [[0.1145,0],[0.1162,0],[0.1162,0.13],[0.1145,0.13]]}
+  - {name: gas/bottle-4, shape: turned, finish: lacquer, colour: [0.060,0.070,0.066], at: [-1.89,0.02,3.22], outline: [[0,0],[0.108,0],[0.115,0.010],[0.115,1.22],[0.108,1.31],[0.080,1.38],[0.040,1.42],[0.030,1.44],[0.030,1.48],[0,1.48]]}
+  - {name: gas/band-4, shape: turned, finish: lacquer, colour: [0.62,0.30,0.03], at: [-1.89,1.06,3.22], outline: [[0.1145,0],[0.1162,0],[0.1162,0.13],[0.1145,0.13]]}
+  - {name: gas/bottle-5, shape: turned, finish: lacquer, colour: [0.060,0.070,0.066], at: [-2.18,0.02,3.22], outline: [[0,0],[0.108,0],[0.115,0.010],[0.115,1.22],[0.108,1.31],[0.080,1.38],[0.040,1.42],[0.030,1.44],[0.030,1.48],[0,1.48]]}
+  - {name: gas/band-5, shape: turned, finish: lacquer, colour: [0.55,0.55,0.50], at: [-2.18,1.06,3.22], outline: [[0.1145,0],[0.1162,0],[0.1162,0.13],[0.1145,0.13]]}
+  - {name: gas/valve, shape: turned, finish: polished-brass, at: [-1.02,1.500,3.22], outline: [[0,0],[0.022,0],[0.024,0.040],[0.014,0.050],[0.012,0.074],[0.040,0.080],[0.044,0.088],[0.040,0.096],[0,0.098]], repeat: 5, step: [-0.29,0,0]}
+  - {name: gas/line, shape: beam, finish: copper, radius: 0.007, points: [[-1.02,1.535,3.22],[-1.02,1.62,3.36],[-1.02,1.80,3.40]], repeat: 5, step: [-0.29,0,0]}
+  - {name: gas/header, shape: beam, finish: copper, radius: 0.014, points: [[-0.90,1.80,3.40],[-2.36,1.80,3.40],[-2.36,2.32,3.40]]}
+  - {name: gas/rail, shape: beam, finish: old-brass, radius: 0.012, points: [[-0.86,0.80,3.42],[-0.86,0.80,3.085],[-2.32,0.80,3.085],[-2.32,0.80,3.42]]}
+  # The lock: a round iron door, dogged, with a wheel in it and a small thick port.
+  - {name: lock/frame, shape: turned, finish: rubber, colour: [0.095,0.135,0.105], at: [0,1.02,3.435], turn-deg: [-90,0,0], outline: [[0.66,0],[0.80,0],[0.80,0.050],[0.780,0.070],[0.680,0.070],[0.66,0.050]], worn: {wear: 0.5, seed: 1261}}
+  - {name: lock/leaf, shape: turned, finish: rubber, colour: [0.13,0.17,0.135], at: [0,1.02,3.435], turn-deg: [-90,0,0], outline: [[0,0],[0.655,0],[0.655,0.052],[0.600,0.078],[0.300,0.120],[0,0.130]], worn: {wear: 0.5, seed: 1262}}
+  - {name: lock/bolt, shape: stud, finish: old-brass, radius: 0.020, at: [0.73,1.02,3.366], turn-deg: [-90,0,0], around: {count: 20, axis: z, centre: [0,1.02,0]}}
+  - {name: lock/dog, shape: box, finish: old-brass, at: [0.655,1.02,3.345], size: [0.17,0.050,0.034], around: {count: 8, axis: z, centre: [0,1.02,0], from-deg: 22.5, to-deg: 337.5}}
+  - {name: lock/hub, shape: turned, finish: polished-brass, at: [0,1.02,3.310], turn-deg: [-90,0,0], outline: [[0,0],[0.050,0],[0.046,0.070],[0.034,0.100],[0,0.106]]}
+  - {name: lock/wheel, shape: turned, finish: polished-brass, at: [0,1.02,3.235], turn-deg: [-90,0,0], outline: [[0.205,0],[0.216,-0.012],[0.230,-0.015],[0.244,-0.012],[0.250,0],[0.244,0.012],[0.230,0.015],[0.216,0.012]]}
+  - {name: lock/spoke, shape: beam, finish: polished-brass, radius: 0.010, points: [[0.03,1.02,3.235],[0.215,1.02,3.235]], around: {count: 6, axis: z, centre: [0,1.02,0]}}
+  - {name: lock/port-rim, shape: turned, finish: polished-brass, at: [0,1.43,3.336], turn-deg: [-90,0,0], outline: [[0.070,0],[0.108,0],[0.108,0.026],[0.096,0.036],[0.074,0.032]]}
+  - {name: lock/port-glass, shape: turned, finish: lacquer, colour: [0.02,0.16,0.22], at: [0,1.43,3.330], turn-deg: [-90,0,0], outline: [[0,0],[0.074,0],[0.074,0.012],[0,0.018]]}

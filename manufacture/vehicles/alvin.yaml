@@ -4,6 +4,8 @@ paint: [0.93,0.94,0.95]
 trim: [0.88,0.32,0.08]
 mounts:
   installation/power: {at: [0,0.0,1.2]}
+# A deliberate departure: the real vessel runs on batteries and electric
+# motors. A small turbofan display stands in for its machinery.
 power-units:
   - {kind: williams-f107-exhibit, count: 1}
 bays:
@@ -58,7 +60,7 @@ parts:
     shape: body
     at: [0.46,-0.18,0]
     mirror: true
-    finish: glass
+    finish: window-glass
     sections:
       - [-2.58,0.15,-0.15,0.15]
       - [-2.52,0.15,-0.15,0.15]

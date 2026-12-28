@@ -6,9 +6,9 @@ import (
 	"time"
 
 	valued "github.com/slayer-engine/manufactory/cluster/joint"
-	"github.com/slayer-engine/manufactory/gadgets/assembly"
 	"github.com/slayer-engine/manufactory/manufacture/geometry"
 	"github.com/slayer-engine/scrith/maths"
+	"github.com/slayer-engine/scrith/scene/assembly"
 	"github.com/slayer-engine/scrith/scene/shape"
 	"github.com/slayer-engine/scrith/scene/texture"
 	"github.com/slayer-engine/scrith/scene/thing"
@@ -32,13 +32,43 @@ func (solid mechanismSolid) validate() error {
 	if solid.Kind != "gear" && (solid.Teeth != 0 || solid.Rim != 0) {
 		return fmt.Errorf("tooth count and rim require a gear")
 	}
-	if solid.Kind != "helix" && (solid.Wire != 0 || solid.Turns != 0) {
+	if err := solid.trussRefusal(); err != nil {
+		return err
+	}
+	if solid.Kind != "helix" && solid.Kind != solidTruss &&
+		(solid.Wire != 0 || solid.Turns != 0) {
 		return fmt.Errorf("wire and turns require a helix")
 	}
 	if solid.Kind != "rotary-housing" && (solid.Eccentric != 0 || solid.Wall != 0) {
 		return fmt.Errorf("eccentricity and wall require a rotary housing")
 	}
+	if solid.Kind != "blade" && (solid.TwistDeg != 0 || solid.Camber != 0) {
+		return fmt.Errorf("twist and camber require a blade")
+	}
+	if !(math.Abs(solid.TwistDeg) <= 90 && math.Abs(solid.Camber) <= .25) {
+		return fmt.Errorf("a blade twists 90 degrees at most and bows " +
+			"a quarter of its chord")
+	}
+	if solid.Kind != solidManifold && (len(solid.Ports) != 0 ||
+		solid.Leave != [3]float64{} || solid.TrunkM != 0 ||
+		solid.MouthM != 0 || solid.Gather || solid.Mirror) {
+		return fmt.Errorf("ports and trunk require a manifold")
+	}
+	if solid.Kind != mechanismOre && (solid.Seed != 0 || solid.Finish == "live-ore") {
+		return fmt.Errorf("a seed and the live-ore finish require ore")
+	}
 	switch solid.Kind {
+	case solidTruss:
+		return nil
+	case solidVolute, solidCompressorWheel, solidTurbineWheel,
+		solidLobedRotor:
+		return solid.boostRefusal()
+	case solidManifold:
+		return solid.manifoldRefusal()
+	case mechanismOre:
+		if solid.validOre() {
+			return nil
+		}
 	case "rotary-housing", "rotary-rotor":
 		if positive(solid.Radius) && positive(solid.Length) && solid.Taper == 0 && solid.Size == [3]float64{} &&
 			(solid.Kind == "rotary-rotor" && solid.SweepDeg == 0 && positive(solid.Bore) && solid.Bore < solid.Radius/2 ||
@@ -71,6 +101,10 @@ func (solid mechanismSolid) validate() error {
 				return nil
 			}
 		}
+	case solidBell, solidBellJacket:
+		if solid.validBell() {
+			return nil
+		}
 	case "bulb":
 		if solid.validBulb() {
 			return nil
@@ -91,7 +125,17 @@ func (solid mechanismSolid) validate() error {
 
 // skin is the solid's surface in its own space, cut so finely.
 func (solid mechanismSolid) skin(fine cut) surface {
+	fine = solid.rounded(fine)
 	switch solid.Kind {
+	case solidTruss:
+		return solid.truss()
+	case solidVolute, solidCompressorWheel, solidTurbineWheel,
+		solidLobedRotor:
+		return solid.boosted(fine)
+	case solidManifold:
+		return solid.manifold().skin(fine)
+	case mechanismOre:
+		return solid.lump().skin().skin
 	case "rotary-rotor":
 		return solid.rotaryRotor(fine)
 	case "rotary-housing":
@@ -104,16 +148,7 @@ func (solid mechanismSolid) skin(fine cut) surface {
 		x, y, z := solid.Size[0], solid.Size[1], solid.Size[2]
 		return boxShape(x, y, z).skin(fine).placed(gadgetAt(0, -y/2, 0))
 	case "blade":
-		// The blade spans local +Y. Two closed foil sections allow taper
-		// without introducing a separate constructor for a fan or prop.
-		thick, span, chord := solid.Size[0], solid.Size[1], solid.Size[2]
-		profile := [][2]float64{{0, -.5}, {.40, -.34}, {.5, -.10}, {.28, .28}, {0, .5}, {-.28, .28}, {-.5, -.10}, {-.40, -.34}}
-		rings := make([][]maths.Vec, 2)
-		for _, pt := range profile {
-			rings[0] = append(rings[0], maths.V(pt[0]*thick, 0, pt[1]*chord))
-			rings[1] = append(rings[1], maths.V(pt[0]*thick*solid.Taper, span, pt[1]*chord*solid.Taper))
-		}
-		return outwardMechanismSkin(geometry.Loft[face](rings))
+		return solid.blade()
 	case "cylinder":
 		r, z := solid.Radius, solid.Length/2
 		profile := [][2]float64{{0, -z}, {r, -z}, {r, z}, {0, z}}
@@ -123,6 +158,8 @@ func (solid mechanismSolid) skin(fine cut) surface {
 		return solid.dome(fine)
 	case "bulb":
 		return solid.bulb(fine)
+	case solidBell, solidBellJacket:
+		return solid.bell(fine)
 	case "turned":
 		return solid.turned(fine)
 	case "tube":
@@ -234,6 +271,8 @@ func (part mechanismPart) swept() maths.Box {
 	solid := part.solid
 	radius := maths.V(solid.Radius, solid.Radius, solid.Length/2)
 	switch solid.Kind {
+	case mechanismOre:
+		radius = mechanismVec(solid.Size).Scale(.5 * oreProud)
 	case "box", "blade":
 		radius = mechanismVec(solid.Size).Scale(.5)
 	case "gear":
@@ -241,6 +280,10 @@ func (part mechanismPart) swept() maths.Box {
 		radius.X, radius.Y = r, r
 	case "helix":
 		radius = radius.Add(maths.V(solid.Wire, solid.Wire, solid.Wire))
+	case solidTruss:
+		reach := solid.Radius + jointGirth*solid.Wire
+		radius = maths.V(reach, reach,
+			solid.Length/2+jointReach*solid.Wire)
 	case "rotary-housing":
 		radial := solid.Eccentric + solid.Wall
 		radius = radius.Add(maths.V(radial, radial, 0))
@@ -252,9 +295,13 @@ func (part mechanismPart) swept() maths.Box {
 	if solid.Kind == mechanismPierced {
 		box = solid.piercedBounds()
 	}
+	if solid.Kind == solidManifold {
+		box = solid.manifold().bounds()
+	}
 	if solid.Kind == "blade" {
-		box.Min.Y = 0
-		box.Max.Y *= 2
+		through, along := solid.reach()
+		box.Min = maths.V(-through, 0, -along)
+		box.Max = maths.V(through, solid.Size[1], along)
 	}
 	if solid.Kind == "dome" || solid.Kind == "bulb" {
 		box.Min.Z = 0
@@ -313,6 +360,7 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	}
 	dressPaper(finishes)
 	dressTitanium(finishes)
+	dressShip(finishes)
 	finishes[mechanismBoard] = &thing.Material{Name: "circuit board solder mask", Colour: maths.RGB(.065, .30, .235), Gloss: .29}
 	finishes[mechanismCeramic] = &thing.Material{Name: "ceramic insulator", Colour: maths.RGB(.76, .76, .70), Gloss: .32}
 	finishes[mechanismConcrete] = &thing.Material{Name: "weathered concrete", Texture: texture.DimensionStone{Pale: maths.RGB(.69, .68, .63), Dark: maths.RGB(.38, .38, .35), Grain: .15, Seed: 27}, Gloss: .03}
@@ -332,13 +380,14 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 	}
 	prototypes := map[string]shape.Shape{}
 	glasses := map[lampGlassKey]*thing.Material{}
+	rocks := map[string]*thing.Material{}
 	made := good{extent: &view.bounds, native: make([]thing.Thing, 0, len(view.parts))}
 	for index, part := range view.parts {
 		key := part.solid.key()
 		mesh := prototypes[key]
 		if mesh == nil {
 			skin := part.solid.skin(fine)
-			formed, err := skin.shaded(geometry.Creased(skin))
+			formed, err := skin.shaded(part.solid.shading(skin))
 			if err != nil {
 				return good{}, fmt.Errorf("%s/%s: %w", view.name, part.path, err)
 			}
@@ -360,7 +409,15 @@ func (view mechanismView) madeAt(from seed, detail string) (good, error) {
 				return good{}, fmt.Errorf("%s/%s: %w", view.name, part.path, err)
 			}
 		}
+		if part.solid.Kind == mechanismOre {
+			// ore is its own lamp: it keeps its rock
+			if rocks[key] == nil {
+				rocks[key] = part.solid.mined()
+			}
+			worn = rocks[key]
+		}
 		made.native = append(made.native, thing.Thing{Shape: mesh, Material: worn, Motion: part.motion})
+		made.called = append(made.called, part.path)
 	}
 	return made, nil
 }
@@ -392,8 +449,7 @@ func (view mechanismView) MountsAndBounds(t0, t1 time.Duration) (assembly.MountA
 
 // helix forms one contiguous wire. Turns are geometry of the same part.
 func (solid mechanismSolid) helix() surface {
-	const stepsPerTurn, sectionSides = 16, 8
-	steps := int(math.Ceil(stepsPerTurn * solid.Turns))
+	steps := int(math.Ceil(wireSteps * solid.Turns))
 	rings := make([][]maths.Vec, steps+1)
 	for i := range rings {
 		u := float64(i) / float64(steps)
@@ -402,8 +458,8 @@ func (solid mechanismSolid) helix() surface {
 		tangent := maths.V(-sin, cos, solid.Length/(fullTurn*solid.Turns*solid.Radius))
 		normal := tangent.Cross(radial).Unit()
 		center := radial.Scale(solid.Radius).Add(maths.V(0, 0, solid.Length*(u-.5)))
-		for j := range sectionSides {
-			sn, cs := math.Sincos(fullTurn * float64(j) / sectionSides)
+		for j := range wireSides {
+			sn, cs := math.Sincos(fullTurn * float64(j) / wireSides)
 			rings[i] = append(rings[i], center.Add(radial.Scale(cs*solid.Wire)).Add(normal.Scale(sn*solid.Wire)))
 		}
 	}

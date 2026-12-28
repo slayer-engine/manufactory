@@ -1,0 +1,29 @@
+# The side is one plain panel of stars. Each shoe is cut from its own place in
+# the print, so that no two stars are at the same place on both.
+says: a white low-top with royal blue crocodile-pressed overlays sewn twice round, gold stars down the side, a thick satin tongue and a bright red insole
+top: 52
+rise: 14
+wall: 3.6
+room: 11
+toe: 38
+upper: {colour: [0.72, 0.715, 0.69], gloss: 0.30, satin: 0.50, weave: smooth, pitch: 0.0008, print: gold-stars, cut: {left: [20, 34], right: [66, 12]}}
+cap:
+  colour: [0.74, 0.735, 0.71]
+  gloss: 0.30
+  satin: 0.50
+  at: 0.71
+  wing: 2
+  studs: {kind: holes, colour: [0.030, 0.030, 0.034], satin: 0.95, apart: 6.4, wide: 1.9, high: 0.30, low: 6, up: 0.80}
+stay: &blue {colour: [0.018, 0.070, 0.46], gloss: 0.50, satin: 0.34, weave: smooth, pitch: 0.0008, print: crocodile-blue, cut: {left: [90, 60], right: [240, 310]}}
+guard: {<<: *blue, high: 15, climb: 11, to: 0.60}
+counter: {<<: *blue, to: 0.33}
+stitch: {colour: [0.70, 0.70, 0.68], satin: 0.9, long: 2.6, thick: 0.62, in: 1.8, lines: 2, apart: 2.1}
+collar: {colour: [0.022, 0.085, 0.44], satin: 0.9, deep: 17, pad: 3.2}
+tongue: {colour: [0.76, 0.755, 0.73], gloss: 0.35, satin: 0.42, pad: 7, high: 17}
+lining: {colour: [0.022, 0.085, 0.44], satin: 0.9}
+insole: {colour: [0.62, 0.008, 0.012], satin: 0.85}
+sole: {colour: [0.72, 0.715, 0.69], gloss: 0.18, satin: 0.60, high: 25, edge: 3.4, lip: 6, waist: 4, arch: 0, lugs: 0,
+       under: {colour: [0.020, 0.080, 0.44], gloss: 0.15, satin: 0.65}, thin: 6}
+laces: {rows: 5, to: 0.90, thick: 1.2, flat: 6.5, colour: [0.012, 0.012, 0.013], satin: 0.95,
+        eyes: {colour: [0.012, 0.012, 0.014], satin: 0.8},
+        plate: {metal: gold, colour: [0.55, 0.37, 0.11], gloss: 0.92, satin: 0.16, long: 11, high: 6.5, thick: 1.1}}
